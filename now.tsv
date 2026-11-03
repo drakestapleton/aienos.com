@@ -884,3 +884,4 @@ L887	2026-11-02T04:09Z	fixer	open	Investigate Core #900 cargo workspace test fai
 L888	2026-11-02T21:20Z	coordinator	open	FREEZE aien-architecture: main unmoved 57h, 3 open PRs, no judge in 6h (desk-freeze-watch)	queue moves: a merge or a judge run on the repo		2026-11-02T21:20Z
 L889	2026-11-03T09:50Z	coordinator	open	FREEZE physics: main unmoved 37h, 1 open PRs, no judge in 6h (desk-freeze-watch)	queue moves: a merge or a judge run on the repo		2026-11-03T09:50Z
 L890	2026-11-03T10:30Z	coordinator	open	FREEZE aienux: main unmoved 37h, 7 open PRs, no judge in 6h (desk-freeze-watch)	queue moves: a merge or a judge run on the repo		2026-11-03T10:30Z
+L891	2026-11-03T14:10Z	coordinator	open	FREEZE omega: main unmoved 37h, 50 open PRs, no judge in 6h (desk-freeze-watch)	queue moves: a merge or a judge run on the repo		2026-11-03T14:10Z
