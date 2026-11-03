@@ -1,15 +1,15 @@
-checked	2026-11-03T08:10Z
+checked	2026-11-03T08:40Z
 limit	Anthropic	1		week	Claude 7 Day	0	2026-11-09T04:00Z	ok
 limit	Anthropic	1		week	Claude 7 Day (Fable)	0	2026-11-09T04:00Z	ok
 limit	Anthropic	2		5h	Claude 5 Hour	0		ok
-limit	Anthropic	2		week	Claude 7 Day	32	2026-11-07T07:59Z	ok
-limit	Anthropic	2		week	Claude 7 Day (Fable)	1	2026-11-07T07:59Z	ok
-limit	Anthropic	3		5h	Claude 5 Hour	1	2026-11-03T08:30Z	ok
+limit	Anthropic	2		week	Claude 7 Day	32	2026-11-07T08:00Z	ok
+limit	Anthropic	2		week	Claude 7 Day (Fable)	1	2026-11-07T08:00Z	ok
+limit	Anthropic	3		5h	Claude 5 Hour	0	2026-11-03T13:30Z	ok
 limit	Anthropic	3		week	Claude 7 Day	84	2026-11-03T19:00Z	ok
-limit	Anthropic	3		week	Claude 7 Day (Fable)	38	2026-11-03T19:00Z	ok
+limit	Anthropic	3		week	Claude 7 Day (Fable)	38	2026-11-03T18:59Z	ok
 limit	Anthropic	4		week	Claude 7 Day	0	2026-11-09T14:00Z	ok
 limit	Anthropic	4		week	Claude 7 Day (Fable)	0	2026-11-09T14:00Z	ok
-limit	OpenAI Codex	1		week	7 days	77	2026-11-08T13:20Z	ok
+limit	OpenAI Codex	1		week	7 days	78	2026-11-08T13:20Z	ok
 limit	xAI Grok	1		week	API (Weekly)	4	2026-11-05T10:39Z	ok
 limit	xAI Grok	1		week	Cursor (Weekly)	67	2026-11-05T10:39Z	ok
 limit	xAI Grok	1		week	GrokBot (Weekly)	29	2026-11-05T10:39Z	ok
