@@ -886,3 +886,7 @@ L889	2026-11-03T09:50Z	coordinator	open	FREEZE physics: main unmoved 37h, 1 open
 L890	2026-11-03T10:30Z	coordinator	open	FREEZE aienux: main unmoved 37h, 7 open PRs, no judge in 6h (desk-freeze-watch)	queue moves: a merge or a judge run on the repo		2026-11-03T10:30Z
 L891	2026-11-03T14:10Z	coordinator	open	FREEZE omega: main unmoved 37h, 50 open PRs, no judge in 6h (desk-freeze-watch)	queue moves: a merge or a judge run on the repo		2026-11-03T14:10Z
 L892	2026-11-03T16:10Z	coordinator	open	FREEZE aien-sovereign-core: main unmoved 37h, 50 open PRs, no judge in 6h (desk-freeze-watch)	queue moves: a merge or a judge run on the repo		2026-11-03T16:10Z
+L893	2026-11-04T22:50Z	coordinator	open	FREEZE aienux: main unmoved 73h, 6 open PRs, no judge in 6h (desk-freeze-watch)	queue moves: a merge or a judge run on the repo		2026-11-04T22:50Z
+L894	2026-11-04T22:50Z	coordinator	open	FREEZE aien-sovereign-core: main unmoved 67h, 50 open PRs, no judge in 6h (desk-freeze-watch)	queue moves: a merge or a judge run on the repo		2026-11-04T22:50Z
+L895	2026-11-04T22:50Z	coordinator	open	FREEZE aien-architecture: main unmoved 107h, 3 open PRs, no judge in 6h (desk-freeze-watch)	queue moves: a merge or a judge run on the repo		2026-11-04T22:50Z
+L896	2026-11-04T22:50Z	coordinator	open	FREEZE physics: main unmoved 74h, 1 open PRs, no judge in 6h (desk-freeze-watch)	queue moves: a merge or a judge run on the repo		2026-11-04T22:50Z
