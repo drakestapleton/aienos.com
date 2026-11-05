@@ -3321,8 +3321,11 @@ Published: yesterday.
             assert!(comparison_problem_on("call-to-humanity/index.html", &format!("Done when: {}", row.sentence)).is_some());
         }
         let seo = include_str!("../seo.rs");
-        let seo_line = seo.lines().nth(127).expect("seo.rs line 128");
-        assert!(seo_line.contains(summary), "the page summary is seo.rs line 128");
+        let seo_line = seo
+            .lines()
+            .find(|line| line.contains("path: \"/call-to-humanity/\""))
+            .expect("seo.rs has a PageInfo for /call-to-humanity/");
+        assert!(seo_line.contains(summary), "the /call-to-humanity/ PageInfo carries the page summary");
         let html = include_str!("../../../../public/call-to-humanity/index.html");
         let html_lines: Vec<_> = html.lines().collect();
         assert!(html_lines[6].contains(summary), "line 7 is the page summary");
