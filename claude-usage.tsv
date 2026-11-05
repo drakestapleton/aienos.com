@@ -1,5 +1,5 @@
-checked	2026-11-05T15:00:02Z
+checked	2026-11-05T15:30:02Z
 plan	Max 20x
 limit	session	10	2026-11-05T16:30:00Z	
 limit	weekly_all	61	2026-11-07T08:00:00Z	
-limit	weekly_scoped	1	2026-11-07T08:00:00Z	Fable
+limit	weekly_scoped	1	2026-11-07T07:59:59Z	Fable

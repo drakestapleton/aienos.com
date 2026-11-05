@@ -1,9 +1,9 @@
-checked	2026-11-05T15:00Z
+checked	2026-11-05T15:30Z
 limit	Anthropic	1		week	Claude 7 Day	1	2026-11-09T03:59Z	ok
 limit	Anthropic	1		week	Claude 7 Day (Fable)	0	2026-11-09T04:00Z	ok
 limit	Anthropic	2		5h	Claude 5 Hour	10	2026-11-05T16:30Z	ok
 limit	Anthropic	2		week	Claude 7 Day	61	2026-11-07T08:00Z	ok
-limit	Anthropic	2		week	Claude 7 Day (Fable)	1	2026-11-07T08:00Z	ok
+limit	Anthropic	2		week	Claude 7 Day (Fable)	1	2026-11-07T07:59Z	ok
 limit	Anthropic	3		week	Claude 7 Day	0	2026-11-09T13:59Z	ok
 limit	Anthropic	3		week	Claude 7 Day (Fable)	0	2026-11-09T14:00Z	ok
 limit	OpenAI Codex	1		week	7 days	15	2026-11-11T16:58Z	ok
