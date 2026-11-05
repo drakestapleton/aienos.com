@@ -1,7 +1,7 @@
-checked	2026-11-05T19:30Z
-limit	Anthropic	1		week	Claude 7 Day	1	2026-11-09T04:00Z	ok
+checked	2026-11-05T20:00Z
+limit	Anthropic	1		week	Claude 7 Day	2	2026-11-09T04:00Z	ok
 limit	Anthropic	1		week	Claude 7 Day (Fable)	0	2026-11-09T04:00Z	ok
-limit	Anthropic	2		5h	Claude 5 Hour	14	2026-11-05T21:30Z	ok
+limit	Anthropic	2		5h	Claude 5 Hour	15	2026-11-05T21:30Z	ok
 limit	Anthropic	2		week	Claude 7 Day	64	2026-11-07T08:00Z	ok
 limit	Anthropic	2		week	Claude 7 Day (Fable)	1	2026-11-07T08:00Z	ok
 limit	Anthropic	3		week	Claude 7 Day	0	2026-11-09T14:00Z	ok
