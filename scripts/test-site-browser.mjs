@@ -193,7 +193,7 @@ async function pagePass(cdp) {
     if (p.st.errors.length) fail(where, `errors ${p.st.errors.slice(0, 3).join(' | ')}`);
     if (path === '/' && !dom.nav) fail(where, 'readable homepage navigation is missing');
     if (DESTINATIONS.includes(path)) {
-      if (dom.nav) fail(where, 'top navigation bar visible; classic pages use the quiet index');
+      if (!dom.nav) fail(where, 'restored Turing navigation is missing');
       if (!dom.index) fail(where, 'quiet site index missing');
     }
     await p.close();
@@ -258,51 +258,15 @@ async function doorPass(cdp) {
 }
 
 async function consentPass(cdp) {
-  const c = report.consent;
-  const state = p => p.evaluate(`(() => { const d = document.getElementById('aien-allen-intro');
-    return { open: !!(d && d.open), focus: document.activeElement?.id || '', seen: localStorage.getItem('aien-allen-intro-seen'),
-      twq: typeof window.twq, queue: window.twq && window.twq.queue ? JSON.stringify([...window.twq.queue].map(a => [...a])) : '' }; })()`);
-  for (const [width, height] of WIDTHS) await withContext(cdp, async ctx => {
-    const where = `consent @${width}`;
-    const p = await page(cdp, ctx, { width, height });
-    await p.go('/contact/', 2500);
-    const first = await state(p);
-    if (!first.open) fail(where, 'modal did not open on first visit');
-    if (first.focus !== 'allen-intro-no') fail(where, `focus not on No (${first.focus})`);
-    await p.key('Escape');
-    const esc = await state(p);
-    if (esc.open) fail(where, 'Escape did not close the modal');
-    await p.reload(2000);
-    const again = await state(p);
-    if (again.open) fail(where, 'modal opened by itself twice');
-    if (again.twq !== 'undefined' || p.st.offsite.length) fail(where, `X touched after Escape/reload (${again.twq}, ${p.st.offsite.join(' ')})`);
-    c[width] = { first, esc, again };
-    await p.close();
-  });
-  await withContext(cdp, async ctx => {
+  for (const saved of ['yes', 'no']) await withContext(cdp, async ctx => {
     const p = await page(cdp, ctx);
-    await p.go('/contact/', 2500);
-    await p.click('#allen-intro-no');
-    c.no = await state(p);
-    await p.reload(2000);
-    c.noReload = await state(p);
-    if (c.no.open || c.noReload.open || c.noReload.twq !== 'undefined' || p.st.offsite.length) fail('consent', `No did not refuse cleanly (${JSON.stringify(c.noReload)}, ${p.st.offsite.join(' ')})`);
-    await p.close();
-  });
-  await withContext(cdp, async ctx => {
-    const p = await page(cdp, ctx);
-    await p.go('/privacy/', 2500);
-    c.privacy = await state(p);
-    if (c.privacy.open) fail('consent', '/privacy/ opened the modal by itself');
-    await p.go('/contact/', 2500);
-    await p.click('#allen-intro-yes');
-    await pause(1500);
-    c.yes = await state(p);
-    c.yesOffsite = p.st.offsite;
-    if (p.st.loader !== 1) fail('consent', `exact loader ${LOADER} requested ${p.st.loader} times after saying hello`);
-    if (!c.yes.queue.includes('"config","rfrlz"')) fail('consent', `config('rfrlz') not queued (${c.yes.queue})`);
-    const other = p.st.offsite.filter(u => u !== LOADER);
-    if (other.length) fail('consent', `unexpected off-site requests ${other.join(' ')}`);
+    await p.s('Page.addScriptToEvaluateOnNewDocument', {source:`localStorage.setItem('aien-allen-intro-consent',${JSON.stringify(saved)});`});
+    for (const path of ['/','/contact/','/privacy/','/aien/']) {
+      await p.go(path);
+      const state = await p.evaluate(`({dialog:!!document.getElementById('aien-allen-intro'), loader:[...document.scripts].some(s=>s.src.endsWith('/js/allen-intro.js')), pixel:typeof window.twq})`);
+      if (state.dialog || state.loader || state.pixel !== 'undefined' || p.st.loader || p.st.offsite.length)
+        fail('removed popup '+path, JSON.stringify(state));
+    }
     await p.close();
   });
 }
@@ -363,6 +327,23 @@ async function engineerPass(cdp) {
   });
 }
 
+async function restoredInteractions(cdp) {
+  await withContext(cdp, async ctx => {
+    const p = await page(cdp, ctx, {width:1365,height:1000});
+    await p.s('Page.addScriptToEvaluateOnNewDocument', {source:"localStorage.setItem('aien-allen-intro-seen','1')"});
+    await p.go('/');
+    const state = await p.evaluate("({round:document.getElementById('tg-round').textContent,closed:!!document.getElementById('tg-zero').closest('details:not([open])')})");
+    if (state.closed) throw new Error('The restored Turing game is hidden inside a closed panel');
+    await p.click('#tg-zero');
+    const round = await p.evaluate("document.getElementById('tg-round').textContent");
+    if (round === state.round) throw new Error('Turing game did not advance after a click');
+    await p.click('[data-cmd="sys_telemetry"]');
+    const output = await p.evaluate("document.getElementById('terminal-output').textContent");
+    if (!output.includes('sys_telemetry')) throw new Error('Terminal did not answer its telemetry button');
+    await p.close();
+  });
+}
+
 async function perfPass(cdp) {
   for (const path of PERF_PAGES) await withContext(cdp, async ctx => {
     const p = await page(cdp, ctx, { width: 390, height: 844, throttle: PERF });
@@ -387,6 +368,7 @@ try {
   await engineerPass(cdp);
   await doorPass(cdp);
   await consentPass(cdp);
+  await restoredInteractions(cdp);
   await perfPass(cdp);
 } catch (e) {
   fail('harness', e.stack || String(e));

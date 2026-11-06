@@ -66,8 +66,8 @@
   },
   {
     "path": "/privacy/",
-    "title": "Privacy & saying hello to Aien",
-    "description": "Your choice about the consent-only X pixel, what X receives, what I keep and how to refuse.",
+    "title": "Privacy",
+    "description": "Privacy, operational logs and the separate choices for talking to Aien. No advertising trackers or introduction popup.",
     "area": "Aien",
     "mode": "render",
     "source": "",

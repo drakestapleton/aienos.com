@@ -7,8 +7,8 @@
     "generated": {
       "children": [
         {
-          "digest": "2d8f21f8859ff78e2b666ff0401c9cfbbd1da4625cfcf30bb26c7b51e5be0133",
-          "last_commit": "5af20198",
+          "digest": "c1a63e2a5392ef3137afdd21289d8a147baa6d7d13407cd2d1f09279315d0da3",
+          "last_commit": "1cd24137",
           "name": "src",
           "purpose": "Page assembly and site build verification"
         },
@@ -19,15 +19,15 @@
           "purpose": "Reviewed HTML templates for source-backed pages"
         }
       ],
-      "children_root": "sha256:5a35474e00ad43fca483a68334fb42ee6a1f346045148fcf26d84af2e9ef81e8",
-      "compiled_at": "2026-11-06T21:24:02Z",
+      "children_root": "sha256:5aff1abe167b1ee362f9d2dbd2cb9a2ee8330507f262b2eba9a3b2478fa4d9b5",
+      "compiled_at": "2026-11-06T22:21:29Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:195f520c1e70b301a39955779a6fba14d4d40c29eb974c8af5350a505e694d1a",
+      "digest": "sha256:9c1b2342a579d6982df7d631750222059bbf42a895a3ac8bf007aeb931f3d80e",
       "evidence_files": 0,
       "evidence_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "files": 68,
-      "generated_at_commit": "67238e26be95908eeaac57aa3bc2040a64f47901",
-      "source_tree": "sha256:f79efe041ba4910e96cf14af513e61a25fc50113c34c8c80cfecde6611b7b3f4"
+      "generated_at_commit": "1cd2413790499b78a9fa581bc1a5df1ac082484b",
+      "source_tree": "sha256:394571121a6ff889915e8e0273064983bc7758d1605064940a524719e5f7ab8e"
     }
   },
   "invariants": [

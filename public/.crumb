@@ -8,7 +8,7 @@
       "children": [
         {
           "digest": "8311c0222da1a2529f88ca84cee03450dec650d46a95f97cea02f86711541330",
-          "last_commit": "3469a50a",
+          "last_commit": "f7d504c9",
           "name": "aien/voice",
           "purpose": "Aien's pre-recorded voice clips (ElevenLabs Output, voice Aien Cosmic 1) and catalog.json listin"
         },
@@ -26,44 +26,44 @@
         },
         {
           "digest": "9b2e09fe32f069daac7e6d5cb077623a3bf39d18132d1cae757d869a6029dc84",
-          "last_commit": "62b40b87",
+          "last_commit": "f7d504c9",
           "name": "data",
           "purpose": "Published generated project measurements with pinned sources"
         },
         {
-          "digest": "3a260c4244fa686efe425c7398e3e542fab1af2c074ac394d0057d5830f21142",
-          "last_commit": "9a995012",
+          "digest": "694739f710b366c114f5c42fe7072812b2cbbedefbda4dc032c56c8f5860f9c0",
+          "last_commit": "e949e4b5",
           "name": "js",
           "purpose": "Browser interactions using public data only"
         },
         {
           "digest": "3f50089736f845ac4941829da85b021bd7eba5c1aae335995dfe9c916b0fc18a",
-          "last_commit": "8f550982",
+          "last_commit": "f7d504c9",
           "name": "licensing",
           "purpose": "Public static research or licensing pages using the shared website navigation"
         },
         {
           "digest": "2e7563e8cb3061323bb373520b02c3152c6d76fbb0d64a21665307cde70eb2f4",
-          "last_commit": "85c98395",
+          "last_commit": "f7d504c9",
           "name": "post-llm-case",
           "purpose": "Public static research or licensing pages using the shared website navigation"
         },
         {
           "digest": "d0440b6f8119a245c9480ba407207f118b8aa45e74a4df700ac2e121cf6b2c8b",
-          "last_commit": "7795ebb9",
+          "last_commit": "f7d504c9",
           "name": "research",
           "purpose": "Public static research or licensing pages using the shared website navigation"
         }
       ],
-      "children_root": "sha256:b25db111f11f2b6e6eefb61f125337a3c5a551fbc65a95019fa72515cfa6b84b",
-      "compiled_at": "2026-11-06T21:24:02Z",
+      "children_root": "sha256:0965cc30590934d3983f7d2fe43588bfade03b2202b5b2c59ed2852952447d65",
+      "compiled_at": "2026-11-06T22:21:08Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:ab9e1ecfc3a57fb787736c59846fac5f58a5c2f1d8747550ac83cfaa1daac603",
+      "digest": "sha256:2dbc1f0f440b81f78bb740fc48b4e1e68b985c2eeea0ddfe858aa54fe93f3ae9",
       "evidence_files": 1,
       "evidence_root": "sha256:63bece7cb299b29d19622dcb0de4cbaa623357b117d8c7643a562de286c4b2fb",
       "files": 731,
-      "generated_at_commit": "67238e26be95908eeaac57aa3bc2040a64f47901",
-      "source_tree": "sha256:05f454953cba06a5ef87421c681abb04a6da640bcb62fa28e007dd65fba58ddb"
+      "generated_at_commit": "c6c1646e0199479d1300bdaae1ce767df63bd284",
+      "source_tree": "sha256:ad2999ff2f9da7827fdb32406666d5bec43604d4696d4ac07a12039ceb6400d4"
     }
   },
   "invariants": [

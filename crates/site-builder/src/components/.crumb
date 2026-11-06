@@ -10,14 +10,14 @@
     "generated": {
       "children": [],
       "children_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "compiled_at": "2026-11-06T21:24:02Z",
+      "compiled_at": "2026-11-06T22:21:29Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:a6ff28d6c2d11de2fcdd267a79523c4c67e39daf6344270aa5a8370cb90fb0d8",
+      "digest": "sha256:4caf5bf19686ff901ad64e81e49b40d2777e81858b3d6e68a2433680fc2bec24",
       "evidence_files": 0,
       "evidence_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "files": 50,
-      "generated_at_commit": "67238e26be95908eeaac57aa3bc2040a64f47901",
-      "source_tree": "sha256:33827fa8fd5ba0a2135a490d2aaf07a7b0c3d7ec387eabb567879b27e077014a"
+      "generated_at_commit": "1cd2413790499b78a9fa581bc1a5df1ac082484b",
+      "source_tree": "sha256:c7e411dca07b4dcc13a80d6b6cec21dddf059bf61b9265386a83524b5cff1f95"
     }
   },
   "invariants": [

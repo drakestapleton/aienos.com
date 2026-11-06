@@ -550,7 +550,7 @@ fn build_pure_rust_site(dist: &Path, facts_path: &Path) {
 
     let privacy = render_page_layout(
         "Privacy & saying hello to Aien | AienOS",
-        "Read without tracking. Saying hello to Aien consents to X pixel rfrlz; No refuses it.",
+        "Privacy, operational logs and the separate choices for talking to Aien. No advertising trackers.",
         "https://www.aienos.com/privacy/",
         "website",
         html! {},

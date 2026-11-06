@@ -3,7 +3,7 @@
 //! element of its head: a `<meta http-equiv>` governs only what follows it.
 //!
 //! Scripts run from first-party files only. The single outside script host is
-//! the consent-gated X pixel loaded by `/js/allen-intro.js`; its requests go
+//! no advertising-pixel exception; page requests go
 //! to the analytics hosts in `img-src` and `connect-src`. `style-src` keeps
 //! `'unsafe-inline'` because every page carries `style` attributes (the
 //! shared layout sets them on `#root` and `main`) and hand-written pages
@@ -32,7 +32,6 @@ use std::fs;
 use std::path::Path;
 use std::sync::LazyLock;
 
-const X_HOSTS: &str = "https://analytics.twitter.com https://analytics.x.com https://t.co";
 const WASM_SCRIPTS: &[&str] = &["/js/hive.js", "/js/allen.js", "/js/allen-scene.js"];
 const BLOB_WORKER_SCRIPTS: &[&str] = &["/js/allen.js"];
 const YOUTUBE_EMBED: &str = "src=\"https://www.youtube.com/embed/";
@@ -57,8 +56,8 @@ pub fn policy_for(html: &str) -> String {
     }
     let wasm = if WASM_SCRIPTS.iter().any(|s| loads(html, s)) { " 'wasm-unsafe-eval'" } else { "" };
     let mut p = format!(
-        "default-src 'self'; script-src 'self' https://static.ads-twitter.com{wasm}; style-src 'self' 'unsafe-inline'; \
-         img-src 'self' data: {X_HOSTS}; connect-src 'self' {X_HOSTS}; font-src 'self'; object-src 'none'; \
+        "default-src 'self'; script-src 'self'{wasm}; style-src 'self' 'unsafe-inline'; \
+         img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; \
          base-uri 'self'; form-action 'self'"
     );
     if BLOB_WORKER_SCRIPTS.iter().any(|s| loads(html, s)) {
@@ -277,12 +276,12 @@ mod tests {
         let p = policy_for(&page);
         for d in [
             "default-src 'self'",
-            "script-src 'self' https://static.ads-twitter.com;",
+            "script-src 'self';",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",
-            "img-src 'self' data: https://analytics.twitter.com https://analytics.x.com https://t.co",
-            "connect-src 'self' https://analytics.twitter.com https://analytics.x.com https://t.co",
+            "img-src 'self' data:",
+            "connect-src 'self'",
         ] {
             assert!(p.contains(d), "policy lacks {d}");
         }
@@ -294,7 +293,7 @@ mod tests {
     #[test]
     fn additions_follow_what_the_page_loads() {
         let hive = enrich(PAGE.replace("</head>", "<script defer src=\"/js/hive.js\"></script></head>"));
-        assert!(policy_for(&hive).contains("script-src 'self' https://static.ads-twitter.com 'wasm-unsafe-eval';"));
+        assert!(policy_for(&hive).contains("script-src 'self' 'wasm-unsafe-eval';"));
         assert!(!policy_for(&hive).contains("worker-src"));
         let aien = enrich(PAGE.replace("</head>", "<script defer src=\"/js/allen.js\"></script></head>"));
         assert!(policy_for(&aien).contains("'wasm-unsafe-eval';"));

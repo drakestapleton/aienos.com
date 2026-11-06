@@ -218,7 +218,7 @@
 {"id": "C1-g", "mode": "dist", "rule": "C1", "expect": "C1", "ops": [["ins", "404.html", "</head>", "<link rel=\"stylesheet\" href=\"https://fonts.gstatic.com/x\">"]], "oracle": "yes", "note": ""}
 {"id": "C1-h", "mode": "dist", "rule": "C1", "expect": "C1", "ops": [["ins", "start/index.html", "</head>", "<SCRIPT SRC='https://example.com/a.js'></SCRIPT>"]], "oracle": "yes", "note": ""}
 {"id": "C2-a", "mode": "dist", "rule": "C2", "expect": "C2", "ops": [["app", "js/hive.js", "\ntwq('track');\n"]], "oracle": "yes", "note": ""}
-{"id": "C2-b", "mode": "dist", "rule": "C2", "expect": "C2", "ops": [["sub", "js/allen-intro.js", "twq('config','rfrlz')", "twq('config','other')"]], "oracle": "yes", "note": ""}
+{"id": "C2-b", "mode": "dist", "rule": "C2", "expect": "C2", "ops": [["app", "js/allen-intro.js", "\ntwq('config','rfrlz');\n"]], "oracle": "yes", "note": "Retired compatibility URL must never restore tracking."}
 {"id": "C3-a", "mode": "dist", "rule": "C3", "expect": "C3", "ops": [["sub", "robots.txt", "User-agent: GPTBot", "User-agent: GPTBotx"]], "oracle": "yes", "note": ""}
 {"id": "C3-b", "mode": "dist", "rule": "C3", "expect": "C3", "ops": [["ins", "sitemap.xml", "</urlset>", "<url><loc>https://aienos.com/x</loc></url>"]], "oracle": "yes", "note": ""}
 {"id": "C3-c", "mode": "dist", "rule": "C3", "expect": "C3", "ops": [["sub", "robots.txt", "Sitemap: https://www.aienos.com/sitemap.xml", "Sitemap: /sitemap.xml"]], "oracle": "yes", "note": ""}
