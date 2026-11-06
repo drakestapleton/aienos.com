@@ -3,7 +3,7 @@
 use maud::{html, Markup, PreEscaped};
 
 pub const TITLE: &str = "Support my open source work | AienOS";
-pub const DESCRIPTION: &str = "Help Drake Stapleton keep building free and open source software through X Money or Bitcoin. X Money is currently US-only and requires an eligible X account.";
+pub const DESCRIPTION: &str = "Help Drake Stapleton keep building free and open source software with Bitcoin: the address, a wallet link and a QR code.";
 pub const URL: &str = "https://www.aienos.com/support/";
 pub const PAGE: &str = include_str!("../../../../om/support-page/main.html");
 
@@ -37,12 +37,15 @@ mod tests {
         }
     }
     #[test]
-    fn support_is_plain_link_with_honest_eligibility() {
-        assert!(PAGE.contains("href=\"https://x.com/mdrakestapleton\""));
-        for text in ["X Money is currently US-only", "Send Money", "@mdrakestapleton", "not a payment checkout", "no public payment link", "running low on funds"] {
+    fn support_is_one_bitcoin_action_with_no_x_money() {
+        assert!(PAGE.contains("<a class=\"support-button\" href=\"#bitcoin\">Send Bitcoin</a>"));
+        assert!(PAGE.contains("id=\"bitcoin\""));
+        for text in ["Bitcoin is the one way to give", "running low on funds"] {
             assert!(PAGE.contains(text), "missing {text}");
         }
-        assert_eq!(PAGE.matches("<li>").count(), 3);
+        for gone in ["X Money", "Send Money", "x.com/mdrakestapleton", "money.x.com", "github.com/sponsors"] {
+            assert!(!PAGE.contains(gone), "retired or absent payment rail {gone} is rendered");
+        }
         assert_eq!(PAGE.matches("class=\"support-button\"").count(), 1, "one primary action");
         assert!(PAGE.find("support-button").unwrap() < PAGE.find("support-card").unwrap(), "action before the steps");
         assert!(!PAGE.contains("<script"));
