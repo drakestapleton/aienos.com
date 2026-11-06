@@ -3,21 +3,21 @@
     "generated": {
       "children": [
         {
-          "digest": "0bc346b941c84514e99639f55626243afcd846478cdb32bf81ab7a763a8dd632",
-          "last_commit": "8f55098",
+          "digest": "c0bd3f974580dabd4ade5c657dba9cdb43f550a3a2e2104aaf0e1d44633ba8f2",
+          "last_commit": "dffee390",
           "name": "the-stapleton-doctrine",
           "purpose": "Public static research or licensing pages using the shared website navigation"
         }
       ],
-      "children_root": "sha256:7bbbc065244250aee0bfdd1879b9fcd8e4731699a53b7e2711fc1f5fba1e5260",
-      "compiled_at": "2026-10-30T21:57:23Z",
+      "children_root": "sha256:63dca7a3c1f06a657a51a5573bd127a6981303e2f3d5ac776ea34ec1efb395d3",
+      "compiled_at": "2026-11-06T13:27:57Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:c484d91bbd5afaa165842ea77dcdf4cb921fb70a31ce8f730448c1fa21b3c242",
+      "digest": "sha256:3c6e3940eb7d7e3a7a852bc322c0e77c77f4de33a3e4eafcc21f6bd5957b58ee",
       "evidence_files": 0,
       "evidence_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "files": 50,
-      "generated_at_commit": "06d824b1d063d7cfd2e8a40294f22880e8a7a77d",
-      "source_tree": "sha256:eaf0c8675772312641121c031aa40eaf2197239ebad5f069e116949dab2057ea"
+      "generated_at_commit": "7dfefbe9126b9df2eb42063ebc7ae27d1813dea4",
+      "source_tree": "sha256:f8701f2485da55a2acce10217a823158ca69c7a158bd5a391dba069c26b8b262"
     }
   },
   "layer": "website",

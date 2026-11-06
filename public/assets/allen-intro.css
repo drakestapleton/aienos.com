@@ -17,6 +17,16 @@
 #aien-allen-intro h2 { margin-bottom: 1rem; }
 #aien-allen-intro p { margin-bottom: 1rem; color: var(--text-secondary); }
 #aien-allen-intro a, .allen-intro-privacy a, .allen-intro-footer a { text-decoration: underline; }
+/* Who can see me right now?: the local-only panel inside the dialog. */
+.allen-intro-who { margin-block: 1rem; color: var(--text-secondary); }
+.allen-intro-who summary { cursor: pointer; color: var(--text-primary); }
+.allen-intro-who summary:focus-visible { outline: 2px solid var(--accent-green); outline-offset: 3px; }
+.allen-intro-who h3 { margin: 1rem 0 .5rem; font-size: 1rem; color: var(--text-primary); }
+.allen-intro-who ul { margin: 0 0 1rem; padding-left: 1.25rem; }
+.allen-intro-who li { overflow-wrap: anywhere; }
+.allen-intro-who dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .75rem; margin: 0 0 1rem; }
+.allen-intro-who dt { color: var(--text-muted); }
+.allen-intro-who dd { margin: 0; overflow-wrap: anywhere; color: var(--text-primary); }
 .allen-intro-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1rem; }
 .allen-intro-actions button {
   flex: 1 1 10rem;

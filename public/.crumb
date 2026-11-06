@@ -7,63 +7,57 @@
     "generated": {
       "children": [
         {
-          "digest": "4236d0e02517c5596abad0b1dcf020ae36cfcd8de8775bc09892d05102353a38",
-          "last_commit": "124c8182",
-          "name": "aien/voice",
-          "purpose": "Aien's pre-recorded voice clips (ElevenLabs Output, voice Aien Cosmic 1) and catalog.json listin"
-        },
-        {
           "digest": "937ca48aa52a1bcdaea3533e8e508e7c154415294449fe8ff99c65be0eea2c1d",
-          "last_commit": "0804a19",
+          "last_commit": "",
           "name": "alpha",
           "purpose": "Pinned alpha wizard source and unmodified terminal capture assets"
         },
         {
-          "digest": "de7ce2104d541caba722cdc4da9ec2fc6cc3bf6ce135e9ac17f879a43c0700ff",
-          "last_commit": "a9c5dbb",
+          "digest": "f6d1221b43bff85d65022b01fa25fe16a1558544bd492f2276d6fd3e274b2bfc",
+          "last_commit": "5807c58e",
           "name": "assets",
           "purpose": "Website styles including the project dashboard"
         },
         {
-          "digest": "fbddcd26c59b9bf8dc30cfc42ba010787d5c934670fbe030b21b7c3552a636bc",
-          "last_commit": "37adb76",
+          "digest": "505151b51c15c5682f32f324045cceadee4a44040247b6063187dec570a7d4c1",
+          "last_commit": "d210665e",
           "name": "data",
           "purpose": "Published generated project measurements with pinned sources"
         },
         {
-          "digest": "dfae7c40068fdee10069f99027008f43a1b7b29896418c571c6c1078f0a36e16",
-          "last_commit": "38e561c",
+          "digest": "3a260c4244fa686efe425c7398e3e542fab1af2c074ac394d0057d5830f21142",
+          "last_commit": "7dfefbe9",
           "name": "js",
           "purpose": "Browser interactions using public data only"
         },
         {
           "digest": "6ee328cab957d221721e988204b9ac7f6b4fdd2a9bfe3e474625ed4ce8fa898e",
-          "last_commit": "8f55098",
+          "last_commit": "dffee390",
           "name": "licensing",
           "purpose": "Public static research or licensing pages using the shared website navigation"
         },
         {
           "digest": "92ddc743ca7340b6a0f015a1ca78e1f6978e87f089182fe0bf1abc9e6b4fe48d",
-          "last_commit": "85c9839",
+          "last_commit": "dffee390",
           "name": "post-llm-case",
           "purpose": "Public static research or licensing pages using the shared website navigation"
         },
         {
-          "digest": "c484d91bbd5afaa165842ea77dcdf4cb921fb70a31ce8f730448c1fa21b3c242",
-          "last_commit": "e588e63",
+          "digest": "3c6e3940eb7d7e3a7a852bc322c0e77c77f4de33a3e4eafcc21f6bd5957b58ee",
+          "last_commit": "85975774",
           "name": "research",
           "purpose": "Public static research or licensing pages using the shared website navigation"
         }
       ],
-      "children_root": "sha256:1af3cee66584d55704d79147e0f07f65efaca9a14d30587992b92c20b5778bdd",
-      "compiled_at": "2026-10-31T14:49:38Z",
+      "children_root": "sha256:516e5a0cc962c77f63cbf20c2619db69d289ebdfb6cffb4f9abb74a691e8f002",
+      "compiled_at": "2026-11-06T13:27:57Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:171af88503ff05ecc106be79f244722ff63952d21ff3afa4e344d806531b77cf",
+      "digest": "sha256:f68854cdd4e2b0386dffdf53c6a0fe8069017c02789ed329bfa56b08b7f170c1",
       "evidence_files": 1,
       "evidence_root": "sha256:63bece7cb299b29d19622dcb0de4cbaa623357b117d8c7643a562de286c4b2fb",
-      "files": 732,
-      "generated_at_commit": "d0720071ca11669b64895021a31d1c56dfb74356",
-      "source_tree": "sha256:50e33e977bc8fe2b16ab0f8b2dbbe64adcbc2e6d003dfcb382092d9f9f20f989"
+      "files": 729,
+      "generated_at_commit": "7dfefbe9126b9df2eb42063ebc7ae27d1813dea4",
+      "source_tree": "sha256:7f3c6917dc17969718fb4803aec62ace62b0397883a0104c7833d5fc006f77c7"
     }
   },
   "invariants": [
