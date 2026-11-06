@@ -11,20 +11,20 @@
       "children": [
         {
           "digest": "3802977f5740b41fecd4ccf0b574e17f38b6dae8320052e6af98c74b5ef22d1a",
-          "last_commit": "7902fc2f",
+          "last_commit": "62b40b87",
           "name": "components",
           "purpose": "Reusable page content and navigation"
         }
       ],
       "children_root": "sha256:84a3140b7abd4e49e05e5bbb279690fdb66bc489c46f9949b785c29a8f235fd1",
-      "compiled_at": "2026-11-06T15:10:17Z",
+      "compiled_at": "2026-11-06T18:10:50Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:15e3d3690462544bed279d17c95fd8f350d307dd7bdaeee56cf4e1929c86f1c3",
+      "digest": "sha256:cb1d7b4ea699c42f0289599e72955d617092624b96b3933bad673b749cc2dc7d",
       "evidence_files": 0,
       "evidence_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "files": 58,
-      "generated_at_commit": "7902fc2fa080002d26ba6b347d3c62e4ec13326f",
-      "source_tree": "sha256:051fefcd426ed324c68d2a58ead0ba832025e2daa3945bc9119234646b8a01c6"
+      "generated_at_commit": "7b749dfc2428b3d704f76485d8bb7c7b750d4baf",
+      "source_tree": "sha256:efc9971b6320a9aefad96f698b9df27d6ef0ff34051186c6952f47f3ccb40728"
     }
   },
   "invariants": [

@@ -7,6 +7,12 @@
     "generated": {
       "children": [
         {
+          "digest": "84de3543c35930377dae0135a5868c73ec767840978c35823c3c906044a9472a",
+          "last_commit": "3469a50a",
+          "name": "aien/voice",
+          "purpose": "Aien's pre-recorded voice clips (ElevenLabs Output, voice Aien Cosmic 1) and catalog.json listin"
+        },
+        {
           "digest": "937ca48aa52a1bcdaea3533e8e508e7c154415294449fe8ff99c65be0eea2c1d",
           "last_commit": "0804a190",
           "name": "alpha",
@@ -14,13 +20,13 @@
         },
         {
           "digest": "f62e6779ef6ab377f430a9dac4d288584c777d0cc9c77e96aebce0bf6bf9e6f4",
-          "last_commit": "9a995012",
+          "last_commit": "62b40b87",
           "name": "assets",
           "purpose": "Website styles including the project dashboard"
         },
         {
           "digest": "67c0ae6a2f592430eb1982fa02894f296f6ea2a3d1574a8fc46e9dca15fb5c40",
-          "last_commit": "cd9efd98",
+          "last_commit": "62b40b87",
           "name": "data",
           "purpose": "Published generated project measurements with pinned sources"
         },
@@ -49,14 +55,14 @@
           "purpose": "Public static research or licensing pages using the shared website navigation"
         }
       ],
-      "children_root": "sha256:0dec4b73c885f532daf2a5f3ca8f252ff57872cac8dfd7f76b8bfca326b09173",
-      "compiled_at": "2026-11-06T15:10:17Z",
+      "children_root": "sha256:0f040797b7a5019a547ec09c17e15f1b533c20ebab724499051de73732552ba9",
+      "compiled_at": "2026-11-06T18:10:50Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:6050e51f48df85c42a6211c223f807fb3df373d0b6bfcf1b5e7ce44ee6380f9e",
+      "digest": "sha256:ce96f6fd66eb35bd3e08d2023dcdbc3b161ac4d85c1b28da277fa6231ce6597a",
       "evidence_files": 1,
       "evidence_root": "sha256:63bece7cb299b29d19622dcb0de4cbaa623357b117d8c7643a562de286c4b2fb",
       "files": 733,
-      "generated_at_commit": "7902fc2fa080002d26ba6b347d3c62e4ec13326f",
+      "generated_at_commit": "7b749dfc2428b3d704f76485d8bb7c7b750d4baf",
       "source_tree": "sha256:5ada14d027a9a1162fe6628ffad9030ff1c7d726ff89858de0b1c5e74fa4d11a"
     }
   },

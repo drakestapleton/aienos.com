@@ -17,27 +17,81 @@
     "generated": {
       "children": [
         {
-          "digest": "bdb436a8f213ba5699ca0a3f1893219c23ffb25e80efd9a55b58bdacaed6fc60",
+          "digest": "14bbf10b06b9589d6d11e73a4c17ae3ab8945c4f46deedf11bb0c84d7928bf96",
+          "last_commit": "62b40b87",
+          "name": ".github",
+          "purpose": "GitHub automation configuration"
+        },
+        {
+          "digest": "664467ae042aae083e64a0353998731047af448f5e8d5dd1815131db6fb43302",
           "last_commit": "62b40b87",
           "name": "crates",
           "purpose": "Native Rust website crates"
         },
         {
-          "digest": "6050e51f48df85c42a6211c223f807fb3df373d0b6bfcf1b5e7ce44ee6380f9e",
+          "digest": "bb5b1f96cff14056a492f498929d784e8648a655c985da0d1ae96c580b47a2f0",
+          "last_commit": "0a2c6e43",
+          "name": "om/agora/tls",
+          "purpose": "Verbatim pinned Omega TLS 1.3 client units for verified Agora peer pulls"
+        },
+        {
+          "digest": "b2255e3fb36241b5fe4a87f595ab384f559aaf4b6d04a62831ccfc3a7b9444da",
+          "last_commit": "22e46dbe",
+          "name": "om/allen-scene",
+          "purpose": "Native Allen scene reuse, Omega browser controller and independent frame oracle"
+        },
+        {
+          "digest": "7e8d6412f116296354d537f1cf123c33f266e3ef74546b5862a579c077429176",
+          "last_commit": "0804a190",
+          "name": "om/alpha-page",
+          "purpose": "Seeded Omega alpha landing page and client, with pinned wizard source and real terminal capture"
+        },
+        {
+          "digest": "c4e1b4fdfa83e5b9685aab9883ee681e3f5c1042baf104601afd85712e17b45c",
+          "last_commit": "a9c5dbbc",
+          "name": "om/hive-render",
+          "purpose": "Seeded Omega edge rendering of validated canonical Hive JSON with fail-closed escaping and deter"
+        },
+        {
+          "digest": "679153341779296d8c4d44f67d95e31e66dcb182a966817e280a37eec60cc743",
+          "last_commit": "21c485cd",
+          "name": "om/omega-reference",
+          "purpose": "Seeded Omega generator of /omega/reference/ from a pinned, hash-recorded omega-harness vendor tr"
+        },
+        {
+          "digest": "17a80e35523a9a19f3bb7141a0d4e85efeb237e85fe970e4aa044bf7ef7266b0",
+          "last_commit": "6c0ca8df",
+          "name": "om/still-building-page",
+          "purpose": "Seeded Omega #StillBuilding campaign page and CSS with deterministic artifact checks"
+        },
+        {
+          "digest": "4be63f429e62b1989d6d30278b73736799d98a502befadd033c19035ec3d168a",
+          "last_commit": "cd9efd98",
+          "name": "om/support-page",
+          "purpose": "Seeded Omega support page, shared invitation and CSS with deterministic artifact checks"
+        },
+        {
+          "digest": "ce96f6fd66eb35bd3e08d2023dcdbc3b161ac4d85c1b28da277fa6231ce6597a",
           "last_commit": "62b40b87",
           "name": "public",
           "purpose": "Static public website assets"
+        },
+        {
+          "digest": "b77336127516b827d0e7a19a214d6bd15665865f7fd2f2d4eb323c6eca9c3893",
+          "last_commit": "11313098",
+          "name": "scripts/allen/science",
+          "purpose": "Isolated compute-only Allen tools and versioned glass-pane protocol; temporary host transport ar"
         }
       ],
-      "children_root": "sha256:17efcb328ba07b8f8209b466fe34de5882518a2d58832da148436cb9fdf201ee",
-      "compiled_at": "2026-11-06T16:09:55Z",
+      "children_root": "sha256:f282874910c3174318ee66348fa4f359e0ab49ae256dce43483a25876a431d2f",
+      "compiled_at": "2026-11-06T18:13:07Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:b93ce06c9213db498ddada7a6f5640300e8cc3c4a1d1a6d1a3410bef13309e79",
+      "digest": "sha256:f7dd6c37a3aec543d9398987dcfd8b039154d7bcd15232e8fa360c3f2c22adb7",
       "evidence_files": 6,
       "evidence_root": "sha256:7fde48972a09dd4b0f7206aca4e313cd02c8cd195ec602e3924e59246c016aa5",
       "files": 1461,
-      "generated_at_commit": "62b40b87bceae0056dc497a4d64397b3e15f859a",
-      "source_tree": "sha256:70f5a1b4ae37880aa4eac4ee257b1362eabd4648baed617cde5bb3f41da07e29"
+      "generated_at_commit": "7b749dfc2428b3d704f76485d8bb7c7b750d4baf",
+      "source_tree": "sha256:32d58bf4834cc96b66ed7c9992ff890b513bcc78871265523a06c40abe68d663"
     },
     "progress": {
       "initial_edits": "Dashboard draft predates explicit Crumb reminder; subsequent integration is claimed and recorded.",

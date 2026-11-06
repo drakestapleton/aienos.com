@@ -122,10 +122,10 @@
 {"id": "O2-i", "mode": "dist", "rule": "B6", "expect": "O2", "ops": [["ins", "index.html", "</head>", "<link rel=\"alternate\" hreflang=\"zh-CN\" href=\"https://www.aienos.com/zh-CN/\">"]], "oracle": "yes", "note": "the root has no translation of its own"}
 {"id": "O3-a", "mode": "dist", "rule": "H/V14", "expect": "O3", "ops": [["suball", "omega/index.html", "href=\"/discoveries/\"", "href=\"/discoverie/\""]], "oracle": "yes", "note": ""}
 {"id": "O3-b", "mode": "dist", "rule": "H/V14", "expect": "O3", "ops": [["hide_destinations", "learn/index.html"]], "oracle": "yes", "note": "destinations present only inside aria-hidden"}
-{"id": "O4-a", "mode": "dist", "rule": "R0", "expect": "O4", "ops": [["suball", "index.html", "id=\"site-door\"", "id=\"site-dorr\""]], "oracle": "yes", "note": ""}
-{"id": "O4-b", "mode": "dist", "rule": "R0", "expect": "O4", "ops": [["suball", "index.html", "<noscript", "<noscripx"]], "oracle": "yes", "note": ""}
-{"id": "O4-c", "mode": "dist", "rule": "R0", "expect": "O4", "ops": [["suball", "index.html", "href=\"/classic/\"", "href=\"/classix/\""]], "oracle": "yes", "note": ""}
-{"id": "O4-d", "mode": "dist", "rule": "R0", "expect": "O4", "ops": [["suball", "index.html", "id=\"allen\"", "data-id=\"allen\""], ["ins", "index.html", "</body>", "<!-- <div id=\"allen\"></div> --><script>var s='<div id=\"allen\">';</script>"]], "oracle": "yes", "note": "ids in comments or scripts are not elements"}
+{"id": "O4-a", "mode": "dist", "rule": "R0", "expect": "O4", "ops": [["suball", "aien/index.html", "id=\"site-door\"", "id=\"site-dorr\""]], "oracle": "yes", "note": ""}
+{"id": "O4-b", "mode": "dist", "rule": "R0", "expect": "O4", "ops": [["suball", "aien/index.html", "<noscript", "<noscripx"]], "oracle": "yes", "note": ""}
+{"id": "O4-c", "mode": "dist", "rule": "R0", "expect": "O4", "ops": [["suball", "aien/index.html", "href=\"/classic/\"", "href=\"/classix/\""]], "oracle": "yes", "note": ""}
+{"id": "O4-d", "mode": "dist", "rule": "R0", "expect": "O4", "ops": [["suball", "aien/index.html", "id=\"allen\"", "data-id=\"allen\""], ["ins", "aien/index.html", "</body>", "<!-- <div id=\"allen\"></div> --><script>var s='<div id=\"allen\">';</script>"]], "oracle": "yes", "note": "ids in comments or scripts are not elements"}
 {"id": "O5-a", "mode": "dist", "rule": "O5", "expect": "O5", "ops": [["ins", "index.html", "</head>", "<script defer src=\"/js/missing-scene.js\"></script>"]], "oracle": "yes", "note": ""}
 {"id": "O5-b", "mode": "dist", "rule": "O5", "expect": "O5", "ops": [["ins", "start/index.html", "</head>", "<link rel=\"stylesheet\" href=\"/assets/\">"]], "oracle": "yes", "note": ""}
 {"id": "O5-c", "mode": "dist", "rule": "O5", "expect": "O5", "ops": [["ins", "start/index.html", "</head>", "<script defer src=\"/js/../js/allen-intro.js\"></script>"]], "oracle": "yes", "note": ""}
@@ -241,3 +241,6 @@
 {"id": "C8-a", "mode": "dist", "rule": "C8", "expect": "C8", "ops": [["app", "humans.txt", "—"]], "oracle": "yes", "note": ""}
 {"id": "B8-a", "mode": "dist", "rule": "B8", "expect": "HASH", "ops": [["flipbyte", "js/hive.js"]], "oracle": "n/a", "note": "runner hash gate (pinned sha256sum)"}
 {"id": "B8-b", "mode": "dist", "rule": "B8", "expect": "HASH", "ops": [["flipbyte", "wasm/hive-fresh.wasm"]], "oracle": "n/a", "note": ""}
+{"id": "O4-home-a", "mode": "dist", "rule": "R0", "expect": "O4", "ops": [["suball", "index.html", "id=\"machines\"", "id=\"missing-machines\""]], "oracle": "yes", "note": "Readable homepage must retain its actual content"}
+{"id": "O4-home-b", "mode": "dist", "rule": "R0", "expect": "O4", "ops": [["ins", "index.html", "</body>", "<section id=\"site-door\">Enter</section>"]], "oracle": "yes", "note": "The homepage must not become the animated entrance again"}
+{"id": "O4-home-c", "mode": "dist", "rule": "R0", "expect": "O4", "ops": [["suball", "index.html", "href=\"/engineer/\"", "href=\"/missing-engineer/\""]], "oracle": "yes", "note": "Meet the Engineer remains reachable from the homepage"}

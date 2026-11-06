@@ -23,7 +23,7 @@ const LIVE_ONLY = ['/aien/api/', '/hive/board/'];
 const liveOnly = u => { const x = new URL(u); return x.origin === BASE && LIVE_ONLY.some(p => x.pathname.startsWith(p)); };
 // A site navigation bar, as opposed to in-page jump lists or chat controls.
 const TOPNAV = '.navbar, .aien-nav, nav[aria-label="Primary navigation"], body > header nav';
-const PAGES = ['/', '/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/', '/aien/', '/hive/', '/contact/', '/privacy/', '/zh-CN/', '/404.html'];
+const PAGES = ['/', '/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/', '/aien/', '/engineer/', '/hive/', '/contact/', '/privacy/', '/zh-CN/', '/404.html'];
 const DESTINATIONS = ['/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/'];
 const WIDTHS = [[1365, 900], [390, 844]];
 // Lighthouse's simulated slow-4G mobile profile, applied as DevTools throttling:
@@ -142,7 +142,7 @@ async function page(cdp, ctx, { width = 1365, height = 900, throttle = null } = 
     await pause(400);
   };
   const click = async selector => {
-    const box = await evaluate(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e) return null; e.scrollIntoView({block:'center'}); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+    const box = await evaluate(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e) return null; e.scrollIntoView({block:'center',behavior:'instant'}); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
     if (!box) throw new Error(`no element ${selector}`);
     for (const type of ['mousePressed', 'mouseReleased']) await s('Input.dispatchMouseEvent', { type, x: box[0], y: box[1], button: 'left', clickCount: 1 });
     await pause(600);
@@ -191,7 +191,7 @@ async function pagePass(cdp) {
     if (p.st.offsite.length) fail(where, `off-site requests before consent ${p.st.offsite.slice(0, 3).join(' ')}`);
     if (p.st.bad.length) fail(where, `HTTP errors ${p.st.bad.slice(0, 3).join(' ')}`);
     if (p.st.errors.length) fail(where, `errors ${p.st.errors.slice(0, 3).join(' | ')}`);
-    if (path === '/' && dom.nav) fail(where, 'root shows a site navigation bar; the Aien-first root has none');
+    if (path === '/' && !dom.nav) fail(where, 'readable homepage navigation is missing');
     if (DESTINATIONS.includes(path)) {
       if (dom.nav) fail(where, 'top navigation bar visible; classic pages use the quiet index');
       if (!dom.index) fail(where, 'quiet site index missing');
@@ -207,7 +207,7 @@ async function doorPass(cdp) {
     enter: !document.getElementById('site-door-enter')?.disabled, audio: window.__chk.audio, play: window.__chk.play }; })()`);
   await withContext(cdp, async ctx => {
     const p = await page(cdp, ctx);
-    await p.go('/', 2500);
+    await p.go('/aien/', 2500);
     door.first = await state(p);
     if (!door.first.door) fail('door', 'first visit does not show the door');
     if (door.first.audio || door.first.play) fail('door', 'sound before any gesture');
@@ -224,7 +224,7 @@ async function doorPass(cdp) {
     door.replayClick = await state(p);
     if (!door.replayClick.door) fail('door', 'quiet replay control does not reopen the door');
     await p.go('/classic/');
-    await p.go('/#site-door', 2000);
+    await p.go('/aien/#site-door', 2000);
     door.replayLink = await state(p);
     if (!door.replayLink.door) fail('door', 'replay link from another page does not reopen the door');
     door.errors = p.st.errors; door.offsite = p.st.offsite;
@@ -233,7 +233,7 @@ async function doorPass(cdp) {
   });
   await withContext(cdp, async ctx => {
     const p = await page(cdp, ctx);
-    await p.go('/', 2500);
+    await p.go('/aien/', 2500);
     await p.click('#site-door-skip');
     door.skip = await state(p);
     if (door.skip.door || door.skip.audio) fail('door', `Skip did not dismiss silently (${JSON.stringify(door.skip)})`);
@@ -241,7 +241,7 @@ async function doorPass(cdp) {
   });
   await withContext(cdp, async ctx => {
     const p = await page(cdp, ctx);
-    await p.go('/', 3000);
+    await p.go('/aien/', 3000);
     door.beforeEnter = await state(p);
     if (!door.beforeEnter.enter) fail('door', 'Enter never became available (scene not ready)');
     else {
@@ -307,6 +307,51 @@ async function consentPass(cdp) {
   });
 }
 
+async function restoredHomePass(cdp) {
+  for (const scripts of [true, false]) await withContext(cdp, async ctx => {
+    const p = await page(cdp, ctx, {width:390,height:844});
+    if (!scripts) await p.s('Emulation.setScriptExecutionDisabled', {value:true});
+    else await p.s('Page.addScriptToEvaluateOnNewDocument', {source:`localStorage.setItem('aienos-site-mode','allen');localStorage.setItem('aienos-intro-seen','1');`});
+    await p.go('/');
+    if (scripts) await p.key('Escape');
+    const state = await p.evaluate(`(() => { ${VISIBLE}
+      return {path:location.pathname, door:!!document.getElementById('site-door'),
+        main:shown(document.querySelector('main')), heading:shown(document.querySelector('main h1')),
+        menu:shown(document.querySelector('.aien-nav-more-button')),
+        engineer:!!document.querySelector('a[href="/engineer/"]')}; })()`);
+    if (state.path !== '/' || state.door || !state.main || !state.heading || !state.menu || !state.engineer)
+      fail('restored homepage scripts='+scripts, JSON.stringify(state));
+    await p.click('.aien-nav-more-button');
+    const menu = await p.evaluate(`(() => { const a=document.querySelector('.aien-nav-panel a[href="/engineer/"]'); const r=a.getBoundingClientRect(); return a.checkVisibility() && r.left>=0 && r.right<=innerWidth; })()`);
+    if (!menu) fail('restored homepage', 'mobile menu does not expose Meet the Engineer within the viewport');
+    await p.close();
+  });
+}
+
+async function engineerPass(cdp) {
+  report.engineer = [];
+  for (const width of [320,390,768]) await withContext(cdp, async ctx => {
+    const p = await page(cdp, ctx, {width,height:844});
+    await p.go('/engineer/'); await p.key('Escape');
+    const state = await p.evaluate(`(() => {
+      const sc=document.querySelector('.uni-scroll');
+      const links=[...document.querySelectorAll('.planet')];
+      return {overflow:sc.scrollWidth>sc.clientWidth+1,
+        outside:links.filter(e=>{const r=e.getBoundingClientRect();return r.left<0 || r.right>innerWidth;}).map(e=>e.textContent.trim()),
+        small:links.filter(e=>e.getBoundingClientRect().height<44).map(e=>e.textContent.trim()),
+        topics:links.map(e=>e.getAttribute('href'))}; })()`);
+    report.engineer.push({width,...state});
+    if (state.overflow || state.outside.length || state.small.length) fail('engineer '+width, JSON.stringify(state));
+    for (const href of state.topics) {
+      await p.click('.planet[href="'+href+'"]');
+      const shown = await p.evaluate(`(() => {const e=document.querySelector(${JSON.stringify(href)}); const r=e.getBoundingClientRect();return e.checkVisibility() && r.left>=0 && r.right<=innerWidth;})()`);
+      if (!shown) fail('engineer '+width, href+' panel is not readable within the screen');
+      await p.click(href+' .world-close');
+    }
+    await p.close();
+  });
+}
+
 async function perfPass(cdp) {
   for (const path of PERF_PAGES) await withContext(cdp, async ctx => {
     const p = await page(cdp, ctx, { width: 390, height: 844, throttle: PERF });
@@ -327,6 +372,8 @@ try {
   cdp = new Cdp(chrome.ws); await cdp.open();
   report.browser = (await cdp.send('Browser.getVersion')).product;
   await pagePass(cdp);
+  await restoredHomePass(cdp);
+  await engineerPass(cdp);
   await doorPass(cdp);
   await consentPass(cdp);
   await perfPass(cdp);

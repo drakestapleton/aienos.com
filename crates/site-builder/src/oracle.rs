@@ -715,11 +715,11 @@ pub fn verify_data(dist: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// The root is Allen's native front door. Real elements (not text in a
+/// Aien's own page retains the native introduction. Real elements (not text in a
 /// comment or a script) carry `id="allen"` and `id="site-door"`; a reader
 /// with scripts reaches a link to the classic site, and so does a reader
 /// without them, through a `<noscript>` link of its own.
-pub fn check_root(html: &str) -> Result<(), String> {
+pub fn check_aien_intro(html: &str) -> Result<(), String> {
     for id in ["allen", "site-door"] {
         if !has_id(html, id) {
             return Err(format!("the root has no element with id=\"{id}\""));
@@ -731,6 +731,25 @@ pub fn check_root(html: &str) -> Result<(), String> {
     }
     if !noscript(html).iter().any(|n| classic(anchors(&strip(n, &[], true)))) {
         return Err("the root must link /classic/ inside <noscript> for readers without scripts".into());
+    }
+    Ok(())
+}
+
+/// The homepage is readable without entering the animated Aien experience.
+pub fn check_root(html: &str) -> Result<(), String> {
+    let visible = reachable(html);
+    for id in ["main-content", "root", "machines", "speed", "follow"] {
+        if !has_id(&visible, id) {
+            return Err(format!("readable homepage is missing {id}"));
+        }
+    }
+    if has_id(html, "site-door") || has_id(html, "allen") {
+        return Err("the homepage must not contain the Aien entrance".into());
+    }
+    for path in ["/aien/", "/engineer/", "/machine/", "/evidence/"] {
+        if !anchors(&visible).iter().any(|(h, t)| h == path && !t.is_empty()) {
+            return Err(format!("homepage must link {path}"));
+        }
     }
     Ok(())
 }
@@ -821,6 +840,8 @@ pub fn verify(dist: &Path) {
     check_sitemap(&sitemap).unwrap_or_else(|e| panic!("{e}"));
     let root = fs::read_to_string(dist.join("index.html")).unwrap_or_else(|e| panic!("read index.html: {e}"));
     check_root(&root).unwrap_or_else(|e| panic!("index.html: {e}"));
+    let aien = fs::read_to_string(dist.join("aien/index.html")).expect("Aien page");
+    check_aien_intro(&aien).unwrap_or_else(|e| panic!("aien/index.html: {e}"));
     let assets = verify_assets(dist).unwrap_or_else(|e| panic!("{e}"));
     verify_data(dist).unwrap_or_else(|e| panic!("{e}"));
     println!("  Registry, heads and translation pairs: {n} pages; {assets} script and stylesheet loads resolve; published data files validated");
@@ -933,7 +954,7 @@ mod tests {
 
     #[test]
     fn the_root_door_passes() {
-        check_root(ROOT).expect("real Allen and door, classic linked with and without scripts");
+        check_aien_intro(ROOT).expect("real Allen and door, classic linked with and without scripts");
     }
 
     #[test]
@@ -952,8 +973,19 @@ mod tests {
             ("noscript route without text", ROOT.replace("Read the classic site", "")),
         ];
         for (what, html) in cases {
-            assert!(check_root(&html).is_err(), "must reject: {what}");
+            assert!(check_aien_intro(&html).is_err(), "must reject: {what}");
         }
+    }
+
+    #[test]
+    fn readable_home_rejects_hidden_content_and_the_old_entrance() {
+        let home = r#"<main id="main-content"><div id="root"><section id="machines"></section><section id="speed"></section><section id="follow"></section><a href="/aien/">Aien</a><a href="/engineer/">Engineer</a><a href="/machine/">Machine</a><a href="/evidence/">Evidence</a></div></main>"#;
+        check_root(home).unwrap();
+        for id in ["main-content", "root", "machines", "speed", "follow"] {
+            assert!(check_root(&home.replace(&format!("id=\"{id}\""), "hidden")).is_err());
+        }
+        assert!(check_root(&format!("{home}<div id=\"site-door\"></div>")).is_err());
+        assert!(check_root(&home.replace("href=\"/engineer/\"", "href=\"/engineer/\" hidden")).is_err());
     }
 
     #[test]
