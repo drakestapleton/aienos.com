@@ -1,8 +1,8 @@
 repository https://github.com/aien-dev/omega-mv
-revision 91b3c9326919faf1491e29ae9276929e8349b8c7
+revision f4df82394e35893dcf1354dda69a2fe028d94bc1
 path seed/out/omc
-sha256 189ada82e00bb440cb41351bd252cc68c54a1b1050051cc42a1df700081c3b54
+sha256 3ad9f10f64309e7acf8a725082b28e23a2a4aeb07e98322fb4dc0fcd8fc93194
 profile OM-2
 host Linux AArch64
 role seeded Omega compiler; extracted unchanged from the committed source revision. om/site/verify-omc.sh requires the revision on omega-mv main, its seed/out/omc.sha256 to name this digest, its seed/out/omc to equal the vendored binary and seed/omega-from-seed.sh to rebuild it byte for byte
-capacity 4096 functions, 8192 names (omega-mv #768 batch); qualification receipt evidence/BATCH-189ada82/README.md at that revision
+capacity 4096 functions, 8192 names (unchanged since the omega-mv #768 batch); seed fixpoint receipt evidence/x86efi/ident-merge-20261104/README.md at that revision
