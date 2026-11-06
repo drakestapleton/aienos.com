@@ -24,7 +24,7 @@
         },
         {
           "digest": "664467ae042aae083e64a0353998731047af448f5e8d5dd1815131db6fb43302",
-          "last_commit": "62b40b87",
+          "last_commit": "5af20198",
           "name": "crates",
           "purpose": "Native Rust website crates"
         },
@@ -84,14 +84,14 @@
         }
       ],
       "children_root": "sha256:f282874910c3174318ee66348fa4f359e0ab49ae256dce43483a25876a431d2f",
-      "compiled_at": "2026-11-06T18:13:07Z",
+      "compiled_at": "2026-11-06T19:49:30Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:f7dd6c37a3aec543d9398987dcfd8b039154d7bcd15232e8fa360c3f2c22adb7",
+      "digest": "sha256:7619c5cb0dd1abcd27919dee13898fc756dc62235119d60c6b799f92180698c7",
       "evidence_files": 6,
       "evidence_root": "sha256:7fde48972a09dd4b0f7206aca4e313cd02c8cd195ec602e3924e59246c016aa5",
       "files": 1461,
-      "generated_at_commit": "7b749dfc2428b3d704f76485d8bb7c7b750d4baf",
-      "source_tree": "sha256:32d58bf4834cc96b66ed7c9992ff890b513bcc78871265523a06c40abe68d663"
+      "generated_at_commit": "ef2443df9a31e539ac3742024282d9a90b42ba26",
+      "source_tree": "sha256:41df6fc61a6b5732b5ae8c1dbd9ce0da26805e84fabc344768c6ccd2ec18139c"
     },
     "progress": {
       "initial_edits": "Dashboard draft predates explicit Crumb reminder; subsequent integration is claimed and recorded.",

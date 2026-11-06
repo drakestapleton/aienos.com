@@ -350,6 +350,17 @@ async function engineerPass(cdp) {
     }
     await p.close();
   });
+  // The life map is a full-bleed galaxy on the near-black Turing ground
+  // (Drake, 2026-11-06); a boxed main or the navy palette is a regression.
+  for (const width of [1365,390]) await withContext(cdp, async ctx => {
+    const p = await page(cdp, ctx, {width,height:900});
+    await p.go('/engineer/'); await p.key('Escape');
+    const look = await p.evaluate(`(() => { const m=document.querySelector('main').getBoundingClientRect();
+      return {main:Math.round(m.width), page:document.documentElement.clientWidth, ground:getComputedStyle(document.body).backgroundColor}; })()`);
+    report.engineer.push({width,...look});
+    if (look.main !== look.page || look.ground !== 'rgb(8, 9, 12)') fail('engineer galaxy '+width, JSON.stringify(look));
+    await p.close();
+  });
 }
 
 async function perfPass(cdp) {
