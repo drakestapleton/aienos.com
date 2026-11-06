@@ -242,10 +242,10 @@ mod tests {
     fn header_contact_is_one_x_button_and_the_rest_sits_behind_more() {
         let html = render_navbar().into_string();
         assert!(
-            html.contains("class=\"aien-x-link aien-x-button\" href=\"https://x.com/mdrakestapleton\""),
+            html.contains("class=\"aien-x-link aien-x-button\" href=\"https://x.com/drakestapleton\""),
             "header must carry the X contact button"
         );
-        assert!(html.contains("aria-label=\"Contact me on X (@mdrakestapleton)\""), "the X button needs a name");
+        assert!(html.contains("aria-label=\"Contact me on X (@drakestapleton)\""), "the X button needs a name");
         assert!(!html.contains("href=\"/contact/\""), "Contact and X are one button");
         assert!(!html.contains("<script"), "the X link is a plain link and the menu is native");
         let more = html.find("<details class=\"aien-nav-more\">").expect("one More button");

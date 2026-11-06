@@ -17,7 +17,7 @@ use maud::{html, Markup, PreEscaped};
 use crate::seo::{X_HANDLE, X_URL};
 
 pub const TITLE: &str = "Where I am and how to reach me | AienOS";
-pub const DESCRIPTION: &str = "How to reach Drake Stapleton: X @mdrakestapleton, email drake@aienos.com, Aien (who can pass a message to me or put you through when I'm online) and the aien-dev repositories on GitHub.";
+pub const DESCRIPTION: &str = "How to reach Drake Stapleton: X @drakestapleton, email drake@aienos.com, Aien (who can pass a message to me or put you through when I'm online) and the aien-dev repositories on GitHub.";
 pub const URL: &str = "https://www.aienos.com/contact/";
 pub const PATH: &str = "/contact/";
 pub const EMAIL: &str = "drake@aienos.com";
@@ -270,7 +270,7 @@ mod tests {
 
     /// The redesign's shape: no header bar, a small utility with the X link
     /// before the content, a quiet footer with every route.
-    const REDESIGN: &str = "<body><div class=\"quiet-utility\"><a href=\"/\">SI</a> <a class=\"x-link\" href=\"https://x.com/mdrakestapleton\"><span aria-hidden=\"true\">X</span> Follow me on X</a></div><main id=\"main-content\">body</main><footer><p class=\"aien-reach-foot\"><a href=\"https://x.com/mdrakestapleton\">X @mdrakestapleton</a> <a href=\"mailto:drake@aienos.com\">drake@aienos.com</a> <a href=\"/contact/\">Contact</a></p></footer></body>";
+    const REDESIGN: &str = "<body><div class=\"quiet-utility\"><a href=\"/\">SI</a> <a class=\"x-link\" href=\"https://x.com/drakestapleton\"><span aria-hidden=\"true\">X</span> Follow me on X</a></div><main id=\"main-content\">body</main><footer><p class=\"aien-reach-foot\"><a href=\"https://x.com/drakestapleton\">X @drakestapleton</a> <a href=\"mailto:drake@aienos.com\">drake@aienos.com</a> <a href=\"/contact/\">Contact</a></p></footer></body>";
 
     #[test]
     fn enrich_adds_the_header_link_and_footer_line_once() {
@@ -301,12 +301,12 @@ mod tests {
     #[test]
     fn a_page_without_the_link_fails_the_check() {
         let r = REDESIGN;
-        let first_x = "<a class=\"x-link\" href=\"https://x.com/mdrakestapleton\"><span aria-hidden=\"true\">X</span> Follow me on X</a>";
+        let first_x = "<a class=\"x-link\" href=\"https://x.com/drakestapleton\"><span aria-hidden=\"true\">X</span> Follow me on X</a>";
         let cases = [
             ("hand-written page not enriched", "turing/index.html", HAND_WRITTEN.to_string()),
             ("no X link before the content", "omega/index.html", r.replace(first_x, "")),
             ("X link only after main", "omega/index.html", r.replace(first_x, "").replace("<main id=\"main-content\">body</main>", &format!("<main id=\"main-content\">body</main>{first_x}"))),
-            ("X link whose text never names X", "omega/index.html", r.replace(first_x, "<a href=\"https://x.com/mdrakestapleton\"><span aria-hidden=\"true\">X</span> Follow me</a>")),
+            ("X link whose text never names X", "omega/index.html", r.replace(first_x, "<a href=\"https://x.com/drakestapleton\"><span aria-hidden=\"true\">X</span> Follow me</a>")),
             ("X link hidden from readers", "omega/index.html", r.replace("<div class=\"quiet-utility\">", "<div class=\"quiet-utility\" aria-hidden=\"true\">")),
             ("X link only in a script", "omega/index.html", r.replace(first_x, &format!("<script>var s='{first_x}'</script>"))),
             ("no contact page link", "omega/index.html", r.replace("<a href=\"/contact/\">Contact</a>", "")),
@@ -316,7 +316,7 @@ mod tests {
             ("/allen/ without a way home", "allen/index.html", r.replace("<a href=\"/\">SI</a>", "")),
             ("/allen/ without email", "allen/index.html", r.replace("<a href=\"mailto:drake@aienos.com\">drake@aienos.com</a>", "")),
             ("no contact line", "omega/index.html", r.replace("class=\"aien-reach-foot\"", "class=\"foot\"")),
-            ("contact line lacks the X link", "omega/index.html", r.replace("<a href=\"https://x.com/mdrakestapleton\">X @mdrakestapleton</a>", "")),
+            ("contact line lacks the X link", "omega/index.html", r.replace("<a href=\"https://x.com/drakestapleton\">X @drakestapleton</a>", "")),
             ("no <main> at all, so nothing to come before", "omega/index.html", r.replace("<main id=\"main-content\">body</main>", "<div>body</div>")),
             ("only <main> is hidden", "omega/index.html", r.replace("<main id=\"main-content\">", "<main id=\"main-content\" hidden>")),
             ("two <main> elements", "omega/index.html", r.replace("<footer>", "<main>more</main><footer>")),
@@ -336,8 +336,8 @@ mod tests {
         let html = render_contact().into_string();
         for needle in [
             "<h1>Where I am and how to reach me</h1>",
-            "href=\"https://x.com/mdrakestapleton\"",
-            "@mdrakestapleton",
+            "href=\"https://x.com/drakestapleton\"",
+            "@drakestapleton",
             "href=\"mailto:drake@aienos.com\"",
             "href=\"/aien/\"",
             "href=\"https://github.com/aien-dev\"",

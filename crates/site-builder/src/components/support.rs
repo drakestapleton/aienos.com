@@ -43,7 +43,7 @@ mod tests {
         for text in ["Bitcoin is the one way to give", "running low on funds"] {
             assert!(PAGE.contains(text), "missing {text}");
         }
-        for gone in ["X Money", "Send Money", "x.com/mdrakestapleton", "money.x.com", "github.com/sponsors"] {
+        for gone in ["X Money", "Send Money", "x.com/drakestapleton", "money.x.com", "github.com/sponsors"] {
             assert!(!PAGE.contains(gone), "retired or absent payment rail {gone} is rendered");
         }
         assert_eq!(PAGE.matches("class=\"support-button\"").count(), 1, "one primary action");

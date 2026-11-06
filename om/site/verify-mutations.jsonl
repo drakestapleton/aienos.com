@@ -202,7 +202,7 @@
 {"id": "F-pos-b", "mode": "dist", "rule": "V20", "expect": "PASS", "ops": [["quote_raw", "learn.md", "q05"]], "oracle": "yes", "note": "an exact quote string in markdown is exempt"}
 {"id": "F-pos-c", "mode": "dist", "rule": "V20", "expect": "PASS", "ops": [["ins", "learn/index.html", "</main>", "<p>US dollars, 50 us, docs/how-we-did-it</p>"]], "oracle": "yes", "note": ""}
 {"id": "G-a", "mode": "dist", "rule": "V21", "expect": "G", "ops": [["suball", "start/index.html", "href=\"mailto:drake@aienos.com\"", "href=\"mailto:x@aienos.com\""]], "oracle": "yes", "note": ""}
-{"id": "G-b", "mode": "dist", "rule": "V21", "expect": "G", "ops": [["suball", "start/index.html", "href=\"https://x.com/mdrakestapleton\"", "href=\"https://x.com/someone\""]], "oracle": "yes", "note": ""}
+{"id": "G-b", "mode": "dist", "rule": "V21", "expect": "G", "ops": [["suball", "start/index.html", "href=\"https://x.com/drakestapleton\"", "href=\"https://x.com/someone\""]], "oracle": "yes", "note": ""}
 {"id": "G-c", "mode": "dist", "rule": "V21", "expect": "G", "ops": [["ins", "start/index.html", "</main>", "<main>x</main>"]], "oracle": "yes", "note": ""}
 {"id": "G-d", "mode": "dist", "rule": "V21", "expect": "G", "ops": [["suball", "contact/index.html", "href=\"/\"", "href=\"/x\""]], "oracle": "yes", "note": ""}
 {"id": "G-e", "mode": "dist", "rule": "V21", "expect": "G", "ops": [["suball", "start/index.html", "aien-reach-foot", "aien-reach-fot"]], "oracle": "yes", "note": ""}

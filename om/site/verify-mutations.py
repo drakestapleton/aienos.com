@@ -226,7 +226,7 @@ def apply(op, root, files):
         cut = s.find("<main")
         if cut < 0:
             raise Invalid("no <main")
-        head = s[:cut].replace('href="https://x.com/mdrakestapleton"', 'href="https://x.com/mdrakestapleton/moved"')
+        head = s[:cut].replace('href="https://x.com/drakestapleton"', 'href="https://x.com/drakestapleton/moved"')
         if head == s[:cut]:
             raise Invalid("no X link before <main")
         wr(p, (head + s[cut:]).encode())

@@ -76,7 +76,7 @@ OMEGA_BRIEF = (
     "docs/one_layer/OMEGESE.md in omega-mv; overview page /omega/; GPU half: CUDApp and /cudaplusplus/."
 )
 
-REACH = ("Reach Drake: X https://x.com/mdrakestapleton, email drake@aienos.com, "
+REACH = ("Reach Drake: X https://x.com/drakestapleton, email drake@aienos.com, "
          "or talk to Allen at " + SITE + "/allen/.")
 
 PLURAL = re.compile(r"\b(we|our|ours|ourselves|us)\b", re.I)

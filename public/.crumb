@@ -7,7 +7,7 @@
     "generated": {
       "children": [
         {
-          "digest": "84de3543c35930377dae0135a5868c73ec767840978c35823c3c906044a9472a",
+          "digest": "8311c0222da1a2529f88ca84cee03450dec650d46a95f97cea02f86711541330",
           "last_commit": "3469a50a",
           "name": "aien/voice",
           "purpose": "Aien's pre-recorded voice clips (ElevenLabs Output, voice Aien Cosmic 1) and catalog.json listin"
@@ -25,7 +25,7 @@
           "purpose": "Website styles including the project dashboard"
         },
         {
-          "digest": "67c0ae6a2f592430eb1982fa02894f296f6ea2a3d1574a8fc46e9dca15fb5c40",
+          "digest": "9b2e09fe32f069daac7e6d5cb077623a3bf39d18132d1cae757d869a6029dc84",
           "last_commit": "62b40b87",
           "name": "data",
           "purpose": "Published generated project measurements with pinned sources"
@@ -37,33 +37,33 @@
           "purpose": "Browser interactions using public data only"
         },
         {
-          "digest": "6ee328cab957d221721e988204b9ac7f6b4fdd2a9bfe3e474625ed4ce8fa898e",
+          "digest": "3f50089736f845ac4941829da85b021bd7eba5c1aae335995dfe9c916b0fc18a",
           "last_commit": "8f550982",
           "name": "licensing",
           "purpose": "Public static research or licensing pages using the shared website navigation"
         },
         {
-          "digest": "92ddc743ca7340b6a0f015a1ca78e1f6978e87f089182fe0bf1abc9e6b4fe48d",
+          "digest": "2e7563e8cb3061323bb373520b02c3152c6d76fbb0d64a21665307cde70eb2f4",
           "last_commit": "85c98395",
           "name": "post-llm-case",
           "purpose": "Public static research or licensing pages using the shared website navigation"
         },
         {
-          "digest": "3c6e3940eb7d7e3a7a852bc322c0e77c77f4de33a3e4eafcc21f6bd5957b58ee",
+          "digest": "d0440b6f8119a245c9480ba407207f118b8aa45e74a4df700ac2e121cf6b2c8b",
           "last_commit": "7795ebb9",
           "name": "research",
           "purpose": "Public static research or licensing pages using the shared website navigation"
         }
       ],
-      "children_root": "sha256:0f040797b7a5019a547ec09c17e15f1b533c20ebab724499051de73732552ba9",
-      "compiled_at": "2026-11-06T18:10:50Z",
+      "children_root": "sha256:b25db111f11f2b6e6eefb61f125337a3c5a551fbc65a95019fa72515cfa6b84b",
+      "compiled_at": "2026-11-06T21:24:02Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:ce96f6fd66eb35bd3e08d2023dcdbc3b161ac4d85c1b28da277fa6231ce6597a",
+      "digest": "sha256:ab9e1ecfc3a57fb787736c59846fac5f58a5c2f1d8747550ac83cfaa1daac603",
       "evidence_files": 1,
       "evidence_root": "sha256:63bece7cb299b29d19622dcb0de4cbaa623357b117d8c7643a562de286c4b2fb",
-      "files": 733,
-      "generated_at_commit": "7b749dfc2428b3d704f76485d8bb7c7b750d4baf",
-      "source_tree": "sha256:5ada14d027a9a1162fe6628ffad9030ff1c7d726ff89858de0b1c5e74fa4d11a"
+      "files": 731,
+      "generated_at_commit": "67238e26be95908eeaac57aa3bc2040a64f47901",
+      "source_tree": "sha256:05f454953cba06a5ef87421c681abb04a6da640bcb62fa28e007dd65fba58ddb"
     }
   },
   "invariants": [

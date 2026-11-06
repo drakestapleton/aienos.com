@@ -6,7 +6,7 @@
   "model": "eleven_v4_turbo",
   "pronunciation": "Aien is spoken EE-un (rendered by spelling it Ian)"
  },
- "count": 564,
+ "count": 562,
  "clips": [
   {
    "id": "greet-first-001",
@@ -8501,34 +8501,6 @@
    }
   },
   {
-   "id": "explain-drake-002",
-   "situation": "explain.drake",
-   "tags": [
-    "explain",
-    "drake"
-   ],
-   "intent": "Visitor asks who Drake is or how to reach him.",
-   "text": "You can reach Drake on X, his handle is @mdrakestapleton, or by email at drake@aienos.com.",
-   "requires": [],
-   "file": "/aien/voice/explain-drake-002.mp3",
-   "duration": 7.89,
-   "bytes": 47561,
-   "sha256": "53a97da9326b193ac7277dfde4eeb9e5cef985898f7ccb2a0bfa39d644d832b1",
-   "license": "ElevenLabs Output generated on a paid ElevenLabs Creator subscription; commercial use permitted (ElevenLabs Terms of Service 1(c) and 4(c)(ii), read 2026-10-26). NOT for training, fine-tuning or improving any AI model, and not for inclusion in a training dataset (ElevenLabs Prohibited Use Policy section 12). Script text: Apache-2.0, aien-dev.",
-   "source": {
-    "generator": "ElevenLabs text-to-speech API",
-    "model": "eleven_v4_turbo",
-    "voice_name": "Aien Cosmic 1",
-    "voice_id": "FNgbx6jPLqwQAp1Cz7qg",
-    "generated_utc": "2026-10-26T17:57:51Z",
-    "script": "aien-voice script line explain-drake-002",
-    "qa": {
-     "wps": 3.04,
-     "wer": 0.083
-    }
-   }
-  },
-  {
    "id": "explain-drake-003",
    "situation": "explain.drake",
    "tags": [
@@ -14111,33 +14083,6 @@
     "script": "aien-voice script line small-maker-004",
     "qa": {
      "wps": 3.76
-    }
-   }
-  },
-  {
-   "id": "small-maker-005",
-   "situation": "smalltalk.who_made_you",
-   "tags": [
-    "smalltalk",
-    "who_made_you"
-   ],
-   "intent": "Visitor asks who made Aien.",
-   "text": "Drake Stapleton. You can find him on X, his handle is @mdrakestapleton.",
-   "requires": [],
-   "file": "/aien/voice/small-maker-005.mp3",
-   "duration": 5.72,
-   "bytes": 34552,
-   "sha256": "255cd9d3a1919e54566c1b897a56b97088404b942c312129822966435b13f41b",
-   "license": "ElevenLabs Output generated on a paid ElevenLabs Creator subscription; commercial use permitted (ElevenLabs Terms of Service 1(c) and 4(c)(ii), read 2026-10-26). NOT for training, fine-tuning or improving any AI model, and not for inclusion in a training dataset (ElevenLabs Prohibited Use Policy section 12). Script text: Apache-2.0, aien-dev.",
-   "source": {
-    "generator": "ElevenLabs text-to-speech API",
-    "model": "eleven_v4_turbo",
-    "voice_name": "Aien Cosmic 1",
-    "voice_id": "FNgbx6jPLqwQAp1Cz7qg",
-    "generated_utc": "2026-10-26T17:53:37Z",
-    "script": "aien-voice script line small-maker-005",
-    "qa": {
-     "wps": 2.62
     }
    }
   },

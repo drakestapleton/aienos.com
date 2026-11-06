@@ -23,7 +23,7 @@
           "purpose": "GitHub automation configuration"
         },
         {
-          "digest": "664467ae042aae083e64a0353998731047af448f5e8d5dd1815131db6fb43302",
+          "digest": "0f3fdb42762395c160685bcd4dec7aa33eab6855a012ded4307a399e1d256d50",
           "last_commit": "5af20198",
           "name": "crates",
           "purpose": "Native Rust website crates"
@@ -59,7 +59,7 @@
           "purpose": "Seeded Omega generator of /omega/reference/ from a pinned, hash-recorded omega-harness vendor tr"
         },
         {
-          "digest": "17a80e35523a9a19f3bb7141a0d4e85efeb237e85fe970e4aa044bf7ef7266b0",
+          "digest": "2b49c1c81a49687e1a1f20d8f64c55876afb2d07a9a8ab12b3d7b7dd77a32ca3",
           "last_commit": "6c0ca8df",
           "name": "om/still-building-page",
           "purpose": "Seeded Omega #StillBuilding campaign page and CSS with deterministic artifact checks"
@@ -71,7 +71,7 @@
           "purpose": "Seeded Omega support page, shared invitation and CSS with deterministic artifact checks"
         },
         {
-          "digest": "ce96f6fd66eb35bd3e08d2023dcdbc3b161ac4d85c1b28da277fa6231ce6597a",
+          "digest": "ab9e1ecfc3a57fb787736c59846fac5f58a5c2f1d8747550ac83cfaa1daac603",
           "last_commit": "62b40b87",
           "name": "public",
           "purpose": "Static public website assets"
@@ -83,15 +83,15 @@
           "purpose": "Isolated compute-only Allen tools and versioned glass-pane protocol; temporary host transport ar"
         }
       ],
-      "children_root": "sha256:f282874910c3174318ee66348fa4f359e0ab49ae256dce43483a25876a431d2f",
-      "compiled_at": "2026-11-06T19:49:30Z",
+      "children_root": "sha256:94f8f3542ad964eff36c43c32c3b7f6b1b51292bb7094ec48a179a810f3ab745",
+      "compiled_at": "2026-11-06T21:24:02Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:7619c5cb0dd1abcd27919dee13898fc756dc62235119d60c6b799f92180698c7",
+      "digest": "sha256:61b199ef1b7d45fd2d9a6765c11e0fd1ce4fc72a50b0e2d2e8479a2ea7c7c290",
       "evidence_files": 6,
       "evidence_root": "sha256:7fde48972a09dd4b0f7206aca4e313cd02c8cd195ec602e3924e59246c016aa5",
-      "files": 1461,
-      "generated_at_commit": "ef2443df9a31e539ac3742024282d9a90b42ba26",
-      "source_tree": "sha256:41df6fc61a6b5732b5ae8c1dbd9ce0da26805e84fabc344768c6ccd2ec18139c"
+      "files": 1459,
+      "generated_at_commit": "67238e26be95908eeaac57aa3bc2040a64f47901",
+      "source_tree": "sha256:5c54ecfc76c32e0f0f4ca9236e60bf76aba50ed0a703bd9bb18c7e45b1b1f769"
     },
     "progress": {
       "initial_edits": "Dashboard draft predates explicit Crumb reminder; subsequent integration is claimed and recorded.",

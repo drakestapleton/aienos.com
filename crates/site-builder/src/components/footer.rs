@@ -64,7 +64,7 @@ mod tests {
     #[test]
     fn footer_reaches_drake() {
         let html = render_footer().into_string();
-        for needle in ["href=\"https://x.com/mdrakestapleton\"", "href=\"mailto:drake@aienos.com\"", "href=\"/contact/\"", "href=\"/privacy/\"", "href=\"/sitemap.md\""] {
+        for needle in ["href=\"https://x.com/drakestapleton\"", "href=\"mailto:drake@aienos.com\"", "href=\"/contact/\"", "href=\"/privacy/\"", "href=\"/sitemap.md\""] {
             assert!(html.contains(needle), "footer lacks {needle}");
         }
         assert!(html.contains(&format!("href=\"{}\"", crate::components::contact::ALLEN)), "footer lacks the Aien route");
