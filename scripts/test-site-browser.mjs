@@ -1,0 +1,346 @@
+#!/usr/bin/env node
+// Verification-only real-browser oracle for the Omega site cutover (PR #122).
+// It drives Chromium over the DevTools protocol with Node's built-in WebSocket:
+// no browser automation package. Launch is CPU-only (no GPU, no software
+// rasterizer). Every request leaving the served origin is failed by the
+// browser before it reaches the network; the X loader is intercepted and
+// answered locally, so this tests consent gating, not ingestion by X.
+//
+// node scripts/test-site-browser.mjs --base http://127.0.0.1:8000 [--chrome PATH] [--report FILE]
+import { spawn } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const args = Object.fromEntries(process.argv.slice(2).reduce((acc, v, i, all) => (v.startsWith('--') && acc.push([v.slice(2), all[i + 1]]), acc), []));
+if (!args.base) { console.error('usage: test-site-browser.mjs --base URL [--chrome PATH] [--report FILE]'); process.exit(2); }
+const BASE = new URL(args.base).origin;
+const CHROME = args.chrome || 'google-chrome';
+const LOADER = 'https://static.ads-twitter.com/uwt.js';
+// Served by the live backend behind the edge, never by the static build; the
+// pages must survive their absence without an exception.
+const LIVE_ONLY = ['/aien/api/', '/hive/board/'];
+const liveOnly = u => { const x = new URL(u); return x.origin === BASE && LIVE_ONLY.some(p => x.pathname.startsWith(p)); };
+// A site navigation bar, as opposed to in-page jump lists or chat controls.
+const TOPNAV = '.navbar, .aien-nav, nav[aria-label="Primary navigation"], body > header nav';
+const PAGES = ['/', '/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/', '/aien/', '/hive/', '/contact/', '/privacy/', '/zh-CN/', '/404.html'];
+const DESTINATIONS = ['/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/'];
+const WIDTHS = [[1365, 900], [390, 844]];
+// Lighthouse's simulated slow-4G mobile profile, applied as DevTools throttling:
+// 150 ms RTT x 3.75 = 562.5 ms request latency, 1474.56 kbit/s down = 188743.68 B/s,
+// 675 kbit/s up = 86400 B/s, CPU slowed 4x. Budgets are the web-vitals "good" limits.
+const PERF = { latency: 562.5, down: 188743.68, up: 86400, cpu: 4, lcp: 2500, cls: 0.1 };
+const PERF_PAGES = ['/', '/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/'];
+const pause = ms => new Promise(r => setTimeout(r, ms));
+const failures = [];
+const report = { base: BASE, pages: [], door: {}, consent: {}, perf: [] };
+const fail = (where, what) => { failures.push(`${where}: ${what}`); };
+
+const INIT = `(() => {
+  const c = window.__chk = { csp: [], audio: 0, play: 0, lcp: 0, cls: 0 };
+  addEventListener('securitypolicyviolation', e => c.csp.push(e.violatedDirective + ' ' + e.blockedURI));
+  for (const k of ['AudioContext', 'webkitAudioContext']) {
+    const A = window[k];
+    if (A) window[k] = class extends A { constructor(...a) { super(...a); c.audio++; } };
+  }
+  const play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function (...a) { c.play++; return play.apply(this, a); };
+  try {
+    new PerformanceObserver(l => { for (const e of l.getEntries()) { c.lcp = e.startTime; const n = e.element; c.lcpEl = (n ? n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (n.className && typeof n.className === 'string' ? '.' + n.className.trim().split(/\\s+/).join('.') : '') : '?') + ' ' + e.size + 'px ' + (e.url || ''); } }).observe({ type: 'largest-contentful-paint', buffered: true });
+    new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) c.cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
+  } catch (_) {}
+})();`;
+
+class Cdp {
+  constructor(url) { this.ws = new WebSocket(url); this.id = 0; this.pending = new Map(); this.handlers = new Map(); }
+  open() { return new Promise((res, rej) => { this.ws.onopen = res; this.ws.onerror = rej; this.ws.onmessage = e => this.recv(JSON.parse(e.data)); }); }
+  recv(m) {
+    if (m.id && this.pending.has(m.id)) {
+      const { res, rej } = this.pending.get(m.id); this.pending.delete(m.id);
+      m.error ? rej(new Error(`${m.error.message}`)) : res(m.result);
+    } else if (m.sessionId && this.handlers.has(m.sessionId)) this.handlers.get(m.sessionId)(m);
+  }
+  send(method, params = {}, sessionId) {
+    const id = ++this.id;
+    this.ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
+    return new Promise((res, rej) => this.pending.set(id, { res, rej }));
+  }
+}
+
+function launch() {
+  const dir = mkdtempSync(join(tmpdir(), 'site-browser-'));
+  const proc = spawn(CHROME, ['--headless=new', '--disable-gpu', '--disable-software-rasterizer', '--no-first-run',
+    '--no-default-browser-check', '--disable-extensions', '--disable-background-networking', '--disable-component-update',
+    '--disable-sync', '--metrics-recording-only', '--autoplay-policy=no-user-gesture-required',
+    `--user-data-dir=${dir}`, '--remote-debugging-port=0', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  return new Promise((res, rej) => {
+    let err = '';
+    proc.stderr.on('data', d => { err += d; const m = /DevTools listening on (ws:\S+)/.exec(err); if (m) res({ proc, dir, ws: m[1] }); });
+    proc.on('exit', code => rej(new Error(`chrome exited ${code}: ${err.slice(-400)}`)));
+  });
+}
+
+async function page(cdp, ctx, { width = 1365, height = 900, throttle = null } = {}) {
+  const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', browserContextId: ctx });
+  const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+  const s = (m, p) => cdp.send(m, p, sessionId);
+  const st = { requests: [], offsite: [], errors: [], bad: [], bytes: 0, loaded: 0, loader: 0 };
+  cdp.handlers.set(sessionId, async m => {
+    const p = m.params;
+    if (m.method === 'Fetch.requestPaused') {
+      // Same-origin requests go through; the X loader is answered with a stub
+      // that runs nothing; every other off-site request fails in the browser.
+      if (new URL(p.request.url).origin === BASE) await s('Fetch.continueRequest', { requestId: p.requestId }).catch(() => {});
+      else if (p.request.url === LOADER) {
+        st.loader++;
+        await s('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/javascript' }], body: Buffer.from('/* intercepted by test-site-browser */').toString('base64') }).catch(() => {});
+      } else await s('Fetch.failRequest', { requestId: p.requestId, errorReason: 'BlockedByClient' }).catch(() => {});
+    } else if (m.method === 'Network.requestWillBeSent') {
+      const u = p.request.url; st.requests.push(u);
+      if (/^https?:/.test(u) && new URL(u).origin !== BASE) st.offsite.push(u);
+    } else if (m.method === 'Network.responseReceived') {
+      if (p.response.status >= 400 && new URL(p.response.url).origin === BASE && !liveOnly(p.response.url)) st.bad.push(`${p.response.status} ${p.response.url}`);
+    } else if (m.method === 'Network.loadingFinished') st.bytes += p.encodedDataLength;
+    else if (m.method === 'Network.loadingFailed') {
+      if (!p.canceled && p.blockedReason !== undefined) st.errors.push(`blocked ${p.blockedReason}`);
+    } else if (m.method === 'Runtime.exceptionThrown') st.errors.push(`exception ${p.exceptionDetails.exception?.description || p.exceptionDetails.text}`.slice(0, 300));
+    else if (m.method === 'Runtime.consoleAPICalled' && p.type === 'error') st.errors.push(`console ${p.args.map(a => a.value ?? a.description).join(' ')}`.slice(0, 300));
+    else if (m.method === 'Log.entryAdded' && p.entry.level === 'error' && !(p.entry.url && liveOnly(p.entry.url))) st.errors.push(`log ${p.entry.text} ${p.entry.url || ''}`.slice(0, 300));
+    else if (m.method === 'Page.loadEventFired') st.loaded++;
+  });
+  await s('Fetch.enable', { patterns: [{ urlPattern: 'http://*' }, { urlPattern: 'https://*' }] });
+  await Promise.all([s('Page.enable'), s('Network.enable'), s('Runtime.enable'), s('Log.enable'), s('Accessibility.enable')]);
+  await s('Network.setCacheDisabled', { cacheDisabled: true });
+  await s('Page.addScriptToEvaluateOnNewDocument', { source: INIT });
+  await s('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 500 });
+  if (throttle) {
+    await s('Network.emulateNetworkConditions', { offline: false, latency: throttle.latency, downloadThroughput: throttle.down, uploadThroughput: throttle.up });
+    await s('Emulation.setCPUThrottlingRate', { rate: throttle.cpu });
+  }
+  const evaluate = async expr => {
+    const r = await s('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
+    if (r.exceptionDetails) throw new Error(`evaluate failed: ${r.exceptionDetails.exception?.description || r.exceptionDetails.text}`);
+    return r.result.value;
+  };
+  const go = async (path, settle = 1500) => {
+    const before = st.loaded;
+    await s('Page.navigate', { url: BASE + path });
+    for (let i = 0; i < 600 && st.loaded === before; i++) await pause(50);
+    if (st.loaded === before) throw new Error(`load timeout ${path}`);
+    await pause(settle);
+  };
+  const reload = async (settle = 1500) => {
+    const before = st.loaded;
+    await s('Page.reload', { ignoreCache: true });
+    for (let i = 0; i < 600 && st.loaded === before; i++) await pause(50);
+    await pause(settle);
+  };
+  const key = async k => {
+    const code = k === 'Escape' ? 27 : 13;
+    await s('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: k, code: k, windowsVirtualKeyCode: code });
+    await s('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: k, windowsVirtualKeyCode: code });
+    await pause(400);
+  };
+  const click = async selector => {
+    const box = await evaluate(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e) return null; e.scrollIntoView({block:'center'}); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+    if (!box) throw new Error(`no element ${selector}`);
+    for (const type of ['mousePressed', 'mouseReleased']) await s('Input.dispatchMouseEvent', { type, x: box[0], y: box[1], button: 'left', clickCount: 1 });
+    await pause(600);
+  };
+  const axUnnamed = async () => {
+    const { nodes } = await s('Accessibility.getFullAXTree');
+    return nodes.filter(n => !n.ignored && ['button', 'link', 'textbox', 'checkbox', 'combobox'].includes(n.role?.value) && !(n.name?.value || '').trim())
+      .map(n => `${n.role.value}#${n.backendDOMNodeId}`);
+  };
+  const close = () => cdp.send('Target.closeTarget', { targetId });
+  return { s, st, evaluate, go, reload, key, click, axUnnamed, close };
+}
+
+const VISIBLE = `const shown = e => !!e && e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height > 0;`;
+
+async function withContext(cdp, fn) {
+  const { browserContextId } = await cdp.send('Target.createBrowserContext', { disposeOnDetach: true });
+  try { return await fn(browserContextId); } finally { await cdp.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {}); }
+}
+
+async function pagePass(cdp) {
+  for (const [width, height] of WIDTHS) for (const path of PAGES) await withContext(cdp, async ctx => {
+    const where = `${path} @${width}`;
+    const p = await page(cdp, ctx, { width, height });
+    await p.go(path);
+    const dom = await p.evaluate(`(() => { ${VISIBLE}
+      const nav = [...document.querySelectorAll(${JSON.stringify(TOPNAV)})].filter(shown).length;
+      return { lang: document.documentElement.lang, mains: document.querySelectorAll('main').length,
+        h1: [...document.querySelectorAll('h1')].length, overflow: document.documentElement.scrollWidth - innerWidth,
+        nav, index: !!document.querySelector('details.site-index'),
+        imgNoAlt: [...document.images].filter(i => !i.hasAttribute('alt')).map(i => i.src).slice(0, 5),
+        csp: window.__chk.csp, audio: window.__chk.audio, play: window.__chk.play, twq: typeof window.twq };
+    })()`);
+    const unnamed = await p.axUnnamed();
+    const row = { path, width, ...dom, unnamed, offsite: p.st.offsite, bad: p.st.bad, errors: p.st.errors };
+    report.pages.push(row);
+    if (!dom.lang) fail(where, 'html lang missing');
+    if (dom.mains !== 1) fail(where, `${dom.mains} main elements`);
+    if (dom.h1 < 1) fail(where, 'no h1');
+    if (dom.overflow > 1) fail(where, `horizontal overflow ${dom.overflow}px`);
+    if (dom.imgNoAlt.length) fail(where, `img without alt ${dom.imgNoAlt.join(' ')}`);
+    if (unnamed.length) fail(where, `unnamed controls ${unnamed.slice(0, 5).join(' ')}`);
+    if (dom.csp.length) fail(where, `CSP violations ${dom.csp.join('; ')}`);
+    if (dom.audio || dom.play) fail(where, `sound started on load (AudioContext ${dom.audio}, play ${dom.play})`);
+    if (dom.twq !== 'undefined') fail(where, 'window.twq defined before consent');
+    if (p.st.offsite.length) fail(where, `off-site requests before consent ${p.st.offsite.slice(0, 3).join(' ')}`);
+    if (p.st.bad.length) fail(where, `HTTP errors ${p.st.bad.slice(0, 3).join(' ')}`);
+    if (p.st.errors.length) fail(where, `errors ${p.st.errors.slice(0, 3).join(' | ')}`);
+    if (path === '/' && dom.nav) fail(where, 'root shows a site navigation bar; the Aien-first root has none');
+    if (DESTINATIONS.includes(path)) {
+      if (dom.nav) fail(where, 'top navigation bar visible; classic pages use the quiet index');
+      if (!dom.index) fail(where, 'quiet site index missing');
+    }
+    await p.close();
+  });
+}
+
+async function doorPass(cdp) {
+  const door = report.door;
+  const state = p => p.evaluate(`(() => { ${VISIBLE} return { door: shown(document.getElementById('site-door')),
+    seen: localStorage.getItem('aienos-intro-seen'), welcome: document.getElementById('site-welcome-status')?.textContent || '',
+    enter: !document.getElementById('site-door-enter')?.disabled, audio: window.__chk.audio, play: window.__chk.play }; })()`);
+  await withContext(cdp, async ctx => {
+    const p = await page(cdp, ctx);
+    await p.go('/', 2500);
+    door.first = await state(p);
+    if (!door.first.door) fail('door', 'first visit does not show the door');
+    if (door.first.audio || door.first.play) fail('door', 'sound before any gesture');
+    if (door.first.seen) fail('door', 'intro marked seen before it was answered');
+    await p.key('Escape');
+    door.escape = await state(p);
+    if (door.escape.door || door.escape.seen !== '1' || door.escape.audio) fail('door', `Escape did not dismiss silently and remember (${JSON.stringify(door.escape)})`);
+    await p.reload(2000);
+    door.returning = await state(p);
+    if (door.returning.door) fail('door', 'returning visitor sees the door again');
+    if (!/Welcome back/.test(door.returning.welcome)) fail('door', `returning welcome missing (${door.returning.welcome})`);
+    await p.evaluate(`document.querySelector('[data-site-replay]').click()`);
+    await pause(500);
+    door.replayClick = await state(p);
+    if (!door.replayClick.door) fail('door', 'quiet replay control does not reopen the door');
+    await p.go('/classic/');
+    await p.go('/#site-door', 2000);
+    door.replayLink = await state(p);
+    if (!door.replayLink.door) fail('door', 'replay link from another page does not reopen the door');
+    door.errors = p.st.errors; door.offsite = p.st.offsite;
+    if (p.st.errors.length) fail('door', `errors ${p.st.errors.slice(0, 3).join(' | ')}`);
+    await p.close();
+  });
+  await withContext(cdp, async ctx => {
+    const p = await page(cdp, ctx);
+    await p.go('/', 2500);
+    await p.click('#site-door-skip');
+    door.skip = await state(p);
+    if (door.skip.door || door.skip.audio) fail('door', `Skip did not dismiss silently (${JSON.stringify(door.skip)})`);
+    await p.close();
+  });
+  await withContext(cdp, async ctx => {
+    const p = await page(cdp, ctx);
+    await p.go('/', 3000);
+    door.beforeEnter = await state(p);
+    if (!door.beforeEnter.enter) fail('door', 'Enter never became available (scene not ready)');
+    else {
+      await p.click('#site-door-enter');
+      door.afterEnter = await state(p);
+      if (!door.afterEnter.audio) fail('door', 'Enter with sound created no audio context');
+      await p.key('Escape');
+      door.afterEnterEscape = await state(p);
+      if (door.afterEnterEscape.door) fail('door', 'Escape during the intro did not end it');
+    }
+    if (p.st.errors.length) fail('door', `errors ${p.st.errors.slice(0, 3).join(' | ')}`);
+    await p.close();
+  });
+}
+
+async function consentPass(cdp) {
+  const c = report.consent;
+  const state = p => p.evaluate(`(() => { const d = document.getElementById('aien-allen-intro');
+    return { open: !!(d && d.open), focus: document.activeElement?.id || '', seen: localStorage.getItem('aien-allen-intro-seen'),
+      twq: typeof window.twq, queue: window.twq && window.twq.queue ? JSON.stringify([...window.twq.queue].map(a => [...a])) : '' }; })()`);
+  for (const [width, height] of WIDTHS) await withContext(cdp, async ctx => {
+    const where = `consent @${width}`;
+    const p = await page(cdp, ctx, { width, height });
+    await p.go('/contact/', 2500);
+    const first = await state(p);
+    if (!first.open) fail(where, 'modal did not open on first visit');
+    if (first.focus !== 'allen-intro-no') fail(where, `focus not on No (${first.focus})`);
+    await p.key('Escape');
+    const esc = await state(p);
+    if (esc.open) fail(where, 'Escape did not close the modal');
+    await p.reload(2000);
+    const again = await state(p);
+    if (again.open) fail(where, 'modal opened by itself twice');
+    if (again.twq !== 'undefined' || p.st.offsite.length) fail(where, `X touched after Escape/reload (${again.twq}, ${p.st.offsite.join(' ')})`);
+    c[width] = { first, esc, again };
+    await p.close();
+  });
+  await withContext(cdp, async ctx => {
+    const p = await page(cdp, ctx);
+    await p.go('/contact/', 2500);
+    await p.click('#allen-intro-no');
+    c.no = await state(p);
+    await p.reload(2000);
+    c.noReload = await state(p);
+    if (c.no.open || c.noReload.open || c.noReload.twq !== 'undefined' || p.st.offsite.length) fail('consent', `No did not refuse cleanly (${JSON.stringify(c.noReload)}, ${p.st.offsite.join(' ')})`);
+    await p.close();
+  });
+  await withContext(cdp, async ctx => {
+    const p = await page(cdp, ctx);
+    await p.go('/privacy/', 2500);
+    c.privacy = await state(p);
+    if (c.privacy.open) fail('consent', '/privacy/ opened the modal by itself');
+    await p.go('/contact/', 2500);
+    await p.click('#allen-intro-yes');
+    await pause(1500);
+    c.yes = await state(p);
+    c.yesOffsite = p.st.offsite;
+    if (p.st.loader !== 1) fail('consent', `exact loader ${LOADER} requested ${p.st.loader} times after saying hello`);
+    if (!c.yes.queue.includes('"config","rfrlz"')) fail('consent', `config('rfrlz') not queued (${c.yes.queue})`);
+    const other = p.st.offsite.filter(u => u !== LOADER);
+    if (other.length) fail('consent', `unexpected off-site requests ${other.join(' ')}`);
+    await p.close();
+  });
+}
+
+async function perfPass(cdp) {
+  for (const path of PERF_PAGES) await withContext(cdp, async ctx => {
+    const p = await page(cdp, ctx, { width: 390, height: 844, throttle: PERF });
+    await p.go(path, 4000);
+    const m = await p.evaluate(`({ lcp: window.__chk.lcp, lcpEl: window.__chk.lcpEl, cls: window.__chk.cls })`);
+    const row = { path, lcp_ms: Math.round(m.lcp), lcp_element: m.lcpEl, cls: Number(m.cls.toFixed(4)), bytes: p.st.bytes };
+    report.perf.push(row);
+    if (!(m.lcp > 0)) fail(`perf ${path}`, 'no LCP entry');
+    if (m.lcp > PERF.lcp) fail(`perf ${path}`, `LCP ${row.lcp_ms} ms > ${PERF.lcp} ms (${m.lcpEl})`);
+    if (m.cls > PERF.cls) fail(`perf ${path}`, `CLS ${row.cls} > ${PERF.cls}`);
+    await p.close();
+  });
+}
+
+const chrome = await launch();
+let cdp;
+try {
+  cdp = new Cdp(chrome.ws); await cdp.open();
+  report.browser = (await cdp.send('Browser.getVersion')).product;
+  await pagePass(cdp);
+  await doorPass(cdp);
+  await consentPass(cdp);
+  await perfPass(cdp);
+} catch (e) {
+  fail('harness', e.stack || String(e));
+} finally {
+  try { cdp?.ws.close(); } catch (_) {}
+  chrome.proc.kill('SIGTERM');
+  await pause(500);
+  rmSync(chrome.dir, { recursive: true, force: true });
+}
+report.failures = failures;
+if (args.report) writeFileSync(args.report, JSON.stringify(report, null, 1) + '\n');
+for (const r of report.perf) console.log(`perf ${r.path} lcp=${r.lcp_ms}ms cls=${r.cls} bytes=${r.bytes}`);
+for (const f of failures) console.log(`FAIL ${f}`);
+console.log(`SITE-BROWSER ${failures.length ? 'FAIL' : 'PASS'} ${report.browser} pages=${report.pages.length} perf=${report.perf.length} failures=${failures.length}`);
+process.exit(failures.length ? 1 : 0);

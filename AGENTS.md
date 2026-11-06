@@ -7,9 +7,21 @@ Shared rules: read https://www.aienos.com/agents/RULES.md first. This file adds 
 ## Scope
 
 - Applies to the whole repository.
-- Source of truth is `crates/site-builder/src` plus `public/`. The root `index.html` and `dist/` are not the live site.
+- Source of truth is `om/site/` plus `public/`; the Rust `crates/site-builder` is the independent oracle and data tooling. The root `index.html` and `dist/` are not the live site.
 - `dist/` is generated output. Never edit it by hand; rebuild it.
 - `crates/hive-feed` is opt-in Rust website telemetry tooling. It does not run during static builds. `scripts/hive/` holds its service and exact-route edge templates; README documents installation and the publication boundary.
+
+### Whole-site Omega generator (PR #122)
+
+`om/site/` is the deployed build: `pages.yml` compiles it with the pinned `om/site/omc` and publishes its output only after `build/verify --sources`, `build/verify dist …` and the independent Rust oracle (`site-builder verify dist`) pass. The `browser` job in `generated-allen.yml` serves that output and runs the old-sitemap HTTP crawl (`scripts/test-site-routes.py`) and real-browser acceptance (`scripts/test-site-browser.mjs`). Never weaken these gates; compilation alone is not release evidence.
+
+The approved experience is Allen-first: `/` presents the native Allen scene, with no navigation bar. `/classic/` retains the full source-backed homepage, and all existing pages remain readable at their URLs. Classic pages use a quiet index, not a top navigation bar. The native first-visit intro is silent on load; sound starts only from the first tap or Enter. Skip and Escape remain available, returning visitors skip the intro, and a quiet replay control is retained. The remembered interface choice is separate from memory and X-pixel consent.
+
+`om/site/pages.json` is the authored Omega page registry. `/data/pages.json` is the complete generated catalog, including imported engineer pages. The Rust oracle keeps its own explicit registry and validators: never make it trust the candidate registry as its expected result. The captured `om/site/old-sitemap.xml` is the pre-cutover URL set; never regenerate it from candidate output.
+
+Source browser assets are Omega units, including `legacy-assets.om`; the corresponding public CSS/JS are generated artifacts. Do not hand-edit generated output. Existing Hive, Allen, Alpha and consent generators retain their own pins and artifact checks. `om/site/omc.provenance` is the site compiler's lock and does not change the other generator pins. `sh om/site/verify-omc.sh` (Linux AArch64) checks the vendored compiler against omega-mv itself: the locked revision must be on omega-mv main, record the locked digest, hold the same bytes and rebuild them from the seed. Moving to a newer compiler means editing the lock and replacing `om/site/omc` and `om/site/omc.sha256` together in one visible diff.
+
+The native `om/site/build.om` conductor composes a source manifest and invokes the pinned seeded compiler. Run host builds at low priority with at most two workers. Never run a candidate binary left behind by a failed compiler. See `DEPENDENCIES.md` for retained collection tools, browser dependencies and verification-only oracles. Draft quotations and teaching copy may not be published until the operator approves them.
 
 ## Installation
 
@@ -49,8 +61,13 @@ GH_TOKEN="$(gh auth token)" cargo run --release --manifest-path crates/site-buil
 # Full test suite
 cargo test --workspace
 
-# Build the site into dist/ (this also runs the integrity verifier)
-cargo run --release --manifest-path crates/site-builder/Cargo.toml -- build dist
+# Build the site into dist/ with Omega, then check it (Omega verifier, Rust oracle)
+mkdir -p build
+om/site/omc < om/site/build.om > build/build-tool && chmod +x build/build-tool
+build/build-tool om/site/modules.txt build/site
+build/build-tool om/site/verify.manifest build/verify
+build/site "$PWD" "$PWD/dist" "$(git log -1 --format=%cI)"
+build/verify dist data/quotes.json public/data/engineer.json
 
 # Re-check an existing dist/ without rebuilding
 cargo run --release --manifest-path crates/site-builder/Cargo.toml -- verify dist

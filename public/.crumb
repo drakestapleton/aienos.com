@@ -8,56 +8,56 @@
       "children": [
         {
           "digest": "937ca48aa52a1bcdaea3533e8e508e7c154415294449fe8ff99c65be0eea2c1d",
-          "last_commit": "",
+          "last_commit": "0804a190",
           "name": "alpha",
           "purpose": "Pinned alpha wizard source and unmodified terminal capture assets"
         },
         {
-          "digest": "f6d1221b43bff85d65022b01fa25fe16a1558544bd492f2276d6fd3e274b2bfc",
-          "last_commit": "5807c58e",
+          "digest": "f62e6779ef6ab377f430a9dac4d288584c777d0cc9c77e96aebce0bf6bf9e6f4",
+          "last_commit": "9a995012",
           "name": "assets",
           "purpose": "Website styles including the project dashboard"
         },
         {
-          "digest": "505151b51c15c5682f32f324045cceadee4a44040247b6063187dec570a7d4c1",
-          "last_commit": "d210665e",
+          "digest": "67c0ae6a2f592430eb1982fa02894f296f6ea2a3d1574a8fc46e9dca15fb5c40",
+          "last_commit": "cd9efd98",
           "name": "data",
           "purpose": "Published generated project measurements with pinned sources"
         },
         {
           "digest": "3a260c4244fa686efe425c7398e3e542fab1af2c074ac394d0057d5830f21142",
-          "last_commit": "7dfefbe9",
+          "last_commit": "9a995012",
           "name": "js",
           "purpose": "Browser interactions using public data only"
         },
         {
           "digest": "6ee328cab957d221721e988204b9ac7f6b4fdd2a9bfe3e474625ed4ce8fa898e",
-          "last_commit": "dffee390",
+          "last_commit": "8f550982",
           "name": "licensing",
           "purpose": "Public static research or licensing pages using the shared website navigation"
         },
         {
           "digest": "92ddc743ca7340b6a0f015a1ca78e1f6978e87f089182fe0bf1abc9e6b4fe48d",
-          "last_commit": "dffee390",
+          "last_commit": "85c98395",
           "name": "post-llm-case",
           "purpose": "Public static research or licensing pages using the shared website navigation"
         },
         {
           "digest": "3c6e3940eb7d7e3a7a852bc322c0e77c77f4de33a3e4eafcc21f6bd5957b58ee",
-          "last_commit": "85975774",
+          "last_commit": "7795ebb9",
           "name": "research",
           "purpose": "Public static research or licensing pages using the shared website navigation"
         }
       ],
-      "children_root": "sha256:516e5a0cc962c77f63cbf20c2619db69d289ebdfb6cffb4f9abb74a691e8f002",
-      "compiled_at": "2026-11-06T13:27:57Z",
+      "children_root": "sha256:0dec4b73c885f532daf2a5f3ca8f252ff57872cac8dfd7f76b8bfca326b09173",
+      "compiled_at": "2026-11-06T15:10:17Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:f68854cdd4e2b0386dffdf53c6a0fe8069017c02789ed329bfa56b08b7f170c1",
+      "digest": "sha256:6050e51f48df85c42a6211c223f807fb3df373d0b6bfcf1b5e7ce44ee6380f9e",
       "evidence_files": 1,
       "evidence_root": "sha256:63bece7cb299b29d19622dcb0de4cbaa623357b117d8c7643a562de286c4b2fb",
-      "files": 729,
-      "generated_at_commit": "7dfefbe9126b9df2eb42063ebc7ae27d1813dea4",
-      "source_tree": "sha256:7f3c6917dc17969718fb4803aec62ace62b0397883a0104c7833d5fc006f77c7"
+      "files": 733,
+      "generated_at_commit": "7902fc2fa080002d26ba6b347d3c62e4ec13326f",
+      "source_tree": "sha256:5ada14d027a9a1162fe6628ffad9030ff1c7d726ff89858de0b1c5e74fa4d11a"
     }
   },
   "invariants": [

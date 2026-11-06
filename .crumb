@@ -17,27 +17,27 @@
     "generated": {
       "children": [
         {
-          "digest": "a30abb057159a088e9512a87d6f4754e087718e7f2ba7410762d4cdf11cb38d2",
-          "last_commit": "7dfefbe9",
+          "digest": "bdb436a8f213ba5699ca0a3f1893219c23ffb25e80efd9a55b58bdacaed6fc60",
+          "last_commit": "da1720ca",
           "name": "crates",
           "purpose": "Native Rust website crates"
         },
         {
-          "digest": "f68854cdd4e2b0386dffdf53c6a0fe8069017c02789ed329bfa56b08b7f170c1",
-          "last_commit": "7dfefbe9",
+          "digest": "6050e51f48df85c42a6211c223f807fb3df373d0b6bfcf1b5e7ce44ee6380f9e",
+          "last_commit": "b624de3e",
           "name": "public",
           "purpose": "Static public website assets"
         }
       ],
-      "children_root": "sha256:459b39e5ca3af7979aaafb400ce1b5d22d121e69af587096a59595d0f5e45cbb",
-      "compiled_at": "2026-11-06T13:27:57Z",
+      "children_root": "sha256:17efcb328ba07b8f8209b466fe34de5882518a2d58832da148436cb9fdf201ee",
+      "compiled_at": "2026-11-06T15:45:10Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:2595caec9e1b39d0ef6b7b692e9c3776f9249ac5123fbf4ec795fa8adc8397df",
+      "digest": "sha256:c57cb7a769378052f2e89bb6cbcdb5807d30a1b176954234211ad78c11f66e19",
       "evidence_files": 6,
       "evidence_root": "sha256:7fde48972a09dd4b0f7206aca4e313cd02c8cd195ec602e3924e59246c016aa5",
-      "files": 1400,
-      "generated_at_commit": "7dfefbe9126b9df2eb42063ebc7ae27d1813dea4",
-      "source_tree": "sha256:1c41bc867b3a1810265f7ca0b56885139fdb05642c0ba5ecb3ee10699b30c282"
+      "files": 1461,
+      "generated_at_commit": "3d7fb530e5b70f8ecd116d4ec2a17a71322c46d2",
+      "source_tree": "sha256:5cd057dca4e68d27361a1565364ea7a033ea5d546435c54e3adcd2a00657e30e"
     },
     "progress": {
       "initial_edits": "Dashboard draft predates explicit Crumb reminder; subsequent integration is claimed and recorded.",

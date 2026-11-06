@@ -431,6 +431,16 @@
   height: 15px;
 }
 
+/* The button's name in text, for readers and the contact check; the mark carries it visually. */
+.aien-x-button .aien-x-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 .aien-header .aien-nav-bar .aien-support-button {
   position: static;
   flex: none;

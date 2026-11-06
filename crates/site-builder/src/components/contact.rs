@@ -74,8 +74,8 @@ fn x_link(w: &Words) -> Markup {
 }
 
 /// The last group of the header nav: one pressable X button, the header's
-/// contact entry. Its accessible name says what it does; the mark is the
-/// only thing drawn.
+/// contact entry. Its name is text a reader meets (visually hidden, so the
+/// mark is the only thing drawn), which is what [`check_page`] counts.
 pub fn nav_reach(zh: bool) -> Markup {
     let w = words(zh);
     let name = format!("{} ({X_HANDLE})", w.button);
@@ -84,6 +84,7 @@ pub fn nav_reach(zh: bool) -> Markup {
             li {
                 a class="aien-x-link aien-x-button" href=(X_URL) target="_blank" rel="me noopener noreferrer" aria-label=(name) title=(name) {
                     (PreEscaped(X_MARK))
+                    span class="aien-x-name" { (name) }
                 }
             }
         }
@@ -128,49 +129,76 @@ pub fn enrich(mut page: String, zh: bool) -> String {
     page
 }
 
-/// Fails the build unless every HTML page in dist shows the X link in its
-/// header and the contact line in its footer.
+/// Fails the build unless every HTML page in dist reaches Drake: see
+/// [`check_page`].
 pub fn verify(dist: &Path) {
-    fn walk(dir: &Path, n: &mut usize) {
+    fn walk(dir: &Path, dist: &Path, n: &mut usize) {
         for entry in fs::read_dir(dir).expect("read dist directory") {
             let path = entry.expect("dist entry").path();
             if path.is_dir() {
-                walk(&path, n);
+                walk(&path, dist, n);
             } else if path.extension().and_then(|e| e.to_str()) == Some("html") {
                 let html = fs::read_to_string(&path).expect("read page");
-                check_page(&html).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+                let rel = path.strip_prefix(dist).expect("page under dist").to_string_lossy().replace('\\', "/");
+                check_page(&rel, &html).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
                 *n += 1;
             }
         }
     }
     let mut n = 0;
-    walk(dist, &mut n);
-    println!("  X contact button and the contact line: {n} pages");
+    walk(dist, dist, &mut n);
+    println!("  Follow me on X, contact, email and the way home: {n} pages");
 }
 
-fn check_page(html: &str) -> Result<(), String> {
-    let x_href = format!("class=\"aien-x-link\" href=\"{X_URL}\"");
-    let x_button = format!("class=\"aien-x-link aien-x-button\" href=\"{X_URL}\"");
-    let header = html.find("class=\"aien-header\"").ok_or("no shared header")?;
-    let header_end = header + html[header..].find("</header>").ok_or("shared header does not close")?;
-    let reach = html.find("class=\"aien-nav-secondary aien-nav-reach\"").ok_or("header lacks the reach group")?;
-    if reach < header || reach > header_end {
-        return Err("the reach group must sit in the header".into());
+/// The redesign has no header bar, so the rule is about what a reader can
+/// reach, not where a bar sits. Every page (`rel` is its file under dist)
+/// has exactly one visible `<main>` and carries, outside comments, scripts,
+/// templates, `<noscript>` fallbacks and hidden elements:
+/// - an X link (href exactly [`X_URL`], text naming X) placed before that
+///   `<main>`, so it is met before the content;
+/// - a link to [`PATH`] (/contact/) and to `mailto:` [`EMAIL`];
+/// - a way home (`/`, or `/zh-CN/` on a translation) on every page but the root;
+/// - after the last `aien-reach-foot` element, the X link and the email again.
+///
+/// The full-screen /allen/ page gets no exception: it carries the same
+/// links in its own controls.
+pub fn check_page(rel: &str, html: &str) -> Result<(), String> {
+    use crate::oracle::{anchors, find_class, reachable};
+    let visible = reachable(html);
+    let links = anchors(&visible);
+    let has = |links: &[(String, String)], href: &str| links.iter().any(|(h, t)| h == href && !t.is_empty());
+    let x = |links: &[(String, String)]| links.iter().any(|(h, t)| h == X_URL && t.contains('X'));
+    if !x(&links) {
+        return Err("no visible X link".into());
     }
-    if !html[reach..header_end].contains(&x_button) {
-        return Err("header lacks the X contact button".into());
+    let lower = visible.to_ascii_lowercase();
+    let mains: Vec<usize> = lower.match_indices("<main").map(|(i, _)| i).filter(|&i| lower[i + 5..].starts_with(['>', ' ', '\t', '\n', '\r'])).collect();
+    let [main] = mains[..] else {
+        return Err(format!("needs exactly one visible <main>, found {}", mains.len()));
+    };
+    if !x(&anchors(&visible[..main])) {
+        return Err("the X link must come before the page's <main>".into());
     }
-    if html[reach..header_end].contains(&format!("href=\"{PATH}\"")) {
-        return Err("the header's contact entry is the X button alone".into());
+    if !has(&links, PATH) {
+        return Err("no link to the contact page".into());
     }
-    let more = html[header..header_end].find("<details class=\"aien-nav-more\">").ok_or("header lacks the More button (the nav must fit one row)")?;
-    if !html[header..header + more].contains("aien-nav-bar") || header + more > reach {
-        return Err("the header must be the one-row bar: sections, More, then the X button".into());
+    if !has(&links, &format!("mailto:{EMAIL}")) {
+        return Err("no email link".into());
     }
-    let foot = html.rfind("class=\"aien-reach-foot\"").ok_or("footer lacks the contact line")?;
-    let tail = &html[foot..];
-    if foot < header_end || !tail.contains(&x_href) || !tail.contains(&format!("href=\"mailto:{EMAIL}\"")) || !tail.contains(&format!("href=\"{PATH}\"")) {
-        return Err("footer contact line lacks the X link, the email or the contact page".into());
+    let root = rel == "index.html" || rel == "404.html";
+    if !root && !has(&links, "/") && !(rel.starts_with("zh-CN/") && has(&links, "/zh-CN/")) {
+        return Err("no link home".into());
+    }
+    let mut foot = None;
+    let mut from = 0;
+    while let Some((at, end, _)) = find_class(&visible, from, "aien-reach-foot") {
+        foot = Some(at);
+        from = end;
+    }
+    let foot = foot.ok_or("no contact line (aien-reach-foot)")?;
+    let tail = anchors(&visible[foot..]);
+    if !x(&tail) || !has(&tail, &format!("mailto:{EMAIL}")) {
+        return Err("the contact line lacks the X link or the email".into());
     }
     Ok(())
 }
@@ -238,12 +266,16 @@ mod tests {
     use super::*;
     use crate::components::navbar::fold_legacy;
 
-    const HAND_WRITTEN: &str = "<html><head></head><body><header class=\"aien-header\"><div class=\"aien-header-inner\"><nav aria-label=\"x\" class=\"aien-nav\"><ul class=\"aien-nav-primary\"></ul></nav></div></header><main>text</main><footer>own footer</footer></body></html>";
+    const HAND_WRITTEN: &str = "<html><head></head><body><header class=\"aien-header\"><div class=\"aien-header-inner\"><a class=\"aien-brand\" href=\"/\">AienOS</a><nav aria-label=\"x\" class=\"aien-nav\"><ul class=\"aien-nav-primary\"></ul></nav></div></header><main>text</main><footer>own footer</footer></body></html>";
+
+    /// The redesign's shape: no header bar, a small utility with the X link
+    /// before the content, a quiet footer with every route.
+    const REDESIGN: &str = "<body><div class=\"quiet-utility\"><a href=\"/\">SI</a> <a class=\"x-link\" href=\"https://x.com/mdrakestapleton\"><span aria-hidden=\"true\">X</span> Follow me on X</a></div><main id=\"main-content\">body</main><footer><p class=\"aien-reach-foot\"><a href=\"https://x.com/mdrakestapleton\">X @mdrakestapleton</a> <a href=\"mailto:drake@aienos.com\">drake@aienos.com</a> <a href=\"/contact/\">Contact</a></p></footer></body>";
 
     #[test]
     fn enrich_adds_the_header_link_and_footer_line_once() {
         let once = enrich(fold_legacy(HAND_WRITTEN.to_string(), false), false);
-        check_page(&once).expect("enriched page passes the check");
+        check_page("turing/index.html", &once).expect("enriched page passes the check");
         assert_eq!(enrich(once.clone(), false), once, "enrich must be idempotent");
         assert!(once.find("aien-nav-reach").unwrap() < once.find("</nav>").unwrap(), "reach group sits inside the nav");
         assert!(once.find("aien-reach-strip").unwrap() > once.find("own footer").unwrap(), "footer line follows the page");
@@ -253,18 +285,50 @@ mod tests {
     #[test]
     fn translated_pages_get_chinese_words_and_the_same_links() {
         let zh = enrich(fold_legacy(HAND_WRITTEN.replace("<footer>own footer</footer>", "<footer class=\"aien-footer\"><div>x</div></footer>"), true), true);
-        check_page(&zh).expect("zh page passes the check");
+        check_page("zh-CN/turing/index.html", &zh).expect("zh page passes the check");
         assert!(zh.contains("在 X 上关注我"));
         assert!(zh.find("aien-reach-strip").unwrap() < zh.rfind("</footer>").unwrap(), "inside the translated footer");
     }
 
     #[test]
+    fn the_redesign_without_a_header_bar_passes() {
+        check_page("omega/index.html", REDESIGN).expect("semantic reach without a header");
+        check_page("allen/index.html", REDESIGN).expect("/allen/ meets the same rule, no exception");
+        check_page("index.html", &REDESIGN.replace("<a href=\"/\">SI</a>", "")).expect("the root needs no way home");
+        check_page("zh-CN/machine/index.html", &REDESIGN.replace("href=\"/\"", "href=\"/zh-CN/\"")).expect("a translation may go home to /zh-CN/");
+    }
+
+    #[test]
     fn a_page_without_the_link_fails_the_check() {
-        assert!(check_page(HAND_WRITTEN).is_err());
-        let footer_only = enrich(HAND_WRITTEN.to_string(), false).replace("aien-nav-reach", "gone");
-        assert!(check_page(&footer_only).is_err());
-        let unfolded = enrich(HAND_WRITTEN.to_string(), false);
-        assert!(check_page(&unfolded).unwrap_err().contains("More"), "a wrapping header fails the check");
+        let r = REDESIGN;
+        let first_x = "<a class=\"x-link\" href=\"https://x.com/mdrakestapleton\"><span aria-hidden=\"true\">X</span> Follow me on X</a>";
+        let cases = [
+            ("hand-written page not enriched", "turing/index.html", HAND_WRITTEN.to_string()),
+            ("no X link before the content", "omega/index.html", r.replace(first_x, "")),
+            ("X link only after main", "omega/index.html", r.replace(first_x, "").replace("<main id=\"main-content\">body</main>", &format!("<main id=\"main-content\">body</main>{first_x}"))),
+            ("X link whose text never names X", "omega/index.html", r.replace(first_x, "<a href=\"https://x.com/mdrakestapleton\"><span aria-hidden=\"true\">X</span> Follow me</a>")),
+            ("X link hidden from readers", "omega/index.html", r.replace("<div class=\"quiet-utility\">", "<div class=\"quiet-utility\" aria-hidden=\"true\">")),
+            ("X link only in a script", "omega/index.html", r.replace(first_x, &format!("<script>var s='{first_x}'</script>"))),
+            ("no contact page link", "omega/index.html", r.replace("<a href=\"/contact/\">Contact</a>", "")),
+            ("contact link with no text", "omega/index.html", r.replace("<a href=\"/contact/\">Contact</a>", "<a href=\"/contact/\"></a>")),
+            ("no email", "omega/index.html", r.replace("<a href=\"mailto:drake@aienos.com\">drake@aienos.com</a>", "")),
+            ("no way home", "omega/index.html", r.replace("<a href=\"/\">SI</a>", "")),
+            ("/allen/ without a way home", "allen/index.html", r.replace("<a href=\"/\">SI</a>", "")),
+            ("/allen/ without email", "allen/index.html", r.replace("<a href=\"mailto:drake@aienos.com\">drake@aienos.com</a>", "")),
+            ("no contact line", "omega/index.html", r.replace("class=\"aien-reach-foot\"", "class=\"foot\"")),
+            ("contact line lacks the X link", "omega/index.html", r.replace("<a href=\"https://x.com/mdrakestapleton\">X @mdrakestapleton</a>", "")),
+            ("no <main> at all, so nothing to come before", "omega/index.html", r.replace("<main id=\"main-content\">body</main>", "<div>body</div>")),
+            ("only <main> is hidden", "omega/index.html", r.replace("<main id=\"main-content\">", "<main id=\"main-content\" hidden>")),
+            ("two <main> elements", "omega/index.html", r.replace("<footer>", "<main>more</main><footer>")),
+            ("<main> only inside a comment", "omega/index.html", r.replace("<main id=\"main-content\">body</main>", "<!-- <main> -->body")),
+            ("X link only inside a comment", "omega/index.html", r.replace(first_x, &format!("<!-- {first_x} -->"))),
+            ("X link only in the noscript fallback", "omega/index.html", r.replace(first_x, &format!("<noscript>{first_x}</noscript>"))),
+            ("X link in a hidden element", "omega/index.html", r.replace("<div class=\"quiet-utility\">", "<div class=\"quiet-utility\" hidden>")),
+            ("404 without a <main>", "404.html", r.replace("<main id=\"main-content\">body</main>", "<div>body</div>")),
+        ];
+        for (what, rel, html) in cases {
+            assert!(check_page(rel, &html).is_err(), "must reject: {what}");
+        }
     }
 
     #[test]

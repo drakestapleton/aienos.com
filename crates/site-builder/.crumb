@@ -7,27 +7,27 @@
     "generated": {
       "children": [
         {
-          "digest": "820135e96b15f7ddc1173dd52429ed9cdafee8653fd09906ccdd6b61fdbd08a9",
-          "last_commit": "7dfefbe9",
+          "digest": "15e3d3690462544bed279d17c95fd8f350d307dd7bdaeee56cf4e1929c86f1c3",
+          "last_commit": "b624de3e",
           "name": "src",
           "purpose": "Page assembly and site build verification"
         },
         {
           "digest": "eae921a534bcf1dbeace156d677090e93082a521bf5ca66d8810597854066072",
-          "last_commit": "e04299ba",
+          "last_commit": "abb54298",
           "name": "templates",
           "purpose": "Reviewed HTML templates for source-backed pages"
         }
       ],
-      "children_root": "sha256:fb4920b562842909f9e79719f7f919cb24cf9aad3c25224dc9cbe589b8eae1c3",
-      "compiled_at": "2026-11-06T13:27:57Z",
+      "children_root": "sha256:6b2bd49e3b03aebf0e79a1a790881fc41589079c9fdf2c4833620e0bd4702e29",
+      "compiled_at": "2026-11-06T15:41:33Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:469cc2b31a3fb7e8f4c69055bb2b3ee8d006b636de55c58b042d426c7a257518",
+      "digest": "sha256:3c2e70eeef0c9c8dafd0aa3c086208562bf215ac8041e3f9695cf5fb5b7a6f11",
       "evidence_files": 0,
       "evidence_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "files": 65,
-      "generated_at_commit": "7dfefbe9126b9df2eb42063ebc7ae27d1813dea4",
-      "source_tree": "sha256:ee1eb4aa7cd07822322d9aa591132adaea0558cdbea117a664637dfc61a63493"
+      "files": 68,
+      "generated_at_commit": "da1720ca72dae87cb20ca0219820287e40675d49",
+      "source_tree": "sha256:671b1827918f2cc3a75954f25cc53179149fcf1441cf4b58e6d44ee76c52508c"
     }
   },
   "invariants": [

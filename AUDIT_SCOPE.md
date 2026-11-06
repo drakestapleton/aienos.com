@@ -78,14 +78,19 @@ committed `om/hive-page/omc` (sha256
 
 ```sh
 cargo build --release --manifest-path crates/site-builder/Cargo.toml
-cargo run --release --manifest-path crates/site-builder/Cargo.toml -- build dist
+mkdir -p build
+om/site/omc < om/site/build.om > build/build-tool && chmod +x build/build-tool
+build/build-tool om/site/modules.txt build/site
+build/build-tool om/site/verify.manifest build/verify
+build/site "$PWD" "$PWD/dist" "$(git log -1 --format=%cI)"
 ```
 
 ## Run every test
 
 ```sh
 cargo test --workspace
-cargo run --release --manifest-path crates/site-builder/Cargo.toml -- build dist
+build/verify --sources
+build/verify dist data/quotes.json public/data/engineer.json
 cargo run --release --manifest-path crates/site-builder/Cargo.toml -- verify dist
 node scripts/test-allen-intro.cjs dist/js/allen-intro.js
 sh om/hive-page/check.sh

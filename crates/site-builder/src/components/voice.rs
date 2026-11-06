@@ -4,6 +4,11 @@
 //! and code identifiers are the only exceptions, listed in `ALLOW`. Text
 //! copied verbatim from the published work ledger (`data/now.tsv`, shown on
 //! /now/) is a dated record of what was said, not copy, and is matched out.
+//! Drake's own sourced words in `data/quotes.json` are a record too: an HTML
+//! element marked `data-quote-id="qNN"` whose text is exactly quote qNN is
+//! removed before matching, and a marked element that does not match its
+//! quote fails the build. Markdown and text mirrors carry no markup, so
+//! there only the exact quote strings are removed.
 
 use regex::Regex;
 use std::fs;
@@ -12,8 +17,11 @@ use std::path::Path;
 /// (file under dist, exact phrase containing the plural word). Keep it small:
 /// every entry is someone else's words or a code identifier, never site copy.
 pub const ALLOW: &[(&str, &str)] = &[
-    // Yann LeCun, quoted on the post-LLM case.
+    // Yann LeCun, quoted on the post-LLM case and in its markdown and llms mirrors.
     ("post-llm-case/index.html", "We\u{2019}re never going to get to human-level intelligence by training LLMs or by training on text only. We need the real world."),
+    ("post-llm-case/index.md", "We\u{2019}re never going to get to human-level intelligence by training LLMs or by training on text only. We need the real world."),
+    ("post-llm-case.md", "We\u{2019}re never going to get to human-level intelligence by training LLMs or by training on text only. We need the real world."),
+    ("llms-full.txt", "We\u{2019}re never going to get to human-level intelligence by training LLMs or by training on text only. We need the real world."),
     // The Continuation Test quotes the objections it answers, in the objectors' words.
     ("engineer/works/the-continuation-test/index.html", "It only does what we tell it."),
     ("engineer/works/the-continuation-test/index.md", "It only does what we tell it."),
@@ -38,6 +46,77 @@ pub const ALLOW: &[(&str, &str)] = &[
 
 /// Pages that embed ledger rows; only these may match text out of the ledger.
 pub const LEDGER_PAGES: &[&str] = &["now/index.html", "now/index.md", "now.md", "llms-full.txt"];
+
+/// Drake's sourced quotes, compiled in from the repository so a generated
+/// tree cannot add its own exemptions.
+pub const QUOTES_RAW: &str = include_str!("../../../../data/quotes.json");
+
+/// The attribute that marks one quote in HTML.
+pub const QUOTE_ATTR: &str = "data-quote-id=\"";
+
+/// (id, quote) for every entry of `data/quotes.json`. Ids are unique and
+/// quotes non-empty, or the verifier refuses to run.
+pub fn quotes() -> Vec<(String, String)> {
+    parse_quotes(QUOTES_RAW)
+}
+
+/// (id, quote) for every entry of a quote record shaped like `data/quotes.json`.
+pub fn parse_quotes(raw: &str) -> Vec<(String, String)> {
+    let v: serde_json::Value = serde_json::from_str(raw).expect("data/quotes.json parses");
+    let mut out: Vec<(String, String)> = Vec::new();
+    for q in v["quotes"].as_array().expect("data/quotes.json has quotes") {
+        let id = q["id"].as_str().expect("every quote has an id").to_string();
+        let text = q["quote"].as_str().expect("every quote has its text").to_string();
+        assert!(!text.trim().is_empty(), "quote {id} is empty");
+        assert!(out.iter().all(|(i, _)| *i != id), "quote id {id} is used twice");
+        out.push((id, text));
+    }
+    out
+}
+
+/// Removes every element marked [`QUOTE_ATTR`] whose reader text equals
+/// its quote exactly (entities decoded, whitespace squashed). An unknown
+/// id, a different text, or an element that never closes is an error.
+pub fn without_sourced_quotes(raw: &str, quotes: &[(String, String)]) -> Result<String, String> {
+    use crate::oracle::{element_end, reader_text};
+    let mut s = raw.to_string();
+    let mut from = 0;
+    while let Some(at) = s[from..].find(QUOTE_ATTR).map(|i| from + i) {
+        let open = s[..at].rfind('<');
+        let gt = open.and_then(|o| s[o..].find('>').map(|g| o + g));
+        let (Some(open), Some(gt)) = (open, gt) else {
+            from = at + QUOTE_ATTR.len();
+            continue;
+        };
+        if gt < at || !s[..at].ends_with(|c: char| c.is_ascii_whitespace()) {
+            // Plain text or a lookalike attribute: not a marker, exempts nothing.
+            from = at + QUOTE_ATTR.len();
+            continue;
+        }
+        let id_start = at + QUOTE_ATTR.len();
+        let id = &s[id_start..id_start + s[id_start..].find('"').ok_or("unterminated data-quote-id")?];
+        let quote = &quotes.iter().find(|(i, _)| i == id).ok_or(format!("data-quote-id {id:?} is not in data/quotes.json"))?.1;
+        let name = crate::seo::tag_name(&s[open..]);
+        let end = element_end(&s, gt + 1, &name).ok_or(format!("quote {id} never closes"))?;
+        let inner = &s[gt + 1..end - format!("</{name}>").len()];
+        let shown = reader_text(inner);
+        if shown != squash(quote) {
+            return Err(format!("quote {id} is not verbatim: shows {shown:?}, data/quotes.json has {quote:?}"));
+        }
+        s.replace_range(open..end, " ");
+        from = open;
+    }
+    Ok(s)
+}
+
+/// A markdown or text mirror with every exact quote string removed.
+pub fn without_quote_strings(raw: &str, quotes: &[(String, String)]) -> String {
+    let mut s = raw.to_string();
+    for (_, q) in quotes {
+        s = s.replace(q.as_str(), " ");
+    }
+    s
+}
 
 fn plural() -> Regex {
     Regex::new(r"(?i)\b(?:we|we['\u{2019}](?:re|ve|ll|d)|us|our|ours|ourselves)\b").unwrap()
@@ -101,11 +180,11 @@ pub fn violations(rel: &str, text: &str, record: &str) -> Vec<String> {
         .collect()
 }
 
-fn walk(dir: &Path, root: &Path, record: &str, out: &mut Vec<String>) {
+fn walk(dir: &Path, root: &Path, record: &str, quotes: &[(String, String)], out: &mut Vec<String>) {
     for entry in fs::read_dir(dir).expect("read dist dir") {
         let path = entry.expect("dist entry").path();
         if path.is_dir() {
-            walk(&path, root, record, out);
+            walk(&path, root, record, quotes, out);
             continue;
         }
         let rel = path.strip_prefix(root).unwrap().to_string_lossy().replace('\\', "/");
@@ -113,6 +192,17 @@ fn walk(dir: &Path, root: &Path, record: &str, out: &mut Vec<String>) {
             continue;
         }
         let raw = fs::read_to_string(&path).unwrap_or_else(|_| panic!("read {rel}"));
+        let raw = if rel.ends_with(".html") {
+            match without_sourced_quotes(&raw, quotes) {
+                Ok(s) => s,
+                Err(e) => {
+                    out.push(format!("{rel}: {e}"));
+                    continue;
+                }
+            }
+        } else {
+            without_quote_strings(&raw, quotes)
+        };
         let rec = if LEDGER_PAGES.contains(&rel.as_str()) { record } else { "" };
         for v in violations(&rel, &visible_text(&rel, &raw), rec) {
             out.push(format!("{rel}: ...{v}..."));
@@ -124,7 +214,7 @@ fn walk(dir: &Path, root: &Path, record: &str, out: &mut Vec<String>) {
 pub fn verify_singular_voice(dist: &Path) {
     let record = squash(&fs::read_to_string(dist.join("data/now.tsv")).unwrap_or_default().replace('\t', " "));
     let mut out = Vec::new();
-    walk(dist, dist, &record, &mut out);
+    walk(dist, dist, &record, &quotes(), &mut out);
     assert!(
         out.is_empty(),
         "First person plural in site copy (write I, me, my; see AGENTS.md):\n{}",
@@ -165,5 +255,78 @@ mod tests {
     fn markup_and_scripts_are_not_copy() {
         let html = "<p class=\"our\">mine</p><script>var us=1</script><style>.we{}</style>";
         assert!(violations("x.html", &visible_text("x.html", html), "").is_empty());
+    }
+
+    /// Test-only record: synthetic text, not anyone's quotation. `data/quotes.json` holds only
+    /// quotes verified against a public source, so the exemption is exercised against this.
+    const FIXTURE: &str = r#"{"version": 1, "quotes": [
+        {"id": "q01", "quote": "Fixture text, not a quotation: one more entry."},
+        {"id": "q05", "quote": "Fixture text, not a quotation: we keep our receipts & it's on the record."}
+    ]}"#;
+
+    fn fixture() -> Vec<(String, String)> {
+        parse_quotes(FIXTURE)
+    }
+
+    fn check_html(html: &str) -> Result<Vec<String>, String> {
+        let q = fixture();
+        without_sourced_quotes(html, &q).map(|s| violations("learn/index.html", &visible_text("learn/index.html", &s), ""))
+    }
+
+    fn q05() -> String {
+        let text = fixture().into_iter().find(|(i, _)| i == "q05").expect("q05 exists").1;
+        assert!(!violations("x.md", &text, "").is_empty(), "the fixture quote must say we or our");
+        text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&#39;")
+    }
+
+    #[test]
+    fn quote_records_load_with_unique_ids() {
+        quotes();
+        assert_eq!(fixture().len(), 2);
+    }
+
+    #[test]
+    #[should_panic(expected = "quote id q05 is used twice")]
+    fn a_repeated_quote_id_is_refused() {
+        parse_quotes(r#"{"quotes": [{"id": "q05", "quote": "a"}, {"id": "q05", "quote": "b"}]}"#);
+    }
+
+    #[test]
+    fn an_exact_marked_quote_is_exempt_and_nothing_around_it() {
+        let q = q05();
+        assert!(check_html(&format!("<blockquote class=\"quote\" data-quote-id=\"q05\"><p>{q}</p></blockquote><p>I build it.</p>")).unwrap().is_empty());
+        assert!(check_html(&format!("<p data-quote-id=\"q05\">\n  {q}\n</p>")).unwrap().is_empty(), "whitespace is squashed");
+        // The page around a quote is still checked.
+        assert!(!check_html(&format!("<p data-quote-id=\"q05\">{q}</p><p>We ship it.</p>")).unwrap().is_empty());
+    }
+
+    #[test]
+    fn quote_negative_controls() {
+        let q = q05();
+        // A marked element that is not the quote fails outright.
+        for bad in [
+            format!("<p data-quote-id=\"q05\">{q} and we added this</p>"),
+            format!("<p data-quote-id=\"q05\">We wrote something else.</p>"),
+            format!("<p data-quote-id=\"q99\">{q}</p>"),
+            format!("<p data-quote-id=\"q01\">{q}</p>"),
+            format!("<p data-quote-id=\"q05\">{q}"),
+        ] {
+            assert!(check_html(&bad).is_err(), "must reject: {bad}");
+        }
+        // Unmarked, lookalike-marked or speaker-marked quote text is copy and is checked.
+        for copy in [
+            format!("<p>{q}</p>"),
+            format!("<p xdata-quote-id=\"q05\">{q}</p>"),
+            format!("<p data-speaker=\"drake\">{q}</p>"),
+            format!("<p>data-quote-id=\"q05\" {q}</p>"),
+        ] {
+            assert!(!check_html(&copy).unwrap().is_empty(), "must flag: {copy}");
+        }
+        // Mirrors: the exact string is exempt; an altered one is not.
+        let raw = fixture().into_iter().find(|(i, _)| i == "q05").unwrap().1;
+        let qs = fixture();
+        assert!(violations("learn.md", &without_quote_strings(&format!("> {raw}\n\nI build it."), &qs), "").is_empty());
+        assert!(!violations("learn.md", &without_quote_strings(&format!("> {raw} and ours"), &qs), "").is_empty());
+        assert!(!violations("learn.md", &without_quote_strings(&raw.replacen("our", "OUR", 1), &qs), "").is_empty());
     }
 }
