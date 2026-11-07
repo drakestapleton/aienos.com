@@ -132,7 +132,7 @@
   {
     "path": "/zh-CN/progress/",
     "title": "项目进展 | AienOS",
-    "description": "探索保留的AIEN项目历史：代码库增长、修订次数、测试占用空间和验证活动，每小时从公开的GitHub源刷新一次。",
+    "description": "探索保留的AIEN项目历史：代码库增长、修订次数、测试占用空间和验证活动，从公开的GitHub源读取，随经过审查的发布一起发布。",
     "area": "Machine",
     "mode": "html",
     "source": "public/zh-CN/progress/index.html",

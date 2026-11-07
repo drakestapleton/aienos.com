@@ -410,7 +410,7 @@ pub fn render_agents_page(repos: &Repos) -> Markup {
             section class="hub-section" id="repositories" aria-labelledby="agents-repos" {
                 h2 id="agents-repos" class="hub-h2" { "Every repository" }
                 p class="hub-note" {
-                    (listed.len()) " public repositories, " (with_brief) " with their own instructions, most recently active first. Read from GitHub at " (repos.generated_at) "; refreshed hourly. The same list as data: "
+                    (listed.len()) " public repositories, " (with_brief) " with their own instructions, most recently active first. Read from GitHub at " (repos.generated_at) "; published with reviewed releases. The same list as data: "
                     a href="/data/agent-repos.json" { "/data/agent-repos.json" }
                     "."
                 }

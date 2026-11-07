@@ -624,6 +624,21 @@ mod tests {
         }
         let seo: Vec<&str> = crate::seo::PAGES.iter().map(|p| p.what).collect();
         bad.extend(claim_violations("seo::PAGES", &seo));
+        for p in crate::seo::PAGES {
+            bad.extend(crate::components::voice::refresh_claims(p.what).into_iter().map(|b| format!("seo::PAGES {}: {b}", p.path)));
+        }
+        for d in crate::seo::DATA_FILES {
+            bad.extend(crate::components::voice::refresh_claims(d.cadence).into_iter().map(|b| format!("seo::DATA_FILES {}: {b}", d.path)));
+            if d.cadence.eq_ignore_ascii_case("hourly") {
+                bad.push(format!("seo::DATA_FILES {}: cadence \"hourly\"", d.path));
+            }
+        }
+        for (name, raw) in [("om/site/pages.json", include_str!("../../../../om/site/pages.json")), ("om/site/data-files.json", include_str!("../../../../om/site/data-files.json")), ("public/data/agent-repos.json", include_str!("../../../../public/data/agent-repos.json"))] {
+            bad.extend(crate::components::voice::refresh_claims(raw).into_iter().map(|b| format!("{name}: {b}")));
+            if raw.contains("\"cadence\": \"hourly\"") {
+                bad.push(format!("{name}: cadence \"hourly\""));
+            }
+        }
         assert!(bad.is_empty(), "{bad:#?}");
         for (name, page) in [("/cudaplusplus/", render_cudaplusplus_page().into_string()), ("/omega/", crate::components::omega::render_omega_page().into_string())] {
             assert!(page.contains(QUALIFIER), "{name} lacks the hardware-scope qualifier");

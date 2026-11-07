@@ -222,9 +222,81 @@ pub fn verify_singular_voice(dist: &Path) {
     );
 }
 
+/// Refresh claims the event-driven policy made false (~/work/sitehub/REFRESH.md):
+/// the site is published only with an independently reviewed release, never on a
+/// timer and never by a GitHub workflow. Lowercase ASCII, matched case-blind.
+pub const REFRESH_CLAIMS: &[&str] = &["refreshed hourly", "refreshes hourly", "updated: hourly", "at most hourly", "runs hourly", "every hour", "within the hour", "served by github pages", "sites are on github pages", "github pages serves the output", "deploys it on every push", "每小时"];
+
+/// Every refresh claim in `text`, with a little of what precedes it.
+pub fn refresh_claims(text: &str) -> Vec<String> {
+    let lower = text.to_ascii_lowercase();
+    let mut bad = Vec::new();
+    for p in REFRESH_CLAIMS {
+        for (i, _) in lower.match_indices(p) {
+            let from = text[..i].char_indices().rev().nth(80).map_or(0, |(k, _)| k);
+            bad.push(format!("{p:?} near {:?}", &text[from..(i + p.len())]));
+        }
+    }
+    bad
+}
+
+fn refresh_walk(dir: &Path, root: &Path, out: &mut Vec<String>) {
+    for entry in fs::read_dir(dir).expect("read dist dir") {
+        let path = entry.expect("dist entry").path();
+        if path.is_dir() {
+            refresh_walk(&path, root, out);
+            continue;
+        }
+        let rel = path.strip_prefix(root).unwrap().to_string_lossy().replace('\\', "/");
+        if !(rel.ends_with(".html") || rel.ends_with(".md") || rel.ends_with(".txt")) {
+            continue;
+        }
+        let raw = fs::read_to_string(&path).unwrap_or_else(|_| panic!("read {rel}"));
+        let bad = if rel == "llms-full.txt" {
+            // The /now/ section quotes ledger rows; the rest of the file is copy.
+            match crate::components::now::llms_now_section(&raw) {
+                Some(sec) => {
+                    let start = sec.as_ptr() as usize - raw.as_ptr() as usize;
+                    let mut b = refresh_claims(&raw[..start]);
+                    b.extend(refresh_claims(&raw[start + sec.len()..]));
+                    b
+                }
+                None => refresh_claims(&raw),
+            }
+        } else if LEDGER_PAGES.contains(&rel.as_str()) {
+            // Ledger rows keep their historical wording.
+            Vec::new()
+        } else {
+            refresh_claims(&raw)
+        };
+        out.extend(bad.into_iter().map(|b| format!("{rel}: {b}")));
+    }
+}
+
+/// No rendered page, markdown twin or llms file claims an hourly or GitHub refresh.
+pub fn verify_no_refresh_claims(dist: &Path) {
+    let mut out = Vec::new();
+    refresh_walk(dist, dist, &mut out);
+    assert!(out.is_empty(), "Refresh claim the release policy made false (publish only with reviewed releases):\n{}", out.join("\n"));
+    println!("  [REFRESH] no page claims an hourly or GitHub refresh");
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn refresh_rule_refuses_planted_claims() {
+        for planted in ["Source lines, refreshed hourly from GitHub.", "Refreshes Hourly", "Updated: hourly", "whenever the ledger changes, at most hourly", "Collection runs hourly through GitHub Actions", "this site gathers from GitHub every hour", "It rebuilds within the hour of every change.", "built by a Rust generator and served by GitHub Pages", "sites are on GitHub Pages", "GitHub Pages serves the output", "builds and deploys it on every push to `main`", "每小时从公开的GitHub源刷新一次"] {
+            assert_eq!(refresh_claims(planted).len(), 1, "{planted}");
+        }
+        for fine in ["published with reviewed releases", "6 an hour per author", "deployed hourly from the Spark", "served from a Raspberry Pi at home, not GitHub Pages", "GitHub Pages typed `.om` as octet-stream"] {
+            assert!(refresh_claims(fine).is_empty(), "{fine}");
+        }
+        let full = "# Site\n\nPublished with reviewed releases.\n\n---\n\n# Now\n\nSource: https://www.aienos.com/now/\n\n- L045cron every hour\n\n---\n\n# Data\n\nUpdated: hourly\n";
+        let sec = crate::components::now::llms_now_section(full).unwrap();
+        assert!(refresh_claims(sec).len() == 1 && refresh_claims(full).len() == 2, "the /now/ cut keeps ledger rows and still sees the copy after it");
+    }
 
     #[test]
     fn plural_words_fail_and_singular_passes() {

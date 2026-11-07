@@ -4,7 +4,7 @@
   "repos": [
     {
       "name": "aienos.com",
-      "description": "Source of www.aienos.com, built by a Rust generator and served by GitHub Pages",
+      "description": "Source of www.aienos.com, served from a Raspberry Pi at home, not GitHub Pages",
       "url": "https://github.com/aien-dev/aienos.com",
       "default_branch": "main",
       "fork": false,
@@ -604,7 +604,7 @@
     },
     {
       "name": "aien-edge",
-      "description": "Native Rust edge server for AIEN static sites (not currently deployed; sites are on GitHub Pages)",
+      "description": "Native Rust edge server for AIEN static sites (not currently deployed; www.aienos.com is served by nginx on a Raspberry Pi at home)",
       "url": "https://github.com/aien-dev/aien-edge",
       "default_branch": "main",
       "fork": false,

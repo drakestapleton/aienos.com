@@ -94,7 +94,7 @@ fn live_block(facts: &Facts) -> Markup {
             p {
                 "This block is not typed by hand. It is read from the record "
                 a href=(FACTS_URL) { "facts.json" }
-                " that this site gathers from GitHub every hour, when the page is built."
+                ", gathered from GitHub and published with reviewed releases."
             }
             div class="grid stats-grid" { (verdict_card(facts)) }
             @if !facts.components.is_empty() {

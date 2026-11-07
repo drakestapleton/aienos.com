@@ -78,9 +78,9 @@ pub fn render_live(facts: &Facts) -> Markup {
                 div class="badge badge-blue" { "READ FROM THE PUBLIC RECORD" }
                 h3 { "The components, as of the last build" }
                 p {
-                    "Six repositories make up the core. The last two columns are read from GitHub when this page is built, not typed by hand. Facts gathered at "
+                    "Six repositories make up the core. The last two columns were read from GitHub, not typed by hand. Facts gathered at "
                     span class="mono" { (facts.generated_at) }
-                    "; the page is rebuilt every hour."
+                    "; the page is republished only with reviewed releases."
                 }
             }
             div class="live-grid" {

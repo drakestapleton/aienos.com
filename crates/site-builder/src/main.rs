@@ -153,7 +153,7 @@ fn build_pure_rust_site(dist: &Path, facts_path: &Path) {
     // Public project measurements, collected before compilation in CI.
     let progress = render_page_layout(
         "Project progress | AienOS",
-        "Explore the retained Aien project history: codebase growth, revisions, test footprint and verification activity, refreshed hourly from public GitHub sources.",
+        "Explore the retained Aien project history: codebase growth, revisions, test footprint and verification activity, read from public GitHub sources and published with reviewed releases.",
         "https://www.aienos.com/progress/", "website",
         html! {
             link rel="stylesheet" href="/assets/progress.css";
@@ -947,6 +947,8 @@ fn verify_site(dist: &Path) {
     components::voice::verify_singular_voice(dist);
     // Ledger rows keep their historical wording; withdrawn phrases carry the 2026-11-07 note on every /now/ surface.
     components::now::verify_withdrawn_notes(dist);
+    // Published only with reviewed releases: no page claims an hourly or GitHub refresh.
+    components::voice::verify_no_refresh_claims(dist);
     // Project, product and vendor names spelled one way: AienOS, Aien, GitHub, NVIDIA.
     components::names::verify_canonical_names(dist);
     // Every page shows the X contact button in its header and the contact line in its footer.

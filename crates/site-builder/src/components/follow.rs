@@ -13,7 +13,7 @@ pub fn render_follow() -> Markup {
                         "Follow the work."
                     }
                     p style="color: var(--text-secondary); line-height: 1.6; max-width: 600px; margin: 0 auto 32px auto; font-size: 16px;" {
-                        "There is no release to wait for and no list to join. Everything happens in public repositories, every change is judged on the machine itself, and this page reads the record every hour. Watch the repositories, read the receipts, open an issue."
+                        "There is no release to wait for and no list to join. Everything happens in public repositories, every change is judged on the machine itself, and this page shows the record as of its last reviewed release. Watch the repositories, read the receipts, open an issue."
                     }
                     p style="color: var(--text-secondary); line-height: 1.7; max-width: 600px; margin: 0 auto 28px; font-size: 17px;" {
                         "Learning to code with AI? You are welcome here. "

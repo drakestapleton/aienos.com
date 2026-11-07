@@ -27,7 +27,7 @@
     "path": "/now.json",
     "purpose": "The live coordination ledger: every item with owner, status, done-when, evidence notes and timestamps.",
     "schema": "{ built_utc, ledger_written_utc, items: [{ id, opened_utc, owner, owner_kind, status, item, done_when, notes[], updated_utc, stream, age_s }], pulse: [{ key, value }] }",
-    "cadence": "whenever the ledger changes, at most hourly",
+    "cadence": "with each reviewed release",
     "media_type": "application/json",
     "url": "https://www.aienos.com/now.json"
   },
@@ -35,7 +35,7 @@
     "path": "/now/feed.xml",
     "purpose": "Atom feed of settled ledger lines (done or dropped) with their evidence, newest first.",
     "schema": "Atom 1.0",
-    "cadence": "whenever the ledger changes, at most hourly",
+    "cadence": "with each reviewed release",
     "media_type": "application/atom+xml",
     "url": "https://www.aienos.com/now/feed.xml"
   },
@@ -67,7 +67,7 @@
     "path": "/facts.json",
     "purpose": "The public GitHub record read at build time: components, last merges, open PR counts, latest decision records, latest verification receipt.",
     "schema": "{ generated_at, components: [{ key, name, repo, role, url, pushed_at, open_prs, last_merge }], decisions: [{ id, title, url }], receipt: { repo, sha, state, description, target_url, updated_at } }",
-    "cadence": "hourly",
+    "cadence": "with each reviewed release",
     "media_type": "application/json",
     "url": "https://www.aienos.com/facts.json"
   },
@@ -91,7 +91,7 @@
     "path": "/data/project-progress.json",
     "purpose": "Retained public history of every project repository: source lines, revisions, PRs, CI runs over time.",
     "schema": "{ asof, repos: [...], series: [...], events: [...], policy }",
-    "cadence": "hourly",
+    "cadence": "with each reviewed release",
     "media_type": "application/json",
     "url": "https://www.aienos.com/data/project-progress.json"
   },
@@ -163,7 +163,7 @@
     "path": "/data/agent-repos.json",
     "purpose": "Every public, unarchived aien-dev repository with its description, default branch and the agent brief it carries (AGENTS.md or CLAUDE.md).",
     "schema": "{ generated_at, org, repos: [{ name, description, url, default_branch, fork, pushed_at, brief }] }; brief is null when the repository has none",
-    "cadence": "hourly",
+    "cadence": "with each reviewed release",
     "media_type": "application/json",
     "url": "https://www.aienos.com/data/agent-repos.json"
   },

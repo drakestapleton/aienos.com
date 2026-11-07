@@ -171,7 +171,7 @@
   {
     "path": "/agents/",
     "title": "Agents",
-    "description": "Point your own coding agent at any public Aien repository: the shared rules every Aien agent follows and each repository's own AGENTS.md, listed from GitHub and refreshed hourly.",
+    "description": "Point your own coding agent at any public Aien repository: the shared rules every Aien agent follows and each repository's own AGENTS.md, listed from GitHub and published with reviewed releases.",
     "area": "Learn",
     "mode": "render",
     "source": "",
@@ -184,7 +184,7 @@
   {
     "path": "/progress/",
     "title": "Project progress",
-    "description": "Source lines, revisions, test footprint and verification activity across the public repositories, refreshed hourly from GitHub.",
+    "description": "Source lines, revisions, test footprint and verification activity across the public repositories, read from GitHub and published with reviewed releases.",
     "area": "Machine",
     "mode": "render",
     "source": "",
