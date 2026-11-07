@@ -22,7 +22,7 @@ use serde::Deserialize;
 use super::boxlink::{foot_labelled, Target};
 
 pub const TITLE: &str = "CUDA++ | AienOS";
-pub const DESCRIPTION: &str = "CUDA++ is the GPU half of Omega, plus the motor, for the NVIDIA GPUs people already own, with no NVIDIA user-space software. Apache-2.0 with the LLVM exception. What it is for, how I did it, CUDA's pain points and the swap.";
+pub const DESCRIPTION: &str = "CUDA++ is the GPU half of Omega, plus the motor, on the NVIDIA GB10 so far, without NVIDIA's compiler, runtime or libraries. Apache-2.0 with the LLVM exception. What it is for, how I did it, CUDA's pain points and the swap.";
 pub const URL: &str = "https://www.aienos.com/cudaplusplus/";
 
 /// The data file, compiled in and published as /cudaplusplus.json.
@@ -571,5 +571,75 @@ mod tests {
             assert!(!lower.contains(w), "{w}");
         }
         assert!(!s.contains("cudaplusplus is") && !s.contains("CUDA plus plus"));
+    }
+
+    /// Words the receipts do not support (Linear P-DRA-20, items 1 to 14).
+    const BANNED: [&str; 7] = ["drop-in", "binary-compatible", "first ever", "replaced cuda", "faster than cuda", "no nvidia software", "works on any nvidia gpu"];
+    const QUALIFIER: &str = "Hardware scope: GB10 only. The NVIDIA open kernel module 580.173.02 and NVIDIA-signed firmware remain in the path.";
+    /// The retired 35B model's speeds; each one carries its date and the words "retired model".
+    const RETIRED_35B: [&str; 4] = ["48.31", "135.1", "22.46", "57.10"];
+
+    fn strings<'a>(v: &'a serde_json::Value, out: &mut Vec<&'a str>) {
+        match v {
+            serde_json::Value::String(s) => out.push(s),
+            serde_json::Value::Array(a) => a.iter().for_each(|x| strings(x, out)),
+            serde_json::Value::Object(o) => o.values().for_each(|x| strings(x, out)),
+            _ => {}
+        }
+    }
+
+    /// Every claim in `texts` that breaks the public-claims rule.
+    fn claim_violations(name: &str, texts: &[&str]) -> Vec<String> {
+        let mut bad = Vec::new();
+        for t in texts {
+            let lower = t.to_ascii_lowercase();
+            for w in BANNED {
+                if lower.contains(w) {
+                    bad.push(format!("{name}: {w:?} in {t:?}"));
+                }
+            }
+            for n in RETIRED_35B {
+                if t.contains(n) && !(t.contains("2026-10-21") && t.contains("retired model")) {
+                    bad.push(format!("{name}: {n} without 2026-10-21 and \"retired model\" in {t:?}"));
+                }
+            }
+        }
+        bad
+    }
+
+    #[test]
+    fn public_claims_match_the_receipts() {
+        let files = [
+            ("data/cudaplusplus.json", RAW),
+            ("data/omega.json", crate::components::omega::RAW),
+            ("data/models.json", include_str!("../../data/models.json")),
+            ("data/machines.json", include_str!("../../data/machines.json")),
+        ];
+        let mut bad = Vec::new();
+        for (name, raw) in files {
+            let v: serde_json::Value = serde_json::from_str(raw).unwrap();
+            let mut texts = Vec::new();
+            strings(&v, &mut texts);
+            bad.extend(claim_violations(name, &texts));
+        }
+        let seo: Vec<&str> = crate::seo::PAGES.iter().map(|p| p.what).collect();
+        bad.extend(claim_violations("seo::PAGES", &seo));
+        assert!(bad.is_empty(), "{bad:#?}");
+        for (name, page) in [("/cudaplusplus/", render_cudaplusplus_page().into_string()), ("/omega/", crate::components::omega::render_omega_page().into_string())] {
+            assert!(page.contains(QUALIFIER), "{name} lacks the hardware-scope qualifier");
+            assert!(claim_violations(name, &[&page]).is_empty(), "{name}: {:#?}", claim_violations(name, &[&page]));
+        }
+        let swap = &data().swaps[0].text;
+        assert!(swap.contains("libcuda.so.1 shim (planned, L401)"), "{swap}");
+    }
+
+    #[test]
+    fn public_claims_rule_refuses_planted_claims() {
+        for planted in ["A drop-in CUDA.", "It is Binary-Compatible.", "The first ever run.", "It replaced CUDA.", "Faster than CUDA.", "With no NVIDIA software.", "It works on any NVIDIA GPU."] {
+            assert_eq!(claim_violations("planted", &[planted]).len(), 1, "{planted}");
+        }
+        assert_eq!(claim_violations("planted", &["48.31 tokens a second"]).len(), 1);
+        assert_eq!(claim_violations("planted", &["57.10 in total (2026-10-21)"]).len(), 1);
+        assert!(claim_violations("planted", &["135.1 tokens a second (2026-10-21, retired model)"]).is_empty());
     }
 }

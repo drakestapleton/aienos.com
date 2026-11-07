@@ -112,7 +112,7 @@
       "machine": "Spark GB10",
       "engine": "C GPU stack (Omega project) behind aien-serve-http",
       "value": "22.0 to 22.5 tok/s",
-      "detail": "21.95 and 22.46 tok/s in two runs: wall time from request out to last reply in, prompt reading included, greedy, at most 128 tokens per reply, on a test server running branch build bin-16b0e6f8 (port 18089, context 2048; the live server on port 18091 was stopped). Many conversations at once, in total: 57.1 tok/s at 8, 62.4 at 16, 65.7 to 66.4 at 32.",
+      "detail": "21.95 and 22.46 tok/s in two runs (2026-10-21, retired model): wall time from request out to last reply in, prompt reading included, greedy, at most 128 tokens per reply, on a test server running branch build bin-16b0e6f8 (port 18089, context 2048; the live server on port 18091 was stopped). Many conversations at once, in total (2026-10-21, retired model): 57.1 tok/s at 8, 62.4 at 16, 65.7 to 66.4 at 32.",
       "tok_s": null,
       "ceiling": "",
       "previous": "",

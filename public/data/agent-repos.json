@@ -344,7 +344,7 @@
     },
     {
       "name": "sovereign-intelligence",
-      "description": "Sovereign Intelligence: one command turns a DGX Spark into your own AI. Aien, Omega, science tools, no NVIDIA user-space software. Alpha testing.",
+      "description": "Sovereign Intelligence: one command turns a DGX Spark into your own AI. Aien, Omega, science tools, zero CUDA libraries loaded. Alpha testing.",
       "url": "https://github.com/aien-dev/sovereign-intelligence",
       "default_branch": "main",
       "fork": false,

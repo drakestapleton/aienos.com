@@ -9,10 +9,10 @@
   },
   "claim": "Omega is Aien's language for all computing, GPU to CPU.",
   "claim_rest": [
-    "You write a program once. Omega's own tools check it and compile it straight to the machine code of the processor that runs it, GPU or CPU. No vendor compiler, toolkit or runtime library is involved anywhere.",
+    "You write a program once. Omega's own tools check it and compile it straight to the machine code of the processor that runs it, GPU or CPU. The goal is no vendor compiler, toolkit or runtime library anywhere. On the GPU today: Hardware scope: GB10 only. The NVIDIA open kernel module 580.173.02 and NVIDIA-signed firmware remain in the path.",
     "Replacing CUDA on the GPU is not true yet. On the CPU, it replaces C and its toolchain. This page says how far each of those has got, and the checks that have to pass before I can claim each one."
   ],
-  "true_today": "My own C GPU stack, built inside the Omega project, served a 35B model on the GB10 with no CUDA software: no libcuda, no cuBLAS, no nvcc (receipt of 2026-10-21). That model was retired on 2026-11-06 and no model is served on the Spark today. The Omega language does not reach the GPU yet (bar C1).",
+  "true_today": "My own C GPU stack, built inside the Omega project, served a 35B model on the GB10 with zero CUDA libraries loaded: no libcuda, no cuBLAS, no nvcc (CHIP_TESTED, receipt of 2026-10-21, retired model). That model was retired on 2026-11-06 and no model is served on the Spark today. The Omega language does not reach the GPU on main yet (bar C1).",
   "not_true_yet": "Omega replaces CUDA.",
   "parts": [
     {
@@ -127,9 +127,9 @@
     {
       "cuda": "CUDA C++ language",
       "job": "How you write a kernel",
-      "omega": "The kernel builder (C calls). Omegese and OSC do not compile to the GPU yet.",
-      "status": "MISSING",
-      "note": "bar C1",
+      "omega": "The kernel builder (C calls). Omegese and OSC do not compile to the GPU on main yet. The sm_121 encoder itself is written in seeded Omega in CUDApp (om/encoder/bw_enc_sm121.om).",
+      "status": "PARTIAL",
+      "note": "bar C1. HOST_TESTED: the encoder's dropped LDG.E offset was fixed 2026-11-07 (CUDApp 870fd16c, receipt CUDApp evidence/ldg-offset-20261107/README.md), chip NOT_RUN. Omegese GPU kernels ran only on omega pull requests #885 and #886, both closed unmerged (EXERCISED, not on main)",
       "links": [
         [
           "omega_blackwell_codegen.c",
@@ -142,8 +142,8 @@
       "cuda": "nvcc, NVVM, PTX, ptxas",
       "job": "Compile the kernel to machine code",
       "omega": "Omega's own sm_121 encoder and register allocator",
-      "status": "PASS",
-      "note": "every kernel the GPU stack runs is encoded by it",
+      "status": "PARTIAL",
+      "note": "CHIP_TESTED 2026-10-21: every kernel the 35B server ran (retired model) was encoded by it. A dropped load offset was found and fixed 2026-11-07 (HOST_TESTED, chip NOT_RUN), and M16 FAILED on CUDApp main b774723f on 2026-11-06",
       "links": [
         [
           "live receipt: no nvrtc or PTX JIT mapped",
@@ -156,8 +156,8 @@
       "cuda": "libcuda (driver API)",
       "job": "Talk to the kernel driver",
       "omega": "physics nvrm client, ioctls straight to the open kernel module",
-      "status": "PASS",
-      "note": "requalification receipt in physics",
+      "status": "PARTIAL",
+      "note": "M16 FAIL 2026-11-06 on CUDApp main b774723f: the script's own build failed, the GPU was never opened (GpuWindow receipts r2-m16 and r3-nvrm, Linear DRA-158). M16 at CUDApp Radicle main f1b50cbf: NOT_RUN. The physics requalification receipt (box) is an earlier CHIP_TESTED PASS",
       "links": [
         [
           "nvrm/nvrm.c",
@@ -187,9 +187,9 @@
     {
       "cuda": "cuBLAS",
       "job": "Matrix multiply",
-      "omega": "Omega matmul, tensor-core GEMM, FP8 and BF16 APIs",
+      "omega": "Omega matmul, tensor-core GEMM, FP8 and BF16 APIs; a general GEMM (gemm_ex) in CUDA++",
       "status": "PARTIAL",
-      "note": "shaped for the models I run; no any-shape GEMM",
+      "note": "bar C3. CHIP_TESTED: CUDA++ gemm_ex 902 checks PASS (receipt CUDApp evidence/GEMM-GENERAL-00c9cf9/chip.log). The 208-shape sweep on the chip: NOT_RUN",
       "links": [
         [
           "omega_gpu_tcgemm_api.h",
@@ -223,29 +223,39 @@
     {
       "cuda": "CUB, Thrust",
       "job": "Reductions, scans, sorts",
-      "omega": "Omega frozen-order reductions",
+      "omega": "Omega frozen-order reductions, sums, maximum, minimum and running totals of any length",
       "status": "PARTIAL",
-      "note": "no general scan or sort",
-      "links": [],
+      "note": "bar C3. CHIP_TESTED: reductions and running totals 8,665 checks PASS on 2026-10-22 (receipt omega evidence/C3-SCAN/README.md). No sort",
+      "links": [
+        [
+          "C3-SCAN receipt",
+          "o:evidence/C3-SCAN/README.md"
+        ]
+      ],
       "box": "o/:evidence/E1-CLOSURE"
     },
     {
       "cuda": "cuFFT, cuRAND",
       "job": "FFT, random numbers",
-      "omega": "none",
-      "status": "MISSING",
-      "note": "",
+      "omega": "CUDA++ FFT and random-number kernels from its own code generator",
+      "status": "PARTIAL",
+      "note": "bar C3. CHIP_TESTED: 268 checks PASS (receipt CUDApp evidence/MATHLIBS-RNG-FFT-2026-10-27/chip-stdout.txt)",
       "links": [],
       "box": "o:docs/OMEGA.md#2-cuda-piece-by-piece"
     },
     {
       "cuda": "cuobjdump, nvdisasm",
       "job": "Read machine code back",
-      "omega": "none: the tests still call NVIDIA's nvdisasm when it is installed",
-      "status": "MISSING",
-      "note": "bar C6",
-      "links": [],
-      "box": "o:docs/OMEGA.md#2-cuda-piece-by-piece"
+      "omega": "Omega's own sm_121 disassembler (src/omega_sm121_disasm.c, hand-written C); CUDA++ tests still call NVIDIA's nvdisasm",
+      "status": "PARTIAL",
+      "note": "bar C6. HOST_TESTED: agrees word for word with nvdisasm on 331 of 331 kernels (2026-10-24) and 402 kernels, 74,096 words, 0 different (2026-10-25); receipt omega evidence/C6-DISASM/README.md",
+      "links": [
+        [
+          "C6-DISASM receipt",
+          "o:evidence/C6-DISASM/README.md"
+        ]
+      ],
+      "box": "o:evidence/C6-DISASM/README.md"
     },
     {
       "cuda": "Nsight",
@@ -259,20 +269,16 @@
     {
       "cuda": "CUDA samples, docs",
       "job": "Your first kernel",
-      "omega": "none yet: runtime/r2-hello and runtime/r1-api are unmerged branches",
-      "status": "MISSING",
-      "note": "bar C2",
+      "omega": "CUDA++ examples/hello_gpu and the runtime API written down (docs/runtime/API.md, also on omega main)",
+      "status": "PARTIAL",
+      "note": "bar C2. CHIP_TESTED: hello_gpu PASS on CUDApp main b774723f on 2026-11-06 (GpuWindow receipt r1-hello_gpu, Linear DRA-158), and native 10 of 10 on the GB10 on 2026-11-07 (ledger L928, receipt evidence/PORTABLE-APP-20261107 on the unmerged CUDApp branch hive/t_ebf8bda5-portable-nv-apple at bec13796). The run from an empty folder with the zero-CUDA gate: NOT_RUN",
       "links": [
         [
-          "runtime/r2-hello",
-          "ob:runtime/r2-hello"
-        ],
-        [
-          "runtime/r1-api",
-          "ob:runtime/r1-api"
+          "runtime API",
+          "o:docs/runtime/API.md"
         ]
       ],
-      "box": "o:docs/OMEGA.md#2-cuda-piece-by-piece"
+      "box": "o:docs/runtime/API.md"
     },
     {
       "cuda": "nvidia.ko, nvidia-uvm.ko",
@@ -301,7 +307,7 @@
   "receipt": {
     "title": "On 2026-10-21 the 35B server ran with zero CUDA libraries",
     "taken": "2026-10-21T21:50:23Z on the DGX Spark",
-    "what": "The 35B model Aien served on the Spark until 2026-11-06 (Qwen3.6-35B-A3B, a mixture-of-experts with about 3B parameters active per token) ran on my own C GPU stack, built inside the Omega project, with no NVIDIA user-space software at all. That model is retired and nothing serves it now, so this is a dated receipt. The Omega language itself does not reach the GPU yet (bar C1). On 2026-10-21 the live server (port 18091, --engine omega) had only libc, libm, libgcc_s and the loader mapped: zero CUDA libraries. It held /dev/nvidia0, /dev/nvidiactl and /dev/nvidia-uvm open, which is the open kernel module and nothing above it.",
+    "what": "The 35B model Aien served on the Spark until 2026-11-06 (Qwen3.6-35B-A3B, a mixture-of-experts with about 3B parameters active per token) ran on my own C GPU stack, built inside the Omega project, with zero CUDA libraries loaded. That model is retired and nothing serves it now, so this is a dated receipt (CHIP_TESTED, 2026-10-21, retired model). The Omega language itself does not reach the GPU on main yet (bar C1). On 2026-10-21 the live server (port 18091, --engine omega) had only libc, libm, libgcc_s and the loader mapped: zero CUDA libraries. It held /dev/nvidia0, /dev/nvidiactl and /dev/nvidia-uvm open, which is the open kernel module and nothing above it. Hardware scope: GB10 only. The NVIDIA open kernel module 580.173.02 and NVIDIA-signed firmware remain in the path.",
     "facts": [
       [
         "CUDA libraries mapped",
@@ -337,7 +343,7 @@
   "not_yet": [
     {
       "title": "The language does not reach the GPU",
-      "text": "Omegese and OSC compile to one IR and checker2 checks it, but no Omegese kernel has run on the GB10 yet. Every GPU kernel the stack runs is still built by C calls to the kernel builder. This is bar C1.",
+      "text": "Omegese and OSC compile to one IR and checker2 checks it, but no Omegese kernel on main has run on the GB10 yet; the kernel runs in pull requests #885 and #886 were closed unmerged. Every GPU kernel the stack runs is still built by C calls to the kernel builder, encoded by the seeded Omega encoder. This is bar C1.",
       "links": [
         [
           "Omegese spec",
@@ -352,7 +358,7 @@
     },
     {
       "title": "The toolkit has gaps a stranger would hit on day one",
-      "text": "No FFT or random numbers, no disassembler of my own, no samples and no written runtime API, no streams or events, one process per GPU, and GEMM shaped for the models I run. These are bars C2 to C6.",
+      "text": "No sort, no any-shape GEMM sweep on the chip yet (NOT_RUN), a disassembler of my own that is still hand-written C and not yet in every check, a hello-GPU that has not yet been run from an empty folder through the zero-CUDA gate (NOT_RUN), and the driver requalification (M16) that FAILED to build on CUDApp main on 2026-11-06. These are bars C1 to C6 and the CUDA map rows above.",
       "links": [
         [
           "the CUDA map",
@@ -388,8 +394,8 @@
       "id": "C1",
       "title": "The language reaches the GPU.",
       "done_when": "Kernels written in Omegese compile through the IR and checker2 to sm_121 machine code and run on the GB10: vector add, a tiled GEMM and one decode-attention kernel. Their output matches a host reference bit for bit (or within a tolerance stated before the run), checker2 accepts every one, and a deliberately broken kernel is refused. At least one kernel of a served model's decode path is then replaced by its Omegese version with identical golden tokens. This bar named the live 35B decode path until that model was retired on 2026-11-06; no model is served now.",
-      "status": "MISSING",
-      "now": "No Omegese kernel has run on the GPU (map row: CUDA C++ language).",
+      "status": "PARTIAL",
+      "now": "HOST_TESTED: the sm_121 encoder is seeded Omega in CUDApp (om/encoder/bw_enc_sm121.om), and its dropped LDG.E offset was fixed 2026-11-07 in CUDApp 870fd16c (receipt CUDApp evidence/ldg-offset-20261107/README.md); chip NOT_RUN. No Omegese kernel on main has run on the GPU: the kernel runs in pull requests #885 and #886 (EXERCISED) were closed unmerged. Guard predicates on MOV and STG are still open (Linear DRA-483). Map row: CUDA C++ language.",
       "receipt": null,
       "links": [
         [
@@ -402,8 +408,8 @@
       "id": "C2",
       "title": "A stranger can run a kernel.",
       "done_when": "From an empty folder, only the README commands build and run hello-GPU on the GB10, and the zero-CUDA gate (aien-sovereign-core scripts/zero-cuda-gate.sh) passes on the binary. The runtime API is written down and versioned (docs/runtime/API.md, manifest check with negative controls).",
-      "status": "MISSING",
-      "now": "hello-GPU and the runtime API are on unmerged branches (map row: CUDA samples, docs).",
+      "status": "PARTIAL",
+      "now": "CHIP_TESTED: hello_gpu PASS on CUDApp main b774723f on 2026-11-06 (GpuWindow receipt r1-hello_gpu, Linear DRA-158) and native 10 of 10 on 2026-11-07 (ledger L928, receipt evidence/PORTABLE-APP-20261107 on an unmerged CUDApp branch). The runtime API is written down (docs/runtime/API.md with its manifest, on omega main and CUDApp main). The README run from an empty folder with the zero-CUDA gate: NOT_RUN (Linear DRA-471). Map row: CUDA samples, docs.",
       "receipt": null,
       "links": [
         [
@@ -411,12 +417,8 @@
           "c:scripts/zero-cuda-gate.sh"
         ],
         [
-          "runtime/r2-hello",
-          "ob:runtime/r2-hello"
-        ],
-        [
-          "runtime/r1-api",
-          "ob:runtime/r1-api"
+          "docs/runtime/API.md",
+          "o:docs/runtime/API.md"
         ]
       ]
     },
@@ -425,7 +427,7 @@
       "title": "General libraries.",
       "done_when": "Any-shape GEMM in BF16 and FP8, both layouts, at least 200 shapes from 1 to 8192, every shape correct against a host reference, speed given as a fraction of the measured tensor-core ceiling. Reductions and prefix sums over lengths 1 to 2^28, bit-exact against the frozen-order host reference.",
       "status": "PARTIAL",
-      "now": "GEMM is shaped for the models I run; no general scan or sort (map rows: cuBLAS, CUB).",
+      "now": "CHIP_TESTED: CUDA++ general GEMM (gemm_ex) 902 checks PASS (receipt CUDApp evidence/GEMM-GENERAL-00c9cf9/chip.log), FFT and random numbers 268 checks PASS (receipt CUDApp evidence/MATHLIBS-RNG-FFT-2026-10-27/chip-stdout.txt), reductions and running totals 8,665 checks PASS (receipt omega evidence/C3-SCAN/README.md). The 208-shape GEMM sweep on the chip: NOT_RUN. No sort. Map rows: cuBLAS, CUB, cuFFT.",
       "receipt": null,
       "links": [
         [
@@ -433,8 +435,12 @@
           "o:src/omega_gpu_tcgemm_api.h"
         ],
         [
-          "E1-CLOSURE",
-          "o/:evidence/E1-CLOSURE"
+          "C3-GEMM receipt",
+          "o:evidence/C3-GEMM/README.md"
+        ],
+        [
+          "C3-SCAN receipt",
+          "o:evidence/C3-SCAN/README.md"
         ]
       ]
     },
@@ -470,10 +476,15 @@
       "id": "C6",
       "title": "No NVIDIA tool in the loop.",
       "done_when": "Omega's own sm_121 disassembler agrees with nvdisasm on every library kernel in src/, and every check that called nvdisasm calls mine.",
-      "status": "MISSING",
-      "now": "The tests still call NVIDIA's nvdisasm when it is installed (map row: cuobjdump, nvdisasm).",
+      "status": "PARTIAL",
+      "now": "HOST_TESTED: Omega's own sm_121 disassembler (src/omega_sm121_disasm.c, hand-written C, merged on omega main) agrees word for word with nvdisasm on 331 of 331 kernels (2026-10-24) and on 402 kernels, 74,096 words, 0 different (2026-10-25), receipt omega evidence/C6-DISASM/README.md. Still open: the port to Omega and the CUDA++ checks that still call nvdisasm (Linear DRA-475). Map row: cuobjdump, nvdisasm.",
       "receipt": null,
-      "links": []
+      "links": [
+        [
+          "C6-DISASM receipt",
+          "o:evidence/C6-DISASM/README.md"
+        ]
+      ]
     }
   ],
   "beyond": [
@@ -512,7 +523,7 @@
     }
   ],
   "performance": {
-    "stand": "Dated history: every figure here measured Qwen3.6-35B-A3B, which was retired on 2026-11-06, and nothing serves it now. Measured end to end on a test server running a branch build (bin-16b0e6f8, port 18089, context 2048; the live server on port 18091 was stopped): Qwen3.6-35B-A3B at FP8, a mixture-of-experts with about 3B parameters active per token, served through my HTTP server by my own C GPU stack on one DGX Spark GB10. Wall time from the first request out to the last reply in, prompt reading included, greedy, at most 128 tokens per reply, two runs each (2026-10-21): 21.95 and 22.46 tokens a second for one conversation; 57.10 and 57.09 in total for 8 at once; 62.42 and 62.40 for 16; 65.66 and 66.38 for 32. Measured separately, chip time (decode only, prompt reading excluded): 20.7 ms per generated token, 48.31 tokens a second for one conversation, from Q36_CEILING.md section 3. The gap between that chip time and the end-to-end figure comes from prompt reading. The replies are short, many end before 128 tokens, and prompt reading is a large share of the wall, so the two measures stay under their own labels.",
+    "stand": "Dated history: every figure here measured Qwen3.6-35B-A3B, which was retired on 2026-11-06, and nothing serves it now. Measured end to end on a test server running a branch build (bin-16b0e6f8, port 18089, context 2048; the live server on port 18091 was stopped): Qwen3.6-35B-A3B at FP8, a mixture-of-experts with about 3B parameters active per token, served through my HTTP server by my own C GPU stack on one DGX Spark GB10. Wall time from the first request out to the last reply in, prompt reading included, greedy, at most 128 tokens per reply, two runs each (2026-10-21, retired model): 21.95 and 22.46 tokens a second for one conversation; 57.10 and 57.09 in total for 8 at once; 62.42 and 62.40 for 16; 65.66 and 66.38 for 32. Measured separately, chip time (decode only, prompt reading excluded): 20.7 ms per generated token, 48.31 tokens a second for one conversation (2026-10-21, retired model), from Q36_CEILING.md section 3. The gap between that chip time and the end-to-end figure comes from prompt reading. The replies are short, many end before 128 tokens, and prompt reading is a large share of the wall, so the two measures stay under their own labels.",
     "how": "No comparison on the same machine exists yet. Bar P0 below measures llama.cpp and vLLM on this Spark with the same model and prompts; until it publishes, I make no speed comparison with them, TensorRT or any other CUDA stack. Figures other people have published for those systems are theirs and have not been re-measured here. The end to end measurements are in the q36-batch-20261021 receipt.",
     "links": [
       [

@@ -106,7 +106,7 @@
   {
     "path": "/cudaplusplus/",
     "title": "CUDA++",
-    "description": "CUDA++ is the GPU half of Omega, plus the motor, for the NVIDIA GPUs people already own, with no NVIDIA user-space software (Apache-2.0 with the LLVM exception, aien-dev/CUDApp). What it is for, the path from program to chip with whose code runs at each step, how I did it, CUDA's pain points and the swap down to the kernel driver.",
+    "description": "CUDA++ is the GPU half of Omega, plus the motor, on the NVIDIA GB10 so far, without NVIDIA's compiler, runtime or libraries (Apache-2.0 with the LLVM exception, aien-dev/CUDApp). What it is for, the path from program to chip with whose code runs at each step, how I did it, CUDA's pain points and the swap down to the kernel driver.",
     "area": "Omega",
     "mode": "render",
     "source": "",
