@@ -6,7 +6,7 @@
   "model": "eleven_v4_turbo",
   "pronunciation": "Aien is spoken EE-un (rendered by spelling it Ian)"
  },
- "count": 562,
+ "count": 561,
  "clips": [
   {
    "id": "greet-first-001",
@@ -14218,33 +14218,6 @@
     "script": "aien-voice script line small-human-005",
     "qa": {
      "wps": 3.1
-    }
-   }
-  },
-  {
-   "id": "small-model-001",
-   "situation": "smalltalk.what_model",
-   "tags": [
-    "smalltalk",
-    "what_model"
-   ],
-   "intent": "Visitor asks what model or hardware Aien runs on.",
-   "text": "On this page I run on the Qwen3.6 35B A3B FP8 model, served by Drake's own Omega engine on a DGX Spark in his house.",
-   "requires": [],
-   "file": "/aien/voice/small-model-001.mp3",
-   "duration": 10.76,
-   "bytes": 64801,
-   "sha256": "a47c57c1ff77ea6fa7f0625ba0696e31e1cf4b4754c35646d9f0bf335a290227",
-   "license": "ElevenLabs Output generated on a paid ElevenLabs Creator subscription; commercial use permitted (ElevenLabs Terms of Service 1(c) and 4(c)(ii), read 2026-10-26). NOT for training, fine-tuning or improving any AI model, and not for inclusion in a training dataset (ElevenLabs Prohibited Use Policy section 12). Script text: Apache-2.0, aien-dev.",
-   "source": {
-    "generator": "ElevenLabs text-to-speech API",
-    "model": "eleven_v4_turbo",
-    "voice_name": "Aien Cosmic 1",
-    "voice_id": "FNgbx6jPLqwQAp1Cz7qg",
-    "generated_utc": "2026-10-26T17:53:42Z",
-    "script": "aien-voice script line small-model-001",
-    "qa": {
-     "wps": 3.34
     }
    }
   },

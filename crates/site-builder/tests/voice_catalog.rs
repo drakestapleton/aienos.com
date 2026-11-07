@@ -27,6 +27,9 @@ fn voice_catalog_matches_every_shipped_clip() {
         assert!(c["source"]["voice_id"].as_str().is_some() && c["source"]["model"].as_str().is_some(), "{id}: source");
         let text = c["text"].as_str().expect("text");
         assert!(!text.contains('\u{2013}') && !text.contains('\u{2014}'), "{id}: no en or em dash");
+        // The Qwen models were retired on 2026-11-06 and nothing serves them; a recorded
+        // clip cannot be dated, so Aien's voice names none of them (small-model-001 withdrawn).
+        assert!(!text.to_ascii_lowercase().contains("qwen"), "{id}: a recorded clip names a retired Qwen model: {text}");
     }
     let shipped: BTreeSet<String> = fs::read_dir(&dir)
         .expect("voice dir")

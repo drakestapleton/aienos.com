@@ -78,7 +78,7 @@ pub fn layer_states() -> Vec<LayerState> {
         LayerState {
             name: "Public release",
             status: "EXPERIMENTAL",
-            note: "Alpha testing for Linux arm64 and NVIDIA GB10. The side-by-side Omega installer is experimental. Its engine is byte for byte the live 35B build on my Spark. A real install from this installer through first token and three-pass physical qualification are NOT_RUN. Inspect versions, hashes, signatures and limits before running.",
+            note: "Alpha testing for Linux arm64 and NVIDIA GB10. The side-by-side Omega installer is experimental. Its engine is byte for byte the 35B build my Spark served until that model was retired on 2026-11-06; nothing serves it now. A real install from this installer through first token and three-pass physical qualification are NOT_RUN. Inspect versions, hashes, signatures and limits before running.",
             receipt_label: Some("Alpha release and evidence"),
             receipt_url: Some("https://github.com/aien-dev/sovereign-intelligence/releases/tag/alpha-20261026.2"),
         },

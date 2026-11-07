@@ -23,7 +23,7 @@
           "purpose": "GitHub automation configuration"
         },
         {
-          "digest": "4498fa0fe077a8db674c852d89aff3cb8e05386fa088d783a5d1d90b67d4804f",
+          "digest": "b09fcdb164cd14c7d4befe42856614e16bfe877a8c4f4aa09ecc72dbd505ce88",
           "last_commit": "fc9a4176",
           "name": "crates",
           "purpose": "Native Rust website crates"
@@ -71,7 +71,7 @@
           "purpose": "Seeded Omega support page, shared invitation and CSS with deterministic artifact checks"
         },
         {
-          "digest": "2dbc1f0f440b81f78bb740fc48b4e1e68b985c2eeea0ddfe858aa54fe93f3ae9",
+          "digest": "d6d640c20ba5314e22f3ecaea30865b9f689d1848a9196cb097258ce2f684263",
           "last_commit": "6d614cba",
           "name": "public",
           "purpose": "Static public website assets"
@@ -83,15 +83,15 @@
           "purpose": "Isolated compute-only Allen tools and versioned glass-pane protocol; temporary host transport ar"
         }
       ],
-      "children_root": "sha256:4667cca404caad5cb8e97b38391d05995f0415e66f8fac9fdadcf22bd9a5be6e",
-      "compiled_at": "2026-11-07T04:48:36Z",
+      "children_root": "sha256:9419a33217e2dcaf66cbca498e269e601c6a50a607d7b736c8fedb8539bc6715",
+      "compiled_at": "2026-11-07T10:40:29Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:6a8795a7a0f186edd2439be524b383645358a38a00d37c3b8224226ad45c037b",
+      "digest": "sha256:f6319abdc4308219f6f61a14b06963e6a271c8fe18f791f5a246c0b447792ae5",
       "evidence_files": 6,
       "evidence_root": "sha256:7fde48972a09dd4b0f7206aca4e313cd02c8cd195ec602e3924e59246c016aa5",
-      "files": 1459,
-      "generated_at_commit": "fc9a41765f94740769de0e7118d824d59de6f95f",
-      "source_tree": "sha256:7e163cbe88700542be1e023c589b810f625df850fd7942c4d2c48abec0ade021"
+      "files": 1458,
+      "generated_at_commit": "dd7c63261b5d849f47894130359f71b83a491c9e",
+      "source_tree": "sha256:4a9263b0678bfa735c21da2be8343162b64d0cce9105f44def4cb571259477eb"
     },
     "progress": {
       "initial_edits": "Dashboard draft predates explicit Crumb reminder; subsequent integration is claimed and recorded.",
