@@ -8,9 +8,9 @@
       "key": "model-35b",
       "name": "The 35B",
       "served_match": "35b",
-      "absent": "not-answering",
+      "absent": "retired",
       "track": "Track A, the body",
-      "role": "The borrowed brain that answers Aien and the agents today: Qwen3.6-35B-A3B, a mixture-of-experts with about 3B parameters active per token, served by my own C GPU stack, built inside the Omega project with no NVIDIA user-space libraries. The Omega language does not reach the GPU yet. Track A works on its speed: every token should move at the speed of the memory bus.",
+      "role": "Retired on 2026-11-06, and nothing serves it now. Until then it was the borrowed brain that answered Aien and the agents: Qwen3.6-35B-A3B, a mixture-of-experts with about 3B parameters active per token, served by my own C GPU stack, built inside the Omega project with no NVIDIA user-space libraries. The Omega language does not reach the GPU yet. Its figures below are dated history.",
       "plan_ledger": "L310",
       "figures": [
         { "label": "One conversation, end to end through a test server running a branch build", "value": "21.95 to 22.46 tokens a second, prompt reading included", "receipt": "https://github.com/aien-dev/aien-sovereign-core-mv/tree/9c62690a252ab1c0b75eb8933c550316b5c50d52/evidence/q36-batch-20261021" },
@@ -23,21 +23,21 @@
       "key": "model-27b",
       "name": "The 27B",
       "served_match": "27b",
-      "absent": "planned",
+      "absent": "retired",
       "track": "Dual-model release",
-      "role": "The second model for guest access: visitors with a key will reach both the 35B and the 27B on the Spark.",
+      "role": "Retired on 2026-11-06 before it was offered. It was planned as the second model for guest access beside the 35B, and nothing serves it.",
       "plan_ledger": "L792",
       "figures": []
     },
     {
       "key": "model-own",
-      "name": "My own model",
+      "name": "My own model, the Omega LLM",
       "served_match": null,
-      "absent": "not-trained",
+      "absent": "planned",
       "track": "Track C, own model",
-      "role": "A Spark-shaped model grown by teaching from the borrowed brain. It takes over a task only when it beats the rental on the same goldens.",
+      "role": "The Omega LLM, my own model written in Omega, is meant to answer Aien and the agents. It has been trained on the Spark's CPU and GB10. Its server, ollm serve, has run on the CPU only and is not deployed, so it does not answer here yet. Nothing about it is qualified.",
       "plan_ledger": null,
-      "source": { "label": "Design: aien-train issue 21", "url": "https://github.com/aien-dev/aien-train/issues/21" },
+      "source": { "label": "ollm serve host receipt, CPU only: aien-train 0518c915", "url": "https://github.com/aien-dev/aien-train/tree/0518c915dea370b3bffbb90d579b1daa5ba8b8f5/evidence/OMEGALLM/serve" },
       "figures": []
     }
   ]
