@@ -325,6 +325,19 @@
     "english": "/research/the-aien-papers/"
   },
   {
+    "path": "/research/cuda-paper/",
+    "title": "Reverse Engineering the CUDA Software Stack (v2)",
+    "description": "Preprint: an independently implemented GPU machine-code toolchain for the NVIDIA GB10. Version 2, 26 October 2026. DOI 10.5281/zenodo.23677465.",
+    "area": "Discoveries",
+    "mode": "html",
+    "source": "public/research/cuda-paper/index.html",
+    "kind": "Paper",
+    "published": "2026-10-26",
+    "image": "/og-research.png",
+    "doi": "10.5281/zenodo.23677465",
+    "english": "/research/cuda-paper/"
+  },
+  {
     "path": "/experiments/",
     "title": "Experiments",
     "description": "Every experiment on the research ladder, failures included, rendered from one canonical status source.",
@@ -661,6 +674,32 @@
     "image": "/og-still-building.png",
     "doi": "",
     "english": "/still-building/"
+  },
+  {
+    "path": "/switched-off/",
+    "title": "GitHub censored me. I demand to be heard.",
+    "description": "On 7 November 2026 GitHub's automated systems hid my 109 repositories, 91 of them public, and this website. What happened, why, and how to clone the code over Radicle.",
+    "area": "SI",
+    "mode": "html",
+    "source": "public/switched-off/index.html",
+    "kind": "Page",
+    "published": "2026-11-07",
+    "image": "/og.png",
+    "doi": "",
+    "english": "/switched-off/"
+  },
+  {
+    "path": "/spark/",
+    "title": "The DGX Spark field manual: what I learned controlling GB10 without the CUDA stack",
+    "description": "What I learned driving the NVIDIA GB10 in a DGX Spark directly, without the CUDA stack: completion flags, the L2 flush, the real memory ceiling, sm_121, and machine code from Omega. Each finding cites the docs and the code that reproduces it.",
+    "area": "Machine",
+    "mode": "html",
+    "source": "public/spark/index.html",
+    "kind": "Page",
+    "published": "2026-11-07",
+    "image": "/og.png",
+    "doi": "",
+    "english": "/spark/"
   },
   {
     "path": "/research/computing-machinery-and-understanding/profiles/",

@@ -10,9 +10,12 @@ if pgrep -u allen-relay -f /opt/allen-relay/allen_relay_mailer.py >/dev/null; th
   exit 1
 fi
 umask 027
+# The vault owner's home, from the passwd database (this script runs as root).
+VAULT_HOME=$(getent passwd drakestapleton | cut -d: -f6)
+[ -n "$VAULT_HOME" ] || { echo "allen-relay-mailer: no home for drakestapleton" >&2; exit 1; }
 (
-  runuser -u drakestapleton -- env -i HOME=/home/drakestapleton PATH=/usr/bin:/bin \
-    /home/drakestapleton/.local/bin/atlas-vault get GANDI_AIEN_MAIL_PASSWORD 2>/dev/null |
+  runuser -u drakestapleton -- env -i HOME="$VAULT_HOME" PATH=/usr/bin:/bin \
+    "$VAULT_HOME/.local/bin/atlas-vault" get GANDI_AIEN_MAIL_PASSWORD 2>/dev/null |
   setsid setpriv --reuid=allen-relay --regid=allen-relay --init-groups \
     --no-new-privs --inh-caps=-all --bounding-set=-all \
     env -i HOME=/var/lib/allen-relay PATH=/usr/bin:/bin LANG=C.UTF-8 \

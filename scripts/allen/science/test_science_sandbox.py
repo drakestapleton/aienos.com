@@ -24,6 +24,7 @@ import threading
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+HOST_HOME = os.path.expanduser("~")  # the running user's home: it exists outside and must be hidden inside
 sys.path.insert(0, HERE)
 import science_sandbox as ss  # noqa: E402
 
@@ -496,7 +497,7 @@ f["uid"] = os.getuid()
 f["env"] = dict(os.environ)
 f["root"] = sorted(os.listdir("/"))
 f["home"] = sorted(os.listdir("/home"))
-for p in ("/etc/passwd", "/etc/shadow", "/root", "/var", "/run", "/home/drakestapleton", "/usr/bin/curl",
+for p in ("/etc/passwd", "/etc/shadow", "/root", "/var", "/run", "@HOST_HOME@", "/usr/bin/curl",
           "/usr/bin/sudo", "/usr/lib/python3/dist-packages", "/tmp/aien-gb10.lock"):
     f["exists " + p] = os.path.exists(p)
 f["write /"] = attempt(lambda: write("/evil"))
@@ -564,7 +565,7 @@ for src, name in ((os.path.join(HERE, "science_sandbox.py"), "science_sandbox.py
                   (os.path.join(HERE, "engine.json"), "engine.json")):
     shutil.copy2(src, os.path.join(root, name))
 with open(os.path.join(root, "allen_science.py"), "w") as fh:
-    fh.write(PROBE_SERVICE)
+    fh.write(PROBE_SERVICE.replace("@HOST_HOME@", HOST_HOME))
 os.chmod(root, 0o755)
 port = free_port()
 canary_env = dict(os.environ, SCIENCE_CANARY="should-not-leak", ALLEN_UPSTREAM_TOKEN="should-not-leak")
@@ -609,7 +610,7 @@ if f:
     hidden = {k: v for k, v in f.items() if k.startswith("exists ")}
     host = {k: os.path.exists(k[7:]) for k in hidden}
     check("host credentials and files invisible (they exist outside)",
-          not any(hidden.values()) and host["exists /etc/passwd"] and host["exists /home/drakestapleton"],
+          not any(hidden.values()) and host["exists /etc/passwd"] and host["exists " + HOST_HOME],
           "inside=%s outside=%s" % ([k for k, v in hidden.items() if v], [k for k, v in host.items() if v]))
     check("read-only root, install dir and stdlib",
           all(f[k].startswith("ERR") for k in ("write /", "write opt", "write usr")),

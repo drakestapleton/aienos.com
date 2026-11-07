@@ -12,6 +12,7 @@ Usage: test_reaching_drake_prod.py [--skip-email]
 import argparse
 import http.client
 import json
+import os
 import re
 import secrets
 import ssl
@@ -23,8 +24,8 @@ import urllib.parse
 
 SITE = "www.aienos.com"
 CONSOLE = ("100.64.0.2", 18112)
-VAULT = "/home/drakestapleton/.local/bin/atlas-vault"
-SPARK_MAIL = "/home/drakestapleton/.local/lib/aien/releases/review-0df7c321c150/spark-mail"
+VAULT = os.path.expanduser("~/.local/bin/atlas-vault")
+SPARK_MAIL = os.path.expanduser("~/.local/lib/aien/releases/review-0df7c321c150/spark-mail")
 results = []
 
 

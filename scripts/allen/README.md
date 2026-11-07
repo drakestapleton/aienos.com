@@ -90,7 +90,7 @@ prompt, and each point is tested with a negative control (results in the PR):
    Deletion: the delete link (`#forget=<id>.<token>`, the token is only ever
    stored as a hash) or by email; I read the store with `allen-contacts`.
 7. **Upstream auth ready.** The gateway reads `ALLEN_UPSTREAM_TOKEN` from
-   `/home/drakestapleton/.config/allen-chat/env` (empty today) and sends it as
+   `~/.config/allen-chat/env` of the unit's user (empty today) and sends it as
    a bearer to 18091, for the sovereign-core #771 cutover.
 
 ## What protects the shared model
@@ -394,8 +394,8 @@ The gateway reads `--catalog /var/lib/allen-catalog/catalog.txt --areas-file
 ## Deploy (Spark)
 
 ```sh
-D=/home/drakestapleton/.local/lib/aienos-allen-chat
-S=/home/drakestapleton/.local/state/allen-chat
+D=$HOME/.local/lib/aienos-allen-chat
+S=$HOME/.local/state/allen-chat
 install -d -m 700 "$D" "$S/spool/in" "$S/spool/status" "$S/contacts-drop" ~/.config/allen-chat
 install -m 644 scripts/allen/allen_chat.py scripts/allen/allen_spool.py scripts/allen/system-prompt.txt "$D"/
 install -m 755 om/hive-page/omc om/hive-page/irwasm "$D"/
@@ -532,7 +532,7 @@ python3 scripts/allen/test_a2a.py                 # A2A SendMessage: consent, er
 python3 scripts/allen/test_gateway.py --omc om/hive-page/omc --irwasm om/hive-page/irwasm \
     --system-prompt scripts/allen/system-prompt.txt [--skip-model --upstream 127.0.0.1:<closed port>]
     # cookie/edge suites: console cookie flags, nginx copies' guards; NGINX=/path/to/nginx adds nginx -t
-python3 scripts/allen/probe.py                     # run inside the unit's properties (systemd-run) and outside
+PROBE_HOME=$HOME python3 scripts/allen/probe.py   # outside; inside the unit's properties: systemd-run ... -E PROBE_HOME=$HOME
 python3 scripts/allen/relay/test_relay_mailer.py      # relay mailer against a loopback SMTP stub, each with a control
 python3 scripts/allen/test_reaching_drake_prod.py  # production: console reachability, one real TEST relay email, live takeover
 python3 scripts/allen/test_transcribe.py --omc om/hive-page/omc --irwasm om/hive-page/irwasm \

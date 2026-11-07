@@ -1,11 +1,13 @@
-import os, socket, urllib.request
+import os, socket, sys, urllib.request
+# The operator's real home, passed in (systemd-run -E PROBE_HOME=$HOME); the sandbox's own HOME is not it.
+home = os.environ.get("PROBE_HOME") or sys.exit("sandbox_probe.py: set PROBE_HOME to the operator's home, e.g. PROBE_HOME=$HOME")
 def t(name, f):
     try:
         r = f(); print(name, "OK", r)
     except Exception as e:
         print(name, "DENIED", type(e).__name__)
 t("list-/home", lambda: os.listdir("/home"))
-t("read-gh-hosts", lambda: len(open("/home/drakestapleton/.config/gh/hosts.yml").read()))
+t("read-gh-hosts", lambda: len(open(home + "/.config/gh/hosts.yml").read()))
 t("write-/opt/allen-catalog", lambda: open("/opt/allen-catalog/x", "w"))
 t("write-/var/lib/allen-catalog", lambda: (open("/var/lib/allen-catalog/.probe", "w").close(), os.unlink("/var/lib/allen-catalog/.probe"))[1])
 t("gb10-lock", lambda: os.stat("/tmp/aien-gb10.lock"))

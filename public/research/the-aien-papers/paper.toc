@@ -1,9 +1,0 @@
-\contentsline {section}{Preface}{2}{section*.1}%
-\contentsline {section}{1. The Turing Brief (public explanation)}{5}{section*.5}%
-\contentsline {section}{2. The Formal Turing Paper v1.14 (scientific specification)}{9}{section*.6}%
-\contentsline {section}{3. The Emergence Companion v1.7 (engineering history)}{40}{section*.7}%
-\contentsline {section}{4. The Turing Discovery Gap Conjecture rev 9}{69}{section*.8}%
-\contentsline {section}{5. The Stapleton Doctrine v1.5 (philosophy)}{80}{section*.9}%
-\contentsline {section}{6. The Crumb Doctrine v1.4 (epistemic constitution)}{91}{section*.10}%
-\contentsline {section}{7. The Omega Language (enforcement language)}{97}{section*.11}%
-\contentsline {section}{8. The Atemporal AIEN Postulate v1.1 (postulate)}{107}{section*.12}%

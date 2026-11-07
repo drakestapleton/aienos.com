@@ -191,6 +191,10 @@
 {"id": "E-b", "mode": "dist", "rule": "V19/E", "expect": "V19", "ops": [["boxlink_drop", "omega/index.html"]], "oracle": "yes", "note": "box without its link"}
 {"id": "E-c", "mode": "dist", "rule": "E", "expect": "V19", "ops": [["boxlink_drop", "experiments/index.html"]], "oracle": "yes", "note": "hub boxes are checked by H and V19"}
 {"id": "N1-a", "mode": "dist", "rule": "N1", "expect": "N1", "ops": [["ins", "now/index.html", "</main>", "<script src=\"/js/site.js\"></script>"]], "oracle": "n/a", "note": "now.rs unit invariant, published page body only"}
+{"id": "P1-a", "mode": "dist", "rule": "P1", "expect": "P1", "ops": [["ins", "research/index.html", "</main>", "<p>/home/agent/work/x</p>"]], "oracle": "n/a", "note": "home path on a page"}
+{"id": "P1-b", "mode": "dist", "rule": "P1", "expect": "P1", "ops": [["app", "llms-full.txt", "\n/Users/agent/x\n"]], "oracle": "n/a", "note": "macOS home path in text"}
+{"id": "P1-c", "mode": "dist", "rule": "P1", "expect": "P1", "ops": [["app", "research/the-aien-papers/paper.pdf", "\n/home/agent/x.pdf\n"]], "oracle": "n/a", "note": "binary files are scanned too (2026-11-07 paper.pdf PTEX.FileName leak)"}
+{"id": "P1-d", "mode": "dist", "rule": "P1", "expect": "P1", "ops": [["put", "research/the-aien-papers/paper.log", "This is pdfTeX\n"]], "oracle": "n/a", "note": "LaTeX build file published"}
 {"id": "F-a", "mode": "dist", "rule": "V20", "expect": "F", "ops": [["ins", "learn/index.html", "</main>", "<p>We build it together.</p>"]], "oracle": "yes", "note": ""}
 {"id": "F-b", "mode": "dist", "rule": "V20", "expect": "F", "ops": [["ins", "learn/index.html", "</main>", "<blockquote data-quote-id=\"q05\">changed words we said</blockquote>"]], "oracle": "yes", "note": ""}
 {"id": "F-c", "mode": "dist", "rule": "V20", "expect": "F", "ops": [["ins", "learn/index.html", "</main>", "<blockquote data-quote-id=\"q999\">x</blockquote>"]], "oracle": "yes", "note": ""}

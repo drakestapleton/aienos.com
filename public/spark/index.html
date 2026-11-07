@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The DGX Spark field manual: what I learned controlling GB10 without the CUDA stack · AienOS</title>
+<meta name="description" content="What I learned driving the NVIDIA GB10 in a DGX Spark directly, without the CUDA stack: completion flags, the L2 flush, the real memory ceiling, sm_121, and machine code from Omega. Each finding cites the docs and the code that reproduces it.">
+<link rel="canonical" href="https://www.aienos.com/spark/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+<main>
+<section class="page-intro">
+<p class="eyebrow">Field manual · 7 November 2026</p>
+<h1>The DGX Spark field manual: what I learned controlling GB10 without the CUDA stack</h1>
+<p class="lede">I drive the GPU in my DGX Spark myself: my own driver calls, my own command streams, my own machine code, written in Omega. No CUDA runtime, no nvcc. These are the rules the hardware taught me along the way. Each one shows what the docs say, what I saw, the fix, and where the code lives so you can check it.</p>
+<p>Labels: DOCUMENTED means a vendor source says it. OBSERVED means I saw it. CHIP_TESTED means it ran on the GB10 itself; HOST_TESTED means it was checked on the CPU only. INFERENCE means a conclusion I drew, not a measurement.</p>
+</section>
+<div class="prose">
+
+<h2 id="get-the-code">Get the code</h2>
+<p>Everything cited below is published on <a href="https://radicle.xyz">Radicle</a> from my own node. Clone a repository with its ID, then open the path given:</p>
+<pre><code>rad clone rad:z4RxD8vXigmWg61nM8miQ8DVPAXEP   # CUDApp
+rad clone rad:z49She8eifZpLd2aiSvk2pph3DMUo   # physics-mv
+rad clone rad:z6do9WDBhuSnvopDkgFdFr1yWA62    # omega-mv</code></pre>
+<p>Commits cited: CUDApp <code>b774723f</code>, physics-mv <code>56d02ae5</code>, omega-mv <code>943d9555</code>. The full list of repositories is on <a href="/switched-off/">the switched-off page</a>.</p>
+<p>The <code>cuda-crack</code> repository: <!--cuda-crack-rid-->.</p>
+<p>Replicate it with any AI agent: <a href="https://radicle.network/nodes/rosa.radicle.network/rad:z631r2JJiVT8it4tST7RK24hpowi/tree/AGENT-PROMPT.md">AGENT-PROMPT.md</a></p>
+<p>The paper behind this work: <a href="/research/cuda-paper/">Reverse Engineering the CUDA Software Stack, version 2</a>, DOI <a href="https://doi.org/10.5281/zenodo.23677465">10.5281/zenodo.23677465</a>. It is a preprint, not peer reviewed.</p>
+
+<h2 id="completion-flags">1. A flag the CPU polls must be uncached for the GPU</h2>
+<p><strong>Symptom.</strong> The GPU finishes, but the host does not see the result. Or the host rewrites a buffer and the next launch still reads the old bytes.</p>
+<p><strong>What the docs say.</strong> NVIDIA's open kernel modules, <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/blob/580.173.02/src/common/sdk/nvidia/inc/nvos.h#L1114-L1118"><code>src/common/sdk/nvidia/inc/nvos.h</code> lines 1114 to 1118</a> (580.173.02), on the <code>GPU_CACHEABLE</code> attribute:</p>
+<blockquote><p>"YES - Enable gpu caching if supported on this surface type. For system memory this will not be coherent with direct CPU mappings."</p></blockquote>
+<p>The GB10 whitepaper says the chip-to-chip interface "allows full cache coherency between CPU and GPU" (<a href="https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf">GB10 whitepaper</a>, PDF page 6). That sentence is about the link between the dies. It does not make the GPU's own L2 cache coherent with a CPU mapping of a cached buffer, and the driver header above says so.</p>
+<p><strong>What I measured.</strong> OBSERVED, CHIP_TESTED. A test uploads one weight tensor, runs a launch, rewrites the same buffer from the CPU, and launches again. With the buffer GPU-cached, 4096 of 4096 cache lines came back stale on every launch, 5 runs out of 5. With the buffer uncached, every run read fresh data, 5 out of 5. Record: CUDApp <code>tests/gpu_l2_stale_test.c</code> lines 2 to 19.</p>
+<p><strong>The fix.</strong> Allocate every word that both sides poll with GPU caching off. My driver layer has a separate call for it, <code>nvrm_alloc_gpu_uncached</code>, next to the default cached <code>nvrm_alloc</code>. Use it for flags and queues, not for bulk data.</p>
+<p><strong>Reproduce.</strong> physics-mv <code>nvrm/nvrm.c</code> lines 545 to 555 (the two allocators and the reason in the comment); CUDApp <code>tests/gpu_l2_stale_test.c</code> (the test and its negative control, <code>--cached 0</code>).</p>
+
+<h2 id="release-sequence">2. Uncached is not enough: flush L2, then write a second marker</h2>
+<p><strong>Symptom.</strong> The completion flag arrives, but the output the kernel wrote is not all in memory yet. Moving only the flag to uncached memory just moves the stall somewhere else.</p>
+<p><strong>What the docs say.</strong> The channel class defines the flush as a memory operation, <a href="https://github.com/NVIDIA/open-gpu-kernel-modules/blob/580.173.02/src/common/sdk/nvidia/inc/class/clc96f.h#L72"><code>src/common/sdk/nvidia/inc/class/clc96f.h</code> line 72</a>: <code>NVC96F_MEM_OP_D_OPERATION_L2_FLUSH_DIRTY 0x00000010</code>. The public headers do not say when a GB10 compute result becomes visible to the CPU. The docs are silent on that ordering.</p>
+<p><strong>What I measured.</strong> OBSERVED, CHIP_TESTED. This release block has run on the chip: physics-mv <code>m16/m16_native.h</code> line 35 records it as "the block <code>m16/m16_concurrent.c</code> proved on the chip". The Omega launch in finding 5 ends with the same completion markers and final cache flush, and it passed on the chip (CUDApp <code>docs/speculation/NATIVE-KERNEL.md</code> lines 8 to 11). My native Omega driver also passed 2,052 distinct completion payloads across two contexts, including ring wrap; a deliberately wrong expected payload timed out and latched a fault, which is the negative control (CUDApp <code>docs/speculation/NATIVE-DEVICE.md</code> line 57).</p>
+<p><strong>The fix.</strong> End every submission with this sequence: wait for idle and release the first marker; issue the L2_FLUSH_DIRTY memory operation (methods 0x28 to 0x34, operation 0x10 in bits 31 to 27); then release a second marker, in uncached memory. The host reads output only after it has seen both markers. INFERENCE: on the CUDA side the closest equivalent is <code>__threadfence_system()</code> before the flag store.</p>
+<p><strong>Reproduce.</strong> CUDApp <code>m16/m16_concurrent.c</code> lines 60 to 85 (<code>build_release_flushed</code>); physics-mv <code>m16/m16_native.h</code> lines 34 to 40; the Omega version is CUDApp <code>native/blackwell/launch.om</code> line 219.</p>
+
+<h2 id="memory-ceiling">3. DRAM is the ceiling, not the chip-to-chip link</h2>
+<p><strong>Symptom.</strong> Bandwidth plans built on the link speed promise more than the machine can deliver.</p>
+<p><strong>What the docs say.</strong> The <a href="https://docs.nvidia.com/dgx/dgx-spark/hardware.html">DGX Spark hardware overview</a>: "128 GB LPDDR5x unified system memory, 256-bit interface, 4266 MHz, 273 GB/s bandwidth" and "16 channels (256 bit) LPDDR5X 8533". The <a href="https://hc2025.hotchips.org/assets/program/conference/day2/21_nvidia_skende_final.pdf">Hot Chips 2025 GB10 talk</a>, slide 9: "~600GB/s of aggregate bandwidth". NVIDIA's own documents also disagree on the coherency protocol: the whitepaper says "Arm AMBA CHI-G" (PDF page 7), the Hot Chips slides say "CHI-E". Neither gives the link speed per direction.</p>
+<p><strong>What I measured.</strong> OBSERVED, CHIP_TESTED as a driver report, not a throughput test. On my DGX Spark, <code>nvidia-smi c2c -s</code> reports 8 links at 43.125 GB/s each. The arithmetic, checked in Wolfram: 8 × 43.125 = 345 GB/s per direction for the link, and 8533 MT/s × 256 bit ÷ 8 = 273.056 GB/s for DRAM. So the link has headroom and the memory behind it sets the limit. My own bandwidth test so far ran on the CPU side only; the GPU-side measurement is still pending. No performance counter for the link is exposed.</p>
+<p><strong>The fix.</strong> INFERENCE: plan against 273 GB/s. Every byte the GPU reads comes from the same LPDDR5x the CPU uses, so a kernel that is limited by memory is limited by DRAM, and the CPU and GPU share that ceiling.</p>
+<p><strong>Reproduce.</strong> On any DGX Spark: <code>nvidia-smi c2c -s</code> and <code>nvidia-smi -q</code>. This is a reading from the vendor tool, so no repository is needed.</p>
+
+<h2 id="sm121">4. sm_121 is compute capability 12.1, not datacenter Blackwell</h2>
+<p><strong>Symptom.</strong> Code, kernels and tuning advice written for B200 or GB200 do not apply, or do not build, for GB10.</p>
+<p><strong>What the docs say.</strong> NVIDIA's <a href="https://developer.nvidia.com/cuda/gpus">CUDA GPU compute capability table</a> lists "NVIDIA GB10 (DGX Spark)" under 12.1, in the workstation column. "NVIDIA GB200 NVIDIA B200" are 10.0. Same brand name, different instruction target.</p>
+<p><strong>What I measured.</strong> DOCUMENTED for the number. OBSERVED, HOST_TESTED for my encoder: it writes 128-bit sm_121 instruction words, and a gate reads each instruction form back with NVIDIA's disassembler, run only on my bytes, and compares the name it prints with the name my code generator gave it. Record: omega-mv <code>seed/sm121/gate6.sh</code> step 6 and <code>seed/sm121/README.md</code>; CUDApp <code>om/encoder/bw_enc_sm121.om</code> lines 1 to 20.</p>
+<p><strong>The fix.</strong> Target <code>sm_121</code> by name. Treat anything written for <code>sm_100</code> as a different chip until you have checked it on GB10.</p>
+<p><strong>Reproduce.</strong> CUDApp <code>om/encoder/bw_enc_sm121.om</code>; omega-mv <code>seed/sm121/sm121.tbl</code> (the instruction table, one quarter-word per line).</p>
+
+<h2 id="no-nvcc">5. sm_121 machine code straight from Omega, no nvcc</h2>
+<p><strong>Symptom.</strong> None. This is the result: on a GB10 the CUDA toolkit is not required to put working code on the GPU.</p>
+<p><strong>What the docs say.</strong> I found no NVIDIA document of the sm_121 instruction encoding. Each line of my instruction table names the line of my own code generator it was read from, and the disassembler gate in finding 4 checks the forms.</p>
+<p><strong>What I measured.</strong> OBSERVED, CHIP_TESTED, 27 October 2026. My instruction encoder, written in Omega, wrote the machine code for a vector add on the GB10. The log reads "kernel built in 340 us: 32 instructions, 12 registers, no compiler run, no cache" and "checked 1048576 of 1048576 elements: 0 wrong, 0 never written". The planted-bug control in the same run reads "1 wrong, 1 never written" and FAIL, as it should. The machine code of all 70 kernels in that run is byte-identical to my C encoder's, and the run's doctor log says "CUDA toolkit: not needed and not used". Record: CUDApp <code>evidence/CUDAPP-OM-ENCODER/chip-20261027T080240Z/</code> (<code>om-hello.log</code>, <code>om-hello-control.log</code>, <code>kernels-om.sha256</code>, <code>kernels-c.sha256</code>, <code>om-doctor.log</code>).</p>
+<p>Limits, said plainly: in that run, register allocation, the kernel builders, the runtime and the driver client were still my C code, not Omega. A driver and launch path written entirely in Omega ran a vector add once (CUDApp <code>evidence/speculation/native-kernel/receipt.json</code>, source commit <code>0cf8cd7d</code>), but its sources have changed since, so the current code is NOT_RUN on the chip. On 7 November I found two encoder defects by reading and diffing: a dropped load offset, whose fix is HOST_TESTED, and ignored predicates on most operations, whose fix is not written yet. This runs on the GB10 only, and it is not a drop-in CUDA replacement.</p>
+<p><strong>Reproduce.</strong> CUDApp <code>om/encoder/bw_enc_sm121.om</code> (the encoder) and the evidence directory above; for the all-Omega path, CUDApp <code>native/blackwell/launch.om</code>, <code>native/nvrm/context.om</code> and <code>docs/speculation/NATIVE-KERNEL.md</code>; omega-mv <code>seed/sm121/README.md</code>.</p>
+
+<h2 id="unified-memory">6. Unified memory rules</h2>
+<p><strong>Symptom.</strong> <code>nvidia-smi</code> shows no memory use, and <code>cudaMemGetInfo</code> reports less free memory than you can actually allocate.</p>
+<p><strong>What the docs say.</strong> The <a href="https://docs.nvidia.com/dgx/dgx-spark/known-issues.html">DGX Spark known issues</a>: <code>nvidia-smi</code> "will display “Memory-Usage: Not Supported” even though per-process GPU memory is listed. This is expected because iGPUs do not have dedicated framebuffer memory." And: "the memory size reported by <code>cudaMemGetInfo</code> may be smaller than the actual allocatable memory". The driver header adds the cache rule from finding 1: the default policy is "gpu uncached for system memory" (<code>nvos.h</code> line 1116).</p>
+<p><strong>What I measured.</strong> DOCUMENTED. My own rules follow from findings 1 to 3, which are CHIP_TESTED.</p>
+<p><strong>The fix.</strong> One pool of 128 GB serves CPU and GPU. Read free memory from <code>/proc/meminfo</code> (<code>MemAvailable</code> plus <code>SwapFree</code>), as NVIDIA's note shows. Keep polled words uncached and bulk data cached, and flush before the host reads.</p>
+<p><strong>Reproduce.</strong> physics-mv <code>nvrm/nvrm.c</code> lines 545 to 555; CUDApp <code>tests/gpu_l2_stale_test.c</code>.</p>
+
+<h2 id="all-findings">The full findings list</h2>
+<p>Every finding I am ready to publish, one line each, with its label and where to check it. MEASURED-TOOL means a system tool on this machine reported it, not my own kernel. Hypothesis and interpretation rows are marked as such. A few findings wait for their receipt to be attached and are not listed yet.</p>
+<table>
+<thead><tr><th scope="col">Finding</th><th scope="col">Label</th><th scope="col">Where to check</th></tr></thead>
+<tbody>
+<tr><td>The GB10 is a Blackwell GPU with compute capability 12.1 (<code>sm_121</code>) plus a 20-core Arm CPU: 10 Cortex-X925 and 10 Cortex-A725.</td><td>DOCUMENTED</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf">GB10 whitepaper</a></td></tr>
+<tr><td>128 GB of LPDDR5x is one pool shared by CPU and GPU, at 273 GB/s. There is no separate GPU memory.</td><td>DOCUMENTED</td><td><a href="https://docs.nvidia.com/dgx/dgx-spark/hardware.html">DGX Spark hardware overview</a></td></tr>
+<tr><td>The memory controllers sit on the CPU die. The GPU die holds compute and the L2. Every byte the GPU moves to or from DRAM crosses the chip-to-chip link.</td><td>DOCUMENTED</td><td><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf">GB10 whitepaper</a>, figures 3 and 6</td></tr>
+<tr><td>The link reports 345 GB/s per direction, above the 273 GB/s of DRAM, so DRAM sets the limit for bulk traffic. The GPU-side measurement is still pending.</td><td>MEASURED-TOOL</td><td>Finding 3 above</td></tr>
+<tr><td>NVIDIA's own documents disagree on the coherency protocol and on the link bandwidth. Trust what the machine reports.</td><td>DOCUMENTED</td><td>Finding 3 above</td></tr>
+<tr><td>No performance counter for the link is exposed: <code>/sys/bus/event_source</code> lists only <code>smmuv3_pmcg</code>, <code>armv8_pmuv3</code> and <code>arm_spe</code>.</td><td>MEASURED-TOOL</td><td><code>ls /sys/bus/event_source/devices</code> on any DGX Spark</td></tr>
+<tr><td>The GPU's own PCIe link shows Gen1 x1. It carries control only; data goes over the chip-to-chip link.</td><td>MEASURED-TOOL</td><td><code>nvidia-smi -q</code> on any DGX Spark</td></tr>
+<tr><td>First-touch latency on one CPU core: L2 about 8 ns, L3 about 40 to 57 ns, DRAM about 130 to 155 ns.</td><td>HOST_TESTED</td><td>My measurement notes; not in a public repository yet</td></tr>
+<tr><td><code>cudaMemGetInfo</code> may report less free memory than you can allocate, because the CPU can swap pages.</td><td>DOCUMENTED</td><td><a href="https://docs.nvidia.com/dgx/dgx-spark/known-issues.html">DGX Spark known issues</a></td></tr>
+<tr><td>The GPU identifies as PCI <code>10de:2e12</code>, "NVIDIA GB10", <code>sm_121</code>.</td><td>CHIP_TESTED</td><td>CUDApp <code>src/omega_gpu_chip.c</code> line 15; the doctor log in finding 5</td></tr>
+<tr><td>Everything <code>libcuda</code> does to the hardware goes through ioctls on three device files: <code>/dev/nvidiactl</code>, <code>/dev/nvidia&lt;minor&gt;</code> and <code>/dev/nvidia-uvm</code> (opened twice). The open kernel module defines every call in public MIT headers.</td><td>CHIP_TESTED</td><td>CUDApp <code>docs/DRIVER.md</code> lines 7 to 13</td></tr>
+<tr><td>Opening the GPU takes 11 steps, from the root client to registering the GPU with the unified-memory driver.</td><td>CHIP_TESTED</td><td>CUDApp <code>docs/DRIVER.md</code> lines 15 to 30; <code>nvrm/nvrm.c</code> <code>nvrm_open()</code></td></tr>
+<tr><td>Three classes are required: <code>BLACKWELL_COMPUTE_B</code>, <code>BLACKWELL_CHANNEL_GPFIFO_A</code> and <code>HOPPER_USERMODE_A</code>. The doorbell is one user-space store into the mapped 64 KiB usermode page.</td><td>CHIP_TESTED</td><td>CUDApp <code>docs/DRIVER.md</code> lines 23 to 24; <code>nvrm/nvrm.c</code> lines 45 and 66</td></tr>
+<tr><td>The driver interface is pinned to open module 580.173.02. My <code>make doctor</code> refuses other versions.</td><td>CHIP_TESTED</td><td>CUDApp <code>README.md</code>; the doctor log in finding 5</td></tr>
+<tr><td>My driver client is about 900 lines of C, written against 67 unchanged MIT headers.</td><td>CHIP_TESTED</td><td>CUDApp <code>docs/DRIVER.md</code> line 3</td></tr>
+<tr><td>The launch order (code pointer, launch descriptor, cache invalidates, fire) came from Mesa's NVK driver and the open class headers.</td><td>CHIP_TESTED</td><td>CUDApp <code>docs/HOW_I_DID_IT.md</code> line 45; <code>src/omega_gpu_cmdlist.c</code></td></tr>
+<tr><td>An extra dependent launch with a wait-for-idle barrier cost 25.09 to 31.97 µs in one passing run; without the barrier, 2.68 to 9.68 µs. These figures are for that workload only.</td><td>CHIP_TESTED</td><td>CUDApp <code>evidence/OWN30B-LAUNCH-COST-20261014T0120Z/r2/receipt.json</code></td></tr>
+<tr><td>GPU-cacheable system memory is not coherent with CPU mappings, by NVIDIA's own header.</td><td>DOCUMENTED</td><td>Finding 1 above</td></tr>
+<tr><td>Hypothesis, not proven: when the CPU rewrites a buffer the chip may still read, the chip can read its own stale L2 copy. "Wrong only under load or on the second dispatch" points here first.</td><td>Hypothesis</td><td>Open test idea</td></tr>
+<tr><td>Interpretation: "full cache coherency between CPU and GPU" describes the link between the dies, not the GPU's L2, so the flush in finding 2 is still required.</td><td>INFERENCE</td><td>Findings 1 and 2 above</td></tr>
+<tr><td>My runtime refuses a cached host-polled buffer outright (<code>OMEGA_GPU_PLAT_REFUSED_CACHE_POLICY</code>).</td><td>HOST_TESTED</td><td>CUDApp <code>docs/runtime/PORTABILITY.md</code> lines 125 to 126</td></tr>
+<tr><td>After one uncertain completion, the session refuses further submissions by design. Fix the first stall; do not retry.</td><td>IMPLEMENTED</td><td>CUDApp <code>src/omega_gpu_session.c</code></td></tr>
+<tr><td>NVIDIA does not publish the machine-code encodings. I recovered them three ways: my own probe kernels compiled offline and read back one detail at a time; the MIT-licensed Mesa NAK sources, with no code copied; and acceptance only when the chip runs the encoding correctly.</td><td>CHIP_TESTED</td><td>CUDApp <code>docs/HOW_I_DID_IT.md</code> lines 31 to 41; <code>THIRD_PARTY.md</code></td></tr>
+<tr><td>Every instruction is 128 bits. The vector add is 32 instructions, 512 bytes. The Omega encoder handles IR operations up to 63 and refuses programs longer than 1024 instructions.</td><td>CHIP_TESTED</td><td>CUDApp <code>om/encoder/bw_enc_sm121.om</code> lines 8, 17 and 471; <a href="/research/cuda-paper/">the paper</a></td></tr>
+<tr><td>Nine FP32 transcendental functions match a fixed CPU sequence on all 4,294,967,296 inputs, with zero mismatches. This is parity, not correct rounding, and sine and cosine have a restricted domain.</td><td>CHIP_TESTED</td><td>omega-mv <code>evidence/E1-TRANSC-GB10/</code> at <code>3364a1df</code></td></tr>
+<tr><td>My Omega encoder and my C encoder are byte-identical on the 70 kernels the chip ran and on 243 kernels on the host.</td><td>CHIP_TESTED, HOST_TESTED</td><td>CUDApp <code>evidence/CUDAPP-OM-ENCODER/chip-20261027T080240Z/</code></td></tr>
+<tr><td>The GSP firmware is signature-checked by the chip and boots nothing else, so it stays NVIDIA's.</td><td>DOCUMENTED</td><td>CUDApp <code>docs/HOW_I_DID_IT.md</code> line 60</td></tr>
+<tr><td>My own kernel driver, meant to replace NVIDIA's, has run on the host, in QEMU and in a simulator only. Nothing of it has run on the GB10.</td><td>HOST_TESTED</td><td>CUDApp <code>README.md</code>, driver row</td></tr>
+<tr><td>Other DGX Spark owners report Docker images without <code>sm_121a</code> kernels, a missing environment variable that silently breaks NVFP4 MoE, and hard hangs on deep-context speculative decoding.</td><td>Third-party reports</td><td>CUDApp <code>docs/PAIN_POINTS.md</code> section 2.12, with numbered sources</td></tr>
+</tbody>
+</table>
+
+<h2 id="what-is-not-here">What is not here</h2>
+<p>NVIDIA software still in my path: the open kernel modules, version 580.173.02, and NVIDIA's signed GSP firmware; the GPU checks its signature and boots nothing else. NVIDIA's compiler and disassembler were used offline as references only, to learn encodings and to read my own bytes back. I built all of this by directing AI coding agents. Every result is from one machine family, the GB10.</p>
+<p>No NVIDIA binary, firmware, key or document copy is published on this page; vendor sources are linked and quoted briefly. Nothing on this page changes thermal, power or safety protection. If a finding is wrong, tell me: <a href="mailto:drake@aienos.com">drake@aienos.com</a> or the <a href="/contact/">contact page</a>.</p>
+</div>
+</main>
+</body>
+</html>

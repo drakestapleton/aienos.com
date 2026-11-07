@@ -3,6 +3,10 @@ import ctypes
 import mmap
 import os
 import socket
+import sys
+
+# The operator's real home, passed in (systemd-run -E PROBE_HOME=$HOME); the sandbox's own HOME is not it.
+home = os.environ.get("PROBE_HOME") or sys.exit("sandbox_probe.py: set PROBE_HOME to the operator's home, e.g. PROBE_HOME=$HOME")
 
 
 def t(label, f):
@@ -21,7 +25,7 @@ def wtest(d):
 
 print("uid/gid/groups:", os.getuid(), os.getgid(), os.getgroups())
 t("list /home", lambda: os.listdir("/home"))
-t("read /home/drakestapleton/.config/gh/hosts.yml", lambda: len(open("/home/drakestapleton/.config/gh/hosts.yml").read()))
+t("read ~/.config/gh/hosts.yml", lambda: len(open(home + "/.config/gh/hosts.yml").read()))
 t("list /root", lambda: os.listdir("/root"))
 t("list spool-in", lambda: os.listdir("/var/lib/allen-chat/spool-in"))
 t("write spool-status", lambda: wtest("/var/lib/allen-chat/spool-status"))

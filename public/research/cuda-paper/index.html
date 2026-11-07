@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reverse Engineering the CUDA Software Stack (v2) · AienOS</title>
+<meta name="description" content="Preprint: an independently implemented GPU machine-code toolchain for the NVIDIA GB10. Version 2, 26 October 2026.">
+<link rel="canonical" href="https://www.aienos.com/research/cuda-paper/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+<main>
+<section class="page-intro">
+<p class="eyebrow">Aien Research · Preprint, not peer reviewed</p>
+<h1>Reverse Engineering the CUDA Software Stack: An Independently Implemented GPU Machine-Code Toolchain for the NVIDIA GB10</h1>
+<p class="lede">M. Drake Stapleton · Version 2, 26 October 2026 · DOI <a href="https://doi.org/10.5281/zenodo.23677465">10.5281/zenodo.23677465</a></p>
+</section>
+<div class="prose">
+
+<h2 id="read">Read it</h2>
+<ul>
+<li><a href="/research/cuda-paper/paper.pdf">paper.pdf</a> (sha256 <code>3f52d023c7b36e4d6a3edcc8d4bf8d39bcac6b549c38fd9ec704940bb424d392</code>)</li>
+<li><a href="/research/cuda-paper/paper.tex">paper.tex</a>, the source (sha256 <code>12bdd38d1b6e83c7c929527d7b748cbbbe4fbcb74bf21cac932c9944817f7af2</code>)</li>
+<li><a href="/research/cuda-paper/SHA256SUMS">SHA256SUMS</a></li>
+<li>The record on Zenodo: <a href="https://doi.org/10.5281/zenodo.23677465">doi.org/10.5281/zenodo.23677465</a>. These files are byte-identical to the ones uploaded there. License: CC BY 4.0.</li>
+</ul>
+
+<h2 id="abstract">Abstract</h2>
+<blockquote><p>"I describe CUDA++, a research-stage GPU machine-code toolchain and runtime for the NVIDIA GB10 in a DGX Spark. It provides an execution path for demonstrated workloads without NVIDIA's proprietary CUDA user-space compiler, runtime, driver library or mathematics libraries. It is not a drop-in implementation of the CUDA language, APIs or library ecosystem. The path still uses NVIDIA's open Linux kernel modules and signed GPU firmware."</p></blockquote>
+
+<h2 id="versions">Versions</h2>
+<p>This is version 2, the current one. Version 1 (22 October 2026, DOI <a href="https://doi.org/10.5281/zenodo.23578453">10.5281/zenodo.23578453</a>) is superseded: version 2 narrows its claims and lists every correction. Cite version 2. The concept DOI <a href="https://doi.org/10.5281/zenodo.23578452">10.5281/zenodo.23578452</a> always resolves to the latest version.</p>
+
+<h2 id="code">The code</h2>
+<p>The software the paper describes is CUDApp, published on Radicle from my own node: <code>rad clone rad:z4RxD8vXigmWg61nM8miQ8DVPAXEP</code>. What I learned along the way, finding by finding, is in <a href="/spark/">the DGX Spark field manual</a>. All my other papers are on <a href="/research/">the research page</a>.</p>
+
+<h2 id="cite">Cite</h2>
+<pre><code>Stapleton, M. Drake (2026). Reverse Engineering the CUDA Software Stack:
+An Independently Implemented GPU Machine-Code Toolchain for the NVIDIA GB10.
+Version 2. Zenodo. https://doi.org/10.5281/zenodo.23677465</code></pre>
+</div>
+</main>
+</body>
+</html>

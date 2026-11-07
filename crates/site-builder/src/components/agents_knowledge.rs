@@ -180,7 +180,7 @@ pub fn render_agents_knowledge_page() -> Markup {
                     h3 class="hub-h3" { "The Turing Preprints" }
                     p {
                         "The core preprint explores net held-out explanatory compression as a rigorous, "
-                        "uncheatable metric for intelligence and scientific understanding (DOI 10.5281/zenodo.23614947)."
+                        "uncheatable metric for intelligence and scientific understanding (DOI 10.5281/zenodo.23437498)."
                     }
                     (foot_labelled(
                         "https://github.com/aien-dev/aienos.com/tree/main/public/research",

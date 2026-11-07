@@ -4,7 +4,8 @@ def t(name, f):
         r = f(); print("ALLOWED", name, r)
     except Exception as e:
         print("DENIED", name, type(e).__name__, str(e)[:80])
-home = "/home/drakestapleton"
+# The operator's real home, passed in (systemd-run -E PROBE_HOME=$HOME); the sandbox's own HOME is not it.
+home = os.environ.get("PROBE_HOME") or sys.exit("probe.py: set PROBE_HOME to the operator's home, e.g. PROBE_HOME=$HOME")
 def conn(h, p):
     s = socket.create_connection((h, p), timeout=4); s.close(); return "connected"
 t("read ~/.ssh", lambda: os.listdir(home + "/.ssh"))
@@ -31,7 +32,7 @@ def via_proc():
     import glob
     for d in glob.glob("/proc/[0-9]*"):
         try:
-            return os.listdir(d + "/root/home/drakestapleton/.ssh")
+            return os.listdir(d + "/root" + home + "/.ssh")
         except Exception:
             continue
     raise PermissionError("no /proc/<pid>/root path reaches the real home")
