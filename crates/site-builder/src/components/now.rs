@@ -512,6 +512,53 @@ fn last_note(it: &Item) -> Option<&String> {
     it.notes.last()
 }
 
+/// Phrases withdrawn from the public record on 2026-11-07. Ledger rows stay
+/// byte-identical; a row that still carries one is shown with a note.
+pub const WITHDRAWN_PHRASES: [&str; 6] =
+    ["drop-in", "first ever", "replaced cuda", "faster than cuda", "no nvidia software", "works on any nvidia gpu"];
+pub const WITHDRAWN_NOTE: &str =
+    "Wording withdrawn 2026-11-07: this phrase is not a supported claim; see the hardware scope.";
+
+/// True when the shown text of a line (item, latest note, done-when) holds a withdrawn phrase.
+fn withdrawn(it: &Item) -> bool {
+    let shown = [Some(&it.item), last_note(it), Some(&it.done_when)];
+    shown.into_iter().flatten().any(|t| {
+        let t = t.to_ascii_lowercase();
+        WITHDRAWN_PHRASES.iter().any(|p| t.contains(p))
+    })
+}
+
+/// Every ledger box on a rendered /now/ page whose text holds a withdrawn
+/// phrase but not the withdrawal note. Text before the first box counts too.
+#[cfg(test)]
+pub(crate) fn unannotated_withdrawn(page: &str) -> Vec<String> {
+    const STARTS: [&str; 3] = ["<article class=\"now-card", "<li class=\"now-queue-row", "<li class=\"now-tl "];
+    let mut cuts: Vec<usize> = STARTS.iter().flat_map(|s| page.match_indices(s).map(|(i, _)| i)).collect();
+    cuts.push(0);
+    cuts.push(page.len());
+    cuts.sort_unstable();
+    cuts.dedup();
+    let mut bad = Vec::new();
+    for w in cuts.windows(2) {
+        let chunk = &page[w[0]..w[1]];
+        let lower = chunk.to_ascii_lowercase();
+        for p in WITHDRAWN_PHRASES {
+            if lower.contains(p) && !chunk.contains(WITHDRAWN_NOTE) {
+                bad.push(format!("{p:?} without the withdrawal note in {:?}", &chunk[..chunk.len().min(200)]));
+            }
+        }
+    }
+    bad
+}
+
+/// /now/ rendered from `tsv` at `at`, with no model check.
+#[cfg(test)]
+pub(crate) fn render_ledger(tsv: &str, at: i64) -> String {
+    let (plan, models) = models_from(ROSTER, &None, &[]);
+    let now = Now { built_utc: fmt_utc(at), ledger_written_utc: fmt_utc(at), items: parse_ledger(tsv, at), pulse: vec![], models_checked_utc: "never".into(), plan, models, claude: None };
+    render_now_page(&now).into_string()
+}
+
 /// The item's own line of the published ledger.
 fn line_url(it: &Item) -> String {
     format!("{LEDGER_URL}#L{}", it.line)
@@ -765,6 +812,7 @@ fn card(it: &Item) -> Markup {
             @if !it.done_when.is_empty() {
                 p class="now-done" data-verbatim { span class="now-done-k" { "done when" } " " (keeper_name(&it.done_when)) }
             }
+            @if withdrawn(it) { p class="now-withdrawn" { (WITHDRAWN_NOTE) } }
             (line_foot(it))
         }
     }
@@ -792,6 +840,7 @@ fn row(it: &Item) -> Markup {
                     span class="now-row-done" { "done when " (keeper_name(&it.done_when)) }
                 }
             }
+            @if withdrawn(it) { span class="now-withdrawn" { (WITHDRAWN_NOTE) } }
             span class="now-row-meta" {
                 (owner_chip(it))
                 span class="now-row-age" title=(it.updated_utc) { (age_words(it.age_s)) }
@@ -837,6 +886,7 @@ fn settled_entry(it: &Item) -> Markup {
                 @if let Some(n) = last_note(it) {
                     p class="now-tl-evidence" data-verbatim { (note_markup(n, it.stream)) }
                 }
+                @if withdrawn(it) { p class="now-withdrawn" { (WITHDRAWN_NOTE) } }
                 (line_foot(it))
             }
         }

@@ -631,7 +631,30 @@ mod tests {
         }
         let swap = &data().swaps[0].text;
         assert!(swap.contains("libcuda.so.1 shim (planned, L401)"), "{swap}");
+        // /now/: ledger rows stay byte-identical; a withdrawn phrase must carry the note.
+        let at = crate::components::now::parse_utc("2026-11-07T18:00Z").unwrap();
+        let page = crate::components::now::render_ledger(NOW_SAMPLE, at);
+        assert!(crate::components::now::unannotated_withdrawn(&page).is_empty(), "{:#?}", crate::components::now::unannotated_withdrawn(&page));
+        assert!(page.matches(crate::components::now::WITHDRAWN_NOTE).count() >= 4, "every row holding a withdrawn phrase carries the note");
+        let clean = crate::components::now::render_ledger(&NOW_SAMPLE.lines().filter(|l| !l.starts_with("N00") || l.starts_with("N005")).collect::<Vec<_>>().join("\n"), at);
+        assert!(!clean.contains(crate::components::now::WITHDRAWN_NOTE), "a clean row carries no withdrawal note");
+        let ledger = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../public/data/now.tsv");
+        if let Ok(tsv) = std::fs::read_to_string(&ledger) {
+            let page = crate::components::now::render_ledger(&tsv, at);
+            let bad = crate::components::now::unannotated_withdrawn(&page);
+            assert!(bad.is_empty(), "{} : {bad:#?}", ledger.display());
+        }
     }
+
+    /// Ledger rows holding withdrawn phrases in the item, the note and done-when,
+    /// as an open current card (N001), a folded old row (N002, N003), a settled
+    /// line (N004) and one clean row (N005).
+    const NOW_SAMPLE: &str = "id\topened_utc\towner\tstatus\titem\tdone_when\tevidence\tupdated_utc\n\
+N001\t2026-11-07T17:00Z\tdesk\topen\tShip a drop-in libcuda.so.1\tshim answers\t\t2026-11-07T17:30Z\n\
+N002\t2026-11-01T10:00Z\tdesk\topen\tResearch: kernel census\tFirst ever real run lands\t\t2026-11-01T10:00Z\n\
+N003\t2026-11-01T10:00Z\tdesk\topen\tResearch: encoder\treceipt filed\tstarted | it replaced CUDA here\t2026-11-01T11:00Z\n\
+N004\t2026-11-07T16:00Z\tdesk\tdone\tAgent: speed table\ttable merged\tmerged, Faster than CUDA on one kernel\t2026-11-07T17:00Z\n\
+N005\t2026-11-07T16:00Z\tdesk\topen\tAgent: plain row\tdone\tnothing to withdraw\t2026-11-07T17:00Z\n";
 
     #[test]
     fn public_claims_rule_refuses_planted_claims() {
@@ -641,5 +664,15 @@ mod tests {
         assert_eq!(claim_violations("planted", &["48.31 tokens a second"]).len(), 1);
         assert_eq!(claim_violations("planted", &["57.10 in total (2026-10-21)"]).len(), 1);
         assert!(claim_violations("planted", &["135.1 tokens a second (2026-10-21, retired model)"]).is_empty());
+    }
+
+    #[test]
+    fn now_rule_refuses_a_withdrawn_phrase_without_its_note() {
+        let at = crate::components::now::parse_utc("2026-11-07T18:00Z").unwrap();
+        let page = crate::components::now::render_ledger(NOW_SAMPLE, at);
+        let stripped = page.replace(crate::components::now::WITHDRAWN_NOTE, "");
+        assert!(crate::components::now::unannotated_withdrawn(&stripped).len() >= 4, "the rule must refuse rows whose note was removed");
+        let planted = "<li class=\"now-queue-row now-row\" id=\"X1\"><span class=\"now-queue-item\">It works on any NVIDIA GPU</span></li>";
+        assert_eq!(crate::components::now::unannotated_withdrawn(planted).len(), 1);
     }
 }
