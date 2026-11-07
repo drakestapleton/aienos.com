@@ -146,7 +146,8 @@ struct ModelEntry {
     name: String,
     /// Lowercase text a served id must contain to count as this model.
     served_match: Option<String>,
-    /// What the card says when no served id matches: not-answering, planned or not-trained.
+    /// What the card says when no served id matches: not-answering, planned,
+    /// not-trained or retired.
     absent: String,
     track: String,
     role: String,
@@ -160,7 +161,7 @@ struct ModelEntry {
 pub struct Model {
     pub key: String,
     pub name: String,
-    /// answering, not-answering, planned, not-trained or unknown.
+    /// answering, not-answering, planned, not-trained, retired or unknown.
     pub state: String,
     pub served_as: Option<String>,
     pub track: String,
@@ -876,6 +877,7 @@ fn state_words(state: &str) -> &'static str {
         "not-answering" => "Not answering",
         "planned" => "Planned",
         "not-trained" => "Not trained yet",
+        "retired" => "Retired",
         _ => "Status unknown",
     }
 }
@@ -1360,23 +1362,43 @@ L004\t2026-10-19T16:43Z\tunassigned\topen\tResearch: omega#583 simulator\tPR mer
         assert!(!page.contains('\u{2014}') && !page.contains('\u{2013}'));
     }
 
+    /// A roster that exercises every state rule, apart from the live one.
+    const STATES_ROSTER: &str = r#"{"plan": {"label": "p", "url": "https://github.com/aien-dev/x"}, "models": [
+        {"key": "a", "name": "A", "served_match": "35b", "absent": "not-answering", "track": "t", "role": "r", "plan_ledger": null, "figures": []},
+        {"key": "b", "name": "B", "served_match": "27b", "absent": "planned", "track": "t", "role": "r", "plan_ledger": null, "figures": []},
+        {"key": "c", "name": "C", "served_match": null, "absent": "not-trained", "track": "t", "role": "r", "plan_ledger": null, "figures": []},
+        {"key": "d", "name": "D", "served_match": "8b", "absent": "retired", "track": "t", "role": "r", "plan_ledger": null, "figures": []}
+    ]}"#;
+
     #[test]
     fn models_follow_the_check() {
-        // No check published: the 35B reads unknown, never answering or down.
-        let (_, m) = models_from(ROSTER, &None, &[]);
         let by = |m: &[Model], k: &str| m.iter().find(|x| x.key == k).unwrap().state.clone();
-        assert_eq!(by(&m, "model-35b"), "unknown");
-        assert_eq!(by(&m, "model-27b"), "planned");
-        assert_eq!(by(&m, "model-own"), "not-trained");
-        // The check names the 35B: answering. The 27B stays planned until it answers.
+        // No check published: a servable model reads unknown, never answering or down.
+        let (_, m) = models_from(STATES_ROSTER, &None, &[]);
+        assert_eq!(by(&m, "a"), "unknown");
+        assert_eq!(by(&m, "b"), "planned");
+        assert_eq!(by(&m, "c"), "not-trained");
+        assert_eq!(by(&m, "d"), "retired", "a retired model stays retired without a check");
+        // The check names the 35B: answering. A planned model stays planned until it answers.
         let (checked, ids) = parse_models_check("checked\t2026-10-24T20:00:01Z\nmodel\tqwen3.6-35b-a3b-fp8\nmodel\tTandemLLM\nbogus line\n");
         assert_eq!(checked.as_deref(), Some("2026-10-24T20:00:01Z"));
+        let (_, m) = models_from(STATES_ROSTER, &checked, &ids);
+        assert_eq!(by(&m, "a"), "answering");
+        assert_eq!(by(&m, "b"), "planned");
+        assert_eq!(by(&m, "d"), "retired");
+        let (_, m) = models_from(STATES_ROSTER, &checked, &["Qwen3.8-27B".to_string(), "x-8b".to_string()]);
+        assert_eq!(by(&m, "a"), "not-answering");
+        assert_eq!(by(&m, "b"), "answering");
+        assert_eq!(by(&m, "d"), "answering", "a retired model that answers the check is reported, not hidden");
+        // The real roster: both Qwen models were retired on 2026-11-06, and the
+        // Omega LLM is planned for serving. A stray 35B answer is still shown.
+        let (_, m) = models_from(ROSTER, &None, &[]);
+        assert_eq!(by(&m, "model-35b"), "retired");
+        assert_eq!(by(&m, "model-27b"), "retired");
+        assert_eq!(by(&m, "model-own"), "planned");
         let (_, m) = models_from(ROSTER, &checked, &ids);
         assert_eq!(by(&m, "model-35b"), "answering");
-        assert_eq!(by(&m, "model-27b"), "planned");
-        let (_, m) = models_from(ROSTER, &checked, &["Qwen3.8-27B".to_string()]);
-        assert_eq!(by(&m, "model-35b"), "not-answering");
-        assert_eq!(by(&m, "model-27b"), "answering");
+        assert_eq!(state_words("retired"), "Retired");
         // On the page: every card has its GitHub link, ids outside the roster never show.
         let now = Now { models_checked_utc: checked.unwrap(), models: models_from(ROSTER, &Some("x".into()), &ids).1, ..blank() };
         let page = render_now_page(&now).into_string();
@@ -1385,6 +1407,52 @@ L004\t2026-10-19T16:43Z\tunassigned\topen\tResearch: omega#583 simulator\tPR mer
         assert!(page.contains("Q36_CEILING.md"), "35B figures link their receipt");
         assert_eq!(crate::components::boxlink::check_boxes(&page), Ok(3 + 1));
         assert!(!page.contains('\u{2014}') && !page.contains('\u{2013}'));
+    }
+
+    /// Problems where the roster still presents a retired model as answering today.
+    fn retired_model_problems(roster_json: &str) -> Vec<String> {
+        let roster: Roster = serde_json::from_str(roster_json).expect("roster parses");
+        let mut out = Vec::new();
+        for m in &roster.models {
+            let role = m.role.to_ascii_lowercase();
+            if role.contains("qwen") && m.absent != "retired" {
+                out.push(format!("{}: a Qwen model that is not marked retired", m.key));
+            }
+            if m.absent == "retired" && !m.role.starts_with("Retired on 2026-11-06") {
+                out.push(format!("{}: a retired card must open with its retirement date", m.key));
+            }
+            if m.absent == "retired" && (role.contains("today") || role.contains("answers aien") || role.contains("will reach")) {
+                out.push(format!("{}: a retired card says it serves now", m.key));
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn no_retired_model_reads_as_served_today() {
+        // Qwen3.6-35B-A3B and Qwen3.8-27B were retired on 2026-11-06 and nothing
+        // serves them. Their cards keep the dated figures, never a present role.
+        assert_eq!(retired_model_problems(ROSTER), Vec::<String>::new());
+        let page = render_now_page(&blank()).into_string();
+        assert!(page.contains(">Retired</span>"), "retired cards say Retired");
+        assert!(!page.contains("answers Aien and the agents today"));
+        assert!(page.contains("Q36_CEILING.md"), "the dated 35B figures keep their receipt");
+        // Negative controls: each old wording is refused.
+        let live = ROSTER.replacen(
+            "Retired on 2026-11-06, and nothing serves it now. Until then it was the borrowed brain that answered Aien and the agents:",
+            "The borrowed brain that answers Aien and the agents today:",
+            1,
+        );
+        let unmarked = ROSTER.replacen("\"absent\": \"retired\",\n      \"track\": \"Track A", "\"absent\": \"not-answering\",\n      \"track\": \"Track A", 1);
+        let guest = ROSTER.replacen(
+            "Retired on 2026-11-06 before it was offered. It was planned as the second model for guest access beside the 35B, and nothing serves it.",
+            "The second model for guest access: visitors with a key will reach both the 35B and the 27B on the Spark.",
+            1,
+        );
+        for (name, bad) in [("live", &live), ("unmarked", &unmarked), ("guest", &guest)] {
+            assert_ne!(bad.as_str(), ROSTER, "{name}: mutation applied");
+            assert!(!retired_model_problems(bad).is_empty(), "{name} must be refused");
+        }
     }
 
     #[test]

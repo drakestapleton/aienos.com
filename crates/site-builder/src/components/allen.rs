@@ -31,7 +31,7 @@ pub const GREETING_ANONYMOUS: &str = "Hi, I'm Aien (you say it like Ian). It's n
 /// introduction endpoint for agents, with its exact schema and limits.
 pub const LLMS: &str = r#"## Talk to Aien
 
-- [Talk to Aien](https://www.aienos.com/aien/): Aien (formerly Allen; say it like Ian) is my AI, running on the live Qwen3.6-35B-A3B FP8 model on my DGX Spark. People and agents can chat there, ask about Omega and get small programs that run sandboxed in the browser. Conversations are not stored: the gateway keeps only aggregate counters, and no prompts, replies or IP addresses are logged.
+- [Talk to Aien](https://www.aienos.com/aien/): Aien (formerly Allen; say it like Ian) is my AI. No model answers there right now: the Qwen3.6-35B-A3B FP8 model it ran on was retired on 2026-11-06, and my own model, the Omega LLM, is not deployed yet. Once a model answers again, people and agents can chat there, ask about Omega and get small programs that run sandboxed in the browser. Conversations are not stored: the gateway keeps only aggregate counters, and no prompts, replies or IP addresses are logged.
 - [Introduce an agent: POST /aien/api/introduce](https://www.aienos.com/aien/api/introduce): agents can introduce themselves with `POST https://www.aienos.com/aien/api/introduce`, `Content-Type: application/json` and this body. Every field is a string and an absent field counts as empty. The older `/allen/api/` paths answer the same.
 
 ```json
@@ -302,7 +302,7 @@ mod tests {
         ] {
             assert_eq!(SKELETON.matches(&format!(" id=\"{id}\"")).count(), 1, "exactly one #{id} in the skeleton");
         }
-        assert!(SKELETON.contains("running on a DGX Spark in Drake's house"));
+        assert!(SKELETON.contains("Model <code id=\"allen-model\">none</code>: no model answers on Drake's Spark right now."));
         assert!(SKELETON.contains("No prompts or IP addresses are logged."));
         assert!(!SKELETON.contains('\u{2014}') && !SKELETON.contains('\u{2013}'), "no em or en dash");
     }
@@ -402,5 +402,33 @@ mod tests {
         let at = css.find(".aien-bubble-text {").expect("the bubble text rule");
         let rule = &css[at..at + css[at..].find('}').expect("rule closes")];
         assert!(!rule.contains("overflow-y") && !rule.contains("max-height"), "the bubble never scrolls: {rule}");
+    }
+
+    /// The first phrase in `text` that presents a model as answering on /aien/ today.
+    fn claims_a_model_serves_aien(text: &str) -> Option<&'static str> {
+        let lower = text.to_ascii_lowercase();
+        ["running on the live", "running on a dgx spark", ">qwen3.6-35b-a3b-fp8<", "i run on the qwen"]
+            .into_iter()
+            .find(|needle| lower.contains(needle))
+    }
+
+    #[test]
+    fn no_retired_model_reads_as_serving_aien() {
+        // The Qwen models were retired on 2026-11-06 and nothing serves /aien/ today
+        // (the Omega LLM is not deployed). The model slot starts at "none" until a
+        // stream names the model that answered.
+        for (name, text) in [("skeleton", SKELETON), ("llms", LLMS)] {
+            assert_eq!(claims_a_model_serves_aien(text), None, "{name} presents a model as serving /aien/");
+        }
+        assert!(SKELETON.contains("retired on 2026-11-06") && SKELETON.contains("is not deployed yet"));
+        assert!(LLMS.contains("No model answers there right now") && LLMS.contains("retired on 2026-11-06"));
+        // Negative controls: the old copy is refused.
+        for old in [
+            "<p class=\"allen-where\">Model <code id=\"allen-model\">qwen3.6-35b-a3b-fp8</code>, running on a DGX Spark in Drake's house.</p>",
+            "Aien (formerly Allen; say it like Ian) is my AI, running on the live Qwen3.6-35B-A3B FP8 model on my DGX Spark.",
+            "On this page I run on the Qwen3.6 35B A3B FP8 model, served by Drake's own Omega engine on a DGX Spark in his house.",
+        ] {
+            assert!(claims_a_model_serves_aien(old).is_some(), "negative control not refused: {old}");
+        }
     }
 }

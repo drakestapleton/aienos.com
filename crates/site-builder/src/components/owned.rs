@@ -38,7 +38,7 @@ const RECEIPTS: &[Receipt] = &[
     },
     Receipt {
         title: "A 27 billion parameter model on my own engine",
-        says: "Qwen3.8-27B in 8-bit form, served by my own server on my own GPU kernels, on one DGX Spark. Measured on the chip alone, not end to end: 7.63 tokens a second of GPU time per token against an arithmetic memory ceiling of 10.15 for this machine and this model, which is 75.17 percent of the ceiling (calc:ce5d974e). Slower than I want.",
+        says: "Qwen3.8-27B in 8-bit form, served by my own server on my own GPU kernels, on one DGX Spark. Measured on the chip alone, not end to end: 7.63 tokens a second of GPU time per token against an arithmetic memory ceiling of 10.15 for this machine and this model, which is 75.17 percent of the ceiling (calc:ce5d974e). Slower than I want. Retired on 2026-11-06, and nothing serves it now.",
         href: "https://github.com/aien-dev/aien-sovereign-core-mv/tree/qwen38/serve-fast/evidence/qwen38-serve-fast-20261019",
         on_branch: true,
     },
@@ -147,7 +147,7 @@ pub fn render_owned() -> Markup {
                         "Aien is my attempt to keep that other door open. Everything I and my agents write is public under a licence that keeps it public. The stack is built to run on machines you own, with no outside service in the trusted core. Speed is reported against what the hardware could do at its limit."
                     }
                     p {
-                        "Here is what exists today, with the evidence beside it. Where the evidence is not on the main branch yet, the box says so."
+                        "Here is the evidence recorded with this manifesto, with its original limits beside it. The " a href="/alpha/" { "release page" } " carries the current release state. The receipt notes preserve whether each record was on an unmerged branch when this manifesto was written."
                     }
                     ul class="hub-cards" {
                         @for r in RECEIPTS {
@@ -161,9 +161,9 @@ pub fn render_owned() -> Markup {
                             }
                         }
                     }
-                    h3 { "What is not true yet" }
+                    h3 { "Limits recorded with these receipts" }
                     p {
-                        "Sovereign Intelligence, built on AienOS, is in alpha testing. The model I serve was trained by others and keeps its maker's licence. I have not trained a model of my own. The install guide failed its first test. Speed is below the ceiling. I would rather you read that here than discover it later."
+                        "At the time of these receipts, Aien was pre-alpha. The model I served was trained by others and kept its maker's licence. I had not trained a model of my own. The install guide failed its first test. Speed was below the ceiling. I would rather you read those limits here than discover them later. These historical receipts do not establish the state of a later release."
                     }
                 }
 

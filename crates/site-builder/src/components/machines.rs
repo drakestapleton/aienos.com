@@ -2307,9 +2307,9 @@ pub fn render_speeds_section() -> Markup {
             div class="container" {
                 div class="mx-head" {
                     p class="kicker" { "Speed, with receipts" }
-                    h2 id="speed-title" class="mx-h2" { "The 35B end to end, on a test server" }
+                    h2 id="speed-title" class="mx-h2" { "The retired 35B end to end, on a test server" }
                     p class="mx-lead" {
-                        "Qwen3.6-35B-A3B, a mixture-of-experts with about 3B parameters active per token, answers through my own C GPU stack, on the Spark. The number below is end-to-end wall time from a test server running a branch build, prompt reading included. Chip time for the same model is decode only. The gap between chip time and this end-to-end time comes from prompt reading. The full table holds the 27B chip-time rows, the engine alone, the smaller Rig engine and the long-context cost, each labelled end to end or chip time, and every row links to the folder its number came from."
+                        "Qwen3.6-35B-A3B, a mixture-of-experts with about 3B parameters active per token, answered through my own C GPU stack, on the Spark, until I retired it on 2026-11-06. Nothing serves a Qwen model now, so every number here is dated history. Numbers for the Omega LLM, my own model, will join them as its receipts land. The number below is end-to-end wall time from a test server running a branch build, prompt reading included. Chip time for the same model is decode only. The gap between chip time and this end-to-end time comes from prompt reading. The full table holds the 27B chip-time rows, the engine alone, the smaller Rig engine and the long-context cost, each labelled end to end or chip time, and every row links to the folder its number came from."
                     }
                 }
                 div class="mx-hero" {
@@ -2392,12 +2392,19 @@ mod tests {
         }
         assert!(d.speeds.first().unwrap().model.starts_with("Qwen3.6-35B-A3B"), "the 35B end to end comes first");
         let spark = d.machines.iter().find(|m| m.id == "spark").unwrap();
-        assert_eq!(spark.evidence_date, "2026-10-19");
-        assert_eq!(spark.branch, "qwen38/serve-fast");
-        assert!(!spark.on_main);
-        assert!(spark.today.contains("Serves Qwen3.8-27B"), "{}", spark.today);
-        assert!(spark.today.contains("aien-serve-http"), "{}", spark.today);
+        assert_eq!(spark.evidence_date, "2026-11-06");
+        assert_eq!(spark.branch, "main");
+        assert!(spark.on_main);
+        assert!(spark.link.contains("/aien-train/tree/0518c915"), "{}", spark.link);
+        assert!(spark.today.contains("Omega LLM"), "{}", spark.today);
+        assert!(spark.today.contains("not deployed"), "{}", spark.today);
+        assert!(spark.today.contains("no model is served here today"), "{}", spark.today);
+        assert!(spark.today.contains("retired on 2026-11-06"), "{}", spark.today);
         assert!(!spark.today.contains("bin-16b0e6f8"), "{}", spark.today);
+        assert!(
+            spark.more.iter().any(|l| l.link.ends_with("/evidence/qwen38-serve-fast-20261019") && l.label.starts_with("Retired 27B")),
+            "the 27B live-server receipt stays as dated history"
+        );
         assert!(d.speeds.first().unwrap().what.starts_with("End to end"));
         assert!(d.speeds.first().unwrap().what.contains("test server") && d.speeds.first().unwrap().what.contains("branch build"));
         assert!(d.speeds.first().unwrap().engine.contains("Omega"));
@@ -2405,6 +2412,44 @@ mod tests {
         assert!(!d.judging.to_ascii_lowercase().contains("without the server"));
         for s in d.speeds.iter().filter(|s| is_chip_time(s)) {
             assert!(s.what.to_ascii_lowercase().contains("chip time"), "{}: chip-time row must say so ({})", s.id, s.what);
+        }
+    }
+
+    /// Problems where the inventory still presents a retired Qwen model as live.
+    fn live_qwen_problems(d: &Data) -> Vec<String> {
+        let mut out = Vec::new();
+        for m in &d.machines {
+            if m.today.to_ascii_lowercase().contains("serves qwen") {
+                out.push(format!("{}: today claims a served Qwen model", m.id));
+            }
+        }
+        for s in d.speeds.iter().filter(|s| s.what.to_ascii_lowercase().contains("live server")) {
+            if !s.what.contains(&s.date) {
+                out.push(format!("{}: live-server row without its date", s.id));
+            }
+            if !(s.note.contains("retired") && s.note.contains("2026-11-06")) {
+                out.push(format!("{}: live-server row without the retirement note", s.id));
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn no_card_claims_a_live_qwen_model() {
+        // Qwen3.6-35B-A3B and Qwen3.8-27B were retired on 2026-11-06 and nothing
+        // serves them. Their receipts stay as dated history, never as today's state.
+        assert_eq!(live_qwen_problems(data()), Vec::<String>::new());
+        let speeds = render_speeds_section().into_string();
+        assert!(speeds.contains("until I retired it on 2026-11-06"));
+        assert!(!speeds.contains("answers through my own C GPU stack"));
+        // Negative controls: each old claim, put back, is refused.
+        let serves = RAW.replacen("Linux. Trains and runs the Omega LLM", "Linux. Serves Qwen3.8-27B. Trains and runs the Omega LLM", 1);
+        let undated = RAW.replacen("\"Live server on 2026-10-19, chip time", "\"Live server, chip time", 1);
+        let unnoted = RAW.replacen(" Dated history: Qwen3.8-27B is retired (2026-11-06), and no server runs it now.", "", 1);
+        for (name, raw) in [("serves", &serves), ("undated", &undated), ("unnoted", &unnoted)] {
+            assert_ne!(raw.as_str(), RAW, "{name}: the control must change the data");
+            let bad = parse(raw).unwrap();
+            assert_eq!(live_qwen_problems(&bad).len(), 1, "{name}: {:?}", live_qwen_problems(&bad));
         }
     }
 

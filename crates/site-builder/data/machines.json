@@ -21,14 +21,16 @@
       "name": "NVIDIA DGX Spark",
       "detail": "Grace Blackwell GB10, 128 GB unified memory, AArch64",
       "role": "The development machine and the judge. Every speed receipt, every chip receipt, the verification pipeline and every agent run here.",
-      "today": "Linux. Serves Qwen3.8-27B (FP8) through my own server, aien-serve-http, on my own C GPU kernels, built inside the Omega project. The AienOS C kernel has not booted on the Spark; a Rust-era kernel booted once on 2026-09-24.",
-      "evidence_date": "2026-10-19",
-      "evidence": "Live-server speed receipt, evidence/qwen38-serve-fast-20261019",
-      "link": "https://github.com/aien-dev/aien-sovereign-core-mv/tree/qwen38/serve-fast/evidence/qwen38-serve-fast-20261019",
-      "branch": "qwen38/serve-fast",
-      "on_main": false,
+      "today": "Linux. Trains and runs the Omega LLM, my own model written in Omega, on its CPU and GB10. Its server, ollm serve, has run on the CPU only and is not deployed, so no model is served here today. The Qwen models it served before were retired on 2026-11-06. The AienOS C kernel has not booted on the Spark; a Rust-era kernel booted once on 2026-09-24.",
+      "evidence_date": "2026-11-06",
+      "evidence": "ollm serve host receipt, CPU only and not deployed: evidence/OMEGALLM/serve at aien-train 0518c915",
+      "link": "https://github.com/aien-dev/aien-train/tree/0518c915dea370b3bffbb90d579b1daa5ba8b8f5/evidence/OMEGALLM/serve",
+      "branch": "main",
+      "on_main": true,
       "more": [
+        { "label": "GB10 training rung 10", "link": "https://github.com/aien-dev/aien-train/tree/0518c915dea370b3bffbb90d579b1daa5ba8b8f5/evidence/OMEGALLM/gpu-r10" },
         { "label": "First native boot, 2026-09-24", "link": "https://github.com/aien-dev/aienux/blob/main/evidence/m2_first_boot_2026-09-24.md" },
+        { "label": "Retired 27B live-server receipt, 2026-10-19", "link": "https://github.com/aien-dev/aien-sovereign-core-mv/tree/qwen38/serve-fast/evidence/qwen38-serve-fast-20261019" },
         { "label": "Fresh-account alpha test, 2026-10-19", "link": "https://github.com/aien-dev/aien-sovereign-core-mv/tree/alpha/fresh-account-evidence/evidence/alpha-fresh-account-20261019" }
       ]
     },
@@ -120,11 +122,11 @@
       "branch": "main",
       "on_main": true,
       "verdict": "",
-      "note": "The receipt commit is on main. Chip time for this model is decode only, prompt reading excluded, and is kept on the models page under its own label. The gap between that chip time and this end-to-end time comes from prompt reading."
+      "note": "The receipt commit is on main. Chip time for this model is decode only, prompt reading excluded, and is kept on the models page under its own label. The gap between that chip time and this end-to-end time comes from prompt reading. Dated history: I retired Qwen3.6-35B-A3B on 2026-11-06, and nothing serves it now."
     },
     {
       "id": "27b-live",
-      "what": "Live server, chip time only (not end to end)",
+      "what": "Live server on 2026-10-19, chip time only (not end to end)",
       "model": "Qwen3.8-27B FP8",
       "machine": "Spark GB10",
       "engine": "C kernels (Omega project) behind aien-serve-http",
@@ -139,7 +141,7 @@
       "branch": "qwen38/serve-fast",
       "on_main": false,
       "verdict": "",
-      "note": "Real traffic over 22 replies, chip median from the server log: 7.52 tok/s. The engine alone measures 123.0 ms; the 8 ms gap to the server is not explained yet."
+      "note": "Real traffic over 22 replies, chip median from the server log: 7.52 tok/s. The engine alone measures 123.0 ms; the 8 ms gap to the server is not explained yet. Dated history: Qwen3.8-27B is retired (2026-11-06), and no server runs it now."
     },
     {
       "id": "27b-fresh",

@@ -7,8 +7,8 @@
     "generated": {
       "children": [
         {
-          "digest": "8311c0222da1a2529f88ca84cee03450dec650d46a95f97cea02f86711541330",
-          "last_commit": "f7d504c9",
+          "digest": "05e7b16e42804bbaf48d4df8dac5642a7959602c944636a7e2477f0f68cf8f8f",
+          "last_commit": "e6a3a8e3",
           "name": "aien/voice",
           "purpose": "Aien's pre-recorded voice clips (ElevenLabs Output, voice Aien Cosmic 1) and catalog.json listin"
         },
@@ -32,7 +32,7 @@
         },
         {
           "digest": "694739f710b366c114f5c42fe7072812b2cbbedefbda4dc032c56c8f5860f9c0",
-          "last_commit": "e949e4b5",
+          "last_commit": "6d614cba",
           "name": "js",
           "purpose": "Browser interactions using public data only"
         },
@@ -49,21 +49,21 @@
           "purpose": "Public static research or licensing pages using the shared website navigation"
         },
         {
-          "digest": "d0440b6f8119a245c9480ba407207f118b8aa45e74a4df700ac2e121cf6b2c8b",
-          "last_commit": "f7d504c9",
+          "digest": "d38238b1a4bd9b6b98b03f79160667e14bfb0f26e9a2a478b3f1817abc57c589",
+          "last_commit": "e9e90c1a",
           "name": "research",
           "purpose": "Public static research or licensing pages using the shared website navigation"
         }
       ],
-      "children_root": "sha256:0965cc30590934d3983f7d2fe43588bfade03b2202b5b2c59ed2852952447d65",
-      "compiled_at": "2026-11-06T22:21:08Z",
+      "children_root": "sha256:99be11350b258959ef40ee0b4d40441d4c48185dead61b040459f0979f90ab20",
+      "compiled_at": "2026-11-07T11:11:01Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:2dbc1f0f440b81f78bb740fc48b4e1e68b985c2eeea0ddfe858aa54fe93f3ae9",
+      "digest": "sha256:0a20bd9168fa29f6ea62d317caf20e56a6c2e9b11158916cb84902f8f0074caa",
       "evidence_files": 1,
       "evidence_root": "sha256:63bece7cb299b29d19622dcb0de4cbaa623357b117d8c7643a562de286c4b2fb",
-      "files": 731,
-      "generated_at_commit": "c6c1646e0199479d1300bdaae1ce767df63bd284",
-      "source_tree": "sha256:ad2999ff2f9da7827fdb32406666d5bec43604d4696d4ac07a12039ceb6400d4"
+      "files": 729,
+      "generated_at_commit": "e6a3a8e3e6a1aee4cd0a467e2f18effe500eb52a",
+      "source_tree": "sha256:c1efb100a7be468fb99000e0bdba8b41fc0f9befdde8fd99c824ca561d8f8f43"
     }
   },
   "invariants": [

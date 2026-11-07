@@ -23,8 +23,8 @@
           "purpose": "GitHub automation configuration"
         },
         {
-          "digest": "a1bfb318b4d8654f54bff0c5408406aa79aa2161edd1f69f6c8739fe525d761a",
-          "last_commit": "1cd24137",
+          "digest": "2a103661f61d414c7862ccdd092c66b7deb8b2633134d24f5fa0ab28871e3ada",
+          "last_commit": "e6a3a8e3",
           "name": "crates",
           "purpose": "Native Rust website crates"
         },
@@ -41,8 +41,8 @@
           "purpose": "Native Allen scene reuse, Omega browser controller and independent frame oracle"
         },
         {
-          "digest": "7e8d6412f116296354d537f1cf123c33f266e3ef74546b5862a579c077429176",
-          "last_commit": "0804a190",
+          "digest": "208a264be589046663c940e110a91ddda1cbd545ad153b81d0ed4a367c511c7b",
+          "last_commit": "a1e2bd60",
           "name": "om/alpha-page",
           "purpose": "Seeded Omega alpha landing page and client, with pinned wizard source and real terminal capture"
         },
@@ -71,27 +71,27 @@
           "purpose": "Seeded Omega support page, shared invitation and CSS with deterministic artifact checks"
         },
         {
-          "digest": "2dbc1f0f440b81f78bb740fc48b4e1e68b985c2eeea0ddfe858aa54fe93f3ae9",
-          "last_commit": "1cd24137",
+          "digest": "0a20bd9168fa29f6ea62d317caf20e56a6c2e9b11158916cb84902f8f0074caa",
+          "last_commit": "e6a3a8e3",
           "name": "public",
           "purpose": "Static public website assets"
         },
         {
-          "digest": "b77336127516b827d0e7a19a214d6bd15665865f7fd2f2d4eb323c6eca9c3893",
-          "last_commit": "11313098",
+          "digest": "3415913f2edc38012833c68117db905ca0e0da8c8ce62cea0dec3ec391bbfb32",
+          "last_commit": "e9e90c1a",
           "name": "scripts/allen/science",
           "purpose": "Isolated compute-only Allen tools and versioned glass-pane protocol; temporary host transport ar"
         }
       ],
-      "children_root": "sha256:05afb4780ed9d26201d111cb12700d604d195bf9e96eb0bc957068c2b3d58717",
-      "compiled_at": "2026-11-06T22:21:29Z",
+      "children_root": "sha256:9b275d06a225997f341c3ae8432a984bc0962923c44dbf395f6c26b22b4bacab",
+      "compiled_at": "2026-11-07T11:11:01Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:4836c2c3c39c3f74aab86875301f5b360d81eca0f8791ead90b26d8135f76775",
+      "digest": "sha256:3b5b9a08163aaddb127c4d8835bb2c4793caa13285e453576a60b12e0af896f3",
       "evidence_files": 6,
       "evidence_root": "sha256:7fde48972a09dd4b0f7206aca4e313cd02c8cd195ec602e3924e59246c016aa5",
-      "files": 1459,
-      "generated_at_commit": "1cd2413790499b78a9fa581bc1a5df1ac082484b",
-      "source_tree": "sha256:e419341405fb4b872287f60144ebf3fb9fd9cd9ddb914033cd7d71a0b40e3825"
+      "files": 1460,
+      "generated_at_commit": "e6a3a8e3e6a1aee4cd0a467e2f18effe500eb52a",
+      "source_tree": "sha256:3346c6fde936bb1b49df37e1a8ced48e03dd45b27211fa6b2d64916a43718785"
     },
     "progress": {
       "initial_edits": "Dashboard draft predates explicit Crumb reminder; subsequent integration is claimed and recorded.",
