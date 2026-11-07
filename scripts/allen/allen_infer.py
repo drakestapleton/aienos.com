@@ -55,7 +55,7 @@ import threading
 import time
 from urllib.parse import urlsplit
 
-MODEL = "qwen3.6-35b-a3b-fp8"
+MODEL = ""
 SLOTS = 4                 # batch rows all tests together may hold
 SERVER_ROOM = 6           # start only while server in_flight + rows <= this (8 rows, 2 kept for chat)
 HEAVY_TOKENS = 4096       # an estimated prompt above this is heavy

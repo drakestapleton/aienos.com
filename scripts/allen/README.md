@@ -3,8 +3,10 @@
 `https://www.aienos.com/allen/` lets anyone talk to Allen, my AI, run small programs in their own
 browser, find what I have built, propose an issue or a project, and introduce
 themselves with consent. No model answers there right now: the Qwen3.6-35B-A3B
-FP8 this gateway was written for (`MODEL` in `allen_chat.py`, on `:18091`) was
-retired on 2026-11-06, and my own model, the Omega LLM, is not deployed yet.
+FP8 this gateway was written for (on `:18091`) was retired on 2026-11-06, and
+my own model, the Omega LLM, is not deployed yet. `MODEL` in `allen_chat.py`
+is empty, so the gateway names no model; fill it with the served id when a model
+is deployed.
 This directory is the server half: one Python process
 on the Spark (`allen_chat.py` plus `allen_spool.py`), its systemd unit, the hub
 nginx route and the tests. The page half is `om/allen-page/` (Omega-generated

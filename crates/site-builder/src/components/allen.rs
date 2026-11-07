@@ -417,9 +417,15 @@ mod tests {
         // The Qwen models were retired on 2026-11-06 and nothing serves /aien/ today
         // (the Omega LLM is not deployed). The model slot starts at "none" until a
         // stream names the model that answered.
-        for (name, text) in [("skeleton", SKELETON), ("llms", LLMS)] {
+        // The gateway's system prompt is what the first model routed to /aien/ reads about
+        // itself, so it names no model either (DRA-30 P3-1).
+        let prompt = include_str!("../../../../scripts/allen/system-prompt.txt");
+        for (name, text) in [("skeleton", SKELETON), ("llms", LLMS), ("system prompt", prompt)] {
             assert_eq!(claims_a_model_serves_aien(text), None, "{name} presents a model as serving /aien/");
         }
+        // "Qwen3 token" (the Omegese tokenizer fact) is not a model claim; the retired
+        // Qwen3.6 models are never named.
+        assert!(!prompt.to_ascii_lowercase().contains("qwen3.6"), "the gateway system prompt names a retired Qwen3.6 model");
         assert!(SKELETON.contains("retired on 2026-11-06") && SKELETON.contains("is not deployed yet"));
         assert!(LLMS.contains("No model answers there right now") && LLMS.contains("retired on 2026-11-06"));
         // Negative controls: the old copy is refused.
@@ -427,6 +433,7 @@ mod tests {
             "<p class=\"allen-where\">Model <code id=\"allen-model\">qwen3.6-35b-a3b-fp8</code>, running on a DGX Spark in Drake's house.</p>",
             "Aien (formerly Allen; say it like Ian) is my AI, running on the live Qwen3.6-35B-A3B FP8 model on my DGX Spark.",
             "On this page I run on the Qwen3.6 35B A3B FP8 model, served by Drake's own Omega engine on a DGX Spark in his house.",
+            "On this page I run on the Qwen3.6 35B A3B FP8 model, a mixture-of-experts with about 3B parameters active per token, served by Drake's own C GPU stack",
         ] {
             assert!(claims_a_model_serves_aien(old).is_some(), "negative control not refused: {old}");
         }

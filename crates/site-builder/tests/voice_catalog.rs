@@ -30,6 +30,11 @@ fn voice_catalog_matches_every_shipped_clip() {
         // The Qwen models were retired on 2026-11-06 and nothing serves them; a recorded
         // clip cannot be dated, so Aien's voice names none of them (small-model-001 withdrawn).
         assert!(!text.to_ascii_lowercase().contains("qwen"), "{id}: a recorded clip names a retired Qwen model: {text}");
+        // No model answers on /aien/ today, so no clip opens a sentence with what Aien runs on
+        // (small-model-002 and small-model-003 withdrawn, DRA-30 P3-2). error-busy-001
+        // ("The machine I run on also does Drake's own work") plays only when a server is busy.
+        let lower = text.to_ascii_lowercase();
+        assert!(!lower.starts_with("i run on") && !lower.contains(". i run on"), "{id}: a recorded clip says what Aien runs on: {text}");
     }
     let shipped: BTreeSet<String> = fs::read_dir(&dir)
         .expect("voice dir")
