@@ -12,7 +12,7 @@
     "You write a program once. Omega's own tools check it and compile it straight to the machine code of the processor that runs it, GPU or CPU. No vendor compiler, toolkit or runtime library is involved anywhere.",
     "Replacing CUDA on the GPU is not true yet. On the CPU, it replaces C and its toolchain. This page says how far each of those has got, and the checks that have to pass before I can claim each one."
   ],
-  "true_today": "My own C GPU stack, built inside the Omega project, serves Aien's 35B model on the GB10 with no CUDA software: no libcuda, no cuBLAS, no nvcc. The Omega language does not reach the GPU yet (bar C1).",
+  "true_today": "My own C GPU stack, built inside the Omega project, served a 35B model on the GB10 with no CUDA software: no libcuda, no cuBLAS, no nvcc (receipt of 2026-10-21). That model was retired on 2026-11-06 and no model is served on the Spark today. The Omega language does not reach the GPU yet (bar C1).",
   "not_true_yet": "Omega replaces CUDA.",
   "parts": [
     {
@@ -299,9 +299,9 @@
     }
   ],
   "receipt": {
-    "title": "The live 35B server ran with zero CUDA libraries",
+    "title": "On 2026-10-21 the 35B server ran with zero CUDA libraries",
     "taken": "2026-10-21T21:50:23Z on the DGX Spark",
-    "what": "The 35B model Aien serves on the Spark (Qwen3.6-35B-A3B, a mixture-of-experts with about 3B parameters active per token) runs on my own C GPU stack, built inside the Omega project, with no NVIDIA user-space software at all. The Omega language itself does not reach the GPU yet (bar C1). On 2026-10-21 the live server (port 18091, --engine omega) had only libc, libm, libgcc_s and the loader mapped: zero CUDA libraries. It held /dev/nvidia0, /dev/nvidiactl and /dev/nvidia-uvm open, which is the open kernel module and nothing above it.",
+    "what": "The 35B model Aien served on the Spark until 2026-11-06 (Qwen3.6-35B-A3B, a mixture-of-experts with about 3B parameters active per token) ran on my own C GPU stack, built inside the Omega project, with no NVIDIA user-space software at all. That model is retired and nothing serves it now, so this is a dated receipt. The Omega language itself does not reach the GPU yet (bar C1). On 2026-10-21 the live server (port 18091, --engine omega) had only libc, libm, libgcc_s and the loader mapped: zero CUDA libraries. It held /dev/nvidia0, /dev/nvidiactl and /dev/nvidia-uvm open, which is the open kernel module and nothing above it.",
     "facts": [
       [
         "CUDA libraries mapped",
@@ -387,7 +387,7 @@
     {
       "id": "C1",
       "title": "The language reaches the GPU.",
-      "done_when": "Kernels written in Omegese compile through the IR and checker2 to sm_121 machine code and run on the GB10: vector add, a tiled GEMM and one decode-attention kernel. Their output matches a host reference bit for bit (or within a tolerance stated before the run), checker2 accepts every one, and a deliberately broken kernel is refused. At least one kernel of the live 35B decode path is then replaced by its Omegese version with identical golden tokens.",
+      "done_when": "Kernels written in Omegese compile through the IR and checker2 to sm_121 machine code and run on the GB10: vector add, a tiled GEMM and one decode-attention kernel. Their output matches a host reference bit for bit (or within a tolerance stated before the run), checker2 accepts every one, and a deliberately broken kernel is refused. At least one kernel of a served model's decode path is then replaced by its Omegese version with identical golden tokens. This bar named the live 35B decode path until that model was retired on 2026-11-06; no model is served now.",
       "status": "MISSING",
       "now": "No Omegese kernel has run on the GPU (map row: CUDA C++ language).",
       "receipt": null,
@@ -512,7 +512,7 @@
     }
   ],
   "performance": {
-    "stand": "Measured end to end on a test server running a branch build (bin-16b0e6f8, port 18089, context 2048; the live server on port 18091 was stopped): Qwen3.6-35B-A3B at FP8, a mixture-of-experts with about 3B parameters active per token, served through my HTTP server by my own C GPU stack on one DGX Spark GB10. Wall time from the first request out to the last reply in, prompt reading included, greedy, at most 128 tokens per reply, two runs each (2026-10-21): 21.95 and 22.46 tokens a second for one conversation; 57.10 and 57.09 in total for 8 at once; 62.42 and 62.40 for 16; 65.66 and 66.38 for 32. Measured separately, chip time (decode only, prompt reading excluded): 20.7 ms per generated token, 48.31 tokens a second for one conversation, from Q36_CEILING.md section 3. The gap between that chip time and the end-to-end figure comes from prompt reading. The replies are short, many end before 128 tokens, and prompt reading is a large share of the wall, so the two measures stay under their own labels.",
+    "stand": "Dated history: every figure here measured Qwen3.6-35B-A3B, which was retired on 2026-11-06, and nothing serves it now. Measured end to end on a test server running a branch build (bin-16b0e6f8, port 18089, context 2048; the live server on port 18091 was stopped): Qwen3.6-35B-A3B at FP8, a mixture-of-experts with about 3B parameters active per token, served through my HTTP server by my own C GPU stack on one DGX Spark GB10. Wall time from the first request out to the last reply in, prompt reading included, greedy, at most 128 tokens per reply, two runs each (2026-10-21): 21.95 and 22.46 tokens a second for one conversation; 57.10 and 57.09 in total for 8 at once; 62.42 and 62.40 for 16; 65.66 and 66.38 for 32. Measured separately, chip time (decode only, prompt reading excluded): 20.7 ms per generated token, 48.31 tokens a second for one conversation, from Q36_CEILING.md section 3. The gap between that chip time and the end-to-end figure comes from prompt reading. The replies are short, many end before 128 tokens, and prompt reading is a large share of the wall, so the two measures stay under their own labels.",
     "how": "No comparison on the same machine exists yet. Bar P0 below measures llama.cpp and vLLM on this Spark with the same model and prompts; until it publishes, I make no speed comparison with them, TensorRT or any other CUDA stack. Figures other people have published for those systems are theirs and have not been re-measured here. The end to end measurements are in the q36-batch-20261021 receipt.",
     "links": [
       [
@@ -532,7 +532,7 @@
         "title": "Measure them myself.",
         "done_when": "llama.cpp and vLLM (their own current releases, built for sm_121) run Qwen3.6-35B-A3B at FP8 and at 4-bit on this Spark, one and eight conversations, 512 and 8k prompts, three runs each; table and logs pushed, labelled measured-by-me. Benchmark only: nothing of theirs enters the Omega path.",
         "status": "MISSING",
-        "now": "None of the other systems' numbers has been re-measured here yet.",
+        "now": "None of the other systems' numbers has been re-measured here yet. Qwen3.6-35B-A3B, the model this bar names, was retired on 2026-11-06, so the bar cannot run as written and needs a new subject model.",
         "receipt": null,
         "links": []
       },

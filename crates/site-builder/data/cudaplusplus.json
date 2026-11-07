@@ -17,7 +17,7 @@
   "claim": "CUDA++ is the GPU half of Omega, plus the motor.",
   "claim_rest": [
     "It runs on the NVIDIA GPUs people already own, with no NVIDIA user-space software: no CUDA toolkit, no nvcc, no PTX, no libcuda, no cuBLAS. It is its own open source project, under the Apache License 2.0 with the LLVM exception, in the repository aien-dev/CUDApp.",
-    "It runs on the NVIDIA GB10 in the DGX Spark today. On 2026-10-21 the 35 billion parameter model Aien serves on the Spark was running on this code with zero CUDA libraries loaded."
+    "It runs on the NVIDIA GB10 in the DGX Spark. On 2026-10-21 the 35 billion parameter model Aien served on the Spark then (Qwen3.6-35B-A3B) was running on this code with zero CUDA libraries loaded. That model was retired on 2026-11-06 and no model is served on the Spark today."
   ],
   "purpose_title": "Less computation, out of the big data centers.",
   "purpose": "The goal is not a faster way to rent a data center. It is to need less of one: the same work with fewer bytes moved, fewer operations and fewer joules per answer, so it runs on a machine a person owns (a DGX Spark, a PC with one graphics card, a laptop). Every result is reported as work per answer, against the machine's own ceiling.",
@@ -39,7 +39,7 @@
       "cuda": "nvcc, NVVM, PTX, ptxas",
       "ours": "My own sm_121 encoder and register allocator: 59 instruction kinds, launch descriptors.",
       "status": "PASS",
-      "note": "every kernel the live server runs is encoded by it",
+      "note": "every kernel the 35B server ran on 2026-10-21 was encoded by it",
       "links": [["encoder", "cp:src/omega_blackwell_encoder.c"]],
       "box": "om@:89aad7c99b4fced80f92b656d2a3f350699456f0/evidence/WHAT-OMEGA-IS-20261021/live-serve-no-cuda.txt"
     },
@@ -66,7 +66,7 @@
       "cuda": "cuBLAS, cuDNN, CUB",
       "ours": "Matrix multiply (BF16, FP8, 4 bit, ternary), decode and prefill attention, frozen-order reductions.",
       "status": "PARTIAL",
-      "note": "shaped for the models I run; no any-shape GEMM yet",
+      "note": "shaped for the models it has run; no any-shape GEMM yet",
       "links": [["reductions receipt", "cp/:evidence/E1-CLOSURE"]],
       "box": "cp:ROADMAP.md#1-nvidia-software-on-the-spark-today"
     },
@@ -75,7 +75,7 @@
       "cuda": "nothing: left to you",
       "ours": "The motor, the ++ in CUDA++: one schedule built before anything runs, movement engines that check every weight part, and the stroke, many conversations on one read of the weights.",
       "status": "PASS",
-      "note": "On 2026-10-21, live on port 18091; a factor of 1.80 to 1.98 over the same conversations taken in turn (https://github.com/aien-dev/aien-sovereign-core-mv/tree/9c62690a252ab1c0b75eb8933c550316b5c50d52/evidence/q36-batch-20261021); on branches, not on omega main yet",
+      "note": "On 2026-10-21, live on port 18091 with the 35B (retired 2026-11-06); a factor of 1.80 to 1.98 over the same conversations taken in turn (https://github.com/aien-dev/aien-sovereign-core-mv/tree/9c62690a252ab1c0b75eb8933c550316b5c50d52/evidence/q36-batch-20261021); on branches, not on omega main yet",
       "links": [["design", "om@:89aad7c99b4fced80f92b656d2a3f350699456f0/docs/OMEGA.md#6-cuda-the-motor"]],
       "box": "sc@/:9c62690a252ab1c0b75eb8933c550316b5c50d52/evidence/q36-batch-20261021"
     },
@@ -121,7 +121,7 @@
     },
     {
       "title": "4. Built up, nothing counts until the chip agrees",
-      "text": "2026-09-26 vector add on the GB10. 2026-10-02 numerics closed on the chip. 2026-10-13 my own probes measured the tensor cores at 115.14 TFLOPS and memory reads at 195.1 GB/s. 2026-10-21 a 35B model served on this code with zero CUDA libraries in the process.",
+      "text": "2026-09-26 vector add on the GB10. 2026-10-02 numerics closed on the chip. 2026-10-13 my own probes measured the tensor cores at 115.14 TFLOPS and memory reads at 195.1 GB/s. 2026-10-21 a 35B model served on this code with zero CUDA libraries in the process. 2026-11-06 that model was retired.",
       "links": [["numerics receipt", "cp/:evidence/E1-CLOSURE"], ["ceiling receipt", "cp/:evidence/OWN30B-T3-TC-PEAK-BW-5faa0f70-20261013T2236Z"]],
       "box": "cp@:62ea5a214d46f36e88cb7b892cecebf1f3e8a172/docs/HOW_WE_DID_IT.md#step-4-build-up-checking-everything"
     }
