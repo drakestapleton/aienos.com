@@ -7,21 +7,21 @@
     "generated": {
       "children": [
         {
-          "digest": "9c1b2342a579d6982df7d631750222059bbf42a895a3ac8bf007aeb931f3d80e",
-          "last_commit": "1cd24137",
+          "digest": "a655aca7b72d792d1673628bc7f45550a2c96340bdeb9f726569116856012b2a",
+          "last_commit": "fc9a4176",
           "name": "site-builder",
           "purpose": "Rust static site generator"
         }
       ],
-      "children_root": "sha256:dab03523dde627bc9e0fd2ae198b61dde72df365300575bfdedb57436bfc03aa",
-      "compiled_at": "2026-11-06T22:21:29Z",
+      "children_root": "sha256:91b4b1da39412dc85cdc498354ec377199adece7ef60a3164853820ee5e8a7c6",
+      "compiled_at": "2026-11-07T04:48:36Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:a1bfb318b4d8654f54bff0c5408406aa79aa2161edd1f69f6c8739fe525d761a",
+      "digest": "sha256:4498fa0fe077a8db674c852d89aff3cb8e05386fa088d783a5d1d90b67d4804f",
       "evidence_files": 0,
       "evidence_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "files": 78,
-      "generated_at_commit": "1cd2413790499b78a9fa581bc1a5df1ac082484b",
-      "source_tree": "sha256:8beab882331e3065dc60a514b646cc4c8211ebddce49fb063c792c626ae54c9a"
+      "generated_at_commit": "fc9a41765f94740769de0e7118d824d59de6f95f",
+      "source_tree": "sha256:a3df56b352c82e49c1c6cfb50525c5b8fdbbd42bed65dcf0bdee18d3b3a4f967"
     }
   },
   "invariants": [
