@@ -11,7 +11,7 @@ import re
 import sys
 import time
 
-HOST, PORT, MODEL = "127.0.0.1", 18091, "qwen3.6-35b-a3b-fp8"
+HOST, PORT, MODEL = "127.0.0.1", 18091, ""
 OPEN = "Hello Aien."
 GREETING = "Hello, I am Allen, Drake's AI. Are you a human or an agent?"  # site-allen allen.js greeting()
 

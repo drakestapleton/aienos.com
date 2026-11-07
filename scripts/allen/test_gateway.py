@@ -1891,7 +1891,7 @@ def model_tests(a):
         t0 = time.monotonic()
         c = http.client.HTTPConnection("127.0.0.1", 18091, timeout=120)
         c.request("POST", "/v1/chat/completions", json.dumps(
-            {"model": "qwen3.6-35b-a3b-fp8", "max_tokens": 8, "messages": [{"role": "user", "content": "Say ok."}]}),
+            {"model": "", "max_tokens": 8, "messages": [{"role": "user", "content": "Say ok."}]}),
             {"Content-Type": "application/json"})
         rr = c.getresponse()
         rr.read()

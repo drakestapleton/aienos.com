@@ -6,7 +6,7 @@
   "model": "eleven_v4_turbo",
   "pronunciation": "Aien is spoken EE-un (rendered by spelling it Ian)"
  },
- "count": 561,
+ "count": 559,
  "clips": [
   {
    "id": "greet-first-001",
@@ -14218,60 +14218,6 @@
     "script": "aien-voice script line small-human-005",
     "qa": {
      "wps": 3.1
-    }
-   }
-  },
-  {
-   "id": "small-model-002",
-   "situation": "smalltalk.what_model",
-   "tags": [
-    "smalltalk",
-    "what_model"
-   ],
-   "intent": "Visitor asks what model or hardware Aien runs on.",
-   "text": "I run on a DGX Spark in Drake's house. That machine also does Drake's own work, so sometimes I'm a little slow.",
-   "requires": [],
-   "file": "/aien/voice/small-model-002.mp3",
-   "duration": 7.63,
-   "bytes": 45993,
-   "sha256": "7d780fb2ca238d893809ce643536008d051e0f8a3df2a77cebb56ade4906465b",
-   "license": "ElevenLabs Output generated on a paid ElevenLabs Creator subscription; commercial use permitted (ElevenLabs Terms of Service 1(c) and 4(c)(ii), read 2026-10-26). NOT for training, fine-tuning or improving any AI model, and not for inclusion in a training dataset (ElevenLabs Prohibited Use Policy section 12). Script text: Apache-2.0, aien-dev.",
-   "source": {
-    "generator": "ElevenLabs text-to-speech API",
-    "model": "eleven_v4_turbo",
-    "voice_name": "Aien Cosmic 1",
-    "voice_id": "FNgbx6jPLqwQAp1Cz7qg",
-    "generated_utc": "2026-10-26T17:53:42Z",
-    "script": "aien-voice script line small-model-002",
-    "qa": {
-     "wps": 3.15
-    }
-   }
-  },
-  {
-   "id": "small-model-003",
-   "situation": "smalltalk.what_model",
-   "tags": [
-    "smalltalk",
-    "what_model"
-   ],
-   "intent": "Visitor asks what model or hardware Aien runs on.",
-   "text": "No cloud. I run on Drake's own machine, at his place.",
-   "requires": [],
-   "file": "/aien/voice/small-model-003.mp3",
-   "duration": 4.05,
-   "bytes": 24521,
-   "sha256": "404fab8b4f38de35b1813ba8045b5f2a8956ef291670698a806a38c5a752da1e",
-   "license": "ElevenLabs Output generated on a paid ElevenLabs Creator subscription; commercial use permitted (ElevenLabs Terms of Service 1(c) and 4(c)(ii), read 2026-10-26). NOT for training, fine-tuning or improving any AI model, and not for inclusion in a training dataset (ElevenLabs Prohibited Use Policy section 12). Script text: Apache-2.0, aien-dev.",
-   "source": {
-    "generator": "ElevenLabs text-to-speech API",
-    "model": "eleven_v4_turbo",
-    "voice_name": "Aien Cosmic 1",
-    "voice_id": "FNgbx6jPLqwQAp1Cz7qg",
-    "generated_utc": "2026-10-26T17:53:42Z",
-    "script": "aien-voice script line small-model-003",
-    "qa": {
-     "wps": 2.72
     }
    }
   },

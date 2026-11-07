@@ -19,7 +19,7 @@
   const PROMPT_BYTES = 49152;
   const DEFAULTS = {
     api: '/aien/api',
-    model: 'qwen3.6-35b-a3b-fp8',
+    model: '',
     server: "Drake's GB10 (DGX Spark)",
     historyKey: 'aien.speed',
     share: true,
@@ -247,7 +247,7 @@
   function labLabel(source) {
     const model = typeof source.model === 'string' && source.model ? source.model.slice(0, 80) : lab.options.model;
     const flight = source.server_in_flight;
-    let text = `Live shared server: ${lab.options.server}, ${model}. Numbers vary with load`;
+    let text = `Live shared server: ${lab.options.server}${model ? `, ${model}` : ''}. Numbers vary with load`;
     if (Number.isSafeInteger(flight)) text += `; ${flight} ${flight === 1 ? 'request was' : 'requests were'} in flight on the server when this run started`;
     if (!Number.isNaN(labNumber(source.load1))) text += `, host load ${source.load1}`;
     setText(lab.label, `${text}.`);

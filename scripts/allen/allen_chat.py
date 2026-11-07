@@ -102,7 +102,7 @@ GREETING_ANON = "Hi, I'm Aien (you say it like Ian). It's nice to meet you! We c
 OPEN_USER = "Hello Aien."
 OPEN_USER_ANON = "Hello Aien. I am anonymous."
 
-MODEL = "qwen3.6-35b-a3b-fp8"
+MODEL = ""
 BWRAP = "/usr/bin/bwrap"
 OMC_PIN = "734f0a39319fbfa930bcc62cb30dbf06d47d78e126372b74f5baf478e6126b61"
 IRWASM_PIN = "2d235a70c39ac1461a09c41e10e058d962b767ae83893cdcfc693ef6c47182e6"
