@@ -674,5 +674,15 @@ N005\t2026-11-07T16:00Z\tdesk\topen\tAgent: plain row\tdone\tnothing to withdraw
         assert!(crate::components::now::unannotated_withdrawn(&stripped).len() >= 4, "the rule must refuse rows whose note was removed");
         let planted = "<li class=\"now-queue-row now-row\" id=\"X1\"><span class=\"now-queue-item\">It works on any NVIDIA GPU</span></li>";
         assert_eq!(crate::components::now::unannotated_withdrawn(planted).len(), 1);
+        let note = crate::components::now::WITHDRAWN_NOTE;
+        let txt = crate::components::now::unannotated_withdrawn_text;
+        assert_eq!(txt("- L401swap: drop-in libcuda.so.1\n\n- L402next row").len(), 1, "a markdown row without the note is refused");
+        assert!(txt(&format!("- L401swap: drop-in libcuda.so.1{note}agent x\n\n- L402next row")).is_empty());
+        assert_eq!(txt(&format!("- L401swap: drop-in libcuda\n\n- L402next{note}")).len(), 1, "the next row's note does not cover this one");
+        assert_eq!(txt(&format!("L212Drake\n\n### A first ever run\n\n[Ledger line 213 on GitHub](x){note}")).len(), 1, "a card note must come before its ledger link");
+        let full = format!("# Sovereign Intelligence\n\n---\n\n# Now\n\nSource: https://www.aienos.com/now/\nPublished: x.\n\n- L401drop-in{note}\n\n---\n\n# Paper\n\nSource: https://www.aienos.com/research/cuda-paper/\n\nIt is not a drop-in implementation.\n");
+        let now = crate::components::now::llms_now_section(&full).expect("llms-full has a /now/ section");
+        assert!(txt(now).is_empty() && !now.contains("Paper"), "the DOI negation is outside the /now/ section");
+        assert_eq!(txt(&full.replace(note, "")).len(), 2, "without the section cut the rule sees both, so the cut is load-bearing");
     }
 }

@@ -945,6 +945,8 @@ fn verify_site(dist: &Path) {
     components::engineer::verify(dist);
     // Drake writes alone: no we, us, our, ours or ourselves in rendered copy.
     components::voice::verify_singular_voice(dist);
+    // Ledger rows keep their historical wording; withdrawn phrases carry the 2026-11-07 note on every /now/ surface.
+    components::now::verify_withdrawn_notes(dist);
     // Project, product and vendor names spelled one way: AienOS, Aien, GitHub, NVIDIA.
     components::names::verify_canonical_names(dist);
     // Every page shows the X contact button in its header and the contact line in its footer.

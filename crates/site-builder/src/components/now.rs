@@ -530,8 +530,7 @@ fn withdrawn(it: &Item) -> bool {
 
 /// Every ledger box on a rendered /now/ page whose text holds a withdrawn
 /// phrase but not the withdrawal note. Text before the first box counts too.
-#[cfg(test)]
-pub(crate) fn unannotated_withdrawn(page: &str) -> Vec<String> {
+pub fn unannotated_withdrawn(page: &str) -> Vec<String> {
     const STARTS: [&str; 3] = ["<article class=\"now-card", "<li class=\"now-queue-row", "<li class=\"now-tl "];
     let mut cuts: Vec<usize> = STARTS.iter().flat_map(|s| page.match_indices(s).map(|(i, _)| i)).collect();
     cuts.push(0);
@@ -549,6 +548,55 @@ pub(crate) fn unannotated_withdrawn(page: &str) -> Vec<String> {
         }
     }
     bad
+}
+
+/// The same rule on a generated text copy of /now/ (now.md, now/index.md and the
+/// /now/ section of llms-full.txt): after each withdrawn phrase the note comes
+/// before the box ends, at its "[Ledger line " link or at the next "- L<digit>" row.
+pub fn unannotated_withdrawn_text(text: &str) -> Vec<String> {
+    let lower = text.to_ascii_lowercase();
+    let mut bad = Vec::new();
+    for p in WITHDRAWN_PHRASES {
+        for (i, _) in lower.match_indices(p) {
+            let rest = &text[i..];
+            let foot = rest.find("[Ledger line ");
+            let row = rest.match_indices("\n- L").find(|(k, m)| rest[k + m.len()..].starts_with(|c: char| c.is_ascii_digit())).map(|(k, _)| k);
+            let end = [foot, row].into_iter().flatten().min().unwrap_or(rest.len());
+            if !rest[..end].contains(WITHDRAWN_NOTE) {
+                let from = text[..i].char_indices().rev().nth(80).map_or(0, |(k, _)| k);
+                bad.push(format!("{p:?} without the withdrawal note near {:?}", &text[from..(i + p.len())]));
+            }
+        }
+    }
+    bad
+}
+
+/// The /now/ section of llms-full.txt, from its Source line to the next page.
+pub fn llms_now_section(full: &str) -> Option<&str> {
+    let start = full.find("\nSource: https://www.aienos.com/now/\n")?;
+    let rest = &full[start..];
+    Some(&rest[..rest[1..].find("\n---\n\n# ").map_or(rest.len(), |e| e + 1)])
+}
+
+/// Every built /now/ surface (HTML, markdown twins, llms-full.txt) notes withdrawn wording.
+pub fn verify_withdrawn_notes(dist: &std::path::Path) {
+    let mut out = Vec::new();
+    for rel in crate::components::voice::LEDGER_PAGES {
+        let body = std::fs::read_to_string(dist.join(rel)).unwrap_or_else(|_| panic!("read {rel}"));
+        let bad = if rel.ends_with(".html") {
+            unannotated_withdrawn(&body)
+        } else if *rel == "llms-full.txt" {
+            match llms_now_section(&body) {
+                Some(s) => unannotated_withdrawn_text(s),
+                None => vec!["no /now/ section".into()],
+            }
+        } else {
+            unannotated_withdrawn_text(&body)
+        };
+        out.extend(bad.into_iter().map(|b| format!("{rel}: {b}")));
+    }
+    assert!(out.is_empty(), "Withdrawn wording without the note:\n{}", out.join("\n"));
+    println!("  [NOW] withdrawn wording carries the note on {} ledger surfaces", crate::components::voice::LEDGER_PAGES.len());
 }
 
 /// /now/ rendered from `tsv` at `at`, with no model check.
@@ -1176,7 +1224,7 @@ pub fn render_now_page(now: &Now) -> Markup {
                     p class="now-stamp" {
                         "Ledger last written " span class="mono" { (now.ledger_written_utc) }
                         ". Page built " span class="mono" { (now.built_utc) }
-                        ". It rebuilds within the hour of every change."
+                        ". It is rebuilt only when a reviewed release is published, not on a timer."
                     }
                     @if !now.pulse.is_empty() {
                         ul class="now-pulse" {
@@ -1305,9 +1353,9 @@ pub fn render_now_page(now: &Now) -> Markup {
                 p class="kicker" { "How this page is made" }
                 h2 id="now-how-h" class="now-h2" { "One file, no hands" }
                 p class="now-sub" {
-                    "The coordinator and every agent append to one tab separated file on the Spark. A publisher pushes that file to the "
+                    "The coordinator and every agent append to one tab separated file on the Spark. A publisher pushed that file to the "
                     a class="prose-link" href="https://github.com/aien-dev/aienos.com/tree/data/now" { "data/now branch" }
-                    " whenever it changes. The site builder reads it at build time and writes this page and "
+                    " whenever it changed; that push has been paused since 7 November 2026, so this page shows the last copy pushed, dated in the stamp at the top of this page. The site builder reads it at build time and writes this page and "
                     a class="prose-link" href="/now.json" { "/now.json" }
                     ". A line that is not in the file is not here. Every card, queue row and settled entry links to its own line of that file, and the commits, pull requests and evidence folders named in a note link to GitHub. Owners shown as \"agent\" are autonomous coding agents; the operator is one person. Keeper, the merge desk that lands finished changes, was called Renda until 24 October 2026: this page shows the new name, and the ledger on GitHub keeps each line as it was written. Keeper is the dachshund at the top of this page; a small one marks every line Keeper owns."
                 }
