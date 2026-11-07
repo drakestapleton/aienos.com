@@ -23,8 +23,8 @@
           "purpose": "GitHub automation configuration"
         },
         {
-          "digest": "a1bfb318b4d8654f54bff0c5408406aa79aa2161edd1f69f6c8739fe525d761a",
-          "last_commit": "1cd24137",
+          "digest": "4498fa0fe077a8db674c852d89aff3cb8e05386fa088d783a5d1d90b67d4804f",
+          "last_commit": "fc9a4176",
           "name": "crates",
           "purpose": "Native Rust website crates"
         },
@@ -41,8 +41,8 @@
           "purpose": "Native Allen scene reuse, Omega browser controller and independent frame oracle"
         },
         {
-          "digest": "7e8d6412f116296354d537f1cf123c33f266e3ef74546b5862a579c077429176",
-          "last_commit": "0804a190",
+          "digest": "208a264be589046663c940e110a91ddda1cbd545ad153b81d0ed4a367c511c7b",
+          "last_commit": "8e61a382",
           "name": "om/alpha-page",
           "purpose": "Seeded Omega alpha landing page and client, with pinned wizard source and real terminal capture"
         },
@@ -72,7 +72,7 @@
         },
         {
           "digest": "2dbc1f0f440b81f78bb740fc48b4e1e68b985c2eeea0ddfe858aa54fe93f3ae9",
-          "last_commit": "1cd24137",
+          "last_commit": "6d614cba",
           "name": "public",
           "purpose": "Static public website assets"
         },
@@ -83,15 +83,15 @@
           "purpose": "Isolated compute-only Allen tools and versioned glass-pane protocol; temporary host transport ar"
         }
       ],
-      "children_root": "sha256:05afb4780ed9d26201d111cb12700d604d195bf9e96eb0bc957068c2b3d58717",
-      "compiled_at": "2026-11-06T22:21:29Z",
+      "children_root": "sha256:4667cca404caad5cb8e97b38391d05995f0415e66f8fac9fdadcf22bd9a5be6e",
+      "compiled_at": "2026-11-07T04:48:36Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:4836c2c3c39c3f74aab86875301f5b360d81eca0f8791ead90b26d8135f76775",
+      "digest": "sha256:6a8795a7a0f186edd2439be524b383645358a38a00d37c3b8224226ad45c037b",
       "evidence_files": 6,
       "evidence_root": "sha256:7fde48972a09dd4b0f7206aca4e313cd02c8cd195ec602e3924e59246c016aa5",
       "files": 1459,
-      "generated_at_commit": "1cd2413790499b78a9fa581bc1a5df1ac082484b",
-      "source_tree": "sha256:e419341405fb4b872287f60144ebf3fb9fd9cd9ddb914033cd7d71a0b40e3825"
+      "generated_at_commit": "fc9a41765f94740769de0e7118d824d59de6f95f",
+      "source_tree": "sha256:7e163cbe88700542be1e023c589b810f625df850fd7942c4d2c48abec0ade021"
     },
     "progress": {
       "initial_edits": "Dashboard draft predates explicit Crumb reminder; subsequent integration is claimed and recorded.",
