@@ -148,7 +148,7 @@
   "swaps": [
     {
       "title": "User space: cudapp swap",
-      "text": "A libcuda.so.1 shim (planned, L401) on the CUDA++ runtime, so a CUDA program can run unmodified on CUDA++. One command in, one command back. Written up in docs/SWAP.md. Not built yet: NOT_RUN.",
+      "text": "A libcuda.so.1 shim (planned, L401) on the CUDA++ runtime, so a CUDA program can run unmodified on CUDA++. One command in, one command back. The swap tool is in the CUDApp repository at swap/cudapp. Not built yet: NOT_RUN.",
       "status": "IN PROGRESS",
       "ledger": "L401",
       "links": [["L401 on /now/", "/now/#L401"]],
