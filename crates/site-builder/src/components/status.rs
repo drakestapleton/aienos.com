@@ -246,8 +246,9 @@ mod wording_tests {
     }
 
     #[test]
-    fn every_layer_row_links_to_github() {
-        let facts = Facts::default();
+    fn every_layer_row_links_to_interplane() {
+        let mut facts = Facts::default();
+        facts.receipt.repo = "aien-dev/aien-sovereign-core-mv".into();
         let page = render_status(&facts).into_string();
         let rows = page.matches("class=\"status-row\"").count();
         assert_eq!(rows, layer_states().len());
