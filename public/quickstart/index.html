@@ -39,9 +39,9 @@
 <pre class="qs-out" data-expect="2"><samp>Cloning into 'si'...</samp></pre>
 
 <h2 id="step-3">Step 3. Grow the compiler</h2>
-<p>A compiler turns a program you can read into machine code the computer runs. This step grows one, Omega's compiler, from 408 bytes I typed by hand, and checks every stage against the expected fingerprints. On an ARM computer it takes a few seconds. On a regular PC it can take several minutes, because qemu is translating every instruction.</p>
+<p>A compiler turns a program you can read into machine code the computer runs. This step grows one, Omega's compiler, from 408 bytes I typed by hand, and checks every stage against the expected fingerprints. On an ARM computer it takes a few seconds. On a regular PC it takes longer, because qemu is translating every instruction.</p>
 <pre class="qs-cmd" data-step="3"><code>cd ~/si &amp;&amp; sh build.sh</code></pre>
-<p>Lines starting with PASS and NOTE scroll past. A NOTE that says NOT_RUN only means that check needs the other kind of processor, and that is fine. The very last line should be:</p>
+<p>Lines starting with PASS and NOTE scroll past. A NOTE that says NOT_RUN only means that check needs hardware this computer does not have, such as the other kind of processor or a graphics chip, and that is fine. The very last line should be:</p>
 <pre class="qs-out" data-expect="3"><samp>RC=0</samp></pre>
 
 <h2 id="step-4">Step 4. Ask your first question</h2>
@@ -106,7 +106,7 @@ if [ "$(uname -m)" = x86_64 ]; then { echo 'target x86linux'; cat answer.om; } |
 <pre class="qs-fix" data-fix="already-there"><code>cd ~/si &amp;&amp; git pull</code></pre>
 
 <h3 id="server-down"><code data-symptom="server-down">unable to access 'https://www.aienos.com/</code></h3>
-<p>My server could not be reached. First check that other websites load. If they do, download the same code from the public Radicle network instead. This tries three public Radicle servers in turn and stops at the first one that answers. Then carry on with step 3:</p>
+<p>My server could not be reached. First check that other websites load. If they do, download the same code from the public Radicle network instead. This tries three public Radicle servers in turn and stops at the first one that answers. If all three fail, wait a few minutes and paste it again. Then carry on with step 3:</p>
 <pre class="qs-fix" data-fix="server-down"><code>cd ~ &amp;&amp; for s in iris.radicle.network seed.radicle.garden rosa.radicle.network; do git clone https://$s/z2JJz4RDfZZxKGBLn6UhmW5p9VJQj.git si &amp;&amp; break; done</code></pre>
 
 <h3 id="as-root"><code data-symptom="as-root">refusing to run as root</code></h3>
