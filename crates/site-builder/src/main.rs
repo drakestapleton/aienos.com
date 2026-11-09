@@ -833,7 +833,7 @@ fn verify_site(dist: &Path) {
     let omega_ref = dist.join("omega/reference/index.html");
     {
         let r = fs::read_to_string(&omega_ref).expect("Missing omega/reference/index.html");
-        assert!(r.contains(components::omega_reference::PAGE), "/omega/reference/ must carry om/omega-reference/main.html whole");
+        assert!(r.contains(&components::boxlink::project_markup(components::omega_reference::PAGE)), "/omega/reference/ must carry the whole retained body with only owned navigation hrefs projected");
         components::omega_reference::verify_llms_full(dist);
     }
     // /cudaplusplus/ (components::cudaplusplus): CUDA++ with the plus
@@ -851,7 +851,7 @@ fn verify_site(dist: &Path) {
             "id=\"how\"",
             "id=\"pain-points\"",
             "id=\"swap\"",
-            "https://github.com/aien-dev/CUDApp",
+            "https://interplane.io/drakestapleton/CUDApp",
         ] {
             assert!(c.contains(phrase), "Missing on /cudaplusplus/: {phrase}");
         }

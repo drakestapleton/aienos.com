@@ -103,6 +103,27 @@ pub fn project_href(href: &str) -> String {
     format!("{FORGE}{repo}{}{}", if suffix.is_empty() { "" } else { "/" }, suffix)
 }
 
+/// Project only owned hyperlink attributes. Every other byte of a retained body is preserved.
+/// This independent oracle lets whole-body checks retain their strength after navigation moves.
+pub fn project_markup(source: &str) -> String {
+    let mut result = source.to_owned();
+    for quote in ['"', '\''] {
+        let marker = format!("href={quote}https://github.com/aien-dev/");
+        let mut output = String::new();
+        let mut remaining = result.as_str();
+        while let Some(start) = remaining.find(&marker) {
+            let url_start = start + 6;
+            let Some(end) = remaining[url_start..].find(quote).map(|n| url_start + n) else { break };
+            output.push_str(&remaining[..url_start]);
+            output.push_str(&project_href(&remaining[url_start..end]));
+            remaining = &remaining[end..];
+        }
+        output.push_str(remaining);
+        result = output;
+    }
+    result
+}
+
 pub fn foot_labelled(href: &str, label: &str, target: Target) -> Markup {
     let href = project_href(href);
     debug_assert!(href.starts_with(FORGE), "box link must point at Interplane: {href}");
@@ -229,5 +250,18 @@ mod tests {
     fn a_link_in_the_next_box_does_not_count_for_this_one() {
         let page = r#"<div class="glow-box"></div><div class="glow-box"><a class="box-link" href="https://interplane.io/drakestapleton/z">z</a></div>"#;
         assert!(check_boxes(page).is_err());
+    }
+}
+
+#[cfg(test)]
+mod navigation_projection_tests {
+    use super::project_markup;
+    #[test]
+    fn retained_body_changes_only_owned_href_bytes() {
+        let source = "<a href=\"https://github.com/aien-dev/omega/blob/abc/source.om\">Source</a><pre>https://github.com/aien-dev/omega\nret add a b</pre>";
+        let projected = project_markup(source);
+        assert_eq!(projected, source.replacen("href=\"https://github.com/aien-dev/omega/", "href=\"https://interplane.io/drakestapleton/omega-mv/", 1));
+        assert_eq!(project_markup("<a href='/omega/'>Omega</a>"), "<a href='/omega/'>Omega</a>");
+        assert!(projected.contains("ret add a b"));
     }
 }
