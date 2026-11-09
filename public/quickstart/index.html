@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quickstart: from a blank computer to your first answer · AienOS</title>
+<meta name="description" content="Copy and paste steps that take a fresh Linux computer to its first answer from an Omega compiler you grow yourself from 408 hand-written bytes. What you should see after each step, and the fix for each common mistake.">
+<link rel="canonical" href="https://www.aienos.com/quickstart/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+<main>
+<section class="page-intro">
+<p class="eyebrow">Quickstart</p>
+<h1>From a blank computer to your first answer</h1>
+<p class="lede">Five steps, each one a box you copy and paste. At the end, a compiler you grew yourself from 408 bytes I wrote by hand answers a question on your own computer. It takes a few minutes. On a bare system it needs up to about 430 MB of disk, most of it for the tools in step 1; the code itself is about 57 MB.</p>
+<p>My agents ran every step below exactly as written, as a brand new user on fresh Ubuntu 24.04 machines with both kinds of processor, before I put it here. If what you see does not match, look in <a href="#if-something-goes-wrong">If something goes wrong</a> at the bottom.</p>
+</section>
+<div class="prose">
+
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><strong>A Linux computer</strong> with Ubuntu or Debian, on either kind of processor: Intel or AMD (most laptops and desktops), or ARM (a Raspberry Pi 5, a DGX Spark). On a Mac or a Windows PC, see <a href="#mac-or-windows">Mac or Windows</a>.</li>
+<li><strong>A terminal.</strong> That is the window where you type commands. On Ubuntu, press Ctrl+Alt+T to open one.</li>
+<li><strong>An internet connection.</strong></li>
+</ul>
+<p>How each step works: copy everything in the grey box, paste it into the terminal (Ctrl+Shift+V), and press Enter. Then compare with the box under it. Lots of other lines may scroll past first; what matters is that the lines in the second box show up.</p>
+
+<h2 id="step-1">Step 1. Install three tools</h2>
+<p>This installs git, which downloads code; curl, which fetches files from the web; and qemu, which lets a regular PC run the ARM machine code the first steps are written in. It asks for your password, because installing programs needs it.</p>
+<pre class="qs-cmd" data-step="1"><code>sudo apt-get update &amp;&amp; sudo apt-get install -y git curl qemu-user-static &amp;&amp; git --version</code></pre>
+<p>You should see, as the last line (your numbers may differ):</p>
+<pre class="qs-out" data-expect="1"><samp>git version 2</samp></pre>
+
+<h2 id="step-2">Step 2. Download the code</h2>
+<p>This makes one folder, <code>si</code>, short for Sovereign Intelligence, and downloads the code into it from my own server.</p>
+<pre class="qs-cmd" data-step="2"><code>cd ~ &amp;&amp; git clone https://www.aienos.com/rad/z2JJz4RDfZZxKGBLn6UhmW5p9VJQj.git si</code></pre>
+<p>You should see:</p>
+<pre class="qs-out" data-expect="2"><samp>Cloning into 'si'...</samp></pre>
+
+<h2 id="step-3">Step 3. Grow the compiler</h2>
+<p>A compiler turns a program you can read into machine code the computer runs. This step grows one, Omega's compiler, from 408 bytes I typed by hand, and checks every stage against the expected fingerprints. On an ARM computer it takes a few seconds. On a regular PC it can take several minutes, because qemu is translating every instruction.</p>
+<pre class="qs-cmd" data-step="3"><code>cd ~/si &amp;&amp; sh build.sh</code></pre>
+<p>Lines starting with PASS, NOTE and NOT_RUN scroll past. NOT_RUN only means a check needs the other kind of processor, and that is fine. The very last line should be:</p>
+<pre class="qs-out" data-expect="3"><samp>RC=0</samp></pre>
+
+<h2 id="step-4">Step 4. Ask your first question</h2>
+<p>This writes a tiny program in Omega that works out 6 times 7, turns it into machine code with the compiler you just grew, and runs it. Copy the whole box, all 21 lines, in one go.</p>
+<pre class="qs-cmd" data-step="4"><code>cd ~/si &amp;&amp; cat &gt; answer.om &lt;&lt;'EOF'
+note answer: work out 6 times 7 and print the result
+text msg "6 times 7 is "
+global buf uchar 24
+fn main to int
+k = write 1 msg 0 len msg
+a = ulong 6
+n = mul a 7
+i = ulong 23
+put buf i uchar 10
+while gt n 0 bound 20
+i = sub i 1
+put buf i uchar add 48 rem n 10
+n = div n 10
+end
+k = write 1 buf i sub 24 i
+ret 0
+end
+EOF
+if [ "$(uname -m)" = x86_64 ]; then { echo 'target x86linux'; cat answer.om; } | out/omc-x86 &gt; answer; else out/omc &lt; answer.om &gt; answer; fi
+chmod +x answer &amp;&amp; ./answer</code></pre>
+<p>You should see:</p>
+<pre class="qs-out" data-expect="4"><samp>6 times 7 is 42</samp></pre>
+<p>That is your first answer. No program from anyone else did the work: the compiler that made it came from those 408 bytes in step 3.</p>
+
+<h2 id="step-5">Step 5. Change the question</h2>
+<p>To see that it really works the answer out, this swaps the 7 for an 8, builds the program again and runs it.</p>
+<pre class="qs-cmd" data-step="5"><code>cd ~/si &amp;&amp; sed -i 's/7/8/' answer.om
+if [ "$(uname -m)" = x86_64 ]; then { echo 'target x86linux'; cat answer.om; } | out/omc-x86 &gt; answer; else out/omc &lt; answer.om &gt; answer; fi
+./answer</code></pre>
+<p>You should see:</p>
+<pre class="qs-out" data-expect="5"><samp>6 times 8 is 48</samp></pre>
+
+<h2 id="more">Want more? Get my other projects</h2>
+<p>The installer at <code>www.aienos.com/si</code> downloads my seven core projects into a new folder, <code>sovereign-intelligence</code>, and checks each one is exactly the version I published. Run it as yourself, not as the administrator.</p>
+<pre class="qs-cmd" data-step="6"><code>cd ~ &amp;&amp; curl -fsSL https://www.aienos.com/si | SI_ONLY=core sh</code></pre>
+<p>It takes a minute or two and about 1.1 GB of disk. The last line should end with:</p>
+<pre class="qs-out" data-expect="6"><samp>7 OK, 0 MISMATCH, 0 MISSING.</samp></pre>
+<p>Leave out <code>SI_ONLY=core</code> to get all 27 public projects. They also live on <a href="/switched-off/">Radicle</a>, a network where anyone can keep a copy.</p>
+
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<p>My agents made each of these mistakes on purpose on a fresh machine, saw the message below, and checked the fix there.</p>
+
+<h3 id="no-sudo"><code data-symptom="no-sudo">sudo: command not found</code></h3>
+<p>You are the administrator already, usually inside a container. Install sudo once, then go back to step 1:</p>
+<pre class="qs-fix" data-fix="no-sudo"><code>apt-get update &amp;&amp; apt-get install -y sudo</code></pre>
+
+<h3 id="no-qemu"><code data-symptom="no-qemu">x86-64 host without qemu-aarch64</code></h3>
+<p>Step 3 stopped with this on a regular PC because qemu is missing, often because step 1 was cut short. Install it, then run step 3 again:</p>
+<pre class="qs-fix" data-fix="no-qemu"><code>sudo apt-get install -y qemu-user-static</code></pre>
+
+<h3 id="wrong-folder"><code data-symptom="wrong-folder">cannot open build.sh</code></h3>
+<p>The terminal is in a different folder. Go to the one from step 2, then run step 3 again:</p>
+<pre class="qs-fix" data-fix="wrong-folder"><code>cd ~/si</code></pre>
+
+<h3 id="already-there"><code data-symptom="already-there">destination path 'si' already exists</code></h3>
+<p>Step 2 ran before, so the code is already there. Nothing is broken. Get the newest version and carry on with step 3:</p>
+<pre class="qs-fix" data-fix="already-there"><code>cd ~/si &amp;&amp; git pull</code></pre>
+
+<h3 id="server-down"><code data-symptom="server-down">unable to access 'https://www.aienos.com/</code></h3>
+<p>My server could not be reached. First check that other websites load. If they do, download the same code from a public Radicle server instead, then carry on with step 3:</p>
+<pre class="qs-fix" data-fix="server-down"><code>cd ~ &amp;&amp; git clone https://rosa.radicle.network/z2JJz4RDfZZxKGBLn6UhmW5p9VJQj.git si</code></pre>
+
+<h3 id="as-root"><code data-symptom="as-root">refusing to run as root</code></h3>
+<p>The installer for my other projects will not run as the administrator, so it cannot touch anything outside its own folder. Make an ordinary account and switch to it (inside a container, this is the usual case), then run that step again:</p>
+<pre class="qs-fix" data-fix="as-root"><code>useradd -m -s /bin/bash me &amp;&amp; su - me</code></pre>
+
+<h3 id="mac-or-windows">Mac or Windows</h3>
+<p>These steps need Linux. The simplest way on a Mac or a Windows PC is a container, a small Linux computer that runs inside yours. Install <a href="https://docs.docker.com/get-started/get-docker/">Docker Desktop</a>, open a terminal (on Windows, PowerShell), and start one:</p>
+<pre class="qs-fix" data-fix="container"><code>docker run -it --rm ubuntu:24.04</code></pre>
+<p>Inside it you are the administrator, so first follow the <a href="#no-sudo">sudo fix</a>, then steps 1 to 5 work as written. For the extra projects, also follow the <a href="#as-root">ordinary account fix</a>. Everything in the container is gone when you type <code>exit</code>.</p>
+
+<h2 id="what-you-did">What you just did</h2>
+<p>Every program on your computer was made by a compiler, and that compiler was made by an older one, going back decades. You had to trust all of them. Here the chain is short and you can read it: a 408-byte program written by hand, four small stages, then Omega's compiler, checked at every stage against fingerprints, and finally your own program. How the seed works, stage by stage, is in <code>README.md</code> in your <code>si</code> folder.</p>
+<p>Stuck on something not listed here? Tell me: <a href="mailto:drake@aienos.com">drake@aienos.com</a> or <a href="https://x.com/drakestapleton">X @drakestapleton</a>.</p>
+</div>
+</main>
+</body>
+</html>
