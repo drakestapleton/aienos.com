@@ -62,8 +62,6 @@ pub enum Target {
     Source,
 }
 
-/// Every box link starts here: a page on my forge.
-pub const FORGE: &str = "https://interplane.io/drakestapleton/";
 pub const SITE_REPO_BLOB: &str = "https://interplane.io/drakestapleton/aienos.com/blob/main/";
 
 /// The blob URL of a file in this repository, for boxes that have no
@@ -137,7 +135,7 @@ pub fn foot_labelled(href: &str, label: &str, target: Target) -> Markup {
         a class=(class) href=(href) target="_blank" rel="noopener noreferrer" {
             (label) " " span class="box-arrow" aria-hidden="true" { "\u{2197}" }
         }
-        (crate::forge::receipt_code(href))
+        (crate::forge::receipt_code(&href))
     }
 }
 

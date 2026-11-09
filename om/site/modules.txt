@@ -1,5 +1,6 @@
 om/site/runtime.om
 om/site/json.om
+om/site/forge.om
 om/site/learn.om
 om/site/chrome.om
 om/site/css.om

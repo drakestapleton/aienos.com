@@ -240,7 +240,7 @@ pub const AIENIX_NOTE: &str = "Retired. It is not the core tree or the entry poi
 fn repo_card(r: &Repo) -> Markup {
     html! {
         li class="hub-card agents-card" id=(format!("repo-{}", r.name)) {
-            a href=(crate::components::boxlink::project_href(&r.url)) target="_blank" rel="noopener noreferrer" {
+            @let label = html! {
                 @match r.name.as_str() {
                     "sovereign-intelligence" => { "Sovereign Intelligence (whole system)" }
                     "aienix" => { "aienix (retired)" }
@@ -252,7 +252,7 @@ fn repo_card(r: &Repo) -> Markup {
             @if r.url.is_empty() {
                 code { (label) }
             } @else {
-                a href=(r.url) target="_blank" rel="noopener noreferrer" { (label) }
+                a href=(crate::components::boxlink::project_href(&r.url)) target="_blank" rel="noopener noreferrer" { (label) }
             }
             @if r.archived {
                 p class="agents-tag" { "Archived: read-only reference" }
