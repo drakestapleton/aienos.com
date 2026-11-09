@@ -472,7 +472,7 @@
   function downloads(project, row, pub) {
     const github = button('Save or publish on GitHub', () => publishForm(project, pub));
     github.classList.add('allen-github');
-    github.title = 'Saves this project to your home in the public github.com/aien-dev/omega-projects repo; publishing asks Drake to review it';
+    github.title = 'Saves this project to your home in the public aien-dev/omega-projects repo on GitHub; publishing asks Drake to review it';
     row.append(github, el('span', 'allen-more-label', 'or download a copy'));
     if (project.type === 'omega') {
       project.htmlButton = button(`${project.base}.html`, () => {
@@ -509,11 +509,11 @@
       "note Omega is Drake Stapleton's programming language for programs written by AI: https://www.aienos.com/omega/",
       `note To run it with no tools, download ${name}.html from the same page after Compile and run, then open it in any browser.`,
       `note To build it yourself, save this file as ${name}.om and use the seeded compiler omc and the IR to WebAssembly`,
-      'note translator irwasm, both from https://github.com/aien-dev/omega-mv/tree/main/seed :',
+      'note translator irwasm, both from https://interplane.io/drakestapleton/omega-mv/tree/main/seed :',
       `note   { printf 'ir\\n'; cat ${name}.om; } | omc > ${name}.ir`,
       `note   irwasm < ${name}.ir > ${name}.wasm`,
       'note Lines that start with note are comments. The language guide:',
-      'note https://github.com/aien-dev/omega-mv/blob/main/docs/one_layer/OMEGESE.md',
+      'note https://interplane.io/drakestapleton/omega-mv/blob/main/docs/one_layer/OMEGESE.md',
       '',
     ];
     return head.join('\n') + project.source + (project.source.endsWith('\n') ? '' : '\n');
@@ -780,12 +780,9 @@ ${script}
       const items = reply && Array.isArray(reply.gallery) ? reply.gallery : [];
       const list = el('ul');
       for (const g of items.slice(0, 50)) {
-        const url = typeof g.url === 'string' && g.url.startsWith('https://github.com/aien-dev/omega-projects/tree/main/projects/') ? g.url : '';
-        if (!url) continue;
-        const link = el('a', '', String(g.title || g.project).slice(0, 80));
-        link.href = url;
-        link.rel = 'noopener noreferrer';
-        link.target = '_blank';
+        if (typeof g.project !== 'string' || !SLUG.test(g.project)) continue;
+        /* omega-projects has no Radicle copy, so a gallery entry is named in plain text. */
+        const link = el('strong', '', String(g.title || g.project).slice(0, 80));
         const li = el('li');
         li.append(link, el('span', '', ` by ${String(g.handle).slice(0, 40)}: ${String(g.description || '').slice(0, 200)}`));
         list.append(li);
@@ -814,8 +811,8 @@ ${script}
     const where = el('p', 'allen-note');
     form.append(el('p', 'allen-note', `Files: ${main}, README.md. Email addresses and phone numbers are removed from the text first.`), where);
     const sync = () => setText(where, home.handle
-      ? `Save commits to your home projects/${home.handle}/${slug.value || 'project'}/ on github.com/aien-dev/omega-projects (branch u/${home.handle}), public at once. Publish asks Drake to review it; once he merges it, it is live at ${REVIEW_HOST}${home.handle}/${slug.value || 'project'}/ and in the Built with Aien gallery.`
-      : 'Your home on github.com/aien-dev/omega-projects is made the first time you save.');
+      ? `Save commits to your home projects/${home.handle}/${slug.value || 'project'}/ in aien-dev/omega-projects on GitHub (branch u/${home.handle}), public at once. Publish asks Drake to review it; once he merges it, it is live at ${REVIEW_HOST}${home.handle}/${slug.value || 'project'}/ and in the Built with Aien gallery.`
+      : 'Your home in aien-dev/omega-projects on GitHub is made the first time you save.');
     slug.addEventListener('input', sync);
     const saveButton = el('button', 'allen-tool', 'Save to my home');
     saveButton.type = 'submit';
@@ -923,7 +920,7 @@ ${script}
       out.replaceChildren(card);
       return;
     }
-    card.append(el('p', 'allen-note', 'Filing publishes exactly this text as an issue on github.com/aien-dev/omega-projects. Email addresses and phone numbers are removed first. Nothing is filed until you confirm.'));
+    card.append(el('p', 'allen-note', 'Filing publishes exactly this text as an issue in aien-dev/omega-projects on GitHub. Email addresses and phone numbers are removed first. Nothing is filed until you confirm.'));
     const file = button('File this on GitHub', () => {
       file.hidden = true;
       const confirm = el('div', 'allen-choices');
@@ -970,11 +967,8 @@ ${script}
     if (status.state === 'filed') {
       const done = el('p', 'allen-ok', url ? (item.kind === 'save' ? 'Saved: ' : 'Filed: ') : 'Filed, without a tracking link.');
       if (url) {
-        const anchor = el('a', '', url);
-        anchor.href = url;
-        anchor.rel = 'noopener noreferrer';
-        anchor.target = '_blank';
-        done.append(anchor);
+        /* omega-projects has no Radicle copy: the tracking address is shown as plain text, never linked. */
+        done.append(el('code', '', url));
       }
       state.replaceChildren(done);
       return true;

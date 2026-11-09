@@ -7,7 +7,7 @@ pub const TITLE: &str = "Build with AI | AienOS";
 pub const DESCRIPTION: &str = "A practical way to build with AI: write a small brief, divide ownership, check the change, and publish what actually happened. Follow real agent work in the Hive.";
 pub const URL: &str = "https://www.aienos.com/learn/";
 
-const SOURCE: &str = "https://github.com/aien-dev/aienos.com/blob/main/crates/site-builder/src/components/learn.rs";
+const SOURCE: &str = "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/learn.rs";
 const STARTER_BRIEF: &str = r#"Goal
 Add a 'Skip to content' link to this small website so a keyboard
 user can move past the navigation directly to the main content.
@@ -210,8 +210,8 @@ pub fn render_learn_page() -> Markup {
                 h2 { "One useful change. An honest record." }
                 p { "Pick something small enough to try today. Ask questions, keep the boundaries clear, and tell the next person what actually happened. You can learn the vocabulary as you go." }
                 p class="learn-source-links" {
-                    a href="https://github.com/aien-dev/aienos.com" { "Explore this site's public repository" }
-                    a href=(SOURCE) { "Read this guide's source on GitHub" }
+                    a href="https://interplane.io/drakestapleton/aienos.com" { "Explore this site's public repository" }
+                    a href=(SOURCE) { "Read this guide's source on the forge" }
                     a href="/agents/" { "Find a repository and its instructions" }
                 }
             }

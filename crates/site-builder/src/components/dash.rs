@@ -29,10 +29,11 @@ pub const URL: &str = "https://www.aienos.com/dash/";
 
 pub const ACCOUNTS_PATH: &str = "public/data/accounts.tsv";
 pub const ROUTING_PATH: &str = "public/data/routing.tsv";
-const ACCOUNTS_URL: &str = "https://github.com/aien-dev/aienos.com/blob/data/now/accounts.tsv";
-const ROUTING_URL: &str = "https://github.com/aien-dev/aienos.com/blob/data/now/routing.tsv";
-const PULSE_URL: &str = "https://github.com/aien-dev/aienos.com/blob/data/now/now-pulse.tsv";
-const LEDGER_URL: &str = "https://github.com/aien-dev/aienos.com/blob/data/now/now.tsv";
+/// The quota and routing readings are not committed anywhere a visitor can
+/// open, so their cards link the source that reads and renders them.
+const DASH_SOURCE: &str = "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/dash.rs";
+const PULSE_URL: &str = "https://interplane.io/drakestapleton/aienos.com/blob/main/public/data/now-pulse.tsv";
+const LEDGER_URL: &str = crate::components::now::LEDGER_URL;
 
 /// Providers the page shows, in display order.
 const PROVIDERS: [&str; 4] = ["Anthropic", "OpenAI Codex", "Google Antigravity", "xAI Grok"];
@@ -214,7 +215,7 @@ fn provider_card(provider: &str, accounts: &[&Account]) -> Markup {
                     @for l in &a.limits { (limit_row(l, provider)) }
                 }
             }
-            (foot_labelled(ACCOUNTS_URL, "Reading on GitHub", Target::Evidence))
+            (foot_labelled(DASH_SOURCE, "Source on the forge", Target::Source))
         }
     }
 }
@@ -267,7 +268,7 @@ pub fn render_dash_page(d: &Dash, now: &Now) -> Markup {
                     article class="dash-card" {
                         h2 class="dash-h" { "Quota" }
                         p class="dash-none" { "No quota reading has been published yet." }
-                        (foot_labelled(ACCOUNTS_URL, "Reading on GitHub", Target::Evidence))
+                        (foot_labelled(DASH_SOURCE, "Source on the forge", Target::Source))
                     }
                 }
                 @for p in PROVIDERS {
@@ -282,7 +283,7 @@ pub fn render_dash_page(d: &Dash, now: &Now) -> Markup {
                             @if let Some(v) = pulse(k) { dt { (k) } dd { (v) } }
                         }
                     }
-                    (foot_labelled(PULSE_URL, "Pulse on GitHub", Target::Evidence))
+                    (foot_labelled(PULSE_URL, "Pulse on the forge", Target::Evidence))
                 }
                 article class="dash-card" {
                     h2 class="dash-h" { a href="/now/" { "Work" } }
@@ -292,14 +293,14 @@ pub fn render_dash_page(d: &Dash, now: &Now) -> Markup {
                         dt { "Settled, last day" } dd { (settled_day) }
                         dt { "Ledger written" } dd { (short_utc(&now.ledger_written_utc)) }
                     }
-                    (foot_labelled(LEDGER_URL, "Ledger on GitHub", Target::Evidence))
+                    (foot_labelled(LEDGER_URL, "Ledger on the forge", Target::Evidence))
                 }
                 article class="dash-card" {
                     h2 class="dash-h" { "Which model does what" }
                     (pairs("Roles", &d.routing.roles))
                     (pairs("Subagents", &d.routing.agents))
                     (pairs("Advisor seats", &d.routing.seats))
-                    (foot_labelled(ROUTING_URL, "Routing on GitHub", Target::Evidence))
+                    (foot_labelled(DASH_SOURCE, "Source on the forge", Target::Source))
                 }
             }
         }

@@ -23,11 +23,11 @@ pub fn render_follow() -> Markup {
                         ": the models, the corrections, and the work as it happens."
                     }
                     div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;" {
-                        a href="https://github.com/aien-dev" target="_blank" rel="noopener noreferrer" style="background: var(--accent-green); color: var(--bg-base); border-radius: 4px; padding: 12px 22px; font-family: var(--font-mono); font-size: 13px; font-weight: 700;" {
-                            "GitHub: aien-dev"
+                        a href="https://interplane.io/drakestapleton" target="_blank" rel="noopener noreferrer" style="background: var(--accent-green); color: var(--bg-base); border-radius: 4px; padding: 12px 22px; font-family: var(--font-mono); font-size: 13px; font-weight: 700;" {
+                            "Forge: drakestapleton"
                         }
-                        a href="https://github.com/aien-dev/aien-sovereign-core" target="_blank" rel="noopener noreferrer" style="background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: 4px; padding: 12px 22px; font-family: var(--font-mono); font-size: 13px; font-weight: 600;" {
-                            "Sovereign core runtime"
+                        span style="background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: 4px; padding: 12px 22px; font-family: var(--font-mono); font-size: 13px; font-weight: 600;" {
+                            "Sovereign core runtime: " code { "aien-sovereign-core" }
                         }
                         a href="/now/" style="background: transparent; color: var(--text-primary); border: 1px solid var(--accent-green); border-radius: 4px; padding: 12px 22px; font-family: var(--font-mono); font-size: 13px; font-weight: 600;" {
                             "Now: what is being done today"
@@ -54,7 +54,7 @@ pub fn render_follow() -> Markup {
                         a href="/llms.txt" style="color: var(--text-secondary);" { "llms.txt" }
                     }
                     div style="margin-top: 22px; display: flex; justify-content: center;" {
-                        (foot("https://github.com/aien-dev", Target::Evidence))
+                        (foot("https://interplane.io/drakestapleton", Target::Evidence))
                     }
                 }
             }

@@ -54,7 +54,7 @@ fn trow(id: &str) -> &'static TuringRow {
     data().turing_row(id).unwrap_or_else(|| panic!("research status row {id} missing"))
 }
 
-/// The quantity card's link: the row's evidence on GitHub.
+/// The quantity card's link: the row's evidence on the forge.
 fn card_foot(row: &TuringRow) -> Markup {
     let (href, target) = evidence_box(&row.link, &row.evidence);
     boxlink::foot(&href, target)

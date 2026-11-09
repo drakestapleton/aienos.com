@@ -17,8 +17,8 @@ use super::boxlink::{foot, source_href, Target};
 
 /// The qualification state record in the Omega repository, which the
 /// data file cites as "QS:<line>".
-pub const QS_RECORD: &str = "https://github.com/aien-dev/omega-mv/blob/main/docs/turing/TURING_SCIENTIFIC_QUALIFICATION_STATE.md";
-/// The data file itself, for a row whose evidence has no home on GitHub.
+pub const QS_RECORD: &str = "https://interplane.io/drakestapleton/omega-mv/blob/main/docs/turing/TURING_SCIENTIFIC_QUALIFICATION_STATE.md";
+/// The data file itself, for a row whose evidence has no home on the forge.
 pub const DATA_FILE: &str = "crates/site-builder/data/research_status.json";
 
 /// The raw data file, compiled into the binary.
@@ -120,7 +120,7 @@ pub struct LadderStep {
     pub state: String,
     pub detail: String,
     pub basis: String,
-    /// The evidence on GitHub, when the basis names something more exact
+    /// The evidence on the forge, when the basis names something more exact
     /// than a line of the qualification record.
     #[serde(default)]
     pub link: Option<String>,
@@ -156,7 +156,7 @@ pub struct TuringRow {
     pub limitations: String,
     pub next_dependency: String,
     pub evidence: String,
-    /// The receipt on GitHub. Absent, the link is derived from `evidence`.
+    /// The receipt on the forge. Absent, the link is derived from `evidence`.
     #[serde(default)]
     pub link: Option<String>,
 }
@@ -175,7 +175,7 @@ pub struct ImplementationRow {
     pub limitations: String,
     pub next_dependency: String,
     pub evidence: String,
-    /// The receipt on GitHub. Absent, the link is derived from `evidence`.
+    /// The receipt on the forge. Absent, the link is derived from `evidence`.
     #[serde(default)]
     pub link: Option<String>,
 }
@@ -185,19 +185,20 @@ pub struct ImplementationRow {
 /// that line of the qualification record, a repository path (with an
 /// optional ":<line>") goes to that file on main, with "aienos",
 /// "aien-architecture" or "atlas" in front naming the repository and
-/// Omega the default. Anything else ("omega grep", "none") has no home on
-/// GitHub, so the box links to the data file and says so.
+/// Omega the default. Anything else ("omega grep", "none", a repository not
+/// on the forge) has no home on the forge, so the box links to the data
+/// file and says so. An empty data link means the receipt has no Radicle copy.
 pub fn evidence_box(link: &Option<String>, evidence: &str) -> (String, Target) {
-    if let Some(l) = link {
+    if let Some(l) = link.as_ref().filter(|l| !l.is_empty()) {
         return (l.clone(), Target::Evidence);
     }
-    match github_for_evidence(evidence) {
+    match forge_for_evidence(evidence) {
         Some(url) => (url, Target::Evidence),
         None => (source_href(DATA_FILE), Target::Source),
     }
 }
 
-fn github_for_evidence(evidence: &str) -> Option<String> {
+fn forge_for_evidence(evidence: &str) -> Option<String> {
     let mut text = evidence.trim();
     let mut repo = "omega-mv";
     for (prefix, r) in [("aienos ", "aienux"), ("aien-architecture ", "aien-architecture-mv"), ("atlas ", "atlas"), ("omega ", "omega-mv")] {
@@ -225,7 +226,7 @@ fn github_for_evidence(evidence: &str) -> Option<String> {
         return None;
     }
     let anchor = if line.is_empty() { String::new() } else { format!("#L{line}") };
-    Some(format!("https://github.com/aien-dev/{repo}/blob/main/{path}{anchor}"))
+    Some(format!("{}/blob/main/{path}{anchor}", crate::forge::repo_url(repo)?))
 }
 
 impl StatusData {
@@ -280,13 +281,13 @@ pub fn validate(d: &StatusData) -> Result<(), String> {
         .chain(d.implementation_rows.iter().map(|r| (&r.id, &r.link)));
     for (id, link) in links {
         if let Some(l) = link {
-            if !l.starts_with("https://github.com/aien-dev/") {
-                return Err(format!("{id}: link must be on github.com/aien-dev, got {l:?}"));
+            if !l.is_empty() && !l.starts_with(super::boxlink::FORGE) {
+                return Err(format!("{id}: link must be on the forge ({}) or empty, got {l:?}", super::boxlink::FORGE));
             }
         }
     }
     for l in &d.independent_rechecks.links {
-        if !l.starts_with("https://") {
+        if !l.starts_with("https://") || l.contains("github.com") {
             return Err(format!("independent recheck link must be an https URL, got {l:?}"));
         }
     }
@@ -1210,50 +1211,52 @@ mod box_tests {
     use super::*;
 
     #[test]
-    fn evidence_resolves_to_github_or_honestly_to_the_data_file() {
+    fn evidence_resolves_to_the_forge_or_honestly_to_the_data_file() {
         let qs = |n: &str| format!("{QS_RECORD}#L{n}");
-        assert_eq!(github_for_evidence("QS:101 \"met\"; definition only"), Some(qs("101")));
-        assert_eq!(github_for_evidence("QS:108-110"), Some(qs("108")));
-        assert_eq!(github_for_evidence("QS section 6; explainer:7"), Some(QS_RECORD.to_string()));
+        assert_eq!(forge_for_evidence("QS:101 \"met\"; definition only"), Some(qs("101")));
+        assert_eq!(forge_for_evidence("QS:108-110"), Some(qs("108")));
+        assert_eq!(forge_for_evidence("QS section 6; explainer:7"), Some(QS_RECORD.to_string()));
         assert_eq!(
-            github_for_evidence("src/runtime/rx_world.h:2-8,73"),
-            Some("https://github.com/aien-dev/omega-mv/blob/main/src/runtime/rx_world.h#L2".into())
+            forge_for_evidence("src/runtime/rx_world.h:2-8,73"),
+            Some("https://interplane.io/drakestapleton/omega-mv/blob/main/src/runtime/rx_world.h#L2".into())
         );
         assert_eq!(
-            github_for_evidence("aienos native/argus/docs/ARGUS0_GATES.md:3; ARGUS1_GATES.md:6"),
-            Some("https://github.com/aien-dev/aienux/blob/main/native/argus/docs/ARGUS0_GATES.md#L3".into())
+            forge_for_evidence("aienos native/argus/docs/ARGUS0_GATES.md:3; ARGUS1_GATES.md:6"),
+            Some("https://interplane.io/drakestapleton/aienux/blob/main/native/argus/docs/ARGUS0_GATES.md#L3".into())
         );
         assert_eq!(
-            github_for_evidence("aien-architecture doctrine/ROADMAP.md rows M0-M40"),
-            Some("https://github.com/aien-dev/aien-architecture-mv/blob/main/doctrine/ROADMAP.md".into())
+            forge_for_evidence("aien-architecture doctrine/ROADMAP.md rows M0-M40"),
+            Some("https://interplane.io/drakestapleton/aien-architecture-mv/blob/main/doctrine/ROADMAP.md".into())
         );
         assert_eq!(
-            github_for_evidence("omega src/runtime/rx_contract.c, rx_contract.h"),
-            Some("https://github.com/aien-dev/omega-mv/blob/main/src/runtime/rx_contract.c".into())
+            forge_for_evidence("omega src/runtime/rx_contract.c, rx_contract.h"),
+            Some("https://interplane.io/drakestapleton/omega-mv/blob/main/src/runtime/rx_contract.c".into())
         );
         assert_eq!(
-            github_for_evidence("TURING_CURRENT_STATE.md:56; spec/x.md"),
-            Some("https://github.com/aien-dev/omega-mv/blob/main/docs/turing/TURING_CURRENT_STATE.md#L56".into())
+            forge_for_evidence("TURING_CURRENT_STATE.md:56; spec/x.md"),
+            Some("https://interplane.io/drakestapleton/omega-mv/blob/main/docs/turing/TURING_CURRENT_STATE.md#L56".into())
         );
-        for none in ["omega grep", "grep hits in those two files", "none", "rx_cortex.h:1-14", "../etc/passwd.md", ""] {
-            assert_eq!(github_for_evidence(none), None, "{none:?}");
+        for none in ["omega grep", "grep hits in those two files", "none", "rx_cortex.h:1-14", "../etc/passwd.md", "", "atlas docs/x.md"] {
+            assert_eq!(forge_for_evidence(none), None, "{none:?}");
         }
+        let (_, target) = evidence_box(&Some(String::new()), "omega grep");
+        assert_eq!(target, Target::Source, "an empty link is not a link");
         let (href, target) = evidence_box(&None, "omega grep");
         assert_eq!(target, Target::Source);
         assert!(href.ends_with(DATA_FILE));
-        let (href, target) = evidence_box(&Some("https://github.com/aien-dev/omega-mv/pull/86".into()), "none");
-        assert_eq!((href.as_str(), target), ("https://github.com/aien-dev/omega-mv/pull/86", Target::Evidence));
+        let (href, target) = evidence_box(&Some("https://interplane.io/drakestapleton/omega-mv/commit/071a1e173d76".into()), "none");
+        assert_eq!((href.as_str(), target), ("https://interplane.io/drakestapleton/omega-mv/commit/071a1e173d76", Target::Evidence));
     }
 
     #[test]
-    fn every_step_card_and_item_links_to_github() {
+    fn every_step_card_and_item_links_to_the_forge() {
         let d = data();
         let ladder = render_ladder(d).into_string();
         assert_eq!(crate::components::boxlink::check_boxes(&ladder), Ok(d.ladder.len()));
         assert!(!ladder.contains("box-link-source"), "every ladder step cites a line of the qualification record");
         let cards = render_cards(d).into_string();
         assert_eq!(crate::components::boxlink::check_boxes(&cards), Ok(d.turing_rows.len()));
-        assert!(!cards.contains("box-link-source"), "every experiment row has evidence on GitHub");
+        assert!(!cards.contains("box-link-source"), "every experiment row has evidence on the forge");
         let imp = render_implementation(d).into_string();
         assert_eq!(crate::components::boxlink::check_boxes(&imp), Ok(d.implementation_rows.len()));
         let page = render_research_status_page().into_string();
@@ -1262,9 +1265,11 @@ mod box_tests {
     }
 
     #[test]
-    fn a_link_off_aien_dev_is_refused() {
-        let bad = RAW.replacen("\"link\": \"https://github.com/aien-dev/omega-mv/pull/86\"", "\"link\": \"https://example.com/x\"", 1);
-        assert!(bad != RAW);
-        assert!(parse(&bad).unwrap_err().contains("github.com/aien-dev"));
+    fn a_link_off_the_forge_is_refused() {
+        for off in ["https://example.com/x", "https://github.com/aien-dev/omega-mv/commit/071a1e173d76"] {
+            let bad = RAW.replacen("\"link\": \"https://interplane.io/drakestapleton/omega-mv/commit/071a1e173d76\"", &format!("\"link\": \"{off}\""), 1);
+            assert!(bad != RAW);
+            assert!(parse(&bad).unwrap_err().contains("must be on the forge"), "{off}");
+        }
     }
 }

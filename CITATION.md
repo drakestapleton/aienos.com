@@ -8,7 +8,7 @@ M. Drake Stapleton (2026). *Computing Machinery and Understanding: The Turing as
 
 These are preprints, not peer-reviewed publications. A Zenodo record's version and publication date are distinct from the manuscript's printed version and date. Cite the deposited edition when using its DOI; a current website PDF or LaTeX file is not necessarily byte-identical to that edition.
 
-The [manuscripts and website source](public/research/) live in this repository. The [Omega implementation and evidence](https://github.com/aien-dev/omega-mv) live in a separate repository. Identify the exact commit or release used when citing executable behavior. These paper DOIs do not identify a software release of either repository.
+The [manuscripts and website source](public/research/) live in this repository. The [Omega implementation and evidence](https://interplane.io/drakestapleton/omega-mv) (`rad:z6do9WDBhuSnvopDkgFdFr1yWA62`) live in a separate repository. Identify the exact commit or release used when citing executable behavior. These paper DOIs do not identify a software release of either repository.
 
 ## Human-Directed Agentic Engineering
 

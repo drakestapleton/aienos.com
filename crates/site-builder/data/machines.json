@@ -9,7 +9,7 @@
       "machine": "Spark GB10",
       "tok_s": 10.15,
       "how": "Memory ceiling, one token at a time: 273 GB/s nominal divided by 26,893,352,960 bytes of weights read per token. Arithmetic, not a measurement.",
-      "link": "https://github.com/aien-dev/aien-sovereign-core-mv/blob/alpha/ceiling-and-model/docs/qwen38/CEILING.md",
+      "link": "https://interplane.io/drakestapleton/aien-sovereign-core-mv/blob/alpha/ceiling-and-model/docs/qwen38/CEILING.md",
       "receipt": "docs/qwen38/CEILING.md, calc:9822c2ba",
       "branch": "alpha/ceiling-and-model",
       "on_main": false
@@ -24,14 +24,14 @@
       "today": "Linux. Trains and runs the Omega LLM, my own model written in Omega, on its CPU and GB10. Its server, ollm serve, has run on the CPU only and is not deployed, so no model is served here today. The Qwen models it served before were retired on 2026-11-06. The AienOS C kernel has not booted on the Spark; a Rust-era kernel booted once on 2026-09-24.",
       "evidence_date": "2026-11-06",
       "evidence": "ollm serve host receipt, CPU only and not deployed: evidence/OMEGALLM/serve at aien-train 0518c915",
-      "link": "https://github.com/aien-dev/aien-train/tree/0518c915dea370b3bffbb90d579b1daa5ba8b8f5/evidence/OMEGALLM/serve",
+      "link": "https://interplane.io/drakestapleton/aien-train/tree/0518c915dea370b3bffbb90d579b1daa5ba8b8f5/evidence/OMEGALLM/serve",
       "branch": "main",
       "on_main": true,
       "more": [
-        { "label": "GB10 training rung 10", "link": "https://github.com/aien-dev/aien-train/tree/0518c915dea370b3bffbb90d579b1daa5ba8b8f5/evidence/OMEGALLM/gpu-r10" },
-        { "label": "First native boot, 2026-09-24", "link": "https://github.com/aien-dev/aienux/blob/main/evidence/m2_first_boot_2026-09-24.md" },
-        { "label": "Retired 27B live-server receipt, 2026-10-19", "link": "https://github.com/aien-dev/aien-sovereign-core-mv/tree/qwen38/serve-fast/evidence/qwen38-serve-fast-20261019" },
-        { "label": "Fresh-account alpha test, 2026-10-19", "link": "https://github.com/aien-dev/aien-sovereign-core-mv/tree/alpha/fresh-account-evidence/evidence/alpha-fresh-account-20261019" }
+        { "label": "GB10 training rung 10", "link": "https://interplane.io/drakestapleton/aien-train/tree/0518c915dea370b3bffbb90d579b1daa5ba8b8f5/evidence/OMEGALLM/gpu-r10" },
+        { "label": "First native boot, 2026-09-24", "link": "https://interplane.io/drakestapleton/aienux/blob/main/evidence/m2_first_boot_2026-09-24.md" },
+        { "label": "Retired 27B live-server receipt, 2026-10-19", "link": "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/qwen38/serve-fast/evidence/qwen38-serve-fast-20261019" },
+        { "label": "Fresh-account alpha test, 2026-10-19", "link": "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/alpha/fresh-account-evidence/evidence/alpha-fresh-account-20261019" }
       ]
     },
     {
@@ -42,14 +42,14 @@
       "today": "Boots the kernel from its own disk or netbooted from the Spark as a signed image, and sends a boot report back over the network. The kernel it runs today is in the open iMac pull request stack, not yet on main.",
       "evidence_date": "2026-10-17",
       "evidence": "iMac batch run: all cores, both disks read, Ethernet seen (evidence/imac_kernel1_2026-10-17, on main)",
-      "link": "https://github.com/aien-dev/aienux/blob/main/evidence/imac_kernel1_2026-10-17",
+      "link": "https://interplane.io/drakestapleton/aienux/tree/main/evidence/imac_kernel1_2026-10-17",
       "branch": "main (evidence); kernel in PR #418 stack",
       "on_main": true,
       "more": [
-        { "label": "The x86 port", "link": "https://github.com/aien-dev/aienux/blob/main/native/kernel/x86" },
-        { "label": "PR #414 netboot", "link": "https://github.com/aien-dev/aienux/pull/414" },
-        { "label": "PR #418 boot disk", "link": "https://github.com/aien-dev/aienux/pull/418" },
-        { "label": "PR #424 screensaver", "link": "https://github.com/aien-dev/aienux/pull/424" }
+        { "label": "The x86 port", "link": "https://interplane.io/drakestapleton/aienux/tree/main/native/kernel/x86" },
+        { "label": "PR #414 netboot", "link": "https://interplane.io/drakestapleton/aienux/commit/72146f88dc9a" },
+        { "label": "PR #418 boot disk", "link": "https://interplane.io/drakestapleton/aienux/commit/47e5c4b58b80" },
+        { "label": "aienux PR #424 screensaver", "link": "" }
       ]
     },
     {
@@ -60,15 +60,15 @@
       "today": "Kernel runs are per test, from an SD image written for each run; no resident kernel is claimed. The house server runs readings-window, a read-only window onto the Spark's readings, and pi-register, the register of its services.",
       "evidence_date": "2026-10-13",
       "evidence": "Hardware runs: interrupts, four cores, user-mode tasks, scheduling, message passing, a log written to SD and read back (evidence/pi5_hardware_runs_2026-10-13, on main)",
-      "link": "https://github.com/aien-dev/aienux/blob/main/evidence/pi5_hardware_runs_2026-10-13",
+      "link": "https://interplane.io/drakestapleton/aienux/tree/main/evidence/pi5_hardware_runs_2026-10-13",
       "branch": "main",
       "on_main": true,
       "more": [
-        { "label": "PR #345", "link": "https://github.com/aien-dev/aienux/pull/345" },
-        { "label": "PR #346", "link": "https://github.com/aien-dev/aienux/pull/346" },
-        { "label": "PR #402 ALLEN REFLEX on the Pi image (open)", "link": "https://github.com/aien-dev/aienux/pull/402" },
-        { "label": "readings-window", "link": "https://github.com/aien-dev/readings-window" },
-        { "label": "pi-register", "link": "https://github.com/aien-dev/pi-register" }
+        { "label": "PR #345", "link": "https://interplane.io/drakestapleton/aienux/commit/502d1682153b" },
+        { "label": "PR #346", "link": "https://interplane.io/drakestapleton/aienux/commit/e262a060d0b6" },
+        { "label": "PR #402 ALLEN REFLEX on the Pi image (open)", "link": "https://interplane.io/drakestapleton/aienux/commit/544e12b38e12" },
+        { "label": "readings-window", "link": "https://radicle.network/nodes/rosa.radicle.network/rad:z2Jhza2V51dFcMFUhNiFcXHpE5Ewy" },
+        { "label": "pi-register", "link": "https://radicle.network/nodes/rosa.radicle.network/rad:z2G9MMmd9tz3RcFRWwjrSVQGXQUVE" }
       ]
     },
     {
@@ -79,12 +79,12 @@
       "today": "Core-only and full AienOS kernel images for AArch64, the iMac kernel image for x86, the Atlas boot seed and the recovery images.",
       "evidence_date": "2026-10-09",
       "evidence": "24 of 24 emulator gates PASS at 7f0de7e (receipt on main). The gate script now lists 26 gates, so a newer receipt is owed.",
-      "link": "https://github.com/aien-dev/aienux/blob/main/evidence/ck_gates_29ed03c97454354a18676f768273dd7f7a8e15462c4be1939d9994d277d0d639.json",
+      "link": "https://interplane.io/drakestapleton/aienux/blob/main/evidence/ck_gates_29ed03c97454354a18676f768273dd7f7a8e15462c4be1939d9994d277d0d639.json",
       "branch": "main",
       "on_main": true,
       "more": [
-        { "label": "The gate list", "link": "https://github.com/aien-dev/aienux/blob/main/native/kernel/GATES.md" },
-        { "label": "Atlas, the boot seed", "link": "https://github.com/aien-dev/atlas" }
+        { "label": "The gate list", "link": "https://interplane.io/drakestapleton/aienux/blob/main/native/kernel/GATES.md" },
+        { "label": "Atlas, the boot seed", "link": "https://radicle.network/nodes/rosa.radicle.network/rad:zy7ezZe718HN95wLKGzp4acD5zSX" }
       ]
     },
     {
@@ -95,12 +95,12 @@
       "today": "Nothing of mine has run on it yet. Every Rig artifact is built on GitHub Actions without a GPU, or measured on the Spark under a 12 GiB budget. There is no release tag yet.",
       "evidence_date": "2026-10-19",
       "evidence": "Rig engine receipts in a 12 GiB budget, measured on the Spark GB10, not on a 5070 (docs/inference/evidence/rig-engine-20261019)",
-      "link": "https://github.com/aien-dev/aien-sovereign-core-mv/tree/rig/engine-12gb/docs/inference/evidence/rig-engine-20261019",
+      "link": "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/rig/engine-12gb/docs/inference/evidence/rig-engine-20261019",
       "branch": "rig/engine-12gb",
       "on_main": false,
       "more": [
-        { "label": "aien-rig", "link": "https://github.com/aien-dev/aien-rig" },
-        { "label": "Omega for the 5070 (sm_120), on the Spark", "link": "https://github.com/aien-dev/omega-mv/tree/rig/gb20x/evidence/rig" }
+        { "label": "aien-rig", "link": "https://interplane.io/drakestapleton/aien-rig" },
+        { "label": "Omega for the 5070 (sm_120), on the Spark: omega-mv branch rig/gb20x, evidence/rig", "link": "" }
       ]
     }
   ],
@@ -117,7 +117,7 @@
       "ceiling": "",
       "previous": "",
       "date": "2026-10-21",
-      "link": "https://github.com/aien-dev/aien-sovereign-core-mv/tree/9c62690a252ab1c0b75eb8933c550316b5c50d52/evidence/q36-batch-20261021",
+      "link": "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/9c62690a252ab1c0b75eb8933c550316b5c50d52/evidence/q36-batch-20261021",
       "receipt": "evidence/q36-batch-20261021, time-v2-16b0e6f8/time.jsonl",
       "branch": "main",
       "on_main": true,
@@ -136,7 +136,7 @@
       "ceiling": "qwen38-27b-fp8-gb10",
       "previous": "6.29 tok/s, the old binary, in the same receipt's before folder",
       "date": "2026-10-19",
-      "link": "https://github.com/aien-dev/aien-sovereign-core-mv/tree/qwen38/serve-fast/evidence/qwen38-serve-fast-20261019",
+      "link": "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/qwen38/serve-fast/evidence/qwen38-serve-fast-20261019",
       "receipt": "evidence/qwen38-serve-fast-20261019",
       "branch": "qwen38/serve-fast",
       "on_main": false,
@@ -155,7 +155,7 @@
       "ceiling": "qwen38-27b-fp8-gb10",
       "previous": "",
       "date": "2026-10-19",
-      "link": "https://github.com/aien-dev/aien-sovereign-core-mv/tree/alpha/fresh-account-evidence/evidence/alpha-fresh-account-20261019",
+      "link": "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/alpha/fresh-account-evidence/evidence/alpha-fresh-account-20261019",
       "receipt": "evidence/alpha-fresh-account-20261019/speed",
       "branch": "alpha/fresh-account-evidence",
       "on_main": false,
@@ -174,7 +174,7 @@
       "ceiling": "qwen38-27b-fp8-gb10",
       "previous": "6.40 tok/s, my run before this series",
       "date": "2026-10-19",
-      "link": "https://github.com/aien-dev/omega-mv/tree/qwen38/decode-speed/evidence",
+      "link": "https://interplane.io/drakestapleton/omega-mv/tree/qwen38/decode-speed/evidence",
       "receipt": "omega evidence/q38-decode-speed-chip-20261019T*",
       "branch": "qwen38/decode-speed",
       "on_main": false,
@@ -193,7 +193,7 @@
       "ceiling": "qwen38-27b-fp8-gb10",
       "previous": "8.048 tok/s with the bf16 head, same session",
       "date": "2026-10-19",
-      "link": "https://github.com/aien-dev/aien-sovereign-core-mv/tree/qwen38/w4-decode/evidence/qwen38-ab-fp8head-w4-20261019T1230Z",
+      "link": "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/qwen38/w4-decode/evidence/qwen38-ab-fp8head-w4-20261019T1230Z",
       "receipt": "evidence/qwen38-ab-fp8head-w4-20261019T1230Z",
       "branch": "qwen38/w4-decode",
       "on_main": false,
@@ -212,7 +212,7 @@
       "ceiling": "",
       "previous": "",
       "date": "2026-10-19",
-      "link": "https://github.com/aien-dev/omega-mv/tree/cascade/w4-gemv/evidence",
+      "link": "https://interplane.io/drakestapleton/omega-mv/tree/cascade/w4-gemv/evidence",
       "receipt": "omega evidence/cascade-w4-wm-*",
       "branch": "cascade/w4-gemv",
       "on_main": false,
@@ -231,7 +231,7 @@
       "ceiling": "",
       "previous": "",
       "date": "2026-10-19",
-      "link": "https://github.com/aien-dev/aien-sovereign-core-mv/tree/rig/engine-12gb/docs/inference/evidence/rig-engine-20261019/chip-fp8",
+      "link": "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/rig/engine-12gb/docs/inference/evidence/rig-engine-20261019/chip-fp8",
       "receipt": "rig-engine-20261019/chip-fp8",
       "branch": "rig/engine-12gb",
       "on_main": false,
@@ -250,7 +250,7 @@
       "ceiling": "",
       "previous": "15.63 tok/s with FP8 weights, same day",
       "date": "2026-10-19",
-      "link": "https://github.com/aien-dev/aien-sovereign-core-mv/tree/rig/engine-12gb/docs/inference/evidence/rig-engine-20261019/chip-w4-ceil",
+      "link": "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/rig/engine-12gb/docs/inference/evidence/rig-engine-20261019/chip-w4-ceil",
       "receipt": "rig-engine-20261019/chip-w4-ceil",
       "branch": "rig/engine-12gb",
       "on_main": false,
@@ -269,7 +269,7 @@
       "ceiling": "",
       "previous": "",
       "date": "2026-10-18",
-      "link": "https://github.com/aien-dev/aien-sovereign-core-mv/tree/rig/engine-12gb/evidence/qwen38-prefill-20261018T1836Z",
+      "link": "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/rig/engine-12gb/evidence/qwen38-prefill-20261018T1836Z",
       "receipt": "evidence/qwen38-prefill-20261018T1836Z",
       "branch": "qwen38/prefill-ttft",
       "on_main": false,

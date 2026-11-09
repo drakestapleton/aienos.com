@@ -159,7 +159,12 @@ pub fn gather() -> Result<Facts, String> {
                         number: p.get("number").and_then(|n| n.as_u64()).unwrap_or(0),
                         title: s(p, "title"),
                         merged_at: s(p, "merged_at"),
-                        url: s(p, "html_url"),
+                        // The merge commit on the forge, or "" when the repository has no
+                        // Radicle copy; GitHub's own page is never published.
+                        url: match (crate::forge::repo_url(full.rsplit('/').next().unwrap_or(&full)), s(p, "merge_commit_sha")) {
+                            (Some(r), sha) if !sha.is_empty() => format!("{r}/commit/{sha}"),
+                            _ => String::new(),
+                        },
                     })
             })
             .unwrap_or(None);
@@ -168,7 +173,7 @@ pub fn gather() -> Result<Facts, String> {
             name: name.to_string(),
             repo: repo.to_string(),
             role: role.to_string(),
-            url: format!("https://github.com/{repo}"),
+            url: crate::forge::repo_url(full.rsplit('/').next().unwrap_or(&full)).unwrap_or_default(),
             pushed_at: s(&meta, "pushed_at"),
             open_prs,
             last_merge,
@@ -254,9 +259,15 @@ pub fn gather() -> Result<Facts, String> {
                 "failure" | "error" => "failure",
                 _ => "pending",
             };
+            // The receipt is published only when it is on the forge; else the commit on the
+            // forge, else "" (the page then prints repository and commit as plain text).
             let target_url = {
                 let t = s(status, "target_url");
-                if t.is_empty() { format!("https://github.com/{repo}/commit/{sha}") } else { t }
+                if t.starts_with(crate::forge::FORGE) {
+                    t
+                } else {
+                    crate::forge::repo_url(repo.rsplit('/').next().unwrap_or(repo)).map(|r| format!("{r}/commit/{sha}")).unwrap_or_default()
+                }
             };
             Receipt {
                 repo: repo.to_string(),

@@ -1,6 +1,10 @@
 /* AIEN project telemetry. Public data only; credentials stay in CI. */
-// A repository link the collector wrote (GitHub address of its current owner). Older snapshots carry none.
-const REPO_URL=/^https:\/\/github\.com\/aien-(?:dev|spark)\/(?!\.\.?$)[A-Za-z0-9_.-]+$/;
+// A repository link the collector wrote: the forge page of a repository published on Radicle.
+// A repository with no Radicle copy carries none and is named in plain text.
+const REPO_URL=/^https:\/\/www\.aienos\.com\/forge\/drakestapleton\/(?!\.\.?$)[A-Za-z0-9_.-]+$/;
+// An event or activity link: a forge page, or "" when the change has no Radicle equivalent (plain text).
+const SOURCE_URL=/^(?:https:\/\/www\.aienos\.com\/forge\/drakestapleton\/[A-Za-z0-9_.\/-]+)?$/;
+const RID=/^rad:z[1-9A-HJ-NP-Za-km-z]+$/;
 function renderProgress(data,previousDate){
     const root=document.getElementById('aien-growth-observatory');
 
@@ -10,6 +14,9 @@ function renderProgress(data,previousDate){
     const dateFmt=d3.utcFormat('%b %-d');
     const longDate=d3.utcFormat('%B %-d, %Y');
     const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    // A receipt on the forge carries rad:<RID> <sha> as plain text, so it survives either host.
+    const radText=(url,rid)=>{const m=/\/(?:commit|tree|blob)\/([a-f0-9]{7,40})(?:\/|$)/.exec(url);return m&&RID.test(rid||'')?' <code>'+esc(rid+' '+m[1])+'</code>':'';};
+    const link=(url,label,cls,rid)=>{const c=cls?' class="'+cls+'"':'';return url?'<a'+c+' href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>'+radText(url,rid):'<span'+c+'>'+label+'</span>';};
     const color=i=>'var(--viz-series-'+i+')';
     const tooltip=root.querySelector('#ag-tooltip');
     let selected=previousDate ? days.findIndex(d=>d.date===previousDate) : days.length-1; if(selected<0) selected=days.length-1;
@@ -107,14 +114,14 @@ function renderProgress(data,previousDate){
       c.observer=new ResizeObserver(()=>draw(c));c.observer.observe(c.box);draw(c);
     });
     const slider=root.querySelector('#ag-date-slider');slider.max=days.length-1;slider.value=selected;slider.addEventListener('input',()=>{selected=+slider.value;updateSelection();});
-    root.querySelector('#ag-events').innerHTML=data.events.map(e=>'<details class="ag-event"><summary class="cursor-interaction"><div class="ag-event-meta"><time class="text-small text-muted" datetime="'+e.date+'">'+longDate(new Date(e.date+'T12:00:00Z'))+'</time><span class="text-small text-muted">'+esc(e.status)+'</span></div><div class="ag-event-title"><span>'+esc(e.title)+'</span><span aria-hidden="true">+</span></div></summary><p class="text-small">'+esc(e.detail)+'</p><a class="text-small" href="'+e.url+'" target="_blank" rel="noopener noreferrer">'+esc(e.repo)+(e.pr?' #'+e.pr:' · first retained commit')+'</a></details>').join('');
+    root.querySelector('#ag-events').innerHTML=data.events.map(e=>'<details class="ag-event"><summary class="cursor-interaction"><div class="ag-event-meta"><time class="text-small text-muted" datetime="'+e.date+'">'+longDate(new Date(e.date+'T12:00:00Z'))+'</time><span class="text-small text-muted">'+esc(e.status)+'</span></div><div class="ag-event-title"><span>'+esc(e.title)+'</span><span aria-hidden="true">+</span></div></summary><p class="text-small">'+esc(e.detail)+'</p>'+link(e.url,esc(e.repo)+(e.pr?' #'+e.pr:' · first retained commit'),'text-small',e.rid)+'</details>').join('');
     const maxRepo=d3.max(data.repos,r=>(r.size.source||0)+(r.size.test||0));
-    const repoUrl=r=>REPO_URL.test(r.url||'')?r.url:'https://github.com/aien-dev/'+encodeURIComponent(r.name);
-    root.querySelector('#ag-repos').innerHTML=data.repos.map(r=>{const total=(r.size.source||0)+(r.size.test||0);return '<tr><td><a href="'+esc(repoUrl(r))+'" target="_blank" rel="noopener noreferrer">'+esc(r.name)+'</a><div class="text-small text-muted">'+esc(r.archived?'Archived precursor':r.group)+' · '+dateFmt(new Date(r.first+'T12:00:00Z'))+'</div></td><td class="ag-barcell text-end tabular-nums">'+fmt.format(total)+'<div class="ag-bar" aria-label="'+fmt.format(r.size.source||0)+' general source lines, '+fmt.format(r.size.test||0)+' test-path lines"><span style="width:'+((r.size.source||0)/maxRepo*100)+'%;background:'+color(1)+'"></span><span style="width:'+((r.size.test||0)/maxRepo*100)+'%;background:'+color(2)+'"></span></div></td><td class="text-end tabular-nums">'+fmt.format(r.revisions)+'</td><td class="text-end tabular-nums">'+fmt.format(r.prCount)+'</td><td class="text-end tabular-nums">'+fmt.format(r.ciCount)+'</td></tr>';}).join('');
-    root.querySelector('#ag-pins').innerHTML=data.repos.map(r=>'<div class="ag-pin"><a href="'+esc(repoUrl(r)+'/tree/'+encodeURIComponent(r.head))+'" target="_blank" rel="noopener noreferrer">'+esc(r.name)+'</a><code>'+esc(String(r.head).slice(0,10))+'</code></div>').join('');
+    const repoUrl=r=>REPO_URL.test(r.url||'')?r.url:'';
+    root.querySelector('#ag-repos').innerHTML=data.repos.map(r=>{const total=(r.size.source||0)+(r.size.test||0);return '<tr><td>'+link(repoUrl(r),esc(r.name),'')+'<div class="text-small text-muted">'+esc(r.archived?'Archived precursor':r.group)+' · '+dateFmt(new Date(r.first+'T12:00:00Z'))+'</div></td><td class="ag-barcell text-end tabular-nums">'+fmt.format(total)+'<div class="ag-bar" aria-label="'+fmt.format(r.size.source||0)+' general source lines, '+fmt.format(r.size.test||0)+' test-path lines"><span style="width:'+((r.size.source||0)/maxRepo*100)+'%;background:'+color(1)+'"></span><span style="width:'+((r.size.test||0)/maxRepo*100)+'%;background:'+color(2)+'"></span></div></td><td class="text-end tabular-nums">'+fmt.format(r.revisions)+'</td><td class="text-end tabular-nums">'+fmt.format(r.prCount)+'</td><td class="text-end tabular-nums">'+fmt.format(r.ciCount)+'</td></tr>';}).join('');
+    root.querySelector('#ag-pins').innerHTML=data.repos.map(r=>'<div class="ag-pin">'+(repoUrl(r)?link(repoUrl(r)+'/tree/'+encodeURIComponent(r.head),esc(r.name),'',r.rid):esc(r.name)+'<code>'+esc(String(r.head).slice(0,10))+'</code>')+'</div>').join('');
     root.querySelector('#ag-scope').textContent=dateFmt(days[0].x)+' to '+longDate(days.at(-1).x)+' · '+data.repos.length+' public repositories';
     root.querySelector('#ag-repo-counts').textContent=data.repos.filter(r=>r.archived).length+' archived · '+data.repos.filter(r=>!r.archived).length+' unarchived';
-    root.querySelector('#ag-activity').innerHTML=(data.activity||[]).map(p=>'<div class="ag-event"><div class="ag-event-meta text-small text-muted"><span>'+esc(p.repo)+'</span><span>'+esc(p.state)+'</span></div><a href="'+p.url+'" target="_blank" rel="noopener noreferrer" class="ag-event-title">'+esc(p.title)+'</a><time class="text-small text-muted">'+longDate(new Date(p.date+'T12:00:00Z'))+'</time></div>').join('')||'<p>Recent activity will appear after the next collection.</p>';
+    root.querySelector('#ag-activity').innerHTML=(data.activity||[]).map(p=>'<div class="ag-event"><div class="ag-event-meta text-small text-muted"><span>'+esc(p.repo)+'</span><span>'+esc(p.state)+'</span></div>'+link(p.url,esc(p.title),'ag-event-title',p.rid)+'<time class="text-small text-muted">'+longDate(new Date(p.date+'T12:00:00Z'))+'</time></div>').join('')||'<p>Recent activity will appear after the next collection.</p>';
     root.querySelector('#ag-asof').textContent='Measurement cutoff: '+new Intl.DateTimeFormat('en-US',{dateStyle:'long',timeStyle:'short',timeZone:'America/Chicago'}).format(new Date(data.asof))+' America/Chicago. Default branches were read and pinned during collection.';
     root.querySelector('#ag-secondary-counts').textContent='Additional footprint: '+fmt.format(data.summary.files)+' distinct source blobs, '+fmt.format(data.summary.docfiles)+' distinct documentation blobs and '+fmt.format(data.summary.docs)+' documentation lines (excluded from source totals). Available CI conclusions at collection: '+fmt.format(data.ciConclusions.success||0)+' success, '+fmt.format(data.ciConclusions.failure||0)+' failure; remaining records were cancelled, skipped or unfinished. These are workflow outcomes, not unique correctness verdicts.';
     updateSelection();
@@ -141,9 +148,8 @@ function renderProgress(data,previousDate){
     if(!next||!Array.isArray(next.series)||!next.series.length||!Array.isArray(next.repos)||!next.repos.length||!Number.isFinite(Date.parse(next.asof)))throw Error('Invalid snapshot');
     const last=next.series.at(-1);
     for(const key of ['loc','commits','ci','testfiles'])if(!Number.isSafeInteger(last[key])||last[key]<0||next.summary[key]!==last[key])throw Error('Invalid metric');
-    const urls=[...(next.events||[]),...(next.activity||[])].map(p=>p.url);
-    for(const url of urls)if(!/^https:\/\/github\.com\/aien-(?:dev|spark)\/[A-Za-z0-9_.\/-]+$/.test(url))throw Error('Invalid source URL');
-    for(const repo of next.repos)if(!/^[.A-Za-z0-9_-]+$/.test(repo.name)||!/^[a-f0-9]{40}$/.test(repo.head)||(repo.url!==undefined&&!REPO_URL.test(repo.url)))throw Error('Invalid source pin');
+    for(const p of [...(next.events||[]),...(next.activity||[])])if(typeof p.url!=='string'||!SOURCE_URL.test(p.url)||(p.rid!==undefined&&!RID.test(p.rid)))throw Error('Invalid source URL');
+    for(const repo of next.repos)if(!/^[.A-Za-z0-9_-]+$/.test(repo.name)||!/^[a-f0-9]{40}$/.test(repo.head)||(repo.url!==undefined&&!REPO_URL.test(repo.url))||(repo.rid!==undefined&&!RID.test(repo.rid)))throw Error('Invalid source pin');
     return next;
   }
   async function refresh(manual=false){

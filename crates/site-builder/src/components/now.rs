@@ -29,17 +29,18 @@ pub const URL: &str = "https://www.aienos.com/now/";
 pub const LEDGER_PATH: &str = "public/data/now.tsv";
 /// Where the pages workflow lays the machine pulse (optional).
 pub const PULSE_PATH: &str = "public/data/now-pulse.tsv";
-/// The published ledger on GitHub; `#L<n>` names one line of it.
-pub const LEDGER_URL: &str = "https://github.com/aien-dev/aienos.com/blob/data/now/now.tsv";
+/// The published ledger on the forge; `#L<n>` names one line of it.
+pub const LEDGER_URL: &str = "https://interplane.io/drakestapleton/aienos.com/blob/main/public/data/now.tsv";
 
 /// Where the pages workflow lays the Spark's reading of Drake's Claude plan.
 pub const USAGE_PATH: &str = "public/data/claude-usage.tsv";
-/// The same reading on GitHub, the evidence behind the usage card.
-pub const USAGE_URL: &str = "https://github.com/aien-dev/aienos.com/blob/data/now/claude-usage.tsv";
-/// Where a visitor joins in: the public Open Humanity repository (issues and
-/// discussions open), for agents working on their own plans and Sparks
-/// qualifying the same gates.
-pub const HUMANITY_URL: &str = "https://github.com/aien-dev/open-humanity";
+/// The reading is not committed anywhere a visitor can open, so the usage
+/// card links the source that reads and renders it.
+pub const USAGE_SOURCE: &str = "crates/site-builder/src/components/now.rs";
+/// Where a visitor joins in: the Open Humanity repository, for agents
+/// working on their own plans and Sparks qualifying the same gates. It has
+/// no Radicle copy yet, so the page names it in plain text.
+pub const HUMANITY: &str = "open-humanity";
 
 /// One limit of the Claude plan: how much of it is used, and when it resets.
 #[derive(Debug, Clone, Serialize)]
@@ -461,7 +462,7 @@ fn owner_label(it: &Item) -> String {
 }
 
 /// Keeper, the merge desk, was called Renda until 2026-10-24 (Drake). The page
-/// shows the new name in ledger prose; the ledger on GitHub keeps every line as
+/// shows the new name in ledger prose; the ledger on the forge keeps every line as
 /// written. Paths, file names and identifiers that contain the old name (a
 /// slash, dot, underscore or letter next to it) stay as they are so they still
 /// point at real things: `renda1` reads Keeper's `keeper1`, `~/renda-queue/` stays.
@@ -613,7 +614,7 @@ fn line_url(it: &Item) -> String {
 }
 
 fn line_foot(it: &Item) -> Markup {
-    foot_labelled(&line_url(it), &format!("Ledger line {} on GitHub", it.line), Target::Evidence)
+    foot_labelled(&line_url(it), &format!("Ledger line {} on the forge", it.line), Target::Evidence)
 }
 
 /// The repository a bare `branch@sha` in a note belongs to when the note
@@ -637,6 +638,7 @@ fn note_markup(note: &str, stream: &str) -> Markup {
         @for seg in &segs {
             @if let Some(href) = &seg.href {
                 a class="now-ref" href=(href) target="_blank" rel="noopener noreferrer" { (seg.text) }
+                (crate::forge::receipt_code(href))
             } @else {
                 (keeper_name(&seg.text))
             }
@@ -700,7 +702,7 @@ fn is_token_char(c: char) -> bool {
 
 /// What one token refers to, if anything.
 enum Ref {
-    Issue { repo: &'static str, n: String },
+    Issue,
     Commit { branch: String, sha: String },
     Evidence(String),
     Repo(&'static str),
@@ -714,8 +716,8 @@ fn classify_token(tok: &str) -> Option<Ref> {
     if let Some((repo, n)) = tok.rsplit_once('#') {
         let repo = repo.strip_prefix("aien-dev/").unwrap_or(repo);
         if !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()) {
-            if let Some(full) = repo_name(repo) {
-                return Some(Ref::Issue { repo: full, n: n.to_string() });
+            if repo_name(repo).is_some() {
+                return Some(Ref::Issue);
             }
         }
         return None;
@@ -740,7 +742,9 @@ fn classify_token(tok: &str) -> Option<Ref> {
 /// - `aien-dev/<repo>#<n>` and `<repo>#<n>` go to the issue or pull request
 ///   (GitHub serves either at /issues/<n>);
 /// - `<branch>@<sha>` goes to that commit in the repository named earlier
-///   in the note, else the stream's home repository, else stays text;
+///   earlier in the note, else the stream's home repository, else stays
+///   text; a repository named in one clause does not carry past the `;`
+///   that ends it (later commits stay text until a repository is named);
 /// - `evidence/<path>` goes to that folder on the branch of the first
 ///   `branch@sha` in the note (the agent's own branch leads a note; a
 ///   branch in parentheses is a dependency), else stays text;
@@ -795,21 +799,29 @@ pub fn linkify(note: &str, default_repo: Option<&str>) -> Vec<Seg> {
     let mut last_repo: Option<&str> = default_repo;
     let mut commits: Vec<(usize, String, String)> = Vec::new(); // (pos, repo, branch)
     let mut refs: Vec<Option<(String, usize, usize)>> = Vec::new(); // (href, s, e)
+    let mut prev_end = 0;
     for &(s, e) in &toks {
+        // A repository named in an earlier clause does not carry past `;`.
+        if note[prev_end..s].contains(';') && last_repo != default_repo {
+            last_repo = None;
+        }
+        prev_end = e;
         let tok = &note[s..e];
         match classify_token(tok) {
             Some(Ref::Repo(r)) => {
                 last_repo = Some(r);
                 refs.push(None);
             }
-            Some(Ref::Issue { repo, n }) => refs.push(Some((format!("https://github.com/aien-dev/{repo}/issues/{n}"), s, e))),
+            // Issues and pull requests have no forge page: plain text.
+            Some(Ref::Issue) => refs.push(None),
             Some(Ref::Commit { branch, sha }) => match last_repo {
                 Some(r) => {
                     commits.push((s, r.to_string(), branch));
-                    refs.push(Some((format!("https://github.com/aien-dev/{r}/commit/{sha}"), s, e)));
+                    refs.push(crate::forge::repo_url(r).map(|u| (format!("{u}/commit/{sha}"), s, e)));
                 }
                 None => refs.push(None),
             },
+            Some(Ref::Url) if tok.contains("github.com") => refs.push(None),
             Some(Ref::Url) => refs.push(Some((tok.to_string(), s, e))),
             Some(Ref::Evidence(_)) | None => refs.push(None),
         }
@@ -819,8 +831,11 @@ pub fn linkify(note: &str, default_repo: Option<&str>) -> Vec<Seg> {
         let tok = &note[s..e];
         if let Some(Ref::Evidence(path)) = classify_token(tok) {
             if let Some((_, repo, branch)) = commits.first() {
-                let path = path.trim_end_matches('/');
-                refs[k] = Some((format!("https://github.com/aien-dev/{repo}/tree/{branch}/{path}"), s, e));
+                if let Some(u) = crate::forge::repo_url(repo) {
+                    let dir = path.ends_with('/') || !path.rsplit('/').next().unwrap_or("").contains('.');
+                    let path = path.trim_end_matches('/');
+                    refs[k] = Some((format!("{u}/{}/{branch}/{path}", if dir { "tree" } else { "blob" }), s, e));
+                }
             }
         }
     }
@@ -984,7 +999,7 @@ fn state_words(state: &str) -> &'static str {
 /// plan, else to its design source, else to the plan itself.
 fn model_card(m: &Model, now: &Now) -> Markup {
     let foot = match m.plan_ledger.as_deref().and_then(|id| now.items.iter().find(|i| i.id == id)) {
-        Some(it) => foot_labelled(&line_url(it), &format!("Plan: ledger {} on GitHub", it.id), Target::Evidence),
+        Some(it) => foot_labelled(&line_url(it), &format!("Plan: ledger {} on the forge", it.id), Target::Evidence),
         None => match &m.source {
             Some(s) => foot_labelled(&s.url, &s.label, Target::Source),
             None => foot_labelled(&now.plan.url, &now.plan.label, Target::Source),
@@ -1014,7 +1029,15 @@ fn model_card(m: &Model, now: &Now) -> Markup {
                 dl class="now-model-figs" {
                     @for f in &m.figures {
                         dt { (f.label) }
-                        dd { (f.value) " " a class="now-ref" href=(f.receipt) target="_blank" rel="noopener noreferrer" { "receipt" } }
+                        dd {
+                            (f.value) " "
+                            @if f.receipt.is_empty() {
+                                "receipt"
+                            } @else {
+                                a class="now-ref" href=(f.receipt) target="_blank" rel="noopener noreferrer" { "receipt" }
+                                (crate::forge::receipt_code(&f.receipt))
+                            }
+                        }
                     }
                 }
             }
@@ -1033,7 +1056,12 @@ fn models_section(now: &Now) -> Markup {
                     "The models the plan names, what each one is for, and whether it answered the Spark's own check of its model servers. The Spark checks every five minutes; this page shows the check from its last build"
                     @if now.models_checked_utc != "never" { " (" span class="mono" { (now.models_checked_utc) } ")" }
                     ". Every speed links to its receipt. A token is a word or a piece of one. The plan: "
-                    a class="prose-link" href=(now.plan.url) { (now.plan.label) }
+                    @if now.plan.url.is_empty() {
+                        (now.plan.label)
+                    } @else {
+                        a class="prose-link" href=(now.plan.url) { (now.plan.label) }
+                        (crate::forge::receipt_code(&now.plan.url))
+                    }
                     "."
                 }
                 div class="now-grid" {
@@ -1119,7 +1147,7 @@ fn usage_section(now: &Now) -> Markup {
                                 p class="now-done" { "The Spark has not published a reading of the plan yet." }
                             }
                         }
-                        (foot_labelled(USAGE_URL, "Usage reading on GitHub", Target::Evidence))
+                        (foot_labelled(&super::boxlink::source_href(USAGE_SOURCE), "Source on the forge", Target::Source))
                     }
                     aside class="now-give" aria-labelledby="now-give-h" {
                         h3 id="now-give-h" class="now-give-h" { "Give compute, not money" }
@@ -1137,7 +1165,7 @@ fn usage_section(now: &Now) -> Markup {
                             }
                         }
                         p class="now-give-note" { "No keys are collected. Your agent runs on your account, your Spark on your network, and only merged evidence reaches this page." }
-                        a class="now-give-btn" href=(HUMANITY_URL) target="_blank" rel="noopener noreferrer" { "Join in Open Humanity " span aria-hidden="true" { "\u{2197}" } }
+                        p class="now-give-btn" { "Join in Open Humanity: " code { (HUMANITY) } }
                     }
                 }
             }
@@ -1354,10 +1382,11 @@ pub fn render_now_page(now: &Now) -> Markup {
                 h2 id="now-how-h" class="now-h2" { "One file, no hands" }
                 p class="now-sub" {
                     "The coordinator and every agent append to one tab separated file on the Spark. A publisher pushed that file to the "
-                    a class="prose-link" href="https://github.com/aien-dev/aienos.com/tree/data/now" { "data/now branch" }
+                    code { "aienos.com data/now" }
+                    " branch"
                     " whenever it changed; that push has been paused since 7 November 2026, so this page shows the last copy pushed, dated in the stamp at the top of this page. The site builder reads it at build time and writes this page and "
                     a class="prose-link" href="/now.json" { "/now.json" }
-                    ". A line that is not in the file is not here. Every card, queue row and settled entry links to its own line of that file, and the commits, pull requests and evidence folders named in a note link to GitHub. Owners shown as \"agent\" are autonomous coding agents; the operator is one person. Keeper, the merge desk that lands finished changes, was called Renda until 24 October 2026: this page shows the new name, and the ledger on GitHub keeps each line as it was written. Keeper is the dachshund at the top of this page; a small one marks every line Keeper owns."
+                    ". A line that is not in the file is not here. Every card, queue row and settled entry links to its own line of that file, and the commits and evidence folders named in a note link to the forge; issue and pull request numbers stay plain text. Owners shown as \"agent\" are autonomous coding agents; the operator is one person. Keeper, the merge desk that lands finished changes, was called Renda until 24 October 2026: this page shows the new name, and the ledger on the forge keeps each line as it was written. Keeper is the dachshund at the top of this page; a small one marks every line Keeper owns."
                 }
             }
         }
@@ -1461,7 +1490,7 @@ L004\t2026-10-19T16:43Z\tunassigned\topen\tResearch: omega#583 simulator\tPR mer
     }
 
     /// A roster that exercises every state rule, apart from the live one.
-    const STATES_ROSTER: &str = r#"{"plan": {"label": "p", "url": "https://github.com/aien-dev/x"}, "models": [
+    const STATES_ROSTER: &str = r#"{"plan": {"label": "p", "url": ""}, "models": [
         {"key": "a", "name": "A", "served_match": "35b", "absent": "not-answering", "track": "t", "role": "r", "plan_ledger": null, "figures": []},
         {"key": "b", "name": "B", "served_match": "27b", "absent": "planned", "track": "t", "role": "r", "plan_ledger": null, "figures": []},
         {"key": "c", "name": "C", "served_match": null, "absent": "not-trained", "track": "t", "role": "r", "plan_ledger": null, "figures": []},
@@ -1613,7 +1642,7 @@ limit\tsomething_new\t5\t2026-10-31T15:59:59Z\t\n";
         assert!(page.contains("id=\"now-usage-0\"") && page.contains("for=\"now-usage-2\""));
         assert!(page.contains("checked") && !page.contains("checked id=\"now-usage-1\""), "the first limit opens");
         assert!(page.contains("61% left") && page.contains("77% left"), "each chip carries its own figure");
-        assert!(page.contains(HUMANITY_URL), "the way in is Open Humanity");
+        assert!(page.contains(&format!("<code>{HUMANITY}</code>")), "the way in is Open Humanity");
         assert!(!page.contains("X Money") && !page.contains("Send Money"), "no money ask is rendered");
         assert!(!page.to_ascii_lowercase().contains("aienscore"), "retired X handle must not be rendered");
         assert!(!page.contains("has not read a newer one"), "a fresh reading is not called old");
@@ -1622,7 +1651,7 @@ limit\tsomething_new\t5\t2026-10-31T15:59:59Z\t\n";
         let old = Now { built_utc: "2026-10-25T03:00Z".into(), claude: Some(u), ..blank() };
         assert!(render_now_page(&old).into_string().contains("has not read a newer one"));
         let none = render_now_page(&blank()).into_string();
-        assert!(none.contains("has not published a reading of the plan yet") && none.contains(HUMANITY_URL));
+        assert!(none.contains("has not published a reading of the plan yet") && none.contains(HUMANITY));
     }
 
     #[test]
@@ -1646,17 +1675,12 @@ limit\tsomething_new\t5\t2026-10-31T15:59:59Z\t\n";
     }
 
     #[test]
-    fn linkify_issues_and_pull_requests() {
+    fn linkify_issues_and_pull_requests_stay_plain_text() {
         let segs = linkify("Research: omega#583 simulator; aien-dev/aienos.com#44 merged, arch#276.", Some("omega-mv"));
-        assert_eq!(
-            hrefs(&segs),
-            vec![
-                ("omega#583".into(), "https://github.com/aien-dev/omega-mv/issues/583".into()),
-                ("aien-dev/aienos.com#44".into(), "https://github.com/aien-dev/aienos.com/issues/44".into()),
-                ("arch#276".into(), "https://github.com/aien-dev/aien-architecture-mv/issues/276".into()),
-            ]
-        );
+        assert!(hrefs(&segs).is_empty(), "issues have no forge page: {:?}", hrefs(&segs));
         assert_eq!(joined(&segs), "Research: omega#583 simulator; aien-dev/aienos.com#44 merged, arch#276.");
+        let segs = linkify("see https://github.com/aien-dev/omega-mv/pull/9 now", None);
+        assert!(hrefs(&segs).is_empty(), "a GitHub URL in a note is never linked");
     }
 
     #[test]
@@ -1665,8 +1689,8 @@ limit\tsomething_new\t5\t2026-10-31T15:59:59Z\t\n";
         assert_eq!(
             hrefs(&segs),
             vec![
-                ("alpha/ceiling-and-model@56d42869".into(), "https://github.com/aien-dev/aien-sovereign-core-mv/commit/56d42869".into()),
-                ("rig/speech@3aebf9ee".into(), "https://github.com/aien-dev/omega-mv/commit/3aebf9ee".into()),
+                ("alpha/ceiling-and-model@56d42869".into(), "https://interplane.io/drakestapleton/aien-sovereign-core-mv/commit/56d42869".into()),
+                ("rig/speech@3aebf9ee".into(), "https://interplane.io/drakestapleton/omega-mv/commit/3aebf9ee".into()),
             ]
         );
         assert_eq!(segs.last().unwrap().text, "),", "trailing punctuation stays outside the link");
@@ -1675,10 +1699,26 @@ limit\tsomething_new\t5\t2026-10-31T15:59:59Z\t\n";
     #[test]
     fn linkify_commit_falls_back_to_the_stream_repo_or_stays_text() {
         let segs = linkify("feat/goodbye-panel-off@2954f5e pushed", Some("aienux"));
-        assert_eq!(hrefs(&segs), vec![("feat/goodbye-panel-off@2954f5e".into(), "https://github.com/aien-dev/aienux/commit/2954f5e".into())]);
+        assert_eq!(hrefs(&segs), vec![("feat/goodbye-panel-off@2954f5e".into(), "https://interplane.io/drakestapleton/aienux/commit/2954f5e".into())]);
         let segs = linkify("feat/goodbye-panel-off@2954f5e pushed", None);
         assert!(hrefs(&segs).is_empty(), "no repository to resolve against: stays text");
         assert_eq!(joined(&segs), "feat/goodbye-panel-off@2954f5e pushed");
+    }
+
+    #[test]
+    fn linkify_repo_named_in_one_clause_does_not_carry_past_a_semicolon() {
+        // Ledger L402: works/cudaplusplus is a drakestapleton.com branch, not a .github one.
+        let note = "(read-only): .github profile/cudaplusplus@ef6abb8; drakestapleton.com lists works, so works/cudaplusplus@62a663d (/cudaplusplus work page)";
+        let segs = linkify(note, Some("aienos.com"));
+        let h = hrefs(&segs);
+        assert_eq!(h[0].1, "https://interplane.io/drakestapleton/.github/commit/ef6abb8");
+        assert!(h.iter().all(|(t, _)| t != "works/cudaplusplus@62a663d"), "no repo in its own clause: stays text: {h:?}");
+        assert_eq!(joined(&segs), note);
+        let segs = linkify("omega-mv a/x@56d42869; b/y@2954f5e", Some("aienux"));
+        assert_eq!(hrefs(&segs).len(), 1, "b/y follows a clause that named omega-mv");
+        // A clause that names no repository keeps the stream's home.
+        let segs = linkify("sc alpha/x@56d42869; feat/y@2954f5e", Some("aienux"));
+        assert_eq!(hrefs(&segs)[1].1, "https://interplane.io/drakestapleton/aienux/commit/2954f5e");
     }
 
     #[test]
@@ -1688,15 +1728,15 @@ limit\tsomething_new\t5\t2026-10-31T15:59:59Z\t\n";
             Some("aien-sovereign-core-mv"),
         );
         let h = hrefs(&segs);
-        assert_eq!(h[1], ("evidence/alpha-fresh-account-20261019/".into(), "https://github.com/aien-dev/aien-sovereign-core-mv/tree/alpha/fresh-account-evidence/evidence/alpha-fresh-account-20261019".into()));
-        assert_eq!(h[2], ("evidence/other/x.json".into(), "https://github.com/aien-dev/aien-sovereign-core-mv/tree/alpha/fresh-account-evidence/evidence/other/x.json".into()));
+        assert_eq!(h[1], ("evidence/alpha-fresh-account-20261019/".into(), "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/alpha/fresh-account-evidence/evidence/alpha-fresh-account-20261019".into()));
+        assert_eq!(h[2], ("evidence/other/x.json".into(), "https://interplane.io/drakestapleton/aien-sovereign-core-mv/blob/alpha/fresh-account-evidence/evidence/other/x.json".into()));
         assert_eq!(joined(&segs), "receipts alpha/fresh-account-evidence@997d22bd evidence/alpha-fresh-account-20261019/; see evidence/other/x.json.");
         // Without a branch in the note the path stays text.
         let segs = linkify("evidence/symbolic-rewrite/VERDICT.md written", Some("omega-mv"));
         assert!(hrefs(&segs).is_empty());
         // The first branch wins over one in parentheses: the Rig's own branch, not Omega's.
         let segs = linkify("aien-rig speech/v0@af71f46 (omega rig/speech@3aebf9ee); evidence/speech/2026-10-19-gb10/README.md", Some("aien-rig"));
-        assert_eq!(hrefs(&segs)[2].1, "https://github.com/aien-dev/aien-rig/tree/speech/v0/evidence/speech/2026-10-19-gb10/README.md");
+        assert_eq!(hrefs(&segs)[2].1, "https://interplane.io/drakestapleton/aien-rig/blob/speech/v0/evidence/speech/2026-10-19-gb10/README.md");
     }
 
     #[test]
@@ -1726,7 +1766,11 @@ limit\tsomething_new\t5\t2026-10-31T15:59:59Z\t\n";
     #[test]
     fn notes_render_links_with_escaping_intact() {
         let m = note_markup("omega#583 <b>x</b> & done", "Research").into_string();
-        assert!(m.contains("<a class=\"now-ref\" href=\"https://github.com/aien-dev/omega-mv/issues/583\""));
+        assert!(!m.contains("<a "), "an issue has no forge page: {m}");
+        assert!(m.starts_with("omega#583"), "{m}");
+        let m = note_markup("alpha/x@56d42869 <b>x</b> & done", "Alpha release").into_string();
+        assert!(m.contains("<a class=\"now-ref\" href=\"https://interplane.io/drakestapleton/aien-sovereign-core-mv/commit/56d42869\""));
+        assert!(m.contains("</a> <code>rad:z44GqrPVAPjZkhoD2MWVjqy18ighN 56d42869</code>"), "{m}");
         assert!(m.contains("&lt;b&gt;x&lt;/b&gt; &amp; done"), "{m}");
     }
 }

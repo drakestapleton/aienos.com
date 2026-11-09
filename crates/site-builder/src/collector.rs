@@ -100,8 +100,9 @@ struct Target {
     /// Where GitHub keeps it now.
     owner: String,
     github_name: String,
-    /// GitHub's own address for it, from the listing.
-    url: String,
+    /// Its forge page, or None when it has no Radicle copy. GitHub's own
+    /// address is read for the mirror only and never published.
+    url: Option<String>,
     info: Value,
 }
 
@@ -133,7 +134,7 @@ fn select_repos(listing: &[Value]) -> (Vec<Target>, Vec<String>) {
             None if owner == OWNER && project_named(&github_name) && !found.contains(github_name.as_str()) => github_name.clone(),
             None => continue,
         };
-        let url = s(r, "html_url").unwrap_or_else(|| format!("https://github.com/{owner}/{github_name}"));
+        let url = crate::forge::repo_url(&github_name);
         targets.push(Target { name, owner, github_name, url, info: r.clone() });
     }
     let missing = REPOS.iter().filter(|(p, _, _)| !found.contains(p)).map(|(p, o, g)| format!("{o}/{g} ({p})")).collect();
@@ -542,12 +543,10 @@ pub fn validate_snapshot(data: &Value) -> Result<(), String> {
         if head.len() != 40 || !head.bytes().all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f')) {
             return Err("Missing pinned head".into());
         }
-        // Snapshots written before 2026-10-17 carry no link; a link that is present must be a
-        // GitHub repository address.
+        // Snapshots written before 2026-10-17 carry no link, and a repository with no Radicle
+        // copy carries none; a link that is present must be a forge or Radicle repository page.
         if let Some(url) = repo.get("url") {
-            let path = url.as_str().and_then(|u| u.strip_prefix("https://github.com/")).unwrap_or("");
-            let parts: Vec<&str> = path.split('/').collect();
-            if parts.len() != 2 || !parts.iter().all(|p| valid_repo_name(p) && !p.bytes().all(|c| c == b'.')) {
+            if !url.as_str().is_some_and(crate::forge::valid_repo_link) {
                 return Err("Invalid repository link".into());
             }
         }
@@ -776,7 +775,9 @@ struct Pr {
     merged_ms: Option<i64>,
     state: String,
     draft: bool,
-    url: Value,
+    /// The merge commit on the forge, or "" (no Radicle copy, or not merged).
+    url: String,
+    rid: Option<String>,
     created_day: String,
     merged_day: Option<String>,
 }
@@ -791,7 +792,7 @@ struct Run {
 #[derive(Debug, Clone)]
 struct Repo {
     name: String,
-    url: String,
+    url: Option<String>,
     dir: PathBuf,
     head: String,
     branch: String,
@@ -843,7 +844,8 @@ struct Summary {
 #[serde(rename_all = "camelCase")]
 struct PublicRepo {
     name: String,
-    url: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    url: Option<String>,
     head: String,
     branch: String,
     first: String,
@@ -863,7 +865,9 @@ struct Activity {
     repo: String,
     title: Value,
     number: Value,
-    url: Value,
+    url: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    rid: Option<String>,
     state: &'static str,
     date: String,
     timestamp: String,
@@ -993,6 +997,13 @@ fn collect_repo(target: &Target, opts: &Options, cutoff: i64) -> Result<Repo, St
         }
         let merged = s(p, "merged_at").filter(|m| !m.is_empty());
         let merged_ms = merged.as_deref().and_then(parse_time_ms);
+        // A merged pull request is published as its merge commit on the forge; one with no
+        // merge commit, or in a repository with no Radicle copy, is published as plain text.
+        let merge = merged.as_ref().and(s(p, "merge_commit_sha"));
+        let (url, rid) = match (crate::forge::repo_url(github_name), crate::forge::rid(github_name), merge) {
+            (Some(repo), Some(rid), Some(sha)) => (format!("{repo}/commit/{sha}"), Some(format!("rad:{rid}"))),
+            _ => (String::new(), None),
+        };
         prs.push(Pr {
             number: p.get("number").cloned().unwrap_or(Value::Null),
             title: p.get("title").cloned().unwrap_or(Value::Null),
@@ -1003,7 +1014,8 @@ fn collect_repo(target: &Target, opts: &Options, cutoff: i64) -> Result<Repo, St
             merged_ms,
             state: s(p, "state").unwrap_or_default(),
             draft: p.get("draft").and_then(Value::as_bool).unwrap_or(false),
-            url: p.get("html_url").cloned().unwrap_or(Value::Null),
+            url,
+            rid,
         });
     }
     // The same run reached through two pages counts once.
@@ -1184,7 +1196,7 @@ pub fn collect(opts: &Options) -> Result<Report, String> {
             let ms = parse_time_ms(&timestamp).ok_or_else(|| format!("Invalid timestamp: {timestamp}"))?;
             activity.push((
                 ms,
-                Activity { repo: r.name.clone(), title: p.title.clone(), number: p.number.clone(), url: p.url.clone(), state, date: day_ms(ms), timestamp },
+                Activity { repo: r.name.clone(), title: p.title.clone(), number: p.number.clone(), url: p.url.clone(), rid: p.rid.clone(), state, date: day_ms(ms), timestamp },
             ));
         }
     }
@@ -1466,7 +1478,8 @@ mod tests {
         for (project, owner, github_name) in REPOS {
             let t = find(&targets, project);
             assert_eq!((t.owner.as_str(), t.github_name.as_str()), (*owner, *github_name), "{project}");
-            assert_eq!(t.url, format!("https://github.com/{owner}/{github_name}"), "{project}");
+            assert_eq!(t.url, crate::forge::repo_url(github_name), "{project}");
+            assert!(!t.url.as_deref().unwrap_or("").contains("github.com"), "{project}");
         }
         // The -mv core repositories stay Core; the two the old map lost are counted again.
         for core in ["aien-sovereign-core", "aienux", "omega", "physics", "aien-protocols", "aien-architecture", "benchmarks", "atlas"] {
@@ -1475,10 +1488,11 @@ mod tests {
         }
         assert_eq!(find(&targets, "benchmarks").github_name, "benchmarks-mv");
         assert_eq!(find(&targets, "open-humanity").owner, "aien-dev");
-        // Links point at the real owner: still aien-spark for these two, aien-dev for the archived spark-crumbs.
-        assert_eq!(find(&targets, "drakestapleton.com").url, "https://github.com/aien-spark/drakestapleton.com");
-        assert_eq!(find(&targets, "aien-dev").url, "https://github.com/aien-spark/aien-dev");
-        assert_eq!(find(&targets, "spark-crumbs").url, "https://github.com/aien-dev/spark-crumbs-mv");
+        // Links go to the forge or nowhere: these three have no Radicle copy, so none.
+        assert_eq!(find(&targets, "drakestapleton.com").url, None);
+        assert_eq!(find(&targets, "aien-dev").url, None);
+        assert_eq!(find(&targets, "spark-crumbs").url, None);
+        assert_eq!(find(&targets, "aienux").url.as_deref(), Some("https://interplane.io/drakestapleton/aienux"));
         assert_eq!(group_of("spark-crumbs", true), "Archived");
         assert_eq!(group_of("drakestapleton.com", false), "Sites");
         // The name rule still finds new repositories; forks, private and unrelated names stay out.
@@ -1504,7 +1518,7 @@ mod tests {
         let (targets, missing) = select_repos(&listing(&rows));
         assert_eq!(missing, vec!["aien-dev/omega-mv (omega)".to_string()]);
         let t = find(&targets, "omega");
-        assert_eq!((t.github_name.as_str(), t.url.as_str(), group_of(&t.name, false)), ("omega", "https://github.com/aien-dev/omega", "Core"));
+        assert_eq!((t.github_name.as_str(), t.url.as_deref(), group_of(&t.name, false)), ("omega", None, "Core"));
         // Both names listed at once: the map wins and the project is read once.
         let mut both = LISTING_2026_10_17.to_vec();
         both.push("aien-dev omega - -");
@@ -1524,8 +1538,8 @@ mod tests {
         assert!(missing.is_empty(), "missing: {missing:?}");
         let kernel = find(&targets, "aienux");
         let system = find(&targets, "aienos");
-        assert_eq!((kernel.github_name.as_str(), kernel.url.as_str()), ("aienux", "https://github.com/aien-dev/aienux"));
-        assert_eq!((system.github_name.as_str(), system.url.as_str()), ("aienos", "https://github.com/aien-dev/aienos"));
+        assert_eq!((kernel.github_name.as_str(), kernel.url.as_deref()), ("aienux", Some("https://interplane.io/drakestapleton/aienux")));
+        assert_eq!((system.github_name.as_str(), system.url.as_deref()), ("aienos", None));
         assert_eq!(targets.iter().filter(|t| t.name == "aienux" || t.name == "aienos").count(), 2);
         assert_eq!((group_of(&kernel.name, false), group_of(&system.name, false)), ("Core", "Core"));
         // A snapshot carrying both projects passes; the same rows under one name are refused.
@@ -1534,7 +1548,7 @@ mod tests {
         let repos = data["repos"].as_array_mut().unwrap();
         let mut entry = repos.iter().find(|r| r["name"] == "aienux").expect("committed data names the kernel aienux").clone();
         entry["name"] = Value::from("aienos");
-        entry["url"] = Value::from("https://github.com/aien-dev/aienos");
+        entry.as_object_mut().unwrap().remove("url");
         entry["prCount"] = Value::from(0);
         entry["ciCount"] = Value::from(0);
         repos.push(entry);
@@ -1546,7 +1560,7 @@ mod tests {
     }
 
     #[test]
-    fn repository_links_must_be_github_addresses() {
+    fn repository_links_must_be_forge_or_radicle_addresses() {
         let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../public/data/project-progress.json");
         let data: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
         let with = |url: Value| {
@@ -1554,9 +1568,20 @@ mod tests {
             d["repos"][0]["url"] = url;
             validate_snapshot(&d)
         };
-        assert!(with(Value::from("https://github.com/aien-dev/omega-mv")).is_ok());
-        assert!(with(Value::from("https://github.com/aien-spark/.github")).is_ok());
-        for bad in ["https://example.com/aien-dev/omega", "https://github.com/aien-dev", "https://github.com/aien-dev/omega/tree/x", "https://github.com/../..", "javascript:alert(1)"] {
+        assert!(with(Value::from("https://interplane.io/drakestapleton/omega-mv")).is_ok());
+        assert!(with(Value::from("https://interplane.io/drakestapleton/.github")).is_ok());
+        assert!(with(Value::from("https://radicle.network/nodes/rosa.radicle.network/rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU")).is_ok());
+        for bad in [
+            "https://example.com/aien-dev/omega",
+            "https://interplane.io/drakestapleton",
+            "https://interplane.io/drakestapleton/..",
+            "https://interplane.io/drakestapleton/omega-mv/tree/x",
+            "https://github.com/aien-dev/omega",
+            "https://github.com/aien-dev/omega/tree/x",
+            "https://github.com/../..",
+            "https://radicle.network/nodes/rosa.radicle.network/rad:",
+            "javascript:alert(1)",
+        ] {
             assert!(with(Value::from(bad)).is_err(), "{bad}");
         }
         assert!(with(Value::from(3)).is_err());

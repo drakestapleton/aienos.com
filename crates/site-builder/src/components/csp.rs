@@ -1,6 +1,6 @@
-//! Page-level Content-Security-Policy. GitHub Pages cannot set response
-//! headers, so every emitted HTML page carries the policy as the first
-//! element of its head: a `<meta http-equiv>` governs only what follows it.
+//! Page-level Content-Security-Policy. The site is served by SiteHub on
+//! Drake's own hardware; every emitted HTML page carries the policy as the
+//! first element of its head: a `<meta http-equiv>` governs only what follows it.
 //!
 //! Scripts run from first-party files only. The single outside script host is
 //! no advertising-pixel exception; page requests go

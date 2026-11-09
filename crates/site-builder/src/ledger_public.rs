@@ -98,11 +98,11 @@ mod tests {
     const HEADER_LINE: &str = "id\topened_utc\towner\tstatus\titem\tdone_when\tevidence\tupdated_utc\n";
     #[test]
     fn projects_paths_addresses_and_keeps_line_links() {
-        let row = "L001\t2026-10-19T16:43Z\tagent\tdone\tSee /home/person/private\tCheck ~/notes at 127.0.0.1:18091\trepo@abcdef1 evidence/run.log https://github.com/aien-dev/omega-mv pid 12345 550e8400-e29b-41d4-a716-446655440000\t2026-10-19T17:00Z\n";
+        let row = "L001\t2026-10-19T16:43Z\tagent\tdone\tSee /home/person/private\tCheck ~/notes at 127.0.0.1:18091\trepo@abcdef1 evidence/run.log https://interplane.io/drakestapleton/omega-mv pid 12345 550e8400-e29b-41d4-a716-446655440000\t2026-10-19T17:00Z\n";
         let output = project(&format!("{HEADER_LINE}{row}")).unwrap();
         assert!(output.contains("See [private path]"));
         assert!(output.contains("Check [private path] at [network address]:[private port]"));
-        assert!(output.contains("repo@abcdef1 evidence/run.log https://github.com/aien-dev/omega-mv"));
+        assert!(output.contains("repo@abcdef1 evidence/run.log https://interplane.io/drakestapleton/omega-mv"));
         assert!(output.contains("pid [private] [private id]"));
         assert!(output.lines().nth(1).unwrap().starts_with("L001\t"));
         assert!(check_public(&output).is_ok());
@@ -110,13 +110,13 @@ mod tests {
     }
     #[test]
     fn projects_glued_private_roots_and_compact_pids() {
-        let row = "L003\tdate\tagent\topen\tworker pid2344210, brief/home/person/handoffs/x.md and queue~/state/a\t\tevidence/run.log https://github.com/aien-dev/omega-mv\tdate\n";
+        let row = "L003\tdate\tagent\topen\tworker pid2344210, brief/home/person/handoffs/x.md and queue~/state/a\t\tevidence/run.log https://interplane.io/drakestapleton/omega-mv\tdate\n";
         let output = project(&format!("{HEADER_LINE}{row}")).unwrap();
         assert!(!output.contains("/home/"), "{output}");
         assert!(!output.contains("~/"), "{output}");
         assert!(!output.contains("2344210"), "{output}");
         assert!(output.contains("brief[private path] and queue[private path]"), "{output}");
-        assert!(output.contains("evidence/run.log https://github.com/aien-dev/omega-mv"));
+        assert!(output.contains("evidence/run.log https://interplane.io/drakestapleton/omega-mv"));
         assert!(check_public(&output).is_ok());
     }
     #[test]

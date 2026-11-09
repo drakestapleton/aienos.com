@@ -268,7 +268,7 @@ mod tests {
 
     #[test]
     fn urls_attributes_and_code_pass() {
-        assert!(check(r#"<a href="https://github.com/aien-dev/Aienos">the repository</a>"#).is_empty());
+        assert!(check(r#"the repository (<code>Aienos</code>)"#).is_empty());
         assert!(check("<p>Run <code>Aienos --help</code> first.</p>").is_empty());
         assert!(check("<p>See https://example.org/Aienos today.</p>").is_empty());
         assert!(check(r#"<p data-speaker="allen" id="allen-intro">Hello, I am Aien.</p>"#).is_empty());
@@ -313,7 +313,7 @@ mod tests {
             "decisions":[],"receipt":{"repo":"","sha":"","commit_title":"","committed_at":"","state":"none","description":"","target_url":"","updated_at":""}}"#;
         let rec = facts_record(facts);
         let page = |rec: &str, body: &str| violations(&copy_text(body), rec);
-        let merge = r#"<td><a class="merge" href="https://github.com/aien-dev/aien-protocols/pull/60">rename: Allen -&gt; Aien (pi-spark-task spec)</a></td>"#;
+        let merge = r#"<td>rename: Allen -&gt; Aien (pi-spark-task spec) (<code>aien-protocols PR #60</code>)</td>"#;
         assert!(page(&rec, merge).is_empty());
         assert_eq!(page("", merge).len(), 1);
         // The hand-written role is in facts.json but not a record.

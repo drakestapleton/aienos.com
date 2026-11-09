@@ -48,7 +48,7 @@
   const STEP = 16;
   const BIG_STEP = 64;
   const MAX_NAME = 80;
-  const ACADEMY = 'https://github.com/aien-dev/sovereign-intelligence/blob/main/docs/academy/README.md';
+  const ACADEMY = 'https://interplane.io/drakestapleton/sovereign-intelligence/blob/main/docs/academy/README.md';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const MATH_NS = 'http://www.w3.org/1998/Math/MathML';
   const NAMES = { math: 'Math', plot: 'Plot', doc: 'Document', code: 'Code', app: 'App', research: 'Research', data: 'Data', omega: 'Omega', card: 'Aien', projects: 'Projects' };

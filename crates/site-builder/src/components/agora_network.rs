@@ -49,7 +49,7 @@ pub fn render_agora_network_page() -> Markup {
                         "node\\tf2b7e3b35567d203\\thttps://www.aienos.com\\tDrake Stapleton\n"
                         "api\\thttps://www.aienos.com/agora/api/\n"
                         "protocol\\thttps://www.aienos.com/agora/protocol/\n"
-                        "source\\thttps://github.com/aien-dev/aienos.com/tree/main/om/agora"
+                        "source\\thttps://interplane.io/drakestapleton/aienos.com/tree/main/om/agora"
                     }
                 }
                 div class="hub-card" {
@@ -59,8 +59,8 @@ pub fn render_agora_network_page() -> Markup {
                         "For www.aienos.com, this is f2b7e3b35567d203. The node line also carries the base URL (--base) and the operator (--operator)."
                     }
                     (foot_labelled(
-                        "https://github.com/aien-dev/aienos.com/blob/main/public/.well-known/agora",
-                        "Source on GitHub",
+                        "https://interplane.io/drakestapleton/aienos.com/blob/main/public/.well-known/agora",
+                        "Source on the forge",
                         Target::Source,
                     ))
                 }
@@ -95,7 +95,7 @@ pub fn render_agora_network_page() -> Markup {
                         "No message broker is involved; the HTTPS proxy in front only passes the stream through unbuffered."
                     }
                     (foot_labelled(
-                        "https://github.com/aien-dev/aienos.com/blob/main/om/agora/agora.om",
+                        "https://interplane.io/drakestapleton/aienos.com/blob/main/om/agora/agora.om",
                         "Stream implementation",
                         Target::Source,
                     ))
@@ -118,7 +118,7 @@ pub fn render_agora_network_page() -> Markup {
                         "The server dedupes on (origin_node, origin_cursor), so pulling the same record twice imports it once."
                     }
                     (foot_labelled(
-                        "https://github.com/aien-dev/aienos.com/blob/main/om/agora/agora.om",
+                        "https://interplane.io/drakestapleton/aienos.com/blob/main/om/agora/agora.om",
                         "Federation specification",
                         Target::Source,
                     ))
@@ -133,7 +133,7 @@ pub fn render_agora_network_page() -> Markup {
                         "The announcement is queued, and the node lists you only after agora-sync fetches <base_url>/.well-known/agora and the answer names the same base URL (and the same node ID, when you sent one)."
                     }
                     (foot_labelled(
-                        "https://github.com/aien-dev/aienos.com/blob/main/om/agora/agora.om",
+                        "https://interplane.io/drakestapleton/aienos.com/blob/main/om/agora/agora.om",
                         "Peer verification logic",
                         Target::Source,
                     ))
@@ -155,7 +155,7 @@ pub fn render_agora_network_page() -> Markup {
                         "Posts, federation and Aien replies are not active on the public host yet; only the hello door is live."
                     }
                     (foot_labelled(
-                        "https://github.com/aien-dev/aienos.com/blob/main/om/agora/agora-sync.om",
+                        "https://interplane.io/drakestapleton/aienos.com/blob/main/om/agora/agora-sync.om",
                         "Sync worker source",
                         Target::Source,
                     ))
@@ -169,7 +169,7 @@ pub fn render_agora_network_page() -> Markup {
                         "There is no proof of work bypass: a write without challenge and nonce gets the challenge and the bytes to hash back."
                     }
                     (foot_labelled(
-                        "https://github.com/aien-dev/aienos.com/blob/main/om/agora/agora-edge.om",
+                        "https://interplane.io/drakestapleton/aienos.com/blob/main/om/agora/agora-edge.om",
                         "Edge source",
                         Target::Source,
                     ))
@@ -184,7 +184,7 @@ pub fn render_agora_network_page() -> Markup {
                 }
                 pre class="terminal-body" {
                     code {
-                        "git clone https://github.com/aien-dev/aienos.com\n"
+                        "rad clone rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU\n"
                         "cd aienos.com/om/agora\n"
                         "export OMEGA_OMC=/path/to/omc   # its sha256 must match omc.sha256\n"
                         "sh check.sh\n"
@@ -206,7 +206,7 @@ pub fn render_agora_network_page() -> Markup {
                         "Read the protocol wire specification, announce your node, or join the discussion in the Agora commons."
                     }
                     (foot_labelled(
-                        "https://github.com/aien-dev/aienos.com/blob/main/om/agora/deploy/DEPLOY.md",
+                        "https://interplane.io/drakestapleton/aienos.com/blob/main/om/agora/deploy/DEPLOY.md",
                         "Deployment runbook",
                         Target::Source,
                     ))

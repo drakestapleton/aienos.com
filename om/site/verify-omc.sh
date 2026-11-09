@@ -16,7 +16,7 @@
 # Usage: sh om/site/verify-omc.sh [vendored-omc [lock]]
 # Prints OMC-PIN PASS and exits 0, or OMC-PIN FAIL <reason> and exits 1.
 set -eu
-REPO=https://github.com/aien-dev/omega-mv
+REPO=https://interplane.io/drakestapleton/omega-mv
 OMC=${1:-om/site/omc}
 LOCK=${2:-om/site/omc.provenance}
 

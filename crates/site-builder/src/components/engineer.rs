@@ -103,10 +103,12 @@ fn live_block(facts: &Facts) -> Markup {
                     tbody {
                         @for c in &facts.components {
                             tr {
-                                td { a href={ "https://github.com/" (c.repo) } { (c.name) } }
+                                td {
+                                    @if c.url.is_empty() { (c.name) } @else { a href=(c.url) { (c.name) } }
+                                }
                                 td {
                                     @match &c.last_merge {
-                                        Some(m) if !m.url.is_empty() => a href=(m.url) { (m.title) },
+                                        Some(m) if !m.url.is_empty() => { a href=(m.url) { (m.title) } (crate::forge::receipt_code(&m.url)) },
                                         Some(m) => (m.title),
                                         None => "none recorded",
                                     }

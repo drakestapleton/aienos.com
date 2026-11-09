@@ -1,11 +1,11 @@
 # AienOS Web Platform (aienos.com)
 
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/License-Apache--2.0%20WITH%20LLVM--exception-blue.svg)](LICENSE)
-[![GitHub Pages](https://github.com/aien-dev/aienos.com/actions/workflows/pages.yml/badge.svg)](https://github.com/aien-dev/aienos.com/actions/workflows/pages.yml)
+Source: [aienos.com on the forge](https://interplane.io/drakestapleton/aienos.com) `rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU`. Clone with `rad clone rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU`; report issues through Radicle (`rad issue open`), not GitHub issues.
 
-The source of the AienOS website. A Rust program builds the pages, GitHub Pages serves their origin, and the existing nginx edge adds Markdown negotiation and the opt-in live Hive feed.
+The source of the AienOS website. A Rust program builds the pages, SiteHub on my own hardware serves them, and the nginx edge adds Markdown negotiation and the opt-in live Hive feed. Deploys never use GitHub Pages.
 
-Part of [Sovereign Intelligence](https://github.com/aien-dev/sovereign-intelligence), the whole system: releases are assembled there, install starts there, and the signed Spark test runs there. AienOS is only the operating-system layer. [aienix](https://github.com/aien-dev/aienix) is retired. Other repositories keep their own parts.
+Part of [Sovereign Intelligence](https://interplane.io/drakestapleton/sovereign-intelligence), the whole system: releases are assembled there, install starts there, and the signed Spark test runs there. AienOS is only the operating-system layer. [aienix](https://interplane.io/drakestapleton/aienix) is retired. Other repositories keep their own parts.
 
 Live: [https://www.aienos.com](https://www.aienos.com), rebuilt hourly from the repository's own facts.
 
@@ -17,7 +17,7 @@ I build this project through Human-Directed Agentic Engineering (HDAE). I define
 
 For the documented method and a systems-software case study, see Gregory M. Kurtzer, *Ginux: Building an Independent Kernel That Runs Linux Userspace through Human-Directed Agentic Engineering* (2026), [doi:10.5281/zenodo.23682548](https://doi.org/10.5281/zenodo.23682548). The [learning guide](https://www.aienos.com/learn/) explains the working loop. This attribution does not change the authorship of my works or reinterpret historical evidence.
 
-My published preprints and their existing Zenodo DOIs are listed in [CITATION.md](CITATION.md). The [research index](https://www.aienos.com/research/) links the deposited editions and their GitHub sources; paper DOIs and software-release DOIs are distinct.
+My published preprints and their existing Zenodo DOIs are listed in [CITATION.md](CITATION.md). The [research index](https://www.aienos.com/research/) links the deposited editions and their sources on the forge; paper DOIs and software-release DOIs are distinct.
 
 ## What the site covers
 
@@ -41,7 +41,7 @@ The UI and client are emitted by `om/agora-page/aienet.om`. Regenerate with `OME
 
 Browser verification must check computed visibility, not only the DOM `hidden` property. The site link/card styles can otherwise leave an unconfirmed profile link visible. The Omega page emits a scoped hidden-state rule; exercise failed readback, successful replay, and removal of that rule as a negative control. Parent-run evidence is recorded in `om/agora-page/aienet.visibility.evidence.json`.
 
-Deployment is separate: GitHub Pages cannot serve the write API. The authorized operator must integrate the Agora challenge-capacity repair, deploy the existing server with durable state and configure the same-origin `/agora/api/` text API proxy while preserving its restricted trusted-proxy client-address boundary. This signup does not use the MCP/A2A JSON edge. Per-client isolation on that edge is not implemented; its shared quota remains fail-closed. Keep hello response bodies and recovery keys out of logs. This change does not install, restart or deploy services. Without the API the page shows failure, never successful signup. Collaborator research is prospective and under review, not a list of registered participants.
+Deployment is separate: static hosting cannot serve the write API. The authorized operator must integrate the Agora challenge-capacity repair, deploy the existing server with durable state and configure the same-origin `/agora/api/` text API proxy while preserving its restricted trusted-proxy client-address boundary. This signup does not use the MCP/A2A JSON edge. Per-client isolation on that edge is not implemented; its shared quota remains fail-closed. Keep hello response bodies and recovery keys out of logs. This change does not install, restart or deploy services. Without the API the page shows failure, never successful signup. Collaborator research is prospective and under review, not a list of registered participants.
 
 ## Introduce yourself to Allen: consent-first X pixel
 
@@ -79,18 +79,16 @@ To bind `aienos.com` on Gandi.net to the live site:
 | `AAAA` | `@` | `2606:50c0:8003::153` | 1800 |
 | `A` | `www` | hub public IPv4 (see live DNS) | 300 |
 
-`www` terminates on the hub nginx edge, which proxies GitHub Pages as the origin. The edge exists because GitHub Pages cannot negotiate `Accept: text/markdown` or emit a `Link` header on a `.md` response. The apex still points at GitHub Pages and canonicalises to `www`.
-
-Rollback: delete the `www` A record and restore `CNAME www aien-dev.github.io.` at TTL 1800. The site then returns to GitHub Pages directly. The hub configuration can stay in place, unused.
+`www` terminates on the hub nginx edge, which serves the site from SiteHub on my own hardware. The edge negotiates `Accept: text/markdown` and emits a `Link` header on a `.md` response. GitHub Pages is not used for any deploy.
 
 ---
 
 ## Installing Sovereign Intelligence
 
-This site serves no install script. Every install goes through the public GitHub repo [aien-dev/sovereign-intelligence](https://github.com/aien-dev/sovereign-intelligence), so a visitor can read the script before running it. `/alpha/` publishes this command, pinned to the [alpha-20261026.2 release](https://github.com/aien-dev/sovereign-intelligence/releases/tag/alpha-20261026.2), which offers one model, Qwen3.6-35B-A3B-FP8:
+The 2026-10-26 alpha install went through the public repo [sovereign-intelligence on the forge](https://interplane.io/drakestapleton/sovereign-intelligence), so a visitor could read the script before running it. `/alpha/` published this command, pinned to the [alpha-20261026.2 tag](https://interplane.io/drakestapleton/sovereign-intelligence/tree/alpha-20261026.2) <code>rad:z2JJz4RDfZZxKGBLn6UhmW5p9VJQj 9335a4be7eb6</code>, which offers one model, Qwen3.6-35B-A3B-FP8. Since 2026-11-07 the installer is served from `https://www.aienos.com/si`. To read the alpha source:
 
 ```sh
-git clone --branch alpha-20261026.2 https://github.com/aien-dev/sovereign-intelligence && cd sovereign-intelligence && sh installer/install.sh
+rad clone rad:z2JJz4RDfZZxKGBLn6UhmW5p9VJQj && cd sovereign-intelligence && git checkout alpha-20261026.2
 ```
 
 `installer/install.sh` (sha256 `b3ba6a3938f418a575c605f8314f62f1aff58de2278509fa23b7266fbb82c93b` at that tag, listed in the release's signed SHA256SUMS) checks the platform first, then downloads that release's assets from GitHub Releases, checks the Ed25519 signature and SHA-256 before unpacking, and installs into `~/.local/share/aienos`. The old `https://aienos.com/install.sh` address is a permanent redirect to the repo's install section, set on the hub nginx by `scripts/edge/nginx-install-redirect.conf` (installed as `/etc/nginx/snippets/aienos-install-redirect.conf`).
@@ -113,7 +111,7 @@ build/verify dist data/quotes.json public/data/engineer.json
 cargo run --release --manifest-path crates/site-builder/Cargo.toml -- verify dist
 ```
 
-`build/site` writes the site to `dist/`; `build/verify` and `verify dist` check it. There is no dev server or preview command. `.github/workflows/pages.yml` runs the same steps (plus the progress collection described below) and deploys `dist/` to GitHub Pages on pushes to `main`.
+`build/site` writes the site to `dist/`; `build/verify` and `verify dist` check it. There is no dev server or preview command. `.github/workflows/pages.yml` records the same steps (plus the progress collection described below) as the reference build recipe; deploys go to SiteHub on my own hardware, never GitHub Pages.
 
 ## Agent surface
 
@@ -130,9 +128,9 @@ Search and security discovery:
 - `/.well-known/security.txt`: the RFC 9116 security contact.
 - `/61088fe61cf5283afad8253cec1087ab.txt`: the IndexNow key for Bing and Yandex. The file name is the key. After a deploy, submit changed URLs to `https://api.indexnow.org/indexnow` with that key. The key is public by design.
 
-GitHub Pages serves static files only. It cannot vary a response on `Accept: text/markdown` and cannot add a `Link` header to a Markdown response, so `www.aienos.com` terminates on the hub nginx edge instead. The edge:
+Static hosting cannot vary a response on `Accept: text/markdown` or add a `Link` header to a Markdown response, so `www.aienos.com` terminates on the hub nginx edge. The edge:
 
-- proxies GitHub Pages as the origin (the four Pages IPs with `Host: www.aienos.com`), so every deploy still goes live without an edge change;
+- serves the site built and published to SiteHub on my own hardware;
 - rewrites a page path to its mirror when the request carries `Accept: text/markdown`;
 - adds `Vary: Accept` and `Link: <canonical HTML>; rel="canonical"` on every `.md` response.
 
@@ -191,7 +189,7 @@ Previously published `data/now` commits remain in Git history and may have been 
 
 ## Aien's voice clips
 
-`public/aien/voice/` holds Aien's pre-recorded voice clips and `catalog.json`. Each clip's catalog entry lists its situation, display text, the feature it waits for (if any), duration, size, sha256, license and source. `crates/site-builder/tests/voice_catalog.rs` checks every clip against its recorded sha256 and size, and fails if any unlisted mp3 ships. The Pages workflow runs it before the build.
+`public/aien/voice/` holds Aien's pre-recorded voice clips and `catalog.json`. Each clip's catalog entry lists its situation, display text, the feature it waits for (if any), duration, size, sha256, license and source. `crates/site-builder/tests/voice_catalog.rs` checks every clip against its recorded sha256 and size, and fails if any unlisted mp3 ships. The build workflow runs it before the build.
 
 Dependency: the clips were generated offline with the ElevenLabs text-to-speech API, model `eleven_v4_turbo`, voice "Aien Cosmic 1" (`FNgbx6jPLqwQAp1Cz7qg`), on a paid Creator plan. There is no runtime dependency: the site serves static first-party files and no API key ever reaches it. License terms: commercial use is permitted, and I keep the rights to the Output under the ElevenLabs Terms of Service 1(c) and 4(c)(ii). The clips must not be used to train, fine-tune or improve any AI model, or be put into a training dataset (ElevenLabs Prohibited Use Policy section 12). A future first-party Aien voice model needs a consenting human voice actor, not these clips. The script text is under this repository's license, and `NOTICE` records that the clips themselves are not.
 
@@ -199,13 +197,13 @@ Playback starts only after a visitor turns voice on with a click; nothing autopl
 
 ## License
 
-Licensed under the Apache License, Version 2.0 with LLVM Exceptions. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Project values live in the nonbinding [COVENANT.md](https://github.com/aien-dev/aien-sovereign-core/blob/main/COVENANT.md), which grants and restricts no legal rights.
+Licensed under the Apache License, Version 2.0 with LLVM Exceptions. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Project values live in the nonbinding COVENANT.md of the retired `aien-sovereign-core` repository, which grants and restricts no legal rights.
 
 ## Project progress dashboard
 
 [Progress](https://www.aienos.com/progress/) is built by the existing Rust generator. It plots daily default-branch snapshots from the beginning of the retained public project history, exact-content-deduplicated physical source lines, named test-file footprint, distinct reachable commit SHAs, all PRs and available GitHub Actions runs. These metrics measure repository activity, not qualification or individual executed tests.
 
-The Pages workflow collects on pushes to main or data/now, manual runs, and hourly at minute 17 (UTC). GitHub can delay scheduled runs. The browser checks the published JSON every five minutes, preserves a selected historical day and marks snapshots older than three hours. If progress collection times out or fails, the workflow keeps the committed `project-progress.json` and can still deploy changed pages; that fallback is not a fresh reading and does not retain the previous deployment as a whole. Collection uses the built-in read-only Actions token against public endpoints; no token is shipped to browsers and no generated hourly commits are made. Pull requests do not get a hosted Pages build; local builds use the committed snapshot until they explicitly recollect it.
+The build workflow (`pages.yml`) collects on pushes to main or data/now, manual runs, and hourly at minute 17 (UTC). GitHub can delay scheduled runs. The browser checks the published JSON every five minutes, preserves a selected historical day and marks snapshots older than three hours. If progress collection times out or fails, the workflow keeps the committed `project-progress.json` and the build can still publish changed pages to SiteHub; that fallback is not a fresh reading and does not retain the previous deployment as a whole. Collection uses the built-in read-only Actions token against public endpoints; no token is shipped to browsers and no generated hourly commits are made. Pull requests do not get a hosted build; local builds use the committed snapshot until they explicitly recollect it.
 
 ```bash
 cargo run --release --manifest-path crates/site-builder/Cargo.toml -- progress public/data/project-progress.json

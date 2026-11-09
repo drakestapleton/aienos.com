@@ -1,7 +1,7 @@
 Allen scene source boundary
 
 Selected reference: aien-dev/aienux commit da55660ea7337f2b6a42095fcd1fb6ddebe1cc7c.
-https://github.com/aien-dev/aienux/tree/da55660ea7337f2b6a42095fcd1fb6ddebe1cc7c/native/kernel/ui
+https://interplane.io/drakestapleton/aienux/tree/da55660ea7337f2b6a42095fcd1fb6ddebe1cc7c/native/kernel/ui (rad:z2Q6ob2gL6Qo5oUMpyehukayVF7mN da55660ea7337f2b6a42095fcd1fb6ddebe1cc7c)
 
 native/ contains unchanged copies of mind, night, paint, flow, sky_real,
 sky_data, allen_font and chirp sources/headers. native.sha256 binds their bytes.

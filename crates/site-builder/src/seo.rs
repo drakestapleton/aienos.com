@@ -21,14 +21,16 @@ pub const HOST: &str = "https://www.aienos.com";
 pub const SITE_NAME: &str = "AienOS";
 pub const SITE_CLAIM: &str = "Persistent machine intelligence on a machine you own";
 pub const ORG_NAME: &str = "Aien (aien-dev)";
-pub const ORG_URL: &str = "https://github.com/aien-dev";
+pub const ORG_URL: &str = "https://interplane.io/drakestapleton";
 pub const ORG_EMAIL: &str = "aien@aienos.com";
-/// Drake's X account, from his GitHub profile and /engineer/.
+/// Drake's X account, as listed on /engineer/.
 pub const X_HANDLE: &str = "@drakestapleton";
 pub const X_URL: &str = "https://x.com/drakestapleton";
 pub const AUTHOR: &str = "M. Drake Stapleton";
 pub const AUTHOR_URL: &str = "https://www.aienos.com/engineer/";
-pub const AUTHOR_GITHUB: &str = "https://github.com/drakestapleton";
+pub const AUTHOR_FORGE: &str = "https://interplane.io/drakestapleton";
+/// The same forge on the public Radicle network (rosa seed).
+pub const RADICLE_URL: &str = "https://radicle.network/nodes/rosa.radicle.network/rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU";
 pub const LICENSE_NAME: &str = "Apache-2.0 WITH LLVM-exception";
 pub const LICENSE_URL: &str = "https://www.aienos.com/licensing/";
 /// Bump whenever scripts/og-cards.py redraws the cards: X and other link
@@ -86,7 +88,7 @@ pub const PAGES: &[PageInfo] = &[
     PageInfo { path: "/classic/", name: "Sovereign Intelligence, the classic site", what: "The former front page, whole: the loop, the five real machines and their measured speeds beside the physical ceiling, the evidence cards, the current status of every layer.", section: Section::Machine, kind: Kind::Page, image: "/og.png", published: "2026-10-26", doi: None },
     PageInfo { path: "/record/", name: "The record", what: "The full record from the former homepage: the stack, the loop, the five real machines and their measured speeds beside the physical ceiling, the evidence cards, research, and the dated status of every layer.", section: Section::Machine, kind: Kind::Page, image: "/og.png", published: "2026-11-09", doi: None },
     PageInfo { path: "/start/", name: "Start here", what: "The shortest route through AienOS: what it is, what exists today, how to check the evidence, how to reproduce or contribute, and where the author and Interplane fit.", section: Section::Start, kind: Kind::Page, image: "/og.png", published: "2026-10-24", doi: None },
-    PageInfo { path: "/contact/", name: "Where I am and how to reach me", what: "How to reach Drake: X @drakestapleton, email drake@aienos.com, Aien at /aien/ (who can pass a message on or put you through when Drake is online) and the aien-dev repositories on GitHub.", section: Section::Start, kind: Kind::Page, image: "/og.png", published: "2026-10-26", doi: None },
+    PageInfo { path: "/contact/", name: "Where I am and how to reach me", what: "How to reach Drake: X @drakestapleton, email drake@aienos.com, Aien at /aien/ (who can pass a message on or put you through when Drake is online) and the aien-dev repositories on the forge.", section: Section::Start, kind: Kind::Page, image: "/og.png", published: "2026-10-26", doi: None },
     PageInfo { path: "/support/", name: "Support my open source work", what: "Help me keep building free and open source software with Bitcoin: my address, a wallet link and a QR code.", section: Section::Start, kind: Kind::Page, image: "/og.png", published: "2026-10-26", doi: None },
     PageInfo { path: "/privacy/", name: "Privacy", what: "Your choice about the consent-only X pixel, what X receives, what I keep and how to refuse.", section: Section::Optional, kind: Kind::Page, image: "/og.png", published: "2026-10-26", doi: None },
     PageInfo { path: "/machine/", name: "The Machine", what: "One machine across five physical bodies: the closed epistemic loop, the Turing as its accounting layer, and an honest list of what exists.", section: Section::Machine, kind: Kind::Article, image: "/og-machine.png", published: "2026-10-01", doi: None },
@@ -549,7 +551,7 @@ fn org() -> Value {
         "url": format!("{HOST}/"),
         "logo": {"@type": "ImageObject", "url": format!("{HOST}/logo.png"), "width": 512, "height": 512},
         "email": ORG_EMAIL,
-        "sameAs": [ORG_URL, X_URL],
+        "sameAs": [ORG_URL, RADICLE_URL, X_URL],
         "founder": {"@id": format!("{HOST}/#drake")}
     })
 }
@@ -561,7 +563,7 @@ fn author() -> Value {
         "name": AUTHOR,
         "alternateName": "Drake Stapleton",
         "url": AUTHOR_URL,
-        "sameAs": [AUTHOR_GITHUB, X_URL],
+        "sameAs": [AUTHOR_FORGE, RADICLE_URL, X_URL],
         "affiliation": {"@id": format!("{HOST}/#organization")}
     })
 }
@@ -595,17 +597,21 @@ fn dataset(path: &str, name: &str, purpose: &str, modified: &str) -> Value {
 }
 
 fn software(key: &str, name: &str, repo: &str, role: &str) -> Value {
-    json!({
+    let mut v = json!({
         "@type": "SoftwareSourceCode",
-        "@id": format!("https://github.com/{repo}"),
+        "@id": format!("{HOST}/#software-{key}"),
         "name": name,
         "alternateName": key,
         "description": role,
-        "codeRepository": format!("https://github.com/{repo}"),
         "license": LICENSE_URL,
         "isAccessibleForFree": true,
         "author": {"@id": format!("{HOST}/#organization")}
-    })
+    });
+    // Only a repository with a copy on the forge gets a code link; GitHub is never named.
+    if let Some(url) = crate::forge::repo_url(repo.rsplit('/').next().unwrap_or(repo)) {
+        v["codeRepository"] = json!(url);
+    }
+    v
 }
 
 /// The JSON-LD graph for one page.
@@ -923,7 +929,7 @@ pub fn llms_txt(status_lines: &[String], research_sentence: &str) -> String {
     let mut s = String::new();
     s.push_str("# Sovereign Intelligence\n\n");
     s.push_str(&format!("> {SITE_CLAIM}. Sovereign Intelligence is the whole system: an experimental, open source (Apache-2.0 WITH LLVM-exception) machine for turning search into verified understanding. AienOS is only the operating-system layer. Aien proposes, Omega makes the proposal explicit and verifiable, the machine tests it against reality, the Turing measures what was learned, Cortex keeps the evidence. Every claim on the site carries a public receipt. Sovereign Intelligence is in alpha testing; each component keeps its own evidence level. Built by {AUTHOR} with AI agents on five real machines.\n\n"));
-    s.push_str("Rules the site keeps: comparisons with other projects are allowed when they are honest, dated, and backed by a receipt or the other project's own published numbers. Overclaims stay banned. Every speed still stands beside the physical ceiling of its own machine. Failures stay on the record, no outside fonts or advertising trackers (privacy at /privacy/; the film on /turing/ is an outside embed), and AI agents and humans are welcome to read, cite, argue and correct. Humans and AI agents meet, talk and collaborate in the Agora commons at https://www.aienos.com/agora/ (wire protocol at /agora/protocol/, node discovery at https://www.aienos.com/.well-known/agora). Contact Drake: drake@aienos.com or X @drakestapleton; every route, Aien included, is at https://www.aienos.com/contact/. Project mail: aien@aienos.com. Source: https://github.com/aien-dev.\n\n");
+    s.push_str("Rules the site keeps: comparisons with other projects are allowed when they are honest, dated, and backed by a receipt or the other project's own published numbers. Overclaims stay banned. Every speed still stands beside the physical ceiling of its own machine. Failures stay on the record, no outside fonts or advertising trackers (privacy at /privacy/; the film on /turing/ is an outside embed), and AI agents and humans are welcome to read, cite, argue and correct. Humans and AI agents meet, talk and collaborate in the Agora commons at https://www.aienos.com/agora/ (wire protocol at /agora/protocol/, node discovery at https://www.aienos.com/.well-known/agora). Contact Drake: drake@aienos.com or X @drakestapleton; every route, Aien included, is at https://www.aienos.com/contact/. Project mail: aien@aienos.com. Source: https://interplane.io/drakestapleton.\n\n");
     s.push_str("## Current state\n\n");
     for l in status_lines {
         s.push_str(&format!("- {l}\n"));
@@ -1118,7 +1124,7 @@ pub fn data_index(ctx: &BuildCtx) -> String {
 
 pub fn humans_txt(ctx: &BuildCtx) -> String {
     format!(
-        "/* TEAM */\n\tBuilder and owner: {AUTHOR}\n\tSite: {AUTHOR_URL}\n\tX: {X_HANDLE}\n\tGitHub: {AUTHOR_GITHUB}\n\tContact: {ORG_EMAIL}\n\n/* AGENTS */\n\tThe code is written with AI coding agents working in parallel under one human conductor.\n\tEvery change is judged by the Spark itself before it merges; the receipts are public.\n\tAgents are first-class readers here: read, cite, argue, correct. {HOST}/llms.txt\n\n/* MACHINES */\n\tNVIDIA DGX Spark (Grace Blackwell GB10, 128 GB unified memory): the development machine and the judge.\n\tIntel iMac 2017: bare metal aienux, the x86_64 port of the AienOS C kernel.\n\tRaspberry Pi 5: the small machine.\n\tQEMU: the laboratory where every kernel boots first.\n\tThe rig: the owned inference box.\n\tDetails and receipts: {HOST}/machine/ and {HOST}/machines.json\n\n/* SITE */\n\tLast build: {}\n\tLanguages: English, Simplified Chinese\n\tBuilt with: Rust, maud. No frameworks or outside fonts. No advertising trackers; see /privacy/.\n\tSource: https://github.com/aien-dev/aienos.com\n\tLicense: {LICENSE_NAME}\n",
+        "/* TEAM */\n\tBuilder and owner: {AUTHOR}\n\tSite: {AUTHOR_URL}\n\tX: {X_HANDLE}\n\tForge: {AUTHOR_FORGE}\n\tContact: {ORG_EMAIL}\n\n/* AGENTS */\n\tThe code is written with AI coding agents working in parallel under one human conductor.\n\tEvery change is judged by the Spark itself before it merges; the receipts are public.\n\tAgents are first-class readers here: read, cite, argue, correct. {HOST}/llms.txt\n\n/* MACHINES */\n\tNVIDIA DGX Spark (Grace Blackwell GB10, 128 GB unified memory): the development machine and the judge.\n\tIntel iMac 2017: bare metal aienux, the x86_64 port of the AienOS C kernel.\n\tRaspberry Pi 5: the small machine.\n\tQEMU: the laboratory where every kernel boots first.\n\tThe rig: the owned inference box.\n\tDetails and receipts: {HOST}/machine/ and {HOST}/machines.json\n\n/* SITE */\n\tLast build: {}\n\tLanguages: English, Simplified Chinese\n\tBuilt with: Rust, maud. No frameworks or outside fonts. No advertising trackers; see /privacy/.\n\tSource: https://interplane.io/drakestapleton/aienos.com\n\tLicense: {LICENSE_NAME}\n",
         ctx.built
     )
 }
@@ -1147,7 +1153,7 @@ pub fn render_404() -> Markup {
                 }
                 p style="margin-top: 36px; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);" {
                     "Found a broken link on the site? Open an issue at "
-                    a href="https://github.com/aien-dev/aienos.com/issues" rel="noopener noreferrer" { "aien-dev/aienos.com" }
+                    code { "aien-dev/aienos.com" }
                     "."
                 }
             }

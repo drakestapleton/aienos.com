@@ -11,7 +11,7 @@ use maud::{html, Markup, PreEscaped};
 pub const TITLE: &str = "The Hive | AienOS";
 pub const DESCRIPTION: &str = "Watch the Aien coding agents work in public: real missions, nested agents, exact models and what the agents are saying, live. Learn how to build with AI.";
 pub const URL: &str = "https://www.aienos.com/hive/";
-pub const SOURCE: &str = "https://github.com/aien-dev/aienos.com/blob/main/crates/site-builder/src/components/hive.rs";
+pub const SOURCE: &str = "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/hive.rs";
 
 /// The generated skeleton, byte for byte as `check.sh` wrote it.
 pub const SKELETON: &str = include_str!("../../../../om/hive-page/main.html");
@@ -22,8 +22,8 @@ const HIVE_CSS: &str = include_str!("../../../../public/assets/hive.css");
 
 pub fn render_hive_page() -> Markup {
     debug_assert!(
-        SOURCE.starts_with("https://github.com/"),
-        "the published source pointer must point at GitHub: {SOURCE}"
+        SOURCE.starts_with(crate::forge::FORGE) || crate::forge::valid_repo_link(SOURCE),
+        "the published source pointer must point at the forge or Radicle: {SOURCE}"
     );
     html! { (PreEscaped(SKELETON)) }
 }

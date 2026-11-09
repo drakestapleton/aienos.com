@@ -17,14 +17,14 @@ use maud::{html, Markup, PreEscaped};
 use crate::seo::{X_HANDLE, X_URL};
 
 pub const TITLE: &str = "Where I am and how to reach me | AienOS";
-pub const DESCRIPTION: &str = "How to reach Drake Stapleton: X @drakestapleton, email drake@aienos.com, Aien (who can pass a message to me or put you through when I'm online) and the aien-dev repositories on GitHub.";
+pub const DESCRIPTION: &str = "How to reach Drake Stapleton: X @drakestapleton, email drake@aienos.com, Aien (who can pass a message to me or put you through when I'm online) and my repositories on the forge.";
 pub const URL: &str = "https://www.aienos.com/contact/";
 pub const PATH: &str = "/contact/";
 pub const EMAIL: &str = "drake@aienos.com";
 pub const ALLEN: &str = "/aien/";
-pub const GITHUB: &str = "https://github.com/aien-dev";
+pub const FORGE: &str = crate::forge::FORGE;
 /// The front door: install command, releases and a hub of every part.
-pub const SI: &str = "https://github.com/aien-dev/sovereign-intelligence";
+pub const SI: &str = "https://interplane.io/drakestapleton/sovereign-intelligence";
 
 /// The X mark (Simple Icons, CC0), drawn in the link's text colour.
 const X_MARK: &str = r#"<svg class="aien-x-mark" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>"#;
@@ -104,7 +104,7 @@ pub fn footer_reach(zh: bool) -> Markup {
                 " · "
                 a href=(ALLEN) { (w.allen) }
                 " · "
-                a href=(GITHUB) target="_blank" rel="noopener noreferrer" { "GitHub: aien-dev" }
+                a href=(FORGE) target="_blank" rel="noopener noreferrer" { "Forge: drakestapleton" }
             }
         }
     }
@@ -238,13 +238,13 @@ pub fn render_contact() -> Markup {
                     }, html! {
                         "Aien is my AI. Aien can pass a message to me, or put you through to me when I'm online."
                     }))
-                    (route("GitHub", html! {
-                        a href=(GITHUB) target="_blank" rel="noopener noreferrer" { "github.com/aien-dev" }
+                    (route("Forge", html! {
+                        a href=(FORGE) target="_blank" rel="noopener noreferrer" { "interplane.io/drakestapleton" }
                     }, html! {
-                        "My code is on GitHub. Open an issue or a pull request on any public repository."
+                        "My code is on my forge, served from my own hardware and mirrored on Radicle. Clone any public repository with rad clone."
                     }))
                     (route("Sovereign Intelligence", html! {
-                        a href=(SI) target="_blank" rel="noopener noreferrer" { "github.com/aien-dev/sovereign-intelligence" }
+                        a href=(SI) target="_blank" rel="noopener noreferrer" { "interplane.io/drakestapleton/sovereign-intelligence" }
                     }, html! {
                         "The front door to everything I build: the install command, the releases and a link to every part. Sovereign Intelligence, built on AienOS."
                     }))
@@ -340,8 +340,8 @@ mod tests {
             "@drakestapleton",
             "href=\"mailto:drake@aienos.com\"",
             "href=\"/aien/\"",
-            "href=\"https://github.com/aien-dev\"",
-            "href=\"https://github.com/aien-dev/sovereign-intelligence\"",
+            "href=\"https://interplane.io/drakestapleton\"",
+            "href=\"https://interplane.io/drakestapleton/sovereign-intelligence\"",
         ] {
             assert!(html.contains(needle), "contact page lacks {needle}");
         }

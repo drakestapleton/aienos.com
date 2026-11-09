@@ -62,7 +62,7 @@ mod tests {
             }
         }
         assert!(SCRIPT.contains("Same presets and the same measurement code as this page, against any OpenAI-compatible server."));
-        assert!(SCRIPT.contains("const OWN_COMMAND = 'git clone https://github.com/aien-dev/aienos.com && cd aienos.com && python3 scripts/allen/allen_infer.py bench http://127.0.0.1:8000 --model <your-model>';"));
+        assert!(SCRIPT.contains("const OWN_COMMAND = 'rad clone rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU && cd aienos.com && python3 scripts/allen/allen_infer.py bench http://127.0.0.1:8000 --model <your-model>';"));
         assert!(SCRIPT.contains("'Verified: produced by this gateway'"));
         assert!(SCRIPT.contains("'Not verified: this link was edited or is from another server'"));
         assert!(SCRIPT.contains("const OFFLINE_TEXT = 'The model is offline right now. The speed test is back when it is.';"));

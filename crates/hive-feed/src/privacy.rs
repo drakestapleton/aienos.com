@@ -144,9 +144,9 @@ mod tests {
         for text in ["hello <system-reminder>secret</system-reminder>", "<irc from=\"agent\">data</irc>", "<project-context>data</project-context>", "<system-notice>data</system-notice>"] { assert!(public_text(text, 4000).is_none()); }
     }
     #[test] fn redacts_private_locations() {
-        let value = public_text("Read /home/person/private and ~/notes at 100.100.1.2 or 192.168.1.4 or [fd00::1]; https://github.com/aien-dev/aienos.com", 4000).unwrap();
+        let value = public_text("Read /home/person/private and ~/notes at 100.100.1.2 or 192.168.1.4 or [fd00::1]; https://interplane.io/drakestapleton/aienos.com", 4000).unwrap();
         for needle in ["/home/person", "~/notes", "100.100", "192.168", "fd00"] { assert!(!value.contains(needle)); }
-        assert!(value.contains("https://github.com/aien-dev/aienos.com"));
+        assert!(value.contains("https://interplane.io/drakestapleton/aienos.com"));
     }
     #[test] fn keeps_times_scopes_and_relative_paths() {
         let value = public_text("at 12:30:45 and 20:04:51Z we ran tests/data/unit.sh then H::rvalue and crates/hive-feed/src/main.rs", 4000).unwrap();

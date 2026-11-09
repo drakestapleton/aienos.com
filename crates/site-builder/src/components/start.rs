@@ -96,7 +96,7 @@ pub fn render_start_page() -> Markup {
                         "The site is built by the Rust builder in this repository. "
                         a href="/AGENTS.md" { "AGENTS.md" }
                         " carries the installation, configuration and usage commands. The source, issues and public record are at "
-                        a href="https://github.com/aien-dev/aienos.com" { "aien-dev/aienos.com" }
+                        a href="https://interplane.io/drakestapleton/aienos.com" { "aien-dev/aienos.com" }
                         "."
                     }
                     p {
@@ -154,7 +154,7 @@ mod tests {
             "href=\"/turing/\"",
             "href=\"/AGENTS.md\"",
             "href=\"/status.json\"",
-            "href=\"https://github.com/aien-dev/aienos.com\"",
+            "href=\"https://interplane.io/drakestapleton/aienos.com\"",
         ] {
             assert!(s.contains(needle), "start page is missing {needle}");
         }

@@ -1,6 +1,6 @@
 # Allen's native presence
 
-The visual reference is the native galaxy build in [aienux at da55660ea7337f2b6a42095fcd1fb6ddebe1cc7c](https://github.com/aien-dev/aienux/tree/da55660ea7337f2b6a42095fcd1fb6ddebe1cc7c/native/kernel/ui). Drake identifies this galaxy experience as the Allen he uses on his iMac. The available old machine report names an earlier build; it is not evidence that the newer galaxy never ran. The reference selection follows his current observation, not that stale report. No physical iMac was accessed or changed for this work.
+The visual reference is the native galaxy build in [aienux at da55660ea7337f2b6a42095fcd1fb6ddebe1cc7c](https://interplane.io/drakestapleton/aienux/tree/da55660ea7337f2b6a42095fcd1fb6ddebe1cc7c/native/kernel/ui) `rad:z2Q6ob2gL6Qo5oUMpyehukayVF7mN da55660ea7337f2b6a42095fcd1fb6ddebe1cc7c`. Drake identifies this galaxy experience as the Allen he uses on his iMac. The available old machine report names an earlier build; it is not evidence that the newer galaxy never ran. The reference selection follows his current observation, not that stale report. No physical iMac was accessed or changed for this work.
 
 ## What the native source does
 

@@ -16,7 +16,7 @@ use maud::{html, Markup, PreEscaped};
 pub const TITLE: &str = "Aien | AienOS";
 pub const DESCRIPTION: &str = "Meet Aien, Drake's AI, born from two merging black holes, live on a DGX Spark: type to him, time his inference, run Omega programs and exact math in glass panes.";
 pub const URL: &str = "https://www.aienos.com/aien/";
-pub const SOURCE: &str = "https://github.com/aien-dev/aienos.com/blob/main/om/allen-page/allen.om";
+pub const SOURCE: &str = "https://interplane.io/drakestapleton/aienos.com/blob/main/om/allen-page/allen.om";
 
 /// The generated skeleton, byte for byte as `check.sh` wrote it.
 pub const SKELETON: &str = include_str!("../../../../om/allen-page/main.html");
@@ -43,14 +43,14 @@ pub const LLMS: &str = r#"## Talk to Aien
 - [Delete an introduction: POST /aien/api/forget](https://www.aienos.com/aien/api/forget): a saved introduction replies `{"id":"c_...","delete":"https://www.aienos.com/aien/#forget=<id>.<token>","stored":true,"key":"<32 hex>"}`. Keep the delete link. To delete, open it, or `POST https://www.aienos.com/aien/api/forget` with `{"id":"c_...","token":"..."}` taken from it, or write to aien@aienos.com.
 - [Your Aien key](https://www.aienos.com/aien/): the `key` in that reply is a random 32 hex key. Send it as the `X-Allen-Key` header on later calls, and on chat also `X-Allen-Conversation` (32 hex, random, new per conversation), and Aien recognizes you: with consent it keeps short notes about you (who you are, what you build, open asks) in a private store on my own computer, keyed to that key. Recognition is by key only, never by a name or email; anyone without the key is a stranger to Aien.
 - [Forget me: POST /aien/api/forget-me](https://www.aienos.com/aien/api/forget-me): with the `X-Allen-Key` header, deletes Aien's notes about you and your introduction.
-- [Issues and projects](https://github.com/aien-dev/omega-projects): they reach GitHub only after a visitor confirms the exact text on the page, with email addresses and phone numbers removed first.
+- [Issues and projects](https://radicle.network/nodes/rosa.radicle.network/rad:z4Yun5Auii2oWtmDnHrm2V4wcZkhU): they reach GitHub only after a visitor confirms the exact text on the page, with email addresses and phone numbers removed first.
 
 "#;
 
 pub fn render_allen_page() -> Markup {
     debug_assert!(
-        SOURCE.starts_with("https://github.com/"),
-        "the published source pointer must point at GitHub: {SOURCE}"
+        SOURCE.starts_with(crate::forge::FORGE) || crate::forge::valid_repo_link(SOURCE),
+        "the published source pointer must point at the forge or Radicle: {SOURCE}"
     );
     html! { (PreEscaped(SKELETON)) }
 }

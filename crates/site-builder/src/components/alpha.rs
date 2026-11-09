@@ -30,7 +30,7 @@ mod tests {
     }
     #[test]
     fn alpha_preserves_install_and_evidence_boundaries() {
-        for text in ["git clone --branch alpha-20261026.2 https://github.com/aien-dev/sovereign-intelligence &amp;&amp; cd sovereign-intelligence &amp;&amp; sh installer/install.sh", "Everything comes from the public GitHub repo", "NOT_RUN", "GB10", "kernel driver stay", "alpha-uninstall", "releases/download/alpha-20261026.2/aienos.om", "id=\"alpha-motion\""] {
+        for text in ["git clone --branch alpha-20261026.2 https://interplane.io/drakestapleton/sovereign-intelligence &amp;&amp; cd sovereign-intelligence &amp;&amp; sh installer/install.sh", "Everything comes from the public GitHub repo", "NOT_RUN", "GB10", "kernel driver stay", "alpha-uninstall", "<code>sovereign-intelligence release alpha-20261026.2/aienos.om</code>", "id=\"alpha-motion\""] {
             assert!(PAGE.contains(text), "missing {text}");
         }
         for banned in ["curl -fsSL", "| sh", "href=\"/install.sh\""] {

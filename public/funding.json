@@ -20,8 +20,8 @@
                 "url": "https://www.aienos.com/omega/"
             },
             "repositoryUrl": {
-                "url": "https://github.com/aien-dev/omega-mv",
-                "wellKnown": "https://github.com/aien-dev/omega-mv/blob/main/.well-known/funding-manifest-urls"
+                "url": "https://interplane.io/drakestapleton/omega-mv",
+                "wellKnown": "https://interplane.io/drakestapleton/omega-mv/blob/main/.well-known/funding-manifest-urls"
             },
             "licenses": ["spdx:Apache-2.0"],
             "tags": ["programming-language", "compiler", "systems-programming", "bootstrapping"]
@@ -34,8 +34,8 @@
                 "url": "https://www.aienos.com/cudaplusplus/"
             },
             "repositoryUrl": {
-                "url": "https://github.com/aien-dev/CUDApp",
-                "wellKnown": "https://github.com/aien-dev/CUDApp/blob/main/.well-known/funding-manifest-urls"
+                "url": "https://interplane.io/drakestapleton/CUDApp",
+                "wellKnown": "https://interplane.io/drakestapleton/CUDApp/blob/main/.well-known/funding-manifest-urls"
             },
             "licenses": ["spdx:Apache-2.0"],
             "tags": ["gpu", "compiler", "nvidia", "developer-tools"]

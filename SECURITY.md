@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Report vulnerabilities privately through the repository's Security tab, "Report a vulnerability", at https://github.com/aien-dev/aienos.com/security/advisories/new. Do not open a public issue, pull request or discussion about it.
+Report vulnerabilities privately by email to drake@aienos.com. Do not open a public Radicle issue (`rad issue`), patch or discussion about it. The source is on the forge at https://interplane.io/drakestapleton/aienos.com (`rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU`); GitHub issues and advisories are not used.
 
 Include the commit or release you tested, the component (path), steps to reproduce, and what an
 attacker gains. If the report involves a secret, say where it was exposed and do not send the
@@ -34,7 +34,7 @@ In scope:
 - `.github/workflows/pages.yml` and `generated-hive.yml`: token scope, deploy conditions.
 - Committed binaries under `om/` whose sha256 differs from the recorded digest.
 
-Out of scope: GitHub Pages and the DNS provider; the X pixel service itself; the nginx edge host
+Out of scope: the DNS provider; the X pixel service itself; the nginx edge host
 configuration beyond the templates in `scripts/hive/`; content accuracy that is not a security
 issue.
 

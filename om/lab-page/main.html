@@ -10,13 +10,13 @@
 <div class="lab-side lab-omega"><p class="lab-side-h">Omega, on this page</p><ul><li>Any modern browser</li><li>The compiler and wasm back end: <span data-bytes="omega_tool_bytes">see record.tsv</span>, in the site repo</li><li>omc build of this kernel: <span data-us="omc_program_us">see record.tsv</span></li></ul></div>
 </div>
 <p class="lab-fact">Measured on my DGX Spark at 2026-10-27T00:42:59Z, load1 8.15, both compilers on the same 2 of 20 CPU cores. omc built the Omega kernel and its host loop into a Linux program in 1.881 ms. nvcc 13.0 built the CUDA C kernel and its host main in 593.800 ms. Median of 7 each, same minute.
- <a href="https://github.com/aien-dev/aienos.com/blob/main/om/lab-page/captures/record.tsv">record.tsv</a> · <a href="https://github.com/aien-dev/aienos.com/blob/main/om/lab-page/record.sh">record.sh</a></p>
+ <a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/captures/record.tsv">record.tsv</a> · <a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/record.sh">record.sh</a></p>
 </header>
 <section class="lab-section" id="lab-play">
 <p class="lab-kicker">01 / RUN IT</p>
 <h2>Same kernel. Two languages.</h2>
 <div class="lab-pair">
-<div class="lab-pane"><div class="lab-pane-h"><strong>Omega</strong><span>axpy.om · editable</span><a href="https://github.com/aien-dev/aienos.com/blob/main/om/lab-page/axpy.om">GitHub</a></div><textarea id="lab-src" spellcheck="false" autocomplete="off" autocapitalize="off" rows="20" aria-label="Omega kernel source">note y[i] = a*x[i] + y[i]: one element, the work of one CUDA thread.
+<div class="lab-pane"><div class="lab-pane-h"><strong>Omega</strong><span>axpy.om · editable</span><a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/axpy.om">Forge</a></div><textarea id="lab-src" spellcheck="false" autocomplete="off" autocapitalize="off" rows="20" aria-label="Omega kernel source">note y[i] = a*x[i] + y[i]: one element, the work of one CUDA thread.
 fn axpy a long x long y long to long
 ret add mul a x y
 end
@@ -32,7 +32,7 @@ end
 ret s
 end
 </textarea></div>
-<div class="lab-pane"><div class="lab-pane-h"><strong>CUDA C</strong><span>axpy.cu · for comparison</span><a href="https://github.com/aien-dev/aienos.com/blob/main/om/lab-page/axpy.cu">GitHub</a></div><pre class="lab-code">// The same kernel in CUDA C: y[i] = a*x[i] + y[i], one element per thread.
+<div class="lab-pane"><div class="lab-pane-h"><strong>CUDA C</strong><span>axpy.cu · for comparison</span><a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/axpy.cu">Forge</a></div><pre class="lab-code">// The same kernel in CUDA C: y[i] = a*x[i] + y[i], one element per thread.
 #include &lt;cstdio&gt;
 #include &lt;cuda_runtime.h&gt;
 
@@ -84,7 +84,7 @@ int main() {
 <p class="lab-kicker">02 / ONE SOURCE, EVERY BACK END</p>
 <h2>What my compiler actually emitted.</h2>
 <p class="lab-intro">Recorded on my DGX Spark by record.sh, except the WebAssembly, which is whatever this tab is running right now.</p>
-<details class="lab-be" open><summary><strong>WebAssembly</strong><span class="lab-tag lab-pass">runs in this tab</span></summary><p id="lab-wasm-meta" class="lab-small">Loading.</p><pre id="lab-wasm" class="lab-code"></pre><p class="lab-small"><a href="https://github.com/aien-dev/aienos.com/blob/main/public/lab/axpy.wasm">axpy.wasm on GitHub</a></p></details>
+<details class="lab-be" open><summary><strong>WebAssembly</strong><span class="lab-tag lab-pass">runs in this tab</span></summary><p id="lab-wasm-meta" class="lab-small">Loading.</p><pre id="lab-wasm" class="lab-code"></pre><p class="lab-small"><a href="https://interplane.io/drakestapleton/aienos.com/blob/main/public/lab/axpy.wasm">axpy.wasm on the forge</a></p></details>
 <details class="lab-be"><summary><strong>AArch64</strong><span class="lab-tag lab-pass">ran on the Spark CPU</span></summary><pre class="lab-code">compiler   omc sha256 734f0a39319fbfa930bcc62cb30dbf06d47d78e126372b74f5baf478e6126b61 (the site pin)
 command    omc &lt; axpy.om &gt; axpy.bin
 compile    1.455 ms, median of 7, Linux aarch64, 2 of 20 CPU cores allowed, DGX Spark (GB10), load1 7.90, 2026-10-27T00:42:59Z
@@ -164,7 +164,7 @@ fc:	f94008f0 	ldr	x16, [x7, #16]
 108:	17fffffc 	b	0xf8
 10c:	d2800081 	movz	x1, #0x4
 110:	17fffffa 	b	0xf8
-</pre><p class="lab-small"><a href="https://github.com/aien-dev/aienos.com/blob/main/om/lab-page/captures/aarch64.txt">aarch64.txt on GitHub</a></p></details>
+</pre><p class="lab-small"><a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/captures/aarch64.txt">aarch64.txt on the forge</a></p></details>
 <details class="lab-be"><summary><strong>SPIR-V</strong><span class="lab-tag lab-pass">validated, ran on PoCL (CPU)</span><span class="lab-tag lab-not">GPU: NOT_RUN</span></summary><pre class="lab-code">compiler   omega-mv 369dbc96daa1684db2d7c2c7085bbf16b3fd77ee: omc sha256 2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f builds irspirv
 command    { printf 'ir\n'; cat axpy.om; } | omc &gt; axpy.ir &amp;&amp; irspirv &lt; axpy.ir &gt; axpy.spv
 translate  1.625 ms for irspirv, median of 7, Linux aarch64, 2 of 20 CPU cores allowed, DGX Spark (GB10), load1 7.90
@@ -445,7 +445,7 @@ not run    no GPU has executed this SPIR-V yet
                OpStore %210 %211
                OpReturn
                OpFunctionEnd
-</pre><p class="lab-small"><a href="https://github.com/aien-dev/aienos.com/blob/main/om/lab-page/captures/spirv.txt">spirv.txt on GitHub</a></p></details>
+</pre><p class="lab-small"><a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/captures/spirv.txt">spirv.txt on the forge</a></p></details>
 <details class="lab-be"><summary><strong>NVIDIA SASS</strong><span class="lab-tag lab-not">this kernel: NOT_RUN</span></summary><p class="lab-small">omc does not lower this kernel to SASS yet. Below are two real listings for comparison: what nvcc emits for the CUDA C version (compiled here, not launched), then the vector add that did run on the GB10, written in asm2 and launched without any CUDA library.</p><pre class="lab-code">compiler   nvcc 13.0 (V13.0.88)
 command    nvcc -arch=sm_121 -o axpy axpy.cu   (host + device, a runnable program)
 compile    593.800 ms, median of 7, Linux aarch64, 2 of 20 CPU cores allowed, DGX Spark (GB10), load1 8.15
@@ -521,7 +521,7 @@ disasm     nvdisasm, as committed in evidence/SEED-0/sm121/vecadd.sass.txt
 /*0120*/ STG.E desc[UR4][R6.64], R9 ;
 /*0130*/ EXIT ;
 /*0140*/ BRA 0x140;
-</pre><p class="lab-small"><a href="https://github.com/aien-dev/aienos.com/blob/main/om/lab-page/captures/nvcc.txt">nvcc.txt</a> · <a href="https://github.com/aien-dev/aienos.com/blob/main/om/lab-page/captures/gb10.txt">gb10.txt</a></p></details>
+</pre><p class="lab-small"><a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/captures/nvcc.txt">nvcc.txt</a> · <a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/captures/gb10.txt">gb10.txt</a></p></details>
 </section>
 <section class="lab-section" id="lab-race">
 <p class="lab-kicker">03 / THE HONEST RACE</p>
@@ -529,13 +529,13 @@ disasm     nvdisasm, as committed in evidence/SEED-0/sm121/vecadd.sass.txt
 <div class="lab-scroll"><table class="lab-table">
 <thead><tr><th>Where</th><th>What ran</th><th>Elements</th><th>Time</th><th>Check</th><th>Evidence</th></tr></thead>
 <tbody>
-<tr class="lab-you"><td>Your device, this tab</td><td>this kernel, Omega to WebAssembly</td><td data-live="n">press Run</td><td data-live="time">press Run</td><td data-live="check">press Run</td><td><a href="https://github.com/aien-dev/aienos.com/blob/main/om/lab-page/axpy.om">kernel</a></td></tr>
-<tr><td>DGX Spark, Arm CPU</td><td>this kernel, Omega to AArch64, whole process</td><td>1,048,576</td><td data-us="native_run_us">see record.tsv</td><td>MATCH; sub control fails</td><td><a href="https://github.com/aien-dev/aienos.com/blob/main/om/lab-page/captures/aarch64.txt">aarch64.txt</a></td></tr>
-<tr><td>DGX Spark, Arm CPU</td><td>this kernel, Omega to SPIR-V on PoCL</td><td>1,000</td><td>not timed</td><td>MATCH</td><td><a href="https://github.com/aien-dev/aienos.com/blob/main/om/lab-page/captures/spirv.txt">spirv.txt</a></td></tr>
-<tr><td>GB10 GPU</td><td>vector add in asm2, no CUDA library (not this kernel)</td><td>1,048,576</td><td>214,257 ns launch to done</td><td>0 wrong</td><td><a href="https://github.com/aien-dev/omega-mv/commit/3e3da942ad630035ff773982b1aba89b36ba76d6">omega-mv SEED-0</a></td></tr>
-<tr><td>GB10 GPU</td><td>hello_gpu float add, kernel from my own builder (not this kernel)</td><td>1,048,576</td><td>947.5 µs GPU</td><td>0 wrong</td><td><a href="https://github.com/aien-dev/CUDApp/blob/2b4b2b14f1c67473b80878d2eff73b32b3522d54/evidence/l424/hello-chip.log">CUDApp log</a></td></tr>
-<tr class="lab-nr"><td>GB10 GPU</td><td>this kernel from omc</td><td colspan="3">NOT_RUN: omc has no SASS lowering for it yet</td><td><a href="https://github.com/aien-dev/omega-mv">omega-mv</a></td></tr>
-<tr class="lab-nr"><td>GB10 GPU</td><td>this kernel from nvcc</td><td colspan="3">NOT_RUN: built, not launched; needs a GPU window</td><td><a href="https://github.com/aien-dev/aienos.com/blob/main/om/lab-page/captures/nvcc.txt">nvcc.txt</a></td></tr>
+<tr class="lab-you"><td>Your device, this tab</td><td>this kernel, Omega to WebAssembly</td><td data-live="n">press Run</td><td data-live="time">press Run</td><td data-live="check">press Run</td><td><a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/axpy.om">kernel</a></td></tr>
+<tr><td>DGX Spark, Arm CPU</td><td>this kernel, Omega to AArch64, whole process</td><td>1,048,576</td><td data-us="native_run_us">see record.tsv</td><td>MATCH; sub control fails</td><td><a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/captures/aarch64.txt">aarch64.txt</a></td></tr>
+<tr><td>DGX Spark, Arm CPU</td><td>this kernel, Omega to SPIR-V on PoCL</td><td>1,000</td><td>not timed</td><td>MATCH</td><td><a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/captures/spirv.txt">spirv.txt</a></td></tr>
+<tr><td>GB10 GPU</td><td>vector add in asm2, no CUDA library (not this kernel)</td><td>1,048,576</td><td>214,257 ns launch to done</td><td>0 wrong</td><td><a href="https://interplane.io/drakestapleton/omega-mv/commit/3e3da942ad630035ff773982b1aba89b36ba76d6">omega-mv SEED-0</a> <code>rad:z6do9WDBhuSnvopDkgFdFr1yWA62 3e3da942ad630035ff773982b1aba89b36ba76d6</code></td></tr>
+<tr><td>GB10 GPU</td><td>hello_gpu float add, kernel from my own builder (not this kernel)</td><td>1,048,576</td><td>947.5 µs GPU</td><td>0 wrong</td><td><a href="https://interplane.io/drakestapleton/CUDApp/blob/2b4b2b14f1c67473b80878d2eff73b32b3522d54/evidence/l424/hello-chip.log">CUDApp log</a> <code>rad:z4RxD8vXigmWg61nM8miQ8DVPAXEP 2b4b2b14f1c67473b80878d2eff73b32b3522d54</code></td></tr>
+<tr class="lab-nr"><td>GB10 GPU</td><td>this kernel from omc</td><td colspan="3">NOT_RUN: omc has no SASS lowering for it yet</td><td><a href="https://interplane.io/drakestapleton/omega-mv">omega-mv</a></td></tr>
+<tr class="lab-nr"><td>GB10 GPU</td><td>this kernel from nvcc</td><td colspan="3">NOT_RUN: built, not launched; needs a GPU window</td><td><a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/captures/nvcc.txt">nvcc.txt</a></td></tr>
 </tbody></table></div>
 <p class="lab-small">Different kernels, sizes and machine load, so this is a ledger, not a ranking. The GB10 runs use NVIDIA's driver-loaded signed firmware on DGX OS; what they skip is the CUDA library. The asm2 run shared the machine at load1 61; the hello_gpu run had a quiet window.</p>
 </section>
@@ -543,42 +543,41 @@ disasm     nvdisasm, as committed in evidence/SEED-0/sm121/vecadd.sass.txt
 <p class="lab-kicker">04 / ASK FOR A KERNEL</p>
 <h2>Let Aien write the next one.</h2>
 <p>Aien is my assistant. It runs on my GB10 and writes Omega in the chat, with the same compile and run buttons you just used.</p>
-<p><a class="lab-go" href="/aien/">Talk to Aien</a> <a class="lab-alt" href="https://github.com/aien-dev/aienos.com/tree/main/om/allen-page">source</a></p>
+<p><a class="lab-go" href="/aien/">Talk to Aien</a> <a class="lab-alt" href="https://interplane.io/drakestapleton/aienos.com/tree/main/om/allen-page">source</a></p>
 </section>
 <section class="lab-section" id="lab-home">
 <p class="lab-kicker">05 / TAKE IT HOME</p>
-<h2>Three lines, straight from GitHub.</h2>
-<div class="lab-install"><pre id="lab-home-cmd">git clone --depth 1 https://github.com/aien-dev/aienos.com
+<h2>Three lines, straight from Radicle.</h2>
+<div class="lab-install"><pre id="lab-home-cmd">git clone --depth 1 https://www.aienos.com/rad/z3iwnx2pktbGhnfBpJSsaFcTmKgHU.git aienos.com
 cd aienos.com
 sh om/lab-page/run.sh</pre><button id="lab-copy" type="button">Copy</button></div>
-<p class="lab-small">Linux on 64-bit Arm runs the whole thing: it checks the compiler pins, builds the kernel, runs it, compares with awk, runs the broken control and writes the same axpy.wasm this page runs. Other machines get a plain NOT_RUN and a pointer back here. <a href="https://github.com/aien-dev/aienos.com/blob/main/om/lab-page/run.sh">Read run.sh first.</a></p>
-<details class="lab-be"><summary><strong>What it printed from a fresh clone</strong></summary><pre class="lab-code">$ git clone --depth 1 https://github.com/aien-dev/aienos.com
-(recorded from branch feat/omega-lab before merge)
+<p class="lab-small">Linux on 64-bit Arm runs the whole thing: it checks the compiler pins, builds the kernel, runs it, compares with awk, runs the broken control and writes the same axpy.wasm this page runs. Other machines get a plain NOT_RUN and a pointer back here. <a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/run.sh">Read run.sh first.</a></p>
+<details class="lab-be"><summary><strong>What it printed from a fresh clone</strong></summary><pre class="lab-code">$ git clone --depth 1 https://www.aienos.com/rad/z3iwnx2pktbGhnfBpJSsaFcTmKgHU.git aienos.com
 $ cd aienos.com
 $ sh om/lab-page/run.sh
 pin     omc sha256 734f0a39319fbfa930bcc62cb30dbf06d47d78e126372b74f5baf478e6126b61
 pin     irwasm sha256 2d235a70c39ac1461a09c41e10e058d962b767ae83893cdcfc693ef6c47182e6
-build   omc: axpy.om + harness.om -&gt; out/axpy in 1048 us
-run     out/axpy a=3 n=1048576 -&gt; 2748777496576 in 3779 us (whole process)
+build   omc: axpy.om + harness.om -&gt; out/axpy in 1617 us
+run     out/axpy a=3 n=1048576 -&gt; 2748777496576 in 5993 us (whole process)
 check   awk reference 2748777496576
 control add -&gt; sub gives 549754241024: mismatch, so the check can fail
 wasm    out/axpy.wasm 519 bytes, sha256 7607811d1d4440195bd39c5bab57385dd3b81f87321dc6e83f3855b2a5fba76e
 PASS
-(recorded 2026-10-27T00:43:06Z in an empty directory, Linux aarch64, load1 8.21)
-</pre><p class="lab-small"><a href="https://github.com/aien-dev/aienos.com/blob/main/om/lab-page/captures/home.txt">home.txt on GitHub</a></p></details>
+(recorded 2026-11-09T03:21:52Z in an empty directory, Linux aarch64, load1 11.38)
+</pre><p class="lab-small"><a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/captures/home.txt">home.txt on the forge</a></p></details>
 <h3>Start your own kernel repository.</h3>
 <p class="lab-small">One command makes a public repository from my template. Edit kernel.om and the Python reference beside it, push, and GitHub's ubuntu-24.04-arm runner builds your kernel for AArch64 and SPIR-V, runs both (SPIR-V on PoCL, a CPU), and checks every result against the reference. No GPU runs there.</p>
 <div class="lab-install"><pre>gh repo create my-kernel --template aien-dev/omega-kernel-template --public --clone</pre></div>
-<p class="lab-small"><a href="https://github.com/aien-dev/omega-kernel-template">omega-kernel-template</a> · <a href="https://github.com/aien-dev/omega-kernel-template/actions/runs/40426781699">passing check</a> · <a href="https://github.com/aien-dev/omega-kernel-template/actions/runs/40426783628">failing control: an overflowing kernel must fail</a></p>
+<p class="lab-small"><a href="https://radicle.network/nodes/rosa.radicle.network/rad:z22odFP9kDcxcbzmc2vapZy72ztjT">omega-kernel-template</a> · passing check (<code>omega-kernel-template CI run 40426781699</code>) · failing control: an overflowing kernel must fail (<code>omega-kernel-template CI run 40426783628</code>)</p>
 <h3>Do not trust my compiler? Rebuild it.</h3>
 <p class="lab-small">The seed challenge rebuilds the Omega seed chain from 408 bytes and must land on the same fixed output. It passes on GitHub's own ubuntu-24.04-arm runner, and its tampered-rung, wrong-value and forged-log controls fail as required. From a fresh full clone of omega-mv main (52eba88) on my Spark it printed CHALLENGE PASS in 1.06 s wall. It is a fixed-output reproducibility match, not general self-hosting and not diverse double compiling. It needs the full history, so no --depth.</p>
-<div class="lab-install"><pre>git clone https://github.com/aien-dev/omega-mv
+<div class="lab-install"><pre>rad clone rad:z6do9WDBhuSnvopDkgFdFr1yWA62
 cd omega-mv
 sh seed/challenge/run.sh</pre></div>
-<p class="lab-small"><a href="https://github.com/aien-dev/omega-mv/blob/main/seed/challenge/CHALLENGE.md">CHALLENGE.md</a> · <a href="https://github.com/aien-dev/omega-seed-challenge/actions/runs/40426178383">passing run on GitHub</a> · <a href="https://github.com/aien-dev/omega-seed-challenge/issues/new?template=reproduced.yml">post your result</a></p>
+<p class="lab-small"><a href="https://interplane.io/drakestapleton/omega-mv/blob/main/seed/challenge/CHALLENGE.md">CHALLENGE.md</a> · <code>omega-seed-challenge CI run 40426178383</code> · post your result (<code>omega-seed-challenge issues</code>)</p>
 <h3>The NVIDIA GPU bench kit: kernels withdrawn.</h3>
 <p class="lab-small">The bench kit shipped GPU binaries my encoder wrote (sm_80, sm_86, sm_89) and loaded them through NVIDIA's own libcuda as an oracle. On 2026-10-27 I withdrew those binaries and the encoder that built them until a clean-room rewrite lands, so the kit now ships no kernel and ./run prints NOT_RUN on every GPU. The board keeps the three earlier rows from rented machines (RTX 4090, A100, RTX 3090), not timed. The kit's own run on real hardware: NOT_RUN.</p>
-<p class="lab-small"><a href="https://github.com/aien-dev/omega-gpu-bench">omega-gpu-bench</a> · <a href="https://aien-dev.github.io/omega-gpu-bench/">the board</a> · <a href="https://aien-dev.github.io/omega-gpu-bench/receipts.json">receipts.json</a></p>
+<p class="lab-small">omega-gpu-bench · the board and its receipts.json live in the aien-dev/omega-gpu-bench repository, which has no Radicle copy yet</p>
 </section>
-<p class="lab-foot">Page structure and script generated by seeded Omega: <a href="https://github.com/aien-dev/aienos.com/tree/main/om/lab-page">om/lab-page</a>.</p>
+<p class="lab-foot">Page structure and script generated by seeded Omega: <a href="https://interplane.io/drakestapleton/aienos.com/tree/main/om/lab-page">om/lab-page</a>.</p>
 </article>

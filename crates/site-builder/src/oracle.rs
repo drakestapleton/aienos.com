@@ -626,8 +626,9 @@ pub fn check_status(raw: &str) -> Result<(), String> {
         }
         match &l["receipt"] {
             Value::Null => {}
-            Value::String(r) if r.starts_with("https://") => {}
-            other => return Err(format!("status.json layer {name}: receipt must be null or an https URL, not {other}")),
+            // A forge receipt, or a plain label (repository and number) with no URL at all.
+            Value::String(r) if r.starts_with(crate::forge::FORGE) || (!r.trim().is_empty() && !r.contains("://")) => {}
+            other => return Err(format!("status.json layer {name}: receipt must be null, a forge URL or a plain label, not {other}")),
         }
     }
     Ok(())

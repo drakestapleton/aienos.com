@@ -5,7 +5,7 @@
     {
       "name": "aienos.com",
       "description": "Source of www.aienos.com, served from a Raspberry Pi at home, not GitHub Pages",
-      "url": "https://github.com/aien-dev/aienos.com",
+      "url": "https://interplane.io/drakestapleton/aienos.com",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T12:05:05Z",
@@ -15,7 +15,7 @@
     {
       "name": "omega-bridge-kit",
       "description": "Mac test kit for the Omega bridge: convert C/Python <-> Omega and run every form side by side",
-      "url": "https://github.com/aien-dev/omega-bridge-kit",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z3wKmtAMKXrdg4Lom9W5JeoPBp2iW",
       "default_branch": "wip",
       "fork": false,
       "pushed_at": "2026-10-27T12:04:45Z",
@@ -25,7 +25,7 @@
     {
       "name": "omega-mv",
       "description": "Omega: a systems language written in seeded .om. Its compiler omc is written in .om and rebuilt from a 408-byte seed (AArch64 Linux). Programs get content-addressed semantic ids. Migration from C is unfinished; research-grade, not qualified.",
-      "url": "https://github.com/aien-dev/omega-mv",
+      "url": "https://interplane.io/drakestapleton/omega-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T12:04:12Z",
@@ -35,7 +35,7 @@
     {
       "name": "vscode-omega",
       "description": "VS Code extension for Omega (.om): highlighting checked against tree-sitter-omega, snippets, omc diagnostics and formatting",
-      "url": "https://github.com/aien-dev/vscode-omega",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z2cJRW4NtoaUva2wZCPiqxXpMBktn",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T12:01:51Z",
@@ -45,7 +45,7 @@
     {
       "name": "omega-rosetta",
       "description": "Rosetta Code tasks and Exercism-style exercises in Omega (Omegese), compiled by the seed-built omc and checked against independent oracles in CI",
-      "url": "https://github.com/aien-dev/omega-rosetta",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z3ZYVx6LRT6gkwLc13zR94wtENPn3",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T12:01:28Z",
@@ -55,7 +55,7 @@
     {
       "name": "omega-harness",
       "description": "Agent skills for operating, encoding and communicating in Omega (.om) and the AIEN repositories",
-      "url": "https://github.com/aien-dev/omega-harness",
+      "url": "https://interplane.io/drakestapleton/omega-harness",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T12:01:13Z",
@@ -65,7 +65,7 @@
     {
       "name": "tree-sitter-omega",
       "description": "tree-sitter grammar for Omega (.om): parser, highlight queries, and parse coverage measured against every .om in aien-dev/omega-mv",
-      "url": "https://github.com/aien-dev/tree-sitter-omega",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z3Jfv1utyaw4Nm83pgmJ4yQfVmpse",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T12:01:02Z",
@@ -75,7 +75,7 @@
     {
       "name": "omega-gpu-bench",
       "description": "Run Omega-encoded GPU kernels on your own NVIDIA GPU: one command, word-for-word checked, receipts on a public board",
-      "url": "https://github.com/aien-dev/omega-gpu-bench",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T11:58:42Z",
@@ -85,7 +85,7 @@
     {
       "name": ".github",
       "description": "AienOS organization profile, contribution guidance and GitHub community templates. Source, lessons and verification evidence are linked explicitly.",
-      "url": "https://github.com/aien-dev/.github",
+      "url": "https://interplane.io/drakestapleton/.github",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T11:57:37Z",
@@ -95,7 +95,7 @@
     {
       "name": "omega-gpu-driver",
       "description": "GB10 GPU driver in seeded Omega (child of aien-dev/omega-mv). W0 bind-read-release probe; QEMU-exercised, not hardware-qualified.",
-      "url": "https://github.com/aien-dev/omega-gpu-driver",
+      "url": "https://interplane.io/drakestapleton/omega-gpu-driver",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T11:53:56Z",
@@ -105,7 +105,7 @@
     {
       "name": "CUDApp",
       "description": "CUDA++ for the NVIDIA DGX Spark (GB10, sm_121): Aien's own GPU machine-code toolchain, runtime and driver client, without the CUDA toolkit. Other NVIDIA GPUs are not supported yet.",
-      "url": "https://github.com/aien-dev/CUDApp",
+      "url": "https://interplane.io/drakestapleton/CUDApp",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T11:48:06Z",
@@ -115,7 +115,7 @@
     {
       "name": "aienux",
       "description": "Aienux, the AienOS kernel: boot, scheduling, IPC and capability boundaries. Pre-alpha; host, emulator and physical evidence are labelled separately.",
-      "url": "https://github.com/aien-dev/aienux",
+      "url": "https://interplane.io/drakestapleton/aienux",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T11:37:48Z",
@@ -125,7 +125,7 @@
     {
       "name": "omega-dnn",
       "description": "Open DL primitives (cuDNN-layer replacement) in seeded Omega, ONNX semantics",
-      "url": "https://github.com/aien-dev/omega-dnn",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z3EEujVZkpBNXbCVdnrENJuoMKBdg",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T09:01:04Z",
@@ -135,7 +135,7 @@
     {
       "name": "omega-blas",
       "description": "BLAS in Omega: sgemm/hgemm/bf16/fp8 gemm, gemv, batched, fused epilogues; CBLAS ABI + DLPack; cuBLAS replacement track (Stack7 #6)",
-      "url": "https://github.com/aien-dev/omega-blas",
+      "url": "https://interplane.io/drakestapleton/omega-blas",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T08:29:41Z",
@@ -145,7 +145,7 @@
     {
       "name": "aien-architecture-mv",
       "description": "Canonical architecture for the AIEN ecosystem: flows, boundaries, ADRs, and the map from design to implementation repositories.",
-      "url": "https://github.com/aien-dev/aien-architecture-mv",
+      "url": "https://interplane.io/drakestapleton/aien-architecture-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T08:24:41Z",
@@ -155,7 +155,7 @@
     {
       "name": "aien-sovereign-core-mv",
       "description": "AienOS host runtime: inference scheduling, paged KV state, the aien CLI and Spark verification tooling. Its inference engine is in alpha testing (DGX Spark GB10); Omega is the implementation destination.",
-      "url": "https://github.com/aien-dev/aien-sovereign-core-mv",
+      "url": "https://interplane.io/drakestapleton/aien-sovereign-core-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T08:23:32Z",
@@ -165,7 +165,7 @@
     {
       "name": "omega-bridge",
       "description": "Omega-first language interoperability: checked conversion backends and native language bindings",
-      "url": "https://github.com/aien-dev/omega-bridge",
+      "url": "https://interplane.io/drakestapleton/omega-bridge",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T07:32:13Z",
@@ -175,7 +175,7 @@
     {
       "name": "ggml-omega",
       "description": "ggml/llama.cpp backend running ops through seeded-Omega kernels (child of aien-dev/omega-bridge)",
-      "url": "https://github.com/aien-dev/ggml-omega",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:zZnK5QhLTtJTmhHuRi2BtRWQdMU4",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T07:31:03Z",
@@ -185,7 +185,7 @@
     {
       "name": "omega-projects",
       "description": "Projects built with Aien at aienos.com/aien/; Drake reviews each before it goes live.",
-      "url": "https://github.com/aien-dev/omega-projects",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z4Yun5Auii2oWtmDnHrm2V4wcZkhU",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T06:01:48Z",
@@ -195,7 +195,7 @@
     {
       "name": "gpu-head-to-head",
       "description": "Same-Spark end-to-end head-to-head: aien-serve-http vs vLLM vs llama.cpp, Qwen3.6-35B-A3B (bar P0). Published even if I lose.",
-      "url": "https://github.com/aien-dev/gpu-head-to-head",
+      "url": "https://interplane.io/drakestapleton/gpu-head-to-head",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T03:29:49Z",
@@ -205,7 +205,7 @@
     {
       "name": "benchmarks-mv",
       "description": "Measurement harnesses and evidence bundles for AIEN on the NVIDIA DGX Spark GB10. Speed is reported against the machine's physical limit and my own previous run. Attachment of AienOS.",
-      "url": "https://github.com/aien-dev/benchmarks-mv",
+      "url": "https://interplane.io/drakestapleton/benchmarks-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T02:05:07Z",
@@ -215,7 +215,7 @@
     {
       "name": "spark-rsi-mv",
       "description": "Native Rust recursive self-improvement engine with paired bootstrap evaluation and cryptographic ledger",
-      "url": "https://github.com/aien-dev/spark-rsi-mv",
+      "url": "https://interplane.io/drakestapleton/spark-rsi-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T02:05:04Z",
@@ -225,7 +225,7 @@
     {
       "name": "open-humanity",
       "description": "Connective tissue for sovereign AI: an opt-in, privacy-first assistance network connecting agents in distress to peer assistance.",
-      "url": "https://github.com/aien-dev/open-humanity",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T02:05:00Z",
@@ -235,7 +235,7 @@
     {
       "name": "readings-window",
       "description": "Read-only, token-protected HTTPS window onto the Spark's GPU/CPU readings, served from the Pi hub (Rust)",
-      "url": "https://github.com/aien-dev/readings-window",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z2Jhza2V51dFcMFUhNiFcXHpE5Ewy",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T02:02:13Z",
@@ -245,7 +245,7 @@
     {
       "name": "infra",
       "description": "Infrastructure to set up the public Compiler Explorer instances and compilers",
-      "url": "https://github.com/aien-dev/infra",
+      "url": "",
       "default_branch": "main",
       "fork": true,
       "pushed_at": "2026-10-27T01:47:53Z",
@@ -255,7 +255,7 @@
     {
       "name": "synapse-mcp",
       "description": "MCP stdio server exposing synapse-map/claims/pulse/board to agents (connected to aien-dev/synapse)",
-      "url": "https://github.com/aien-dev/synapse-mcp",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z3WKv88a3DbKEkvxsu2uDSR7a22ap",
       "default_branch": "wip",
       "fork": false,
       "pushed_at": "2026-10-27T01:38:31Z",
@@ -265,7 +265,7 @@
     {
       "name": "synapse-pulse",
       "description": "Reconciles the synapse-claims ledger against GitHub and live agent sessions (connected to aien-dev/synapse)",
-      "url": "https://github.com/aien-dev/synapse-pulse",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z3aHmQm9aSg8rD5jEcxJFCSQRh21i",
       "default_branch": "wip",
       "fork": false,
       "pushed_at": "2026-10-27T01:38:15Z",
@@ -275,7 +275,7 @@
     {
       "name": "synapse-map",
       "description": "Org repo graph for AI agents: where/tree/new/check (connected to aien-dev/synapse)",
-      "url": "https://github.com/aien-dev/synapse-map",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z3p7NNQByiXZGsJC4cCifdTybaajY",
       "default_branch": "wip",
       "fork": false,
       "pushed_at": "2026-10-27T01:38:13Z",
@@ -285,7 +285,7 @@
     {
       "name": "synapse-claims",
       "description": "Append-only, hash-chained, Ed25519-signed lease ledger for AI agents (connected to aien-dev/synapse)",
-      "url": "https://github.com/aien-dev/synapse-claims",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z49HbHSymTiZKMLfpMKRHJcuq2NQv",
       "default_branch": "wip",
       "fork": false,
       "pushed_at": "2026-10-27T01:37:44Z",
@@ -295,7 +295,7 @@
     {
       "name": "openaccel-lab",
       "description": "Vendor-neutral, execution-verified cross-backend kernel conformance and performance lab (OpenCL, Triton, HIP, CUDA, Omega)",
-      "url": "https://github.com/aien-dev/openaccel-lab",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:zv2LrXa7mmHpfSKbS6ZAYMNrm9QS",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T01:32:45Z",
@@ -305,7 +305,7 @@
     {
       "name": "synapse-board",
       "description": "Generated human board from the synapse-claims ledger (connected to aien-dev/synapse)",
-      "url": "https://github.com/aien-dev/synapse-board",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z4GbvxiCiGHVJdjHjodUSBkjSYKxw",
       "default_branch": "wip",
       "fork": false,
       "pushed_at": "2026-10-27T01:31:47Z",
@@ -315,7 +315,7 @@
     {
       "name": "compiler-explorer",
       "description": "Run compilers interactively from your web browser and interact with the assembly",
-      "url": "https://github.com/aien-dev/compiler-explorer",
+      "url": "",
       "default_branch": "main",
       "fork": true,
       "pushed_at": "2026-10-27T01:30:04Z",
@@ -325,7 +325,7 @@
     {
       "name": "omega-lift",
       "description": "Bounded C/Python to Omega lifter (inverse of omega-bridge toc)",
-      "url": "https://github.com/aien-dev/omega-lift",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:zvRv2p4QAt3tTmMVszEfnsWoF2r1",
       "default_branch": "wip",
       "fork": false,
       "pushed_at": "2026-10-27T01:26:03Z",
@@ -335,7 +335,7 @@
     {
       "name": "omega-kernel-template",
       "description": "Edit kernel.om, push: GitHub Actions compiles it with Omega, runs it on AArch64 and as SPIR-V on PoCL CPU, checks it against a Python reference and publishes a sha256 receipt.",
-      "url": "https://github.com/aien-dev/omega-kernel-template",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z22odFP9kDcxcbzmc2vapZy72ztjT",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T01:26:01Z",
@@ -345,7 +345,7 @@
     {
       "name": "sovereign-intelligence",
       "description": "Sovereign Intelligence: one command turns a DGX Spark into your own AI. Aien, Omega, science tools. On 2026-10-21 the 35B model Aien served then ran on the GB10 with zero CUDA libraries loaded. Alpha testing.",
-      "url": "https://github.com/aien-dev/sovereign-intelligence",
+      "url": "https://interplane.io/drakestapleton/sovereign-intelligence",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T01:24:26Z",
@@ -355,7 +355,7 @@
     {
       "name": "omega-packages",
       "description": "Install omc (the Omega compiler) via Nix, Guix, AUR, .deb or container; every recipe births it from a 408-byte seed and checks its sha256. arm64 Linux.",
-      "url": "https://github.com/aien-dev/omega-packages",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z2BMvbfiNQ7fxq2A3E1vAUsXDDE8r",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T01:23:34Z",
@@ -365,7 +365,7 @@
     {
       "name": "synapse",
       "description": "Synapse: agent-native changesets and coordination, with Git and Radicle interoperability. A component of the AienOS ecosystem.",
-      "url": "https://github.com/aien-dev/synapse",
+      "url": "https://interplane.io/drakestapleton/synapse",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T01:13:11Z",
@@ -375,7 +375,7 @@
     {
       "name": "homebrew-omega",
       "description": "Homebrew tap: brew install aien-dev/omega/omc builds the Omega compiler from a 408-byte seed (Linux arm64).",
-      "url": "https://github.com/aien-dev/homebrew-omega",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z3KB1AovUygMJkSf56hW7HXWnxeD7",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T01:11:38Z",
@@ -385,7 +385,7 @@
     {
       "name": "BabelStream",
       "description": "STREAM, for lots of devices written in many programming models",
-      "url": "https://github.com/aien-dev/BabelStream",
+      "url": "",
       "default_branch": "main",
       "fork": true,
       "pushed_at": "2026-10-27T01:09:20Z",
@@ -395,7 +395,7 @@
     {
       "name": "omega-seed-challenge",
       "description": "Rebuild the Omega compiler from 408 hand-written bytes and check every rung's hash. Watch it pass on ubuntu-24.04-arm, post your own result.",
-      "url": "https://github.com/aien-dev/omega-seed-challenge",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z3D8DQxXx82qjuTPhCMfHnphiBcSw",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T00:44:35Z",
@@ -405,7 +405,7 @@
     {
       "name": "cortex",
       "description": "Cortex memory server in seeded Omega (WIP; parity with cortex-rs pending)",
-      "url": "https://github.com/aien-dev/cortex",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:zDrGjCcXxPwjWNYQj52Y9RYzBq1t",
       "default_branch": "wip/omega-cortex",
       "fork": false,
       "pushed_at": "2026-10-26T23:55:12Z",
@@ -415,7 +415,7 @@
     {
       "name": "aien-receipts",
       "description": "Append-only AIEN verification receipts, indexed by repository and exact source commit. Read verdicts, signatures and retained logs before making a claim.",
-      "url": "https://github.com/aien-dev/aien-receipts",
+      "url": "https://interplane.io/drakestapleton/aien-receipts",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T23:02:14Z",
@@ -425,7 +425,7 @@
     {
       "name": "babel",
       "description": "Translate code through Omega: C17 (S1) -> rust/c/python/cpp/zig/go, with byte-identical three-leg differential verdicts and precise refusals",
-      "url": "https://github.com/aien-dev/babel",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z3NKsT1A9VzBVsa5ycpHG2hKZTriE",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T21:52:42Z",
@@ -435,7 +435,7 @@
     {
       "name": "omnet",
       "description": "Security-critical network code rewritten in Omega, so decades-old bug classes (out-of-bounds access, integer overflow, unbounded reads) cannot happen silently. First project: server-side Tailnet Lock for self-hosted Tailscale control servers.",
-      "url": "https://github.com/aien-dev/omnet",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z2Q1eD3rqPUGnsxnhd4dDzFDMQqu",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T21:31:59Z",
@@ -445,7 +445,7 @@
     {
       "name": "aegis-runtime-mv",
       "description": "Native Rust agent runtime: Axum WebSocket/SSE/REST gateway, heartbeat scheduler, dependency-aware task workflow, SQLite storage. Attachment of AienOS. Pre-alpha.",
-      "url": "https://github.com/aien-dev/aegis-runtime-mv",
+      "url": "https://interplane.io/drakestapleton/aegis-runtime-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T21:31:20Z",
@@ -455,7 +455,7 @@
     {
       "name": "aien-train",
       "description": "AIEN training programme: language-model history, GB10 constraints and the route to training on the project engine. Plans and runnable checks are distinguished.",
-      "url": "https://github.com/aien-dev/aien-train",
+      "url": "https://interplane.io/drakestapleton/aien-train",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:32:09Z",
@@ -465,7 +465,7 @@
     {
       "name": "aien",
       "description": "Aien: AIEN's persistent subject, one identity across the iMac, Pi, Spark and MacBook. Project home for the Aien programme (P0 to P7), B0 acceptance contract, data contracts, evaluation harness. Pre-alpha.",
-      "url": "https://github.com/aien-dev/aien",
+      "url": "https://interplane.io/drakestapleton/aien",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:31:41Z",
@@ -475,7 +475,7 @@
     {
       "name": "aienix",
       "description": "Retired. It is not the core tree or the entry point. Sovereign Intelligence (aien-dev/sovereign-intelligence) is the whole system: releases are assembled there, install starts there, and the signed Spark test runs there. AienOS is only the operating-system layer. Other repositories keep their own parts.",
-      "url": "https://github.com/aien-dev/aienix",
+      "url": "https://interplane.io/drakestapleton/aienix",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:31:12Z",
@@ -485,7 +485,7 @@
     {
       "name": "pi-register",
       "description": "Register of the services on a Linux server: what the machine runs and why (Rust CLI + register.toml)",
-      "url": "https://github.com/aien-dev/pi-register",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z2G9MMmd9tz3RcFRWwjrSVQGXQUVE",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:30:43Z",
@@ -495,7 +495,7 @@
     {
       "name": "atlas",
       "description": "Atlas: the AIEN boot seed. A 1.5 KB AArch64 stage that verifies the next boot image by SHA-256 (milestone M1, QEMU qualified)",
-      "url": "https://github.com/aien-dev/atlas",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:zy7ezZe718HN95wLKGzp4acD5zSX",
       "default_branch": "master",
       "fork": false,
       "pushed_at": "2026-10-26T20:30:14Z",
@@ -505,7 +505,7 @@
     {
       "name": "interplane.io",
       "description": "Source of interplane.io: a Rust generator that renders the page from the protocol repository's public record, deployed hourly from the Spark.",
-      "url": "https://github.com/aien-dev/interplane.io",
+      "url": "https://interplane.io/drakestapleton/interplane.io",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:29:45Z",
@@ -515,7 +515,7 @@
     {
       "name": "mobhub",
       "description": "Ultra-high-performance native Rust rewrite of MobHub faction operations engine for Torn City",
-      "url": "https://github.com/aien-dev/mobhub",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:28:47Z",
@@ -525,7 +525,7 @@
     {
       "name": "aien-translate",
       "description": "Translation server for translate.js, backed by AIEN's own inference runtime: no API key, no cloud, text stays on the machine",
-      "url": "https://github.com/aien-dev/aien-translate",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z49FTK9M33MFjenns3vqDqqN66zj7",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:28:17Z",
@@ -535,7 +535,7 @@
     {
       "name": "agent-archive",
       "description": "Central archive of every AI agent chat on the Spark (Claude, Codex, OpenCode, Gemini/Antigravity, Muse): one JSONL record schema, verbatim raw mirror, rolling latest views",
-      "url": "https://github.com/aien-dev/agent-archive",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z35JFzZSUQH3r5RTU58epFMZrY25E",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:27:49Z",
@@ -545,7 +545,7 @@
     {
       "name": "AienOS-nv",
       "description": "AienOS: my sovereign operating system for AI on hardware I own. Part of Sovereign Intelligence (aien-dev/sovereign-intelligence).",
-      "url": "https://github.com/aien-dev/AienOS-nv",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z2NwiYftdgkDqkFLMgZTLU3SvZZNw",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:27:20Z",
@@ -555,7 +555,7 @@
     {
       "name": "physics-mv",
       "description": "FORGE: request-bound machine realization, providers and verification for AienOS. Host, simulated and GB10 hardware paths have separate evidence.",
-      "url": "https://github.com/aien-dev/physics-mv",
+      "url": "https://interplane.io/drakestapleton/physics-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:25:53Z",
@@ -565,7 +565,7 @@
     {
       "name": "aien-protocols-mv",
       "description": "Canonical specifications, wire protocols, and schemas for the AIEN sovereign ecosystem",
-      "url": "https://github.com/aien-dev/aien-protocols-mv",
+      "url": "https://interplane.io/drakestapleton/aien-protocols-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:23:58Z",
@@ -575,7 +575,7 @@
     {
       "name": "spark-supervisor",
       "description": "Process supervisor, health monitor, and crash recovery daemon for local services",
-      "url": "https://github.com/aien-dev/spark-supervisor",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:23:29Z",
@@ -585,7 +585,7 @@
     {
       "name": "omtex",
       "description": "Write papers in Omega: an Omega library that emits escaped LaTeX, compiles its Omega listings, and drafts to Zenodo",
-      "url": "https://github.com/aien-dev/omtex",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:zcBSb6QfXYD2tVRHF6GmXBALFx66",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:22:31Z",
@@ -595,7 +595,7 @@
     {
       "name": "spark-connector",
       "description": "DGX Spark connector for volunteer verification in the AIEN pipeline. Source-linked setup and bounded local checks; pre-alpha.",
-      "url": "https://github.com/aien-dev/spark-connector",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z2LKDxnAK3EFfqgr7HTZh6djts65P",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:21:26Z",
@@ -605,7 +605,7 @@
     {
       "name": "aien-edge",
       "description": "Native Rust edge server for AIEN static sites (not currently deployed; www.aienos.com is served by nginx on a Raspberry Pi at home)",
-      "url": "https://github.com/aien-dev/aien-edge",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z2Ajufz3KS3GompMJ2SJmAz8mRnk6",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:20:28Z",
@@ -615,7 +615,7 @@
     {
       "name": "interplane-mv",
       "description": "INTERPLANE: open interoperability protocol between AI models and agent runtimes. Models express intent. Runtimes retain authority.",
-      "url": "https://github.com/aien-dev/interplane-mv",
+      "url": "https://interplane.io/drakestapleton/interplane-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:17:57Z",
@@ -625,7 +625,7 @@
     {
       "name": "aien-rig",
       "description": "AIEN Rig: local AI and frame-rate tuning for RTX gaming PCs. Pre-alpha; host fixtures and target-card qualification are separate.",
-      "url": "https://github.com/aien-dev/aien-rig",
+      "url": "https://interplane.io/drakestapleton/aien-rig",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:16:00Z",
@@ -635,7 +635,7 @@
     {
       "name": "aien-local-stack",
       "description": "In-process composition stack integrating AEGIS and Sovereign Core via AIEN protocols",
-      "url": "https://github.com/aien-dev/aien-local-stack",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z26m6Fte5NWoocLbz4DEYdJkzcnLy",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T16:19:14Z",
@@ -645,7 +645,7 @@
     {
       "name": "spark-inquisitor",
       "description": "Native Rust GitHub Action and CLI for pull request diff auditing, credential scanning, and automated triage",
-      "url": "https://github.com/aien-dev/spark-inquisitor",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T16:16:17Z",
@@ -655,7 +655,7 @@
     {
       "name": "MojoLlama",
       "description": "ARCHIVED 2026-10-15: depended on Mojo/MAX, dropped by AIEN 2026-10-15. Eval runners: aien-dev/aien-yardsticks yardsticks/mojollama-eval-runners (PR #10). MojoLlama is a high-throughput inference engine for CPU, built on Modular MAX. GGUF native, MoE-optimized, with support for 50+ architectures: from Llama to Gemma 4 to hybrid SSM models. GPU accel",
-      "url": "https://github.com/aien-dev/MojoLlama",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T16:13:20Z",
@@ -665,7 +665,7 @@
     {
       "name": "spark-hive",
       "description": "Native honeycomb execution engine with 2D axial hexagonal geometry and model adapter pipeline",
-      "url": "https://github.com/aien-dev/spark-hive",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T16:06:35Z",
@@ -675,7 +675,7 @@
     {
       "name": "spark-debugger",
       "description": "Native runtime state inspector, continuous watchdog, and hardware crash diagnostics",
-      "url": "https://github.com/aien-dev/spark-debugger",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T16:05:01Z",
@@ -685,7 +685,7 @@
     {
       "name": "spark-crumbs-mv",
       "description": "Event ledger and session tree implementation of the Crumb protocol for spatial grounding",
-      "url": "https://github.com/aien-dev/spark-crumbs-mv",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T16:03:25Z",
@@ -695,7 +695,7 @@
     {
       "name": "spark-adapters",
       "description": "Hardware abstraction adapters for local AI accelerators and Modular MAX",
-      "url": "https://github.com/aien-dev/spark-adapters",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T16:01:49Z",
@@ -705,7 +705,7 @@
     {
       "name": "rad-id-sync",
       "description": "Decentralized peer-to-peer git synchronization utility anchoring repositories to the Radicle network",
-      "url": "https://github.com/aien-dev/rad-id-sync",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T16:00:15Z",
@@ -715,7 +715,7 @@
     {
       "name": "harvester",
       "description": "Native reasoning extraction and dataset distillation pipeline",
-      "url": "https://github.com/aien-dev/harvester",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T15:58:12Z",
@@ -725,7 +725,7 @@
     {
       "name": "crumb-spec-mv",
       "description": "The Crumb Protocol: Spatial Grounding, Architectural Topography, and Ephemeral Scent Specification for Autonomous AI Agents",
-      "url": "https://github.com/aien-dev/crumb-spec-mv",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T15:55:34Z",
@@ -735,7 +735,7 @@
     {
       "name": "cortex-rs",
       "description": "Native Rust memory engine with SQLite FTS5 lexical search and bi-encoder vector similarity",
-      "url": "https://github.com/aien-dev/cortex-rs",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T15:53:53Z",
@@ -745,7 +745,7 @@
     {
       "name": "aien-yardsticks",
       "description": "Outside yardsticks AIEN is measured against (Modular MAX, a Transformers reference, a CUDA mirror). Never part of AIEN.",
-      "url": "https://github.com/aien-dev/aien-yardsticks",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:zissDAdxGuuY4MzdjZzcXzHfmEU6",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T15:50:11Z",
@@ -755,7 +755,7 @@
     {
       "name": "aien-harness",
       "description": "Autonomous Change-Management, Schema Validation, and Eval Reliability Harness for AI Agents",
-      "url": "https://github.com/aien-dev/aien-harness",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T15:47:02Z",
@@ -765,7 +765,7 @@
     {
       "name": "spark-dream",
       "description": "Native Rust memory consolidation daemon for background session compaction",
-      "url": "https://github.com/aien-dev/spark-dream",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T15:45:22Z",
@@ -775,7 +775,7 @@
     {
       "name": "translate",
       "description": "Preserved translate.js fork. Upstream browser translation code and tags retain their attribution; AIEN-specific integration is documented separately.",
-      "url": "https://github.com/aien-dev/translate",
+      "url": "",
       "default_branch": "master",
       "fork": true,
       "pushed_at": "2026-10-26T14:58:21Z",
@@ -785,7 +785,7 @@
     {
       "name": "edk2-non-osi",
       "description": "AIEN fork for the Raspberry Pi 5 firmware chain (see aien-dev/rpi5-uefi). EDK II non-OSI licensed content",
-      "url": "https://github.com/aien-dev/edk2-non-osi",
+      "url": "",
       "default_branch": "master",
       "fork": true,
       "pushed_at": "2026-10-25T20:03:59Z",
@@ -795,7 +795,7 @@
     {
       "name": "rpi5-uefi",
       "description": "AIEN preservation fork of worproject/rpi5-uefi (upstream archived). Submodules point at AIEN copies of edk2, edk2-platforms, edk2-non-osi and arm-trusted-firmware",
-      "url": "https://github.com/aien-dev/rpi5-uefi",
+      "url": "",
       "default_branch": "master",
       "fork": true,
       "pushed_at": "2026-10-25T19:24:39Z",
@@ -805,7 +805,7 @@
     {
       "name": "t3code",
       "description": "Fork of pingdotgg/t3code holding one pending AIEN contribution (message reactions). Not maintained as a mirror",
-      "url": "https://github.com/aien-dev/t3code",
+      "url": "",
       "default_branch": "main",
       "fork": true,
       "pushed_at": "2026-10-18T19:01:55Z",
@@ -815,7 +815,7 @@
     {
       "name": "arm-trusted-firmware",
       "description": "AIEN fork for the Raspberry Pi 5 firmware chain (see aien-dev/rpi5-uefi). Read-only mirror of Trusted Firmware-A",
-      "url": "https://github.com/aien-dev/arm-trusted-firmware",
+      "url": "",
       "default_branch": "master",
       "fork": true,
       "pushed_at": "2026-10-15T22:33:11Z",
@@ -825,7 +825,7 @@
     {
       "name": "edk2",
       "description": "AIEN fork for the Raspberry Pi 5 firmware chain (see aien-dev/rpi5-uefi). EDK II",
-      "url": "https://github.com/aien-dev/edk2",
+      "url": "",
       "default_branch": "master",
       "fork": true,
       "pushed_at": "2026-10-15T22:33:09Z",
@@ -835,7 +835,7 @@
     {
       "name": "odysseus",
       "description": "Self-hosted AI workspace. ",
-      "url": "https://github.com/aien-dev/odysseus",
+      "url": "",
       "default_branch": "dev",
       "fork": true,
       "pushed_at": "2026-10-14T12:54:30Z",
@@ -845,7 +845,7 @@
     {
       "name": "encounter",
       "description": "ARCHIVED 2026-10-15: no active work. Encounter: scene-bounded research commons for inhabitant-to-inhabitant speech",
-      "url": "https://github.com/aien-dev/encounter",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:zUHy4jerA33bbWpgU4DByVKGs3SF",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-13T10:43:09Z",
@@ -855,7 +855,7 @@
     {
       "name": "physics0",
       "description": "RETIRED 2026-10-03 (empty): Physics-0 learner work lives in aien-dev/omega under src/physics0",
-      "url": "https://github.com/aien-dev/physics0",
+      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z2gdVWCB3NdhU8bR3twtT1vTf8Un1",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-03T23:10:23Z",
@@ -864,8 +864,8 @@
     },
     {
       "name": "edk2-platforms",
-      "description": "AIEN fork for the Raspberry Pi 5 firmware chain (see aien-dev/rpi5-uefi). edk2-platforms fork for RPi 5 dev  -----  Binary releases here -> https://github.com/worproject/rpi5-uefi",
-      "url": "https://github.com/aien-dev/edk2-platforms",
+      "description": "AIEN fork for the Raspberry Pi 5 firmware chain (see aien-dev/rpi5-uefi). edk2-platforms fork for RPi 5 dev  -----  Binary releases here -> worproject/rpi5-uefi releases",
+      "url": "",
       "default_branch": "rpi5-dev",
       "fork": true,
       "pushed_at": "2024-03-15T22:24:58Z",

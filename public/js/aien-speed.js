@@ -24,7 +24,7 @@
     historyKey: 'aien.speed',
     share: true,
   };
-  const OWN_COMMAND = 'git clone https://github.com/aien-dev/aienos.com && cd aienos.com && python3 scripts/allen/allen_infer.py bench http://127.0.0.1:8000 --model <your-model>';
+  const OWN_COMMAND = 'rad clone rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU && cd aienos.com && python3 scripts/allen/allen_infer.py bench http://127.0.0.1:8000 --model <your-model>';
   const SHARE_ADDRESS = /^#r=([A-Za-z0-9_-]{1,65536})$/;
   const OFFLINE_TEXT = 'The model is offline right now. The speed test is back when it is.';
   const OFFLINE_POLL_MS = 60000;

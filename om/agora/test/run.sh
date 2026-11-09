@@ -88,7 +88,7 @@ nid=$(printf %s www.aienos.com | sha256sum | cut -c1-16)
 
 # ---- discovery and reads on an empty node
 get "$u/.well-known/agora"
-printf 'agora 1\nnode\t%s\thttps://www.aienos.com\tDrake Stapleton\napi\thttps://www.aienos.com/agora/api/\nprotocol\thttps://www.aienos.com/agora/protocol/\nsource\thttps://github.com/aien-dev/aienos.com/tree/main/om/agora\n' "$nid" > "$dir/exp"
+printf 'agora 1\nnode\t%s\thttps://www.aienos.com\tDrake Stapleton\napi\thttps://www.aienos.com/agora/api/\nprotocol\thttps://www.aienos.com/agora/protocol/\nsource\thttps://interplane.io/drakestapleton/aienos.com/tree/main/om/agora\n' "$nid" > "$dir/exp"
 same "well-known"
 get "$u/agora/api/rooms"
 want 200 ok rooms
