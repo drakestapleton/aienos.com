@@ -190,8 +190,8 @@ pub fn check_boxes(page: &str) -> Result<usize, String> {
             continue;
         }
         match link.map(|(_, tag)| href_value(tag)) {
-            Some(Some(h)) if h.starts_with(FORGE) => {}
-            Some(other) => problems.push(format!("box {} has a box-link off Interplane: {other:?}", short(tags[k].1))),
+            Some(Some(h)) if h.starts_with(FORGE) || radicle_tree(h) => {}
+            Some(other) => problems.push(format!("box {} has a box-link off the forge: {other:?}", short(tags[k].1))),
             None => problems.push(format!("box without an Interplane link: {}", short(tags[k].1))),
         }
     }
@@ -200,6 +200,16 @@ pub fn check_boxes(page: &str) -> Result<usize, String> {
     } else {
         Err(problems.join("\n"))
     }
+}
+
+/// A rosa radicle.network repository page, bare or at a `/tree/` path: the
+/// home of a public repository that the forge does not serve.
+fn radicle_tree(h: &str) -> bool {
+    let Some(rest) = h.strip_prefix(crate::forge::RADNET).and_then(|r| r.strip_prefix("/rad:z")) else { return false };
+    let (id, path) = rest.split_once('/').map_or((rest, None), |(id, p)| (id, Some(p)));
+    !id.is_empty()
+        && id.bytes().all(|b| b.is_ascii_alphanumeric())
+        && path.is_none_or(|p| p.strip_prefix("tree/").is_some_and(|t| !t.is_empty()))
 }
 
 fn short(tag: &str) -> &str {
@@ -215,12 +225,14 @@ mod tests {
     fn foot_projects_source_reference_to_interplane() {
         let s = foot("https://github.com/aien-dev/omega-mv/pull/88", Target::Evidence).into_string();
         assert!(s.starts_with("<a class=\"box-link\" href=\"https://interplane.io/drakestapleton/omega-mv/patches\""));
-        assert!(s.contains("Evidence on Interplane"));
+        assert!(s.contains("Evidence on the forge"));
         assert!(s.contains('\u{2197}'));
         assert_eq!(s.matches("<a ").count(), 1);
-        assert!(s.ends_with("</a> <code>rad:z6do9WDBhuSnvopDkgFdFr1yWA62 1b75aa81bd6f</code>"), "{s}");
+        assert!(s.ends_with("</a>"), "a patch page names no commit, so no receipt code: {s}");
+        let c = foot("https://interplane.io/drakestapleton/omega-mv/commit/1b75aa81bd6f", Target::Evidence).into_string();
+        assert!(c.ends_with("</a> <code>rad:z6do9WDBhuSnvopDkgFdFr1yWA62 1b75aa81bd6f</code>"), "{c}");
         let src = foot(&source_href("crates/site-builder/src/components/status.rs"), Target::Source).into_string();
-        assert!(src.contains("box-link-source") && src.contains("Source on Interplane"));
+        assert!(src.contains("box-link-source") && src.contains("Source on the forge"));
         assert!(src.contains("https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/status.rs"));
     }
 
@@ -244,7 +256,7 @@ mod tests {
     fn check_rejects_a_link_off_the_forge() {
         let page = r#"<li class="now-tl"><a class="box-link" href="/now/">here</a></li>"#;
         let err = check_boxes(page).unwrap_err();
-        assert!(err.contains("off Interplane"), "{err}");
+        assert!(err.contains("off the forge"), "{err}");
         let page = r#"<li class="now-tl"><a class="box-link">no href</a></li>"#;
         assert!(check_boxes(page).is_err());
     }

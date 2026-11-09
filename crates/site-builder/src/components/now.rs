@@ -1458,9 +1458,9 @@ L004\t2026-10-19T16:43Z\tunassigned\topen\tResearch: omega#583 simulator\tPR mer
         for line in 2..=5 {
             assert!(page.contains(&format!("href=\"{}#L{line}\"", LEDGER_URL.replace("https://github.com/aien-dev/", "https://interplane.io/drakestapleton/"))), "line {line} link missing");
         }
-        assert!(page.contains("Ledger line 2 on Interplane"));
-        // The pull request named in L003's note became a link in the timeline.
-        assert!(page.contains("class=\"now-ref\" href=\"https://github.com/aien-dev/aien-sovereign-core-mv/issues/8\""), "note reference not linked");
+        assert!(page.contains("Ledger line 2 on the forge"));
+        // The issue named in L003's note has no forge page: it stays plain text.
+        assert!(!page.contains("issues/8\""), "an issue reference is never linked");
         let json = to_json(&now);
         assert!(json.contains("\"L001\"") && json.contains("\"stream\": \"Engine speed\""));
     }
@@ -1717,7 +1717,7 @@ limit\tsomething_new\t5\t2026-10-31T15:59:59Z\t\n";
         let segs = linkify("omega-mv a/x@56d42869; b/y@2954f5e", Some("aienux"));
         assert_eq!(hrefs(&segs).len(), 1, "b/y follows a clause that named omega-mv");
         // A clause that names no repository keeps the stream's home.
-        let segs = linkify("sc alpha/x@56d42869; feat/y@2954f5e", Some("aienux"));
+        let segs = linkify("alpha/x@56d42869; feat/y@2954f5e", Some("aienux"));
         assert_eq!(hrefs(&segs)[1].1, "https://interplane.io/drakestapleton/aienux/commit/2954f5e");
     }
 

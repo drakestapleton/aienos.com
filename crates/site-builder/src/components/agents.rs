@@ -457,7 +457,7 @@ mod tests {
             org: ORG.into(),
             repos: vec![
                 repo("omega-mv", Some("AGENTS.md"), "2026-10-25T18:00:00Z"),
-                repo("translate", Some("CLAUDE.md"), "2026-10-24T18:00:00Z"),
+                repo("synapse", Some("CLAUDE.md"), "2026-10-24T18:00:00Z"),
                 repo("aien-train", None, "2026-10-22T18:00:00Z"),
                 repo("sovereign-intelligence", Some("AGENTS.md"), "2026-10-26T18:00:00Z"),
                 repo("aienix", Some("AGENTS.md"), "2026-10-23T18:00:00Z"),
@@ -469,7 +469,7 @@ mod tests {
     fn every_repository_links_its_own_brief_or_says_it_has_none() {
         let page = render_agents_page(&sample()).into_string();
         assert!(page.contains("href=\"https://interplane.io/drakestapleton/omega-mv/blob/main/AGENTS.md\""));
-        assert!(page.contains("href=\"https://interplane.io/drakestapleton/translate/blob/main/CLAUDE.md\""), "a CLAUDE.md is linked under its own name");
+        assert!(page.contains("href=\"https://interplane.io/drakestapleton/synapse/blob/main/CLAUDE.md\""), "a CLAUDE.md is linked under its own name");
         assert!(page.contains(">CLAUDE.md on Interplane"));
         assert!(!page.contains("aien-edge/blob/main/AGENTS.md"), "a brief that does not exist is never linked");
         assert!(page.contains("No AGENTS.md or CLAUDE.md yet"));

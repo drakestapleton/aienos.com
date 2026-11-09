@@ -225,7 +225,9 @@ fn url_is_allowed(url: &str) -> bool {
     let host = host.split('@').next_back().unwrap_or(host);
     let host = host.split(':').next().unwrap_or(host);
     // My own record lives on the forge; GitHub is never a source link.
-    if host == "aienos.com" && path.starts_with("/forge/drakestapleton/") {
+    if (host == "interplane.io" && path.starts_with("/drakestapleton/"))
+        || (host == "aienos.com" && path.starts_with("/forge/drakestapleton/"))
+    {
         return true;
     }
     PROJECT_SOURCE_DOMAINS.iter().any(|d| host == *d || host.ends_with(&format!(".{d}")))
