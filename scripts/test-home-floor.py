@@ -36,6 +36,8 @@ class Document(HTMLParser):
 
 def check(source):
     doc = Document(source)
+    clients = [a.get('src') for t, a in doc.tags if t == 'script' and a.get('src', '').startswith('/js/site.js')]
+    assert len(clients) == 1 and clients[0].startswith('/js/site.js?v=') and not clients[0].endswith('='), 'root must bypass the cached pre-floor client'
     assert "<style data-home-floor>" in source, "styles available before first paint"
     assert "/assets/home-floor.css" not in source and "/assets/home-floor-tokens.css" not in source, "no extra blocking stylesheets"
     assert doc.ids.index('factory-floor') < doc.ids.index('home-allen') < doc.ids.index('loop-title'), 'section order'
@@ -61,7 +63,7 @@ def check(source):
 out = Path(sys.argv[1])
 source = (out / 'index.html').read_text()
 doc = check(source)
-for old, new in [('data-mode=&quot;public&quot;', 'data-mode=&quot;private&quot;'), ('href=&quot;/now/&quot;', 'href=&quot;/wrong/&quot;')]:
+for old, new in [('data-mode=&quot;public&quot;', 'data-mode=&quot;private&quot;'), ('href=&quot;/now/&quot;', 'href=&quot;/wrong/&quot;'), ('src="/js/site.js?v=floor-paint-1"', 'src="/js/site.js"')]:
     assert old in source, 'negative control target exists'
     try:
         check(source.replace(old, new, 1))
@@ -69,6 +71,8 @@ for old, new in [('data-mode=&quot;public&quot;', 'data-mode=&quot;private&quot;
         pass
     else:
         raise AssertionError('negative control accepted')
+classic = Document((out / 'classic/index.html').read_text())
+assert [a.get('src') for t, a in classic.tags if t == 'script' and a.get('src', '').startswith('/js/site.js')] == ['/js/site.js'], 'classic keeps its existing client URL'
 if len(sys.argv) > 2:
     baseline = Path(sys.argv[2])
     old = Document((baseline / 'index.html').read_text())
