@@ -70,7 +70,24 @@ def check(source):
     assert any(t == 'a' and a.get('href') == '/now/' for t, a in doc.tags), 'factory entry link'
     assert sum(t == 'h1' for t, _ in doc.tags) == 1, 'one parent heading'
     assert all(not a.get('src', '').startswith(('http:', 'https:', '//')) for t, a in doc.tags if t == 'script'), 'no outside scripts'
+    assert 'github' not in source.lower(), 'the homepage names no GitHub host'
+    follow = source[source.index('id="follow"'):]
+    follow = Document(follow[:follow.index('</section>')])
+    assert [a.get('href') for t, a in follow.tags if t == 'a'][:9] == FOLLOW, 'follow block holds the nine cards in order'
+    assert not any('source-link' in a.get('class', '') for t, a in doc.tags), 'no separate source box'
     return doc
+
+
+FOLLOW = ['/alpha/', '/learn/', '/hive/', '/now/', '/progress/', 'https://x.com/drakestapleton', 'mailto:drake@aienos.com', '/contact/', 'https://interplane.io/explore']
+# Drake 2026-11-09, pass two: the old Follow prose and link labels retired from
+# the homepage; the cards above link the same places and /classic/ keeps them.
+PASS2_RETIRED = ['Follow me on X', 'Follow the work.',
+                 'Watch the repositories, read the receipts, open an issue. Release artifacts and installation instructions are on',
+                 'the Alpha page', '; source, qualification and deployment are separate states.',
+                 'Learning to code with AI? You are welcome here.', 'Start with a practical working method', ', then',
+                 'watch my agents and me in Hive', ': the instructions, the models, the corrections, and the work as it happens.',
+                 'GitHub: aien-dev', 'Aien core tree', 'Now: what is being done today', 'Project progress', 'Want to reach me?',
+                 'Follow me on X, @drakestapleton', ', email', ', or read', 'where I am and how to reach me']
 
 
 # Drake 2026-11-09: the factory is the main attraction, at least 80% of the screen.
@@ -91,15 +108,19 @@ function look(f) {
   const x = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0));
   const y = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
   const head = d.querySelector('.aien-header, body > header');
-  const small = [...d.querySelectorAll('.home-floor a, .home-floor button, .home-deeper a, .home-allen a')]
+  const small = [...d.querySelectorAll('.home-floor a, .home-floor button, .home-strip a, .home-deeper a, .home-allen a')]
     .filter(a => a.offsetParent && a.getBoundingClientRect().height < 44).map(a => a.textContent.trim().slice(0, 40));
+  const h1 = d.querySelector('.home-floor h1'), enter = d.querySelector('.home-floor-enter');
+  const hr = h1.getBoundingClientRect(), er = enter.getBoundingClientRect();
+  const follow = d.getElementById('follow');
   const tiny = [...d.querySelectorAll('.home-deeper span, .home-allen p, .home-floor-note')]
     .filter(p => p.offsetParent && parseFloat(w.getComputedStyle(p).fontSize) < 16).map(p => p.textContent.trim().slice(0, 40));
   seen[f.dataset.size] = { vw, vh, left: r.left, top: r.top, width: r.width, height: r.height,
     share: x * y / (vw * vh), nav: head ? head.getBoundingClientRect().height : null,
     live: e.hasAttribute('srcdoc') && !e.hasAttribute('src'),
     doc: d.documentElement.scrollHeight, overflow: d.documentElement.scrollWidth - d.documentElement.clientWidth,
-    small, tiny };
+    small, tiny, h1lines: Math.round(hr.height / parseFloat(w.getComputedStyle(h1).lineHeight)),
+    beside: er.left >= hr.right && er.top < hr.bottom && er.bottom > hr.top, follow: follow.getBoundingClientRect().height };
   return true;
 }
 const frames = [...document.querySelectorAll('iframe')];
@@ -192,6 +213,10 @@ for size, box in boxes.items():
     assert box['overflow'] <= 0, f'{size}: horizontal scroll of {box["overflow"]}px'
     assert not box['small'], f'{size}: tap targets under 44px: {box["small"]}'
 assert not phone['tiny'], f'390x844: body text under 16px on phone: {phone["tiny"]}'
+assert phone['h1lines'] == 1 and phone['beside'], f'390x844: heading must be one line beside the factory button, got {phone["h1lines"]} lines'
+for size, box in boxes.items():
+    if size != '390x844':
+        assert box['follow'] <= 420, f'{size}: follow block is {box["follow"]:.0f}px tall, over 420'
 record = Document((out / 'record/index.html').read_text())
 for i in ('machines', 'speed', 'loop-title'):
     assert i in record.ids, f'/record/ is missing #{i}'
@@ -209,14 +234,18 @@ assert [a.get('src') for t, a in classic.tags if t == 'script' and a.get('src', 
 if len(sys.argv) > 2:
     baseline = Path(sys.argv[2])
     old = Document((baseline / 'index.html').read_text())
+    # Pass two moved these Follow cluster lines into the nine cards, which name
+    # the same destinations; any other retired text still fails.
+    retired = set(PASS2_RETIRED)
+    assert retired <= set(old.text), 'retired text list names only real baseline text'
     # Every old visible text item remains, on the homepage or moved to /record/.
     # Classic content and anchors stay unchanged across build timestamps.
     for item in old.text:
-        assert item in doc.text or item in record.text, f'existing text removed: {item[:70]}'
+        assert item in retired or item in doc.text or item in record.text, f'existing text removed: {item[:70]}'
     for i in old.ids:
         assert i in doc.ids or i in record.ids, f'existing anchor removed: #{i}'
     classic = Document((out / 'classic/index.html').read_text())
     old_classic = Document((baseline / 'classic/index.html').read_text())
     assert classic.text == old_classic.text and classic.ids == old_classic.ids, 'classic content or anchors changed'
 print(f'HOME-FLOOR PASS: public engine and stream, section order, fallback, one heading, floor at least {MIN_SHARE:.0%} of the screen at '
-      + ', '.join(f'{w}x{h}' for w, h in SIZES) + ', phone under 4000px, no sideways scroll, 44px targets, 16px text, record holds the moved content, negative controls')
+      + ', '.join(f'{w}x{h}' for w, h in SIZES) + ', phone under 4000px, one-line phone heading, follow at most 420px on desktop, nine follow cards, no GitHub, no sideways scroll, 44px targets, 16px text, record holds the moved content, negative controls')

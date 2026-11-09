@@ -65,7 +65,7 @@
   },
   {
     "path": "/facts.json",
-    "purpose": "The public GitHub record read at build time: components, last merges, open PR counts, latest decision records, latest verification receipt.",
+    "purpose": "The public repository record read at build time: components, last merges, open PR counts, latest decision records, latest verification receipt.",
     "schema": "{ generated_at, components: [{ key, name, repo, role, url, pushed_at, open_prs, last_merge }], decisions: [{ id, title, url }], receipt: { repo, sha, state, description, target_url, updated_at } }",
     "cadence": "with each reviewed release",
     "media_type": "application/json",
