@@ -10,6 +10,7 @@ const base=new URL(args.base).origin, out=args.out;
 mkdirSync(out,{recursive:true});
 const dir=mkdtempSync(join(tmpdir(),'learn-browser-'));
 const proc=spawn(args.chrome||'google-chrome',['--headless=new','--disable-gpu','--disable-software-rasterizer','--no-first-run','--no-default-browser-check','--disable-background-networking','--disable-extensions',`--user-data-dir=${dir}`,'--remote-debugging-port=0','about:blank'],{stdio:['ignore','ignore','pipe']});
+const exited = new Promise(resolve => proc.once('exit', resolve));
 const endpoint=await new Promise((res,rej)=>{let err='';proc.stderr.on('data',d=>{err+=d;const m=/DevTools listening on (ws:\S+)/.exec(err);if(m)res(m[1]);});proc.on('exit',code=>rej(Error(`Chrome ${code}: ${err.slice(-600)}`)));});
 const ws=new WebSocket(endpoint);let id=0;const waiting=new Map(),handlers=new Map();
 ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){const p=waiting.get(m.id);waiting.delete(m.id);m.error?p.reject(Error(JSON.stringify(m.error))):p.resolve(m.result);}else handlers.get(m.sessionId)?.(m);};
@@ -84,4 +85,4 @@ for(const item of [
  console.log('PASS '+item.name);
 }
 writeFileSync(join(out,'browser.json'),JSON.stringify(report,null,2));
-} finally {await send('Browser.close').catch(()=>{});ws.close();proc.kill();rmSync(dir,{recursive:true,force:true});}
+} finally {await send('Browser.close').catch(()=>{});ws.close();proc.kill();await exited;rmSync(dir,{recursive:true,force:true,maxRetries:10,retryDelay:100});}
