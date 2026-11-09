@@ -4,6 +4,7 @@ om/site/chrome.om
 om/site/css.om
 om/site/client.om
 om/site/door.om
+om/site/floor.om
 om/site/legacy-assets.om
 om/site/ledger.om
 om/site/machine.om
