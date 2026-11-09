@@ -87,8 +87,26 @@ pub fn foot(href: &str, target: Target) -> Markup {
 
 /// The same with a custom label, for boxes whose evidence has a better
 /// name ("Ledger line on GitHub").
+pub const FORGE: &str = "https://interplane.io/drakestapleton/";
+
+pub fn project_href(href: &str) -> String {
+    let Some(tail) = href.strip_prefix("https://github.com/aien-dev/") else { return href.to_owned() };
+    let (repo, rest) = tail.split_once('/').map_or((tail, ""), |(repo, rest)| (repo, rest));
+    let repo = match repo {
+        "omega" => "omega-mv", "aien-architecture" => "aien-architecture-mv",
+        "aien-sovereign-core" => "aien-sovereign-core-mv", "aien-protocols" => "aien-protocols-mv",
+        "benchmarks" => "benchmarks-mv", "physics" => "physics-mv", other => other,
+    };
+    let suffix = if rest.starts_with("pull/") || rest == "pulls" { "patches" }
+        else if rest.starts_with("issues/") { "issues" }
+        else if rest.starts_with("releases/") { "releases" } else { rest };
+    format!("{FORGE}{repo}{}{}", if suffix.is_empty() { "" } else { "/" }, suffix)
+}
+
 pub fn foot_labelled(href: &str, label: &str, target: Target) -> Markup {
-    debug_assert!(href.starts_with(GITHUB), "box link must point at GitHub: {href}");
+    let href = project_href(href);
+    debug_assert!(href.starts_with(FORGE), "box link must point at Interplane: {href}");
+    let label = label.replace("GitHub", "Interplane");
     let class = match target {
         Target::Evidence => "box-link",
         Target::Source => "box-link box-link-source",
@@ -149,9 +167,9 @@ pub fn check_boxes(page: &str) -> Result<usize, String> {
                     .unwrap_or(false)
         });
         match link.map(|(_, tag)| href_value(tag)) {
-            Some(Some(h)) if h.starts_with(GITHUB) => {}
-            Some(other) => problems.push(format!("box {} has a box-link off GitHub: {other:?}", short(tags[k].1))),
-            None => problems.push(format!("box without a GitHub link: {}", short(tags[k].1))),
+            Some(Some(h)) if h.starts_with(FORGE) => {}
+            Some(other) => problems.push(format!("box {} has a box-link off Interplane: {other:?}", short(tags[k].1))),
+            None => problems.push(format!("box without an Interplane link: {}", short(tags[k].1))),
         }
     }
     if problems.is_empty() {
@@ -171,29 +189,29 @@ mod tests {
     use super::*;
 
     #[test]
-    fn foot_is_one_anchor_to_github() {
+    fn foot_projects_source_reference_to_interplane() {
         let s = foot("https://github.com/aien-dev/omega-mv/pull/88", Target::Evidence).into_string();
-        assert!(s.starts_with("<a class=\"box-link\" href=\"https://github.com/aien-dev/omega-mv/pull/88\""));
-        assert!(s.contains("Evidence on GitHub"));
+        assert!(s.starts_with("<a class=\"box-link\" href=\"https://interplane.io/drakestapleton/omega-mv/patches\""));
+        assert!(s.contains("Evidence on Interplane"));
         assert!(s.contains('\u{2197}'));
         assert_eq!(s.matches("<a ").count(), 1);
         let src = foot(&source_href("crates/site-builder/src/components/status.rs"), Target::Source).into_string();
-        assert!(src.contains("box-link-source") && src.contains("Source on GitHub"));
-        assert!(src.contains("https://github.com/aien-dev/aienos.com/blob/main/crates/site-builder/src/components/status.rs"));
+        assert!(src.contains("box-link-source") && src.contains("Source on Interplane"));
+        assert!(src.contains("https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/status.rs"));
     }
 
     #[test]
     fn check_counts_linked_boxes() {
-        let page = r#"<div class="x"><article class="mx-card" id="a"><h3>A</h3><a href="/x">in</a><a class="box-link" href="https://github.com/aien-dev/x">Evidence</a></article><li class="hub-card"><a class="box-link box-link-source" href="https://github.com/aien-dev/aienos.com/blob/main/f.rs">Source</a></li></div>"#;
+        let page = r#"<div class="x"><article class="mx-card" id="a"><h3>A</h3><a href="/x">in</a><a class="box-link" href="https://interplane.io/drakestapleton/x">Evidence</a></article><li class="hub-card"><a class="box-link box-link-source" href="https://interplane.io/drakestapleton/aienos.com/blob/main/f.rs">Source</a></li></div>"#;
         assert_eq!(check_boxes(page), Ok(2));
         assert_eq!(check_boxes("<p>no boxes</p>"), Ok(0));
     }
 
     #[test]
     fn check_rejects_a_box_without_a_link() {
-        let page = r#"<article class="mx-card"><a href="https://github.com/aien-dev/x">plain</a></article><article class="rs-card"><a class="box-link" href="https://github.com/y">ok</a></article>"#;
+        let page = r#"<article class="mx-card"><a href="https://interplane.io/drakestapleton/x">plain</a></article><article class="rs-card"><a class="box-link" href="https://interplane.io/drakestapleton/y">ok</a></article>"#;
         let err = check_boxes(page).unwrap_err();
-        assert!(err.contains("box without a GitHub link"), "{err}");
+        assert!(err.contains("box without an Interplane link"), "{err}");
         assert!(err.contains("mx-card"), "{err}");
         assert!(!err.contains("rs-card"), "{err}");
     }
@@ -202,14 +220,14 @@ mod tests {
     fn check_rejects_a_link_off_github() {
         let page = r#"<li class="now-tl"><a class="box-link" href="/now/">here</a></li>"#;
         let err = check_boxes(page).unwrap_err();
-        assert!(err.contains("off GitHub"), "{err}");
+        assert!(err.contains("off Interplane"), "{err}");
         let page = r#"<li class="now-tl"><a class="box-link">no href</a></li>"#;
         assert!(check_boxes(page).is_err());
     }
 
     #[test]
     fn a_link_in_the_next_box_does_not_count_for_this_one() {
-        let page = r#"<div class="glow-box"></div><div class="glow-box"><a class="box-link" href="https://github.com/z">z</a></div>"#;
+        let page = r#"<div class="glow-box"></div><div class="glow-box"><a class="box-link" href="https://interplane.io/drakestapleton/z">z</a></div>"#;
         assert!(check_boxes(page).is_err());
     }
 }

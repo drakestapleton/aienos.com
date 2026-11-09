@@ -1427,9 +1427,9 @@ L004\t2026-10-19T16:43Z\tunassigned\topen\tResearch: omega#583 simulator\tPR mer
         // Every card, queue row and timeline entry links to its own ledger line.
         assert_eq!(crate::components::boxlink::check_boxes(&page), Ok(4 + 3 + 1), "four ledger boxes, three model cards and the Claude plan card");
         for line in 2..=5 {
-            assert!(page.contains(&format!("href=\"{LEDGER_URL}#L{line}\"")), "line {line} link missing");
+            assert!(page.contains(&format!("href=\"{}#L{line}\"", LEDGER_URL.replace("https://github.com/aien-dev/", "https://interplane.io/drakestapleton/"))), "line {line} link missing");
         }
-        assert!(page.contains("Ledger line 2 on GitHub"));
+        assert!(page.contains("Ledger line 2 on Interplane"));
         // The pull request named in L003's note became a link in the timeline.
         assert!(page.contains("class=\"now-ref\" href=\"https://github.com/aien-dev/aien-sovereign-core-mv/issues/8\""), "note reference not linked");
         let json = to_json(&now);

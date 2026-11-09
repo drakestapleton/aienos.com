@@ -135,11 +135,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_role_links_to_its_home_on_github() {
+    fn every_role_links_to_its_home_on_interplane() {
         let page = render_matrix().into_string();
         assert_eq!(crate::components::boxlink::check_boxes(&page), Ok(8), "four roles and four supporting roles");
         for (_, link) in ROLE_LINKS {
-            assert!(page.contains(link), "missing {link}");
+            assert!(page.contains(&link.replace("https://github.com/aien-dev/", "https://interplane.io/drakestapleton/")), "missing canonical project link for {link}");
         }
     }
 }

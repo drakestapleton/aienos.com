@@ -32,7 +32,7 @@ const OMEGA_OPERATOR_PROMPT: &str = "You are an AIEN coding agent operating with
 
 pub const RULES_PATH: &str = "/agents/RULES.md";
 pub const RULES_URL: &str = "https://www.aienos.com/agents/RULES.md";
-/// The source of the rules on GitHub, for the rules box.
+/// The source of the rules on Interplane, for the rules box.
 pub const RULES_SOURCE: &str = "https://github.com/aien-dev/aienos.com/blob/main/public/agents/RULES.md";
 /// Instruction files looked for in each repository, in order of preference.
 pub const BRIEF_FILES: [&str; 2] = ["AGENTS.md", "CLAUDE.md"];
@@ -101,7 +101,7 @@ pub struct Repo {
 }
 
 impl Repo {
-    /// The brief on GitHub, or None when the repository has none yet.
+    /// The brief on Interplane, or None when the repository has none yet.
     pub fn brief_url(&self) -> Option<String> {
         self.brief.as_ref().map(|f| format!("{}/blob/{}/{f}", self.url, self.default_branch))
     }
@@ -132,7 +132,7 @@ impl Repos {
     }
 }
 
-/// Whether `path` exists on GitHub. A 404 is a plain no; any other failure
+/// Whether `path` exists on Interplane. A 404 is a plain no; any other failure
 /// (rate limit, network) is an error, so a missing answer never reads as
 /// a missing file.
 fn exists(path: &str) -> Result<bool, String> {
@@ -235,7 +235,7 @@ pub const AIENIX_NOTE: &str = "Retired. It is not the core tree or the entry poi
 fn repo_card(r: &Repo) -> Markup {
     html! {
         li class="hub-card agents-card" id=(format!("repo-{}", r.name)) {
-            a href=(r.url) target="_blank" rel="noopener noreferrer" {
+            a href=(crate::components::boxlink::project_href(&r.url)) target="_blank" rel="noopener noreferrer" {
                 @match r.name.as_str() {
                     "sovereign-intelligence" => { "Sovereign Intelligence (whole system)" }
                     "aienix" => { "aienix (retired)" }
@@ -257,11 +257,11 @@ fn repo_card(r: &Repo) -> Markup {
             }
             @match r.brief_url() {
                 Some(href) => {
-                    (foot_labelled(&href, &format!("{} on GitHub", r.brief.as_deref().unwrap_or("AGENTS.md")), Target::Evidence))
+                    (foot_labelled(&href, &format!("{} on Interplane", r.brief.as_deref().unwrap_or("AGENTS.md")), Target::Evidence))
                 }
                 None => {
                     p class="agents-none" { "No AGENTS.md or CLAUDE.md yet: the shared rules apply, then the README." }
-                    (foot_labelled(&r.url, "README on GitHub", Target::Source))
+                    (foot_labelled(&r.url, "README on Interplane", Target::Source))
                 }
             }
         }
@@ -402,7 +402,7 @@ pub fn render_agents_page(repos: &Repos) -> Markup {
                                 li { (h.split_once(". ").map(|(_, t)| t).unwrap_or(h)) }
                             }
                         }
-                        (foot_labelled(RULES_SOURCE, "Source on GitHub", Target::Source))
+                        (foot_labelled(RULES_SOURCE, "Source on Interplane", Target::Source))
                     }
                 }
             }
@@ -458,9 +458,9 @@ mod tests {
     #[test]
     fn every_repository_links_its_own_brief_or_says_it_has_none() {
         let page = render_agents_page(&sample()).into_string();
-        assert!(page.contains("href=\"https://github.com/aien-dev/omega-mv/blob/main/AGENTS.md\""));
-        assert!(page.contains("href=\"https://github.com/aien-dev/translate/blob/main/CLAUDE.md\""), "a CLAUDE.md is linked under its own name");
-        assert!(page.contains(">CLAUDE.md on GitHub"));
+        assert!(page.contains("href=\"https://interplane.io/drakestapleton/omega-mv/blob/main/AGENTS.md\""));
+        assert!(page.contains("href=\"https://interplane.io/drakestapleton/translate/blob/main/CLAUDE.md\""), "a CLAUDE.md is linked under its own name");
+        assert!(page.contains(">CLAUDE.md on Interplane"));
         assert!(!page.contains("aien-edge/blob/main/AGENTS.md"), "a brief that does not exist is never linked");
         assert!(page.contains("No AGENTS.md or CLAUDE.md yet"));
         assert_eq!(crate::components::boxlink::check_boxes(&page), Ok(6), "the rules box and every listed repository have a GitHub link");
@@ -490,7 +490,7 @@ mod tests {
     #[test]
     fn whole_system_keeps_its_real_url_and_current_label() {
         let page = render_agents_page(&sample()).into_string();
-        assert!(page.contains("href=\"https://github.com/aien-dev/sovereign-intelligence\""));
+        assert!(page.contains("href=\"https://interplane.io/drakestapleton/sovereign-intelligence\""));
         assert!(page.contains("Sovereign Intelligence (whole system)"));
         assert!(page.contains("aienix (retired)"));
         assert!(page.contains(AIENIX_NOTE));
