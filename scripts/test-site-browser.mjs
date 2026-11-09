@@ -157,6 +157,24 @@ async function page(cdp, ctx, { width = 1365, height = 900, throttle = null } = 
 }
 
 const VISIBLE = `const shown = e => !!e && e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height > 0;`;
+// The checks the 2026-10-22 /omega/ Lighthouse run failed (ledger L501), read from the rendered page.
+// misnamed(): an aria-labelled link or button whose shown text, its shown text nodes joined with
+// nothing between them as axe's label-content-name-mismatch reads it, is not inside its label.
+// evidence(): every link in <main> is shown; a closed <details> only collapses it. Contrast stays
+// with Lighthouse: scroll-reveal opacity and gradient backgrounds defeat a computed-style estimate.
+const A11Y = `
+const squash = t => t.replace(/\\s+/g, ' ').trim().toLowerCase();
+const ownText = e => { let t = ''; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) { const p = n.parentElement;
+    if (p && shown(p) && !p.closest('[aria-hidden="true"]')) t += n.data; }
+  return squash(t); };
+const misnamed = () => [...document.querySelectorAll('a[aria-label], button[aria-label]')].filter(shown)
+  .filter(e => { const t = ownText(e); return t && !squash(e.getAttribute('aria-label')).includes(t); })
+  .map(e => e.outerHTML.slice(0, 120));
+const evidence = () => { const links = [...document.querySelectorAll('main a[href]')];
+  const out = { links: links.length, collapsed: 0, hidden: [] };
+  for (const a of links) if (!shown(a)) { if (a.closest('details:not([open])')) out.collapsed++; else out.hidden.push(a.href); }
+  return out; };`;
 
 async function withContext(cdp, fn) {
   const { browserContextId } = await cdp.send('Target.createBrowserContext', { disposeOnDetach: true });
@@ -168,13 +186,14 @@ async function pagePass(cdp) {
     const where = `${path} @${width}`;
     const p = await page(cdp, ctx, { width, height });
     await p.go(path);
-    const dom = await p.evaluate(`(() => { ${VISIBLE}
+    const dom = await p.evaluate(`(() => { ${VISIBLE} ${A11Y}
       const nav = [...document.querySelectorAll(${JSON.stringify(TOPNAV)})].filter(shown).length;
       return { lang: document.documentElement.lang, mains: document.querySelectorAll('main').length,
         h1: [...document.querySelectorAll('h1')].length, overflow: document.documentElement.scrollWidth - innerWidth,
         nav, index: !!document.querySelector('details.site-index'),
         imgNoAlt: [...document.images].filter(i => !i.hasAttribute('alt')).map(i => i.src).slice(0, 5),
-        csp: window.__chk.csp, audio: window.__chk.audio, play: window.__chk.play, twq: typeof window.twq };
+        csp: window.__chk.csp, audio: window.__chk.audio, play: window.__chk.play, twq: typeof window.twq,
+        misnamed: misnamed(), evidence: ${JSON.stringify(path)} === '/omega/' ? evidence() : null };
     })()`);
     const unnamed = await p.axUnnamed();
     const row = { path, width, ...dom, unnamed, offsite: p.st.offsite, bad: p.st.bad, errors: p.st.errors };
@@ -185,6 +204,11 @@ async function pagePass(cdp) {
     if (dom.overflow > 1) fail(where, `horizontal overflow ${dom.overflow}px`);
     if (dom.imgNoAlt.length) fail(where, `img without alt ${dom.imgNoAlt.join(' ')}`);
     if (unnamed.length) fail(where, `unnamed controls ${unnamed.slice(0, 5).join(' ')}`);
+    if (dom.misnamed.length) fail(where, `aria-label without its visible text ${dom.misnamed.slice(0, 3).join(' ')}`);
+    if (dom.evidence) {
+      if (!dom.evidence.links) fail(where, 'no evidence links in main');
+      if (dom.evidence.hidden.length) fail(where, `hidden evidence links ${dom.evidence.hidden.slice(0, 3).join(' ')}`);
+    }
     if (dom.csp.length) fail(where, `CSP violations ${dom.csp.join('; ')}`);
     if (dom.audio || dom.play) fail(where, `sound started on load (AudioContext ${dom.audio}, play ${dom.play})`);
     if (dom.twq !== 'undefined') fail(where, 'window.twq defined before consent');

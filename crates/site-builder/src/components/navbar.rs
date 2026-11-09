@@ -64,6 +64,9 @@ pub fn render_navbar() -> Markup {
                     }
                     span class="aien-brand-copy" {
                         span class="aien-brand-name" { "AienOS" }
+                        // The space keeps the rendered text "AienOS PERSISTENT ..." inside the
+                        // aria-label; without it the text reads "AienOSPERSISTENT ..." (L501).
+                        " "
                         span class="aien-brand-tag" { "PERSISTENT MACHINE INTELLIGENCE" }
                     }
                 }

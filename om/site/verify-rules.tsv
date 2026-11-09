@@ -54,4 +54,5 @@ D4	data/pages.json equals the registry (oracle check_pages_json)	sv_vpages > sv_
 D5	now.json parses; published data present	sv_vnow, sv_vdist	D5/EXIT70	D5-a,D5-b	
 N1	/now/ body: no script, no Renda (now.rs unit invariant)	sv_n1	N1	N1-a	inside <main> only; shared head/JSON-LD/consent allowed
 P1	no published file carries /home/ or /Users/; no LaTeX build file (.log .aux .out .toc)	sv_p1	P1	P1-a,P1-b,P1-c,P1-d	Omega only (no oracle twin); raw bytes of every dist file, binary included; 2026-11-07 /research/ paper.log and paper.tex leak
+A1	role=row children carry cell roles; an aria-label holds its element's own text (axe aria-required-children, label-content-name-mismatch)	sv_a1 > sv_a1row, sv_a1nam	A1	A1-a,A1-b,A1-c,A1-pos-a,A1-pos-b	Omega only (no oracle twin); every .html; L501 2026-11-09: /omega/ CUDA map rows held links, the header brand read "AienOSPERSISTENT"
 R0	root: no outside font, no dash	sv_vroot	R0	R0-a,R0-b	

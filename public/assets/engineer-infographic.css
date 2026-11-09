@@ -47,11 +47,10 @@
 .engineer-infographic .flow.aien-row .node{border-color:var(--aien);background:var(--aien-soft)}
 .engineer-infographic .flow.aien-row .track{flex-wrap:wrap}
 .engineer-infographic .flow.aien-row .arrow{color:var(--aien)}
-.engineer-infographic .truth{background:var(--dark);color:var(--paper);position:relative;overflow:hidden}
-@media (prefers-color-scheme: dark){
-.engineer-infographic .truth{background:var(--panel);color:var(--ink)}
+/* The page is dark in every colour scheme (L501): the light band left its heading near-white on
+   #e8f1ee (1.05:1) and the Aien cell white on #4dd0b4 (1.9:1). */
+.engineer-infographic .truth{background:var(--panel);color:var(--ink);position:relative;overflow:hidden}
 .engineer-infographic .truth .truth-cell.aien-cell{background:var(--aien-soft);color:var(--ink)}
-}
 .engineer-infographic .truth .section-intro{color:inherit;opacity:.72}
 .engineer-infographic .truth-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid currentColor;border-bottom:1px solid currentColor}
 .engineer-infographic .truth-cell{padding:32px 28px 36px;border-right:1px solid currentColor}
