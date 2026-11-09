@@ -10,21 +10,28 @@
 #                               (docker run -it --rm IMAGE), or QS_IMAGE; the host's architecture
 #   QS_RUNNER=vm                a new x86-64 virtual machine under qemu-system-x86_64: a copy-on-write
 #                               overlay of QS_VM_IMAGE (an Ubuntu cloud image, for example
-#                               noble-server-cloudimg-amd64.img checked against its SHA256SUMS), set up
-#                               by cloud-init, results read back from its serial console
+#                               noble-server-cloudimg-amd64.img checked against its SHA256SUMS), booted
+#                               straight into the same build's QS_VM_KERNEL and QS_VM_INITRD (unpacked/
+#                               ...-vmlinuz-generic and ...-initrd-generic) with a 20 minute device wait,
+#                               because software emulation is too slow for systemd's 90 second default;
+#                               set up by cloud-init, results read back over a second serial port
 # Scenarios:
 #   main           a new account with sudo runs steps 1 to 6 in one login shell; each step must
 #                  exit 0 and print its expected line
 #   no-sudo        as root without sudo: step 1 shows the symptom; the fix; step 1 passes
 #   no-qemu        x86-64 only: step 1 without qemu, step 2, step 3 shows the symptom; fix; step 3
-#   wrong-folder   steps 1, 2, build.sh from the home folder shows the symptom; fix; step 3
+#   no-folder      step 1, then step 3 without step 2 shows the symptom; the fix; step 3
 #   already-there  steps 1, 2, step 2 again shows the symptom; fix; step 3
 #   server-down    www.aienos.com unreachable: step 2 shows the symptom; fix; step 3
 #   as-root        the Mac or Windows container path: root, no-sudo fix, steps 1 to 5, step 6
 #                  shows the symptom; the account fix runs step 6 in the new account, which passes
+#   missing        step 1, then step 6 while git cannot reach www.aienos.com/rad (a url.insteadOf to a
+#                  closed port) or rosa.radicle.network (hosts entry): every project shows the
+#                  symptom; the fix (step 6 with another backup server) must still end with step 6's line
 # Then two negative controls: a mutated expected line and a mutated symptom must each be refused.
 #
-# Environment: QS_RUNNER, QS_IMAGE, QS_VM_IMAGE, QS_VM_TIMEOUT (seconds per machine, default 7200),
+# Environment: QS_RUNNER, QS_IMAGE, QS_VM_IMAGE, QS_VM_KERNEL, QS_VM_INITRD, QS_VM_TIMEOUT (seconds
+# per machine, default 7200),
 # QS_CPUSET (cores for the container or the virtual machine; the machine gets that many CPUs),
 # QS_OUT (work directory, default a new mktemp -d), QS_ONLY (space-separated scenario names).
 # Needs awk, sed, grep, and docker, or qemu-system-x86_64, qemu-img and xorriso. Exit 0 when all passed.
@@ -35,7 +42,9 @@ PAGE=${1:-$R/public/quickstart/index.html}
 RUNNER=${QS_RUNNER:-docker}
 case $RUNNER in
   docker) ;;
-  vm) [ -f "${QS_VM_IMAGE:-}" ] || { echo "FAIL QS_RUNNER=vm needs QS_VM_IMAGE"; exit 1; } ;;
+  vm) for f in "${QS_VM_IMAGE:-}" "${QS_VM_KERNEL:-}" "${QS_VM_INITRD:-}"; do
+        [ -f "$f" ] || { echo "FAIL QS_RUNNER=vm needs QS_VM_IMAGE, QS_VM_KERNEL and QS_VM_INITRD"; exit 1; }
+      done ;;
   *) echo "FAIL QS_RUNNER must be docker or vm"; exit 1 ;;
 esac
 T=${QS_OUT:-$(mktemp -d)}
@@ -75,7 +84,7 @@ done
 for n in 1 2 3 4 5 6; do
   [ -s "$T/qs/cmd-$n" ] && [ -s "$T/qs/out-$n" ] || { echo "FAIL page lacks step $n or its expected line"; exit 1; }
 done
-for n in no-sudo no-qemu wrong-folder already-there server-down as-root; do
+for n in no-sudo no-qemu no-folder already-there server-down as-root missing; do
   [ -s "$T/qs/fix-$n" ] && [ -s "$T/qs/symptom-$n" ] || { echo "FAIL page lacks fix or symptom $n"; exit 1; }
 done
 [ -s "$T/qs/fix-container" ] || { echo "FAIL page lacks the container fix"; exit 1; }
@@ -86,7 +95,6 @@ esac
 [ "$RUNNER" = vm ] && IMAGE=$QS_VM_IMAGE
 sed 's/ qemu-user-static//' "$T/qs/cmd-1" > "$T/qs/cmd-1-noqemu"
 cmp -s "$T/qs/cmd-1" "$T/qs/cmd-1-noqemu" && { echo "FAIL step 1 does not install qemu-user-static"; exit 1; }
-printf 'cd ~ && sh build.sh\n' > "$T/qs/cmd-home-build"
 pass "extracted $(ls "$T/qs" | wc -l | tr -d ' ') blocks from $PAGE; $RUNNER $IMAGE"
 
 # 2. In-machine helpers. Steps are sourced so that a cd carries over, as in one terminal.
@@ -131,6 +139,8 @@ EOF
   ncpu=$(printf '%s\n' "${QS_CPUSET:-0}" | awk -F, '{ n = 0; for (i = 1; i <= NF; i++) { split($i, a, "-"); n += (a[2] == "" ? 1 : a[2] - a[1] + 1) } print n }')
   ${QS_CPUSET:+taskset -c "$QS_CPUSET"} timeout "${QS_VM_TIMEOUT:-7200}" qemu-system-x86_64 \
     -accel tcg,thread=multi -cpu max -smp "$ncpu" -m 4096 -display none -no-reboot \
+    -kernel "$QS_VM_KERNEL" -initrd "$QS_VM_INITRD" \
+    -append "root=LABEL=cloudimg-rootfs ro console=ttyS0 systemd.default_device_timeout_sec=1200" \
     -serial "file:$v/console.log" -serial "file:$v/data.log" -drive "file=$v/disk.qcow2,if=virtio" \
     -drive "file=$v/seed.iso,if=virtio,format=raw,readonly=on" -nic user,model=virtio-net-pci \
     > "$v/qemu.log" 2>&1 || true
@@ -186,10 +196,10 @@ $(asuser no-qemu 'cd ~; step s1 /qs/cmd-1-noqemu; step s2 /qs/cmd-2; step s3 /qs
     printf 'NOTE no-qemu not applicable on %s (qemu is only needed on x86-64)\n' "$(cat "$T/out-no-qemu/arch" 2>/dev/null)"
   fi
 fi
-if want wrong-folder; then
-  run wrong-folder "$NEWUSER
-$(asuser wrong-folder 'cd ~; step s1 /qs/cmd-1; step s2 /qs/cmd-2; cd ~; step home /qs/cmd-home-build; step fix /qs/fix-wrong-folder; step s3 /qs/cmd-3')"
-  sym wrong-folder home wrong-folder; ok wrong-folder fix /dev/null; ok wrong-folder s3 "$T/qs/out-3"
+if want no-folder; then
+  run no-folder "$NEWUSER
+$(asuser no-folder 'cd ~; step s1 /qs/cmd-1; step s3 /qs/cmd-3; step fix /qs/fix-no-folder; step s3again /qs/cmd-3')"
+  sym no-folder s3 no-folder; ok no-folder fix /dev/null; ok no-folder s3again "$T/qs/out-3"
 fi
 if want already-there; then
   run already-there "$NEWUSER
@@ -209,8 +219,16 @@ if want as-root; then
   for n in 1 2 3 4 5; do ok as-root "s$n" "$T/qs/out-$n"; done
   sym as-root s6 as-root; ok as-root fix "$T/qs/out-6"
 fi
+if want missing; then
+  run missing "$NEWUSER
+echo '127.0.0.1 rosa.radicle.network' >> /etc/hosts
+$(asuser missing 'cd ~; step s1 /qs/cmd-1; git config --global url.https://127.0.0.1:9/.insteadOf https://www.aienos.com/rad/; step s6 /qs/cmd-6; step fix /qs/fix-missing')"
+  ok missing s1 "$T/qs/out-1"; sym missing s6 missing; ok missing fix "$T/qs/out-6"
+fi
 
-# 3. Negative controls: the checker must refuse a wrong expected line and a wrong symptom.
+# 3. Negative controls: the checker must refuse a wrong expected line and a wrong symptom. A full run
+# (no QS_ONLY) fails if neither main nor as-root left a log to run them on.
+controls=0
 for sc in main as-root; do
   [ -f "$T/out-$sc/s4.log" ] || continue
   sed 's/42/43/' "$T/qs/out-4" > "$T/neg-out-4"
@@ -219,8 +237,10 @@ for sc in main as-root; do
   printf 'sudo: command was found\n' > "$T/neg-sym"
   if has "$T/out-$sc/s1.log" "$T/neg-sym"; then bad "negative control: mutated symptom accepted"
   else pass "negative control: mutated symptom refused ($sc s1)"; fi
+  controls=1
   break
 done
+[ -n "${QS_ONLY:-}" ] || [ "$controls" = 1 ] || bad "negative controls did not run: no s4 log from main or as-root"
 printf 'NOTE logs in %s\n' "$T"
 if [ "$fails" -gt 0 ]; then printf 'RESULT FAIL %s\n' "$fails"; exit 1; fi
 printf 'RESULT PASS\n'

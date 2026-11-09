@@ -20,7 +20,7 @@
 
 <h2 id="before-you-start">Before you start</h2>
 <ul>
-<li><strong>A Linux computer</strong> with Ubuntu or Debian, on either kind of processor: Intel or AMD (most laptops and desktops), or ARM (a Raspberry Pi 5, a DGX Spark). On a Mac or a Windows PC, see <a href="#mac-or-windows">Mac or Windows</a>.</li>
+<li><strong>A Linux computer</strong> with Ubuntu (these steps were tested on Ubuntu 24.04), on either kind of processor: Intel or AMD (most laptops and desktops), or ARM (a Raspberry Pi 5, a DGX Spark). On a Mac or a Windows PC, see <a href="#mac-or-windows">Mac or Windows</a>.</li>
 <li><strong>A terminal.</strong> That is the window where you type commands. On Ubuntu, press Ctrl+Alt+T to open one.</li>
 <li><strong>An internet connection.</strong></li>
 </ul>
@@ -41,7 +41,7 @@
 <h2 id="step-3">Step 3. Grow the compiler</h2>
 <p>A compiler turns a program you can read into machine code the computer runs. This step grows one, Omega's compiler, from 408 bytes I typed by hand, and checks every stage against the expected fingerprints. On an ARM computer it takes a few seconds. On a regular PC it can take several minutes, because qemu is translating every instruction.</p>
 <pre class="qs-cmd" data-step="3"><code>cd ~/si &amp;&amp; sh build.sh</code></pre>
-<p>Lines starting with PASS, NOTE and NOT_RUN scroll past. NOT_RUN only means a check needs the other kind of processor, and that is fine. The very last line should be:</p>
+<p>Lines starting with PASS and NOTE scroll past. A NOTE that says NOT_RUN only means that check needs the other kind of processor, and that is fine. The very last line should be:</p>
 <pre class="qs-out" data-expect="3"><samp>RC=0</samp></pre>
 
 <h2 id="step-4">Step 4. Ask your first question</h2>
@@ -90,28 +90,32 @@ if [ "$(uname -m)" = x86_64 ]; then { echo 'target x86linux'; cat answer.om; } |
 <p>My agents made each of these mistakes on purpose on a fresh machine, saw the message below, and checked the fix there.</p>
 
 <h3 id="no-sudo"><code data-symptom="no-sudo">sudo: command not found</code></h3>
-<p>You are the administrator already, usually inside a container. Install sudo once, then go back to step 1:</p>
+<p>You are the administrator already (the line you type on ends in <code>#</code>), usually inside a container. Install sudo once, then go back to step 1:</p>
 <pre class="qs-fix" data-fix="no-sudo"><code>apt-get update &amp;&amp; apt-get install -y sudo</code></pre>
 
 <h3 id="no-qemu"><code data-symptom="no-qemu">x86-64 host without qemu-aarch64</code></h3>
 <p>Step 3 stopped with this on a regular PC because qemu is missing, often because step 1 was cut short. Install it, then run step 3 again:</p>
 <pre class="qs-fix" data-fix="no-qemu"><code>sudo apt-get install -y qemu-user-static</code></pre>
 
-<h3 id="wrong-folder"><code data-symptom="wrong-folder">cannot open build.sh</code></h3>
-<p>The terminal is in a different folder. Go to the one from step 2, then run step 3 again:</p>
-<pre class="qs-fix" data-fix="wrong-folder"><code>cd ~/si</code></pre>
+<h3 id="no-folder"><code data-symptom="no-folder">si: No such file or directory</code></h3>
+<p>Step 3 could not find the <code>si</code> folder, because step 2 did not finish or was skipped. Run step 2, then step 3 again:</p>
+<pre class="qs-fix" data-fix="no-folder"><code>cd ~ &amp;&amp; git clone https://www.aienos.com/rad/z2JJz4RDfZZxKGBLn6UhmW5p9VJQj.git si</code></pre>
 
 <h3 id="already-there"><code data-symptom="already-there">destination path 'si' already exists</code></h3>
 <p>Step 2 ran before, so the code is already there. Nothing is broken. Get the newest version and carry on with step 3:</p>
 <pre class="qs-fix" data-fix="already-there"><code>cd ~/si &amp;&amp; git pull</code></pre>
 
 <h3 id="server-down"><code data-symptom="server-down">unable to access 'https://www.aienos.com/</code></h3>
-<p>My server could not be reached. First check that other websites load. If they do, download the same code from a public Radicle server instead, then carry on with step 3:</p>
-<pre class="qs-fix" data-fix="server-down"><code>cd ~ &amp;&amp; git clone https://rosa.radicle.network/z2JJz4RDfZZxKGBLn6UhmW5p9VJQj.git si</code></pre>
+<p>My server could not be reached. First check that other websites load. If they do, download the same code from the public Radicle network instead. This tries three public Radicle servers in turn and stops at the first one that answers. Then carry on with step 3:</p>
+<pre class="qs-fix" data-fix="server-down"><code>cd ~ &amp;&amp; for s in iris.radicle.network seed.radicle.garden rosa.radicle.network; do git clone https://$s/z2JJz4RDfZZxKGBLn6UhmW5p9VJQj.git si &amp;&amp; break; done</code></pre>
 
 <h3 id="as-root"><code data-symptom="as-root">refusing to run as root</code></h3>
 <p>The installer for my other projects will not run as the administrator, so it cannot touch anything outside its own folder. Make an ordinary account and switch to it (inside a container, this is the usual case), then run that step again:</p>
 <pre class="qs-fix" data-fix="as-root"><code>useradd -m -s /bin/bash me &amp;&amp; su - me</code></pre>
+
+<h3 id="missing"><code data-symptom="missing">could not fetch it</code></h3>
+<p>The installer could not download one of my projects, and its last line counts it as MISSING. This happens when my server and its usual backup are both slow or down. Run it again with a different public Radicle server as the backup. Projects it already has are only checked, not downloaded again:</p>
+<pre class="qs-fix" data-fix="missing"><code>cd ~ &amp;&amp; curl -fsSL https://www.aienos.com/si | SI_ONLY=core SI_HTTP2=https://iris.radicle.network sh</code></pre>
 
 <h3 id="mac-or-windows">Mac or Windows</h3>
 <p>These steps need Linux. The simplest way on a Mac or a Windows PC is a container, a small Linux computer that runs inside yours. Install <a href="https://docs.docker.com/get-started/get-docker/">Docker Desktop</a>, open a terminal (on Windows, PowerShell), and start one:</p>
