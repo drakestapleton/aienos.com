@@ -26,6 +26,19 @@
     "english": "/classic/"
   },
   {
+    "path": "/record/",
+    "title": "The record",
+    "description": "The full record from the former homepage: the stack, the loop, the five real machines and their measured speeds beside the physical ceiling, the evidence cards, research, and the dated status of every layer.",
+    "area": "SI",
+    "mode": "render",
+    "source": "",
+    "kind": "Page",
+    "published": "2026-11-09",
+    "image": "/og.png",
+    "doi": "",
+    "english": "/record/"
+  },
+  {
     "path": "/start/",
     "title": "Start here",
     "description": "The shortest route through AienOS: what it is, what exists today, how to check the evidence, how to reproduce or contribute, and where the author and Interplane fit.",

@@ -736,9 +736,11 @@ pub fn check_aien_intro(html: &str) -> Result<(), String> {
 }
 
 /// The homepage is readable without entering the animated Aien experience.
+/// Since 2026-11-09 it is the live factory floor plus short routes; the
+/// machines and speeds it used to carry are required on /record/ instead.
 pub fn check_root(html: &str) -> Result<(), String> {
     let visible = reachable(html);
-    for id in ["main-content", "root", "machines", "speed", "follow"] {
+    for id in ["main-content", "root", "factory-floor", "follow"] {
         if !has_id(&visible, id) {
             return Err(format!("readable homepage is missing {id}"));
         }
@@ -746,10 +748,25 @@ pub fn check_root(html: &str) -> Result<(), String> {
     if has_id(html, "site-door") || has_id(html, "allen") {
         return Err("the homepage must not contain the Aien entrance".into());
     }
-    for path in ["/aien/", "/engineer/", "/machine/", "/evidence/"] {
+    for path in ["/aien/", "/engineer/", "/machine/", "/evidence/", "/record/"] {
         if !anchors(&visible).iter().any(|(h, t)| h == path && !t.is_empty()) {
             return Err(format!("homepage must link {path}"));
         }
+    }
+    Ok(())
+}
+
+/// The record holds the former homepage's machines and speeds where a reader
+/// can reach them, without the Aien entrance.
+pub fn check_record(html: &str) -> Result<(), String> {
+    let visible = reachable(html);
+    for id in ["main-content", "root", "machines", "speed"] {
+        if !has_id(&visible, id) {
+            return Err(format!("readable record is missing {id}"));
+        }
+    }
+    if has_id(html, "site-door") || has_id(html, "allen") {
+        return Err("the record must not contain the Aien entrance".into());
     }
     Ok(())
 }
@@ -840,6 +857,8 @@ pub fn verify(dist: &Path) {
     check_sitemap(&sitemap).unwrap_or_else(|e| panic!("{e}"));
     let root = fs::read_to_string(dist.join("index.html")).unwrap_or_else(|e| panic!("read index.html: {e}"));
     check_root(&root).unwrap_or_else(|e| panic!("index.html: {e}"));
+    let record = fs::read_to_string(dist.join("record/index.html")).unwrap_or_else(|e| panic!("read record/index.html: {e}"));
+    check_record(&record).unwrap_or_else(|e| panic!("record/index.html: {e}"));
     let aien = fs::read_to_string(dist.join("aien/index.html")).expect("Aien page");
     check_aien_intro(&aien).unwrap_or_else(|e| panic!("aien/index.html: {e}"));
     let assets = verify_assets(dist).unwrap_or_else(|e| panic!("{e}"));
@@ -979,13 +998,25 @@ mod tests {
 
     #[test]
     fn readable_home_rejects_hidden_content_and_the_old_entrance() {
-        let home = r#"<main id="main-content"><div id="root"><section id="machines"></section><section id="speed"></section><section id="follow"></section><a href="/aien/">Aien</a><a href="/engineer/">Engineer</a><a href="/machine/">Machine</a><a href="/evidence/">Evidence</a></div></main>"#;
+        let home = r#"<main id="main-content"><div id="root"><section id="factory-floor"></section><section id="follow"></section><a href="/aien/">Aien</a><a href="/engineer/">Engineer</a><a href="/machine/">Machine</a><a href="/evidence/">Evidence</a><a href="/record/">The record</a></div></main>"#;
         check_root(home).unwrap();
-        for id in ["main-content", "root", "machines", "speed", "follow"] {
+        for id in ["main-content", "root", "factory-floor", "follow"] {
             assert!(check_root(&home.replace(&format!("id=\"{id}\""), "hidden")).is_err());
         }
         assert!(check_root(&format!("{home}<div id=\"site-door\"></div>")).is_err());
         assert!(check_root(&home.replace("href=\"/engineer/\"", "href=\"/engineer/\" hidden")).is_err());
+        assert!(check_root(&home.replace("<a href=\"/record/\">The record</a>", "")).is_err());
+    }
+
+    #[test]
+    fn readable_record_keeps_machines_and_speeds() {
+        let record = r#"<main id="main-content"><div id="root"><section id="machines"></section><section id="speed"></section></div></main>"#;
+        check_record(record).unwrap();
+        for id in ["main-content", "root", "machines", "speed"] {
+            assert!(check_record(&record.replace(&format!("id=\"{id}\""), "hidden")).is_err());
+        }
+        assert!(check_record(&record.replace("<section id=\"speed\">", "<section hidden id=\"speed\">")).is_err());
+        assert!(check_record(&format!("{record}<div id=\"allen\"></div>")).is_err());
     }
 
     #[test]

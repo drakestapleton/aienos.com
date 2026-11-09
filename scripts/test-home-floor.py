@@ -1,11 +1,23 @@
 #!/usr/bin/env python3
 """Independent output oracle for the home floor. Python is verification only.
 Usage: python3 scripts/test-home-floor.py dist [baseline-dist]
-The built-in negative control must refuse a private or disconnected preview.
+The built-in negative controls must refuse a private or disconnected preview
+and the old boxed layout, whose live floor covered about 60% of the screen.
+The geometry check serves dist on 127.0.0.1 and asks headless Chrome
+(CHROME, default google-chrome, as scripts/test-site-browser.mjs) for the
+live floor's computed box at each screen size.
 """
+from functools import partial
 from html.parser import HTMLParser
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import json
+import os
+import re
+import subprocess
 import sys
+import tempfile
+import threading
 
 
 class Document(HTMLParser):
@@ -40,7 +52,8 @@ def check(source):
     assert len(clients) == 1 and clients[0].startswith('/js/site.js?v=') and not clients[0].endswith('='), 'root must bypass the cached pre-floor client'
     assert "<style data-home-floor>" in source, "styles available before first paint"
     assert "/assets/home-floor.css" not in source and "/assets/home-floor-tokens.css" not in source, "no extra blocking stylesheets"
-    assert doc.ids.index('factory-floor') < doc.ids.index('home-allen') < doc.ids.index('loop-title'), 'section order'
+    assert doc.ids.index('factory-floor') < doc.ids.index('home-allen') < doc.ids.index('go-deeper') < doc.ids.index('follow'), 'section order'
+    assert 'loop-title' not in doc.ids and 'machines' not in doc.ids, 'the record lives on /record/, not the homepage'
     frame, = [a for t, a in doc.tags if t == 'iframe' and a.get('id') == 'factory-floor-frame']
     assert frame['loading'] == 'lazy' and frame.get('title'), 'independent, named preview'
     assert 'srcdoc' not in frame and 'src' not in frame and 'hidden' in frame, 'preview must remain inert in the initial document'
@@ -60,6 +73,104 @@ def check(source):
     return doc
 
 
+# Drake 2026-11-09: the factory is the main attraction, at least 80% of the screen.
+SIZES = [(1440, 900), (1280, 800), (1024, 768), (390, 844)]
+MIN_SHARE = 0.80
+PROBE = '/__home-floor-probe__.html'
+# Each size is a same-origin iframe, so the homepage sees exactly that viewport
+# and its own media queries. The probe waits for the deferred client to show
+# the live floor, then records the part of its border box inside the first
+# screen, the whole viewport (scrollbar included) being the denominator.
+PROBE_SCRIPT = """
+const out = document.getElementById('probe'), seen = {};
+function look(f) {
+  const d = f.contentDocument, w = f.contentWindow;
+  const e = d && d.getElementById('factory-floor-frame');
+  if (!e || e.hidden || w.scrollY !== 0) return false;
+  const r = e.getBoundingClientRect(), vw = w.innerWidth, vh = w.innerHeight;
+  const x = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0));
+  const y = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+  const head = d.querySelector('.aien-header, body > header');
+  const small = [...d.querySelectorAll('.home-floor a, .home-floor button, .home-deeper a, .home-allen a, #main-content .cluster a')]
+    .filter(a => a.offsetParent && a.getBoundingClientRect().height < 44).map(a => a.textContent.trim().slice(0, 40));
+  const tiny = [...d.querySelectorAll('.home-deeper span, .home-allen p, .home-floor-note')]
+    .filter(p => p.offsetParent && parseFloat(w.getComputedStyle(p).fontSize) < 16).map(p => p.textContent.trim().slice(0, 40));
+  seen[f.dataset.size] = { vw, vh, left: r.left, top: r.top, width: r.width, height: r.height,
+    share: x * y / (vw * vh), nav: head ? head.getBoundingClientRect().height : null,
+    live: e.hasAttribute('srcdoc') && !e.hasAttribute('src'),
+    doc: d.documentElement.scrollHeight, overflow: d.documentElement.scrollWidth - d.documentElement.clientWidth,
+    small, tiny };
+  return true;
+}
+const frames = [...document.querySelectorAll('iframe')];
+(function tick() {
+  if (frames.filter(f => !(f.dataset.size in seen) && !look(f)).length) setTimeout(tick, 50);
+  else out.textContent = JSON.stringify(seen);
+})();
+"""
+# The released 152e3b0 geometry: a boxed floor inside the page container,
+# a 64px two-line head and a frame of clamp(380px, 62vw, 680px), 1080px on phones.
+OLD_LAYOUT = ('<style data-old-floor>.home-floor{margin-inline:0!important;padding:var(--space-6) 0 var(--space-4)!important}'
+              '.home-floor-stage{display:block!important;height:auto!important}'
+              '.home-floor-head{margin:0 0 var(--space-4)!important;padding:0!important;max-width:none!important;flex-wrap:wrap}.home-floor-head>div{display:block!important}'
+              '.home-floor h1{font-size:36px!important;line-height:40px!important}.home-floor-kicker{margin:0 0 var(--space-2)!important}'
+              '.home-floor-enter{min-height:44px!important}'
+              '.home-floor-frame{height:clamp(380px,62vw,680px)!important;border:1px solid var(--border)!important;border-radius:var(--radius-2xl)!important}'
+              '@media(max-width:600px){.home-floor-frame{height:1080px!important}.home-floor-enter{width:100%}.home-floor-head>div{display:block!important}'
+              '.home-floor h1{font-size:28px!important;line-height:32px!important}.home-floor-kicker{font-size:12px!important}}</style>')
+
+
+def measure(out, mutate=None):
+    """Return {"WxH": box} for SIZES, as computed by headless Chrome."""
+    probe = ('<!doctype html><meta charset="utf-8"><body style="margin:0">'
+             + ''.join(f'<iframe data-size="{w}x{h}" src="/" style="display:block;border:0;width:{w}px;height:{h}px"></iframe>' for w, h in SIZES)
+             + '<pre id="probe"></pre><script>' + PROBE_SCRIPT + '</script>').encode()
+
+    class Handler(SimpleHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def send_body(self, body):
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            path = self.path.split('?')[0]
+            if path == PROBE:
+                return self.send_body(probe)
+            if path in ('/', '/index.html') and mutate:
+                return self.send_body(mutate((out / 'index.html').read_text()).encode())
+            return super().do_GET()
+
+    server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=str(out)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with tempfile.TemporaryDirectory() as profile:
+            result = subprocess.run([os.environ.get('CHROME', 'google-chrome'), '--headless=new', '--disable-gpu',
+                                     '--disable-software-rasterizer', '--no-first-run', '--no-default-browser-check',
+                                     '--disable-extensions', '--disable-background-networking', '--disable-component-update',
+                                     '--disable-sync', '--metrics-recording-only', f'--user-data-dir={profile}',
+                                     '--window-size=1600,1000', '--virtual-time-budget=15000', '--dump-dom',
+                                     f'http://127.0.0.1:{server.server_address[1]}{PROBE}'],
+                                    capture_output=True, text=True, timeout=120)
+    finally:
+        server.shutdown()
+    found = re.search(r'<pre id="probe">(.*?)</pre>', result.stdout, re.S)
+    assert found and found.group(1), f'probe produced no measurement: {result.stderr[-400:]}'
+    boxes = json.loads(found.group(1).replace('&quot;', '"').replace('&amp;', '&'))
+    assert sorted(boxes) == sorted(f'{w}x{h}' for w, h in SIZES), 'every size measured'
+    return boxes
+
+
+def check_share(boxes):
+    for size, box in boxes.items():
+        assert box['live'], f'{size}: live floor not activated with its public shell'
+        assert box['share'] >= MIN_SHARE, f'{size}: live floor covers {box["share"]:.1%} of the screen, under {MIN_SHARE:.0%}'
+
+
 out = Path(sys.argv[1])
 source = (out / 'index.html').read_text()
 doc = check(source)
@@ -71,16 +182,41 @@ for old, new in [('data-mode=&quot;public&quot;', 'data-mode=&quot;private&quot;
         pass
     else:
         raise AssertionError('negative control accepted')
+boxes = measure(out)
+for size, box in boxes.items():
+    print(f'floor {size}: {box["share"]:.1%} of the screen, frame {box["width"]:.0f}x{box["height"]:.0f} at y={box["top"]:.0f}, nav {box["nav"]}, document {box["doc"]}px')
+check_share(boxes)
+phone = boxes['390x844']
+assert phone['doc'] < 4000, f'phone homepage is {phone["doc"]}px tall, over 4000'
+for size, box in boxes.items():
+    assert box['overflow'] <= 0, f'{size}: horizontal scroll of {box["overflow"]}px'
+    assert not box['small'], f'{size}: tap targets under 44px: {box["small"]}'
+assert not phone['tiny'], f'390x844: body text under 16px on phone: {phone["tiny"]}'
+record = Document((out / 'record/index.html').read_text())
+for i in ('machines', 'speed', 'loop-title'):
+    assert i in record.ids, f'/record/ is missing #{i}'
+assert source.count('</head>') == 1, 'old-layout negative control target exists'
+old_boxes = measure(out, lambda s: s.replace('</head>', OLD_LAYOUT + '</head>'))
+print('old layout control: ' + ', '.join(f'{size} {box["share"]:.1%}' for size, box in old_boxes.items()))
+try:
+    check_share(old_boxes)
+except AssertionError:
+    pass
+else:
+    raise AssertionError('negative control accepted the old boxed layout')
 classic = Document((out / 'classic/index.html').read_text())
 assert [a.get('src') for t, a in classic.tags if t == 'script' and a.get('src', '').startswith('/js/site.js')] == ['/js/site.js'], 'classic keeps its existing client URL'
 if len(sys.argv) > 2:
     baseline = Path(sys.argv[2])
     old = Document((baseline / 'index.html').read_text())
-    # Every old visible text item remains. The notice and original title move,
-    # while classic content and anchors stay unchanged across build timestamps.
+    # Every old visible text item remains, on the homepage or moved to /record/.
+    # Classic content and anchors stay unchanged across build timestamps.
     for item in old.text:
-        assert item in doc.text, f'existing text removed: {item[:70]}'
+        assert item in doc.text or item in record.text, f'existing text removed: {item[:70]}'
+    for i in old.ids:
+        assert i in doc.ids or i in record.ids, f'existing anchor removed: #{i}'
     classic = Document((out / 'classic/index.html').read_text())
     old_classic = Document((baseline / 'classic/index.html').read_text())
     assert classic.text == old_classic.text and classic.ids == old_classic.ids, 'classic content or anchors changed'
-print('HOME-FLOOR PASS: public engine and stream, section order, fallback, one heading, negative controls')
+print(f'HOME-FLOOR PASS: public engine and stream, section order, fallback, one heading, floor at least {MIN_SHARE:.0%} of the screen at '
+      + ', '.join(f'{w}x{h}' for w, h in SIZES) + ', phone under 4000px, no sideways scroll, 44px targets, 16px text, record holds the moved content, negative controls')
