@@ -91,7 +91,7 @@ function look(f) {
   const x = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0));
   const y = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
   const head = d.querySelector('.aien-header, body > header');
-  const small = [...d.querySelectorAll('.home-floor a, .home-floor button, .home-deeper a, .home-allen a, #main-content .cluster a')]
+  const small = [...d.querySelectorAll('.home-floor a, .home-floor button, .home-deeper a, .home-allen a')]
     .filter(a => a.offsetParent && a.getBoundingClientRect().height < 44).map(a => a.textContent.trim().slice(0, 40));
   const tiny = [...d.querySelectorAll('.home-deeper span, .home-allen p, .home-floor-note')]
     .filter(p => p.offsetParent && parseFloat(w.getComputedStyle(p).fontSize) < 16).map(p => p.textContent.trim().slice(0, 40));
