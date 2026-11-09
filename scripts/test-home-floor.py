@@ -61,7 +61,7 @@ def check(source):
     inside = Document(frame['data-floor-srcdoc'])
     assert any(t == 'html' and a.get('data-mode') == 'public' for t, a in inside.tags), 'public mode required'
     assert any(t == 'base' and a.get('href') == '/now/' for t, a in inside.tags), 'same public stream base required'
-    assert [a.get('src') for t, a in inside.tags if t == 'script'] == ['/now/bay-status.js', '/now/factory.js', '/now/usage-corner.js', '/now/rescue.js', '/now/workers.js', '/now/operator.js'], 'one existing floor engine and its explicit public presentation modules'
+    assert [a.get('src') for t, a in inside.tags if t == 'script'] == ['/now/bay-status.js', '/now/factory.js', '/now/senses.js', '/now/usage-corner.js', '/now/rescue.js', '/now/workers.js', '/now/operator.js'], 'one existing floor engine and its explicit public presentation modules'
     assert frame['data-floor-srcdoc'].index('<base ') < frame['data-floor-srcdoc'].index('<link '), 'base before resource discovery'
     assert all(a.get('src', a.get('href', '/now/')).startswith('/now/') for t, a in inside.tags if t in ('link', 'script', 'img')), 'absolute public asset paths'
     assert not set(inside.ids) & {'talkOpen', 'comms', 'dTalk', 'logins'}, 'private UI forbidden'
