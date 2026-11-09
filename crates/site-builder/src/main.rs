@@ -817,6 +817,7 @@ fn verify_site(dist: &Path) {
         for phrase in [
             "Omega is Aien&#39;s language for all computing, GPU to CPU.",
             "Replacing CUDA on the GPU is not true yet.",
+            "id=\"seed-birth\"",
             "id=\"cuda-map\"",
             "id=\"today\"",
             "id=\"not-yet\"",
@@ -826,6 +827,7 @@ fn verify_site(dist: &Path) {
             assert!(o.contains(phrase) || o.contains(&phrase.replace("&#39;", "'")), "Missing on /omega/: {phrase}");
         }
         assert!(content.contains("href=\"/omega/\""), "The classic front page must link /omega/ where it names Omega");
+        assert!(content.contains("href=\"/omega/#seed-birth\""), "The classic front page must link the seed walkthrough");
         assert!(o.contains("href=\"/omega/reference/\""), "/omega/ must link /omega/reference/");
     }
     // /omega/reference/ (components::omega_reference): every vendored example
