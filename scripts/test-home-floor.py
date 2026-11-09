@@ -69,8 +69,10 @@ if len(sys.argv) > 2:
     baseline = Path(sys.argv[2])
     old = Document((baseline / 'index.html').read_text())
     # Every old visible text item remains. The notice and original title move,
-    # while the entire classic document is retained byte for byte at this base.
+    # while classic content and anchors stay unchanged across build timestamps.
     for item in old.text:
         assert item in doc.text, f'existing text removed: {item[:70]}'
-    assert (out / 'classic/index.html').read_bytes() == (baseline / 'classic/index.html').read_bytes(), 'classic changed'
+    classic = Document((out / 'classic/index.html').read_text())
+    old_classic = Document((baseline / 'classic/index.html').read_text())
+    assert classic.text == old_classic.text and classic.ids == old_classic.ids, 'classic content or anchors changed'
 print('HOME-FLOOR PASS: public engine and stream, section order, fallback, one heading, negative controls')
