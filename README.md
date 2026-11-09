@@ -27,9 +27,9 @@ The homepage opens with the live factory floor and an **Enter the factory** link
 
 `om/site/floor.om` emits the preview and its scoped brand styles inline, adding no stylesheet request before the first paint. The preview uses a captured public floor shell in an iframe `srcdoc`, the existing same-origin `/now/` assets, and the same `/now/stream` event stream. Its base URL precedes resource links. No private factory markup, service changes or relaxed frame policy are needed. The stream and assets remain owned by the factory service; changes to that public DOM contract require checking this preview too.
 
-The headline and link are static HTML, the iframe loads independently, and visitors without JavaScript see a static description of the work stages. The complete existing project content remains readable if the stream is unavailable. Theme, motion and sound controls belong to the existing floor engine; advertising and Aien memory consent stay separate and unchanged.
+The headline, link and same-size opening overview are static HTML. The full public shell stays inert in a data attribute. The existing deferred site client activates the iframe after two animation-frame callbacks, giving the parent a paint opportunity before the floor engine begins parsing or loading. Visitors without JavaScript see a static description of the work stages. The complete existing project content remains readable if the stream is unavailable. Theme, motion and sound controls belong to the existing floor engine; advertising and Aien memory consent stay separate and unchanged.
 
-After the normal build and output gates, run `python3 scripts/test-home-floor.py dist`. It checks public mode, the shared stream base, section order, a single page heading, the static fallback and refusal controls. Chrome checks must also verify real streaming, narrow screens, blocked-stream behavior and no outside requests.
+After the normal build and output gates, run `python3 scripts/test-home-floor.py dist` and `node scripts/test-home-floor-client.cjs dist/js/site.js`. It checks public mode, the shared stream base, section order, a single page heading, the static fallback and refusal controls. Chrome checks must also verify real streaming, narrow screens, blocked-stream behavior and no outside requests.
 
 ### Human-authorized Aienet signup prototype
 

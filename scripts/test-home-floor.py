@@ -41,11 +41,13 @@ def check(source):
     assert doc.ids.index('factory-floor') < doc.ids.index('home-allen') < doc.ids.index('loop-title'), 'section order'
     frame, = [a for t, a in doc.tags if t == 'iframe' and a.get('id') == 'factory-floor-frame']
     assert frame['loading'] == 'lazy' and frame.get('title'), 'independent, named preview'
-    inside = Document(frame['srcdoc'])
+    assert 'srcdoc' not in frame and 'src' not in frame and 'hidden' in frame, 'preview must remain inert in the initial document'
+    assert 'factory-floor-wait' in doc.ids, 'static first-paint overview required'
+    inside = Document(frame['data-floor-srcdoc'])
     assert any(t == 'html' and a.get('data-mode') == 'public' for t, a in inside.tags), 'public mode required'
     assert any(t == 'base' and a.get('href') == '/now/' for t, a in inside.tags), 'same public stream base required'
     assert [a.get('src') for t, a in inside.tags if t == 'script'] == ['/now/factory.js'], 'one existing floor engine'
-    assert frame['srcdoc'].index('<base ') < frame['srcdoc'].index('<link '), 'base before resource discovery'
+    assert frame['data-floor-srcdoc'].index('<base ') < frame['data-floor-srcdoc'].index('<link '), 'base before resource discovery'
     assert all(a.get('src', a.get('href', '/now/')).startswith('/now/') for t, a in inside.tags if t in ('link', 'script', 'img')), 'absolute public asset paths'
     assert not set(inside.ids) & {'talkOpen', 'comms', 'dTalk', 'logins'}, 'private UI forbidden'
     assert 'home-floor-frame,.home-floor-note{display:none}' in source, 'no-JS preview hidden'
