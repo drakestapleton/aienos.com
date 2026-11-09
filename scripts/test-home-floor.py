@@ -36,6 +36,8 @@ class Document(HTMLParser):
 
 def check(source):
     doc = Document(source)
+    assert "<style data-home-floor>" in source, "styles available before first paint"
+    assert "/assets/home-floor.css" not in source and "/assets/home-floor-tokens.css" not in source, "no extra blocking stylesheets"
     assert doc.ids.index('factory-floor') < doc.ids.index('home-allen') < doc.ids.index('loop-title'), 'section order'
     frame, = [a for t, a in doc.tags if t == 'iframe' and a.get('id') == 'factory-floor-frame']
     assert frame['loading'] == 'lazy' and frame.get('title'), 'independent, named preview'

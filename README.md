@@ -25,7 +25,7 @@ The homepage opens with the live factory floor and an **Enter the factory** link
 
 ### Homepage factory preview
 
-`om/site/floor.om` emits the preview and its scoped brand styles. The preview uses a captured public floor shell in an iframe `srcdoc`, the existing same-origin `/now/` assets, and the same `/now/stream` event stream. Its base URL precedes resource links. No private factory markup, service changes or relaxed frame policy are needed. The stream and assets remain owned by the factory service; changes to that public DOM contract require checking this preview too.
+`om/site/floor.om` emits the preview and its scoped brand styles inline, adding no stylesheet request before the first paint. The preview uses a captured public floor shell in an iframe `srcdoc`, the existing same-origin `/now/` assets, and the same `/now/stream` event stream. Its base URL precedes resource links. No private factory markup, service changes or relaxed frame policy are needed. The stream and assets remain owned by the factory service; changes to that public DOM contract require checking this preview too.
 
 The headline and link are static HTML, the iframe loads independently, and visitors without JavaScript see a static description of the work stages. The complete existing project content remains readable if the stream is unavailable. Theme, motion and sound controls belong to the existing floor engine; advertising and Aien memory consent stay separate and unchanged.
 
