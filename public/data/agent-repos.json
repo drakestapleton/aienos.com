@@ -104,7 +104,7 @@
     },
     {
       "name": "CUDApp",
-      "description": "CUDA++ for the NVIDIA DGX Spark (GB10, sm_121): Aien's own GPU machine-code toolchain, runtime and driver client, without the CUDA toolkit. Other NVIDIA GPUs are not supported yet.",
+      "description": "CUDA++ for the NVIDIA DGX Spark (GB10, sm_121): Aien's own GPU machine-code toolchain, runtime and driver client. Exercised hardware scope: GB10 only.",
       "url": "https://interplane.io/drakestapleton/CUDApp",
       "default_branch": "main",
       "fork": false,
@@ -194,7 +194,7 @@
     },
     {
       "name": "gpu-head-to-head",
-      "description": "Same-Spark end-to-end head-to-head: aien-serve-http vs vLLM vs llama.cpp, Qwen3.6-35B-A3B (bar P0). Published even if I lose.",
+      "description": "End-to-end Omega measurements on my DGX Spark, with the model, prompts, output length, dates and receipts recorded (bar P0).",
       "url": "https://interplane.io/drakestapleton/gpu-head-to-head",
       "default_branch": "main",
       "fork": false,

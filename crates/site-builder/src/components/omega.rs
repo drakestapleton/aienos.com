@@ -1,10 +1,9 @@
 //! /omega/: what Omega is, in the same words as the omega repository's
 //! `docs/OMEGA.md`.
 //!
-//! Omega is Aien's language for all computing, GPU to CPU. Replacing CUDA
-//! is not true yet. The page renders, from `data/omega.json`:
-//! the parts of Omega, the CUDA stack piece by piece with the Omega
-//! work beside each piece and its status, the one thing that is true today with its
+//! Omega is Aien's language for all computing, GPU to CPU.
+//! The page renders, from `data/omega.json`: the parts of Omega,
+//! its layer map and status, the dated work with its
 //! receipt, what is not true yet, and the bar C1 to C6 as a checklist.
 //! Every row links to its source or receipt on the forge. A row whose status
 //! is MISSING is drawn like any other row; nothing is filtered out.
@@ -22,7 +21,7 @@ use serde::Deserialize;
 use super::boxlink::{foot_labelled, Target};
 
 pub const TITLE: &str = "What Omega is | AienOS";
-pub const DESCRIPTION: &str = "Omega is Aien's language for all computing, GPU to CPU. Replacing CUDA is not true yet. The CUDA stack piece by piece, the receipt for what is true today, what is not true yet, and the bar C1 to C6.";
+pub const DESCRIPTION: &str = "Omega is Aien's language for all computing, GPU to CPU. Its layer map, dated measurements on DGX Spark GB10, receipts, current limits and acceptance checks.";
 pub const URL: &str = "https://www.aienos.com/omega/";
 
 /// The data file, compiled in and published as /omega.json.
@@ -34,8 +33,8 @@ pub const RAW: &str = include_str!("../../data/omega.json");
 pub const OMEGA_BLOB: &str = "https://interplane.io/drakestapleton/omega-mv/blob/main/";
 pub const OMEGA_TREE: &str = "https://interplane.io/drakestapleton/omega-mv/tree/main/";
 
-/// Status words a CUDA row may carry, in the order the legend shows them.
-pub const STATUSES: [&str; 4] = ["PASS", "PARTIAL", "MISSING", "NOT REPLACEABLE"];
+/// Status words a layer row may carry, in the order the legend shows them.
+pub const STATUSES: [&str; 4] = ["PASS", "PARTIAL", "MISSING", "AS SHIPPED"];
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -224,14 +223,14 @@ pub fn validate(d: &OmegaData) -> Result<(), String> {
     }
     links.extend(d.below.links.iter().map(|l| l.1.as_str()));
     if d.layers.len() < 13 {
-        return Err(format!("the CUDA map has {} rows; docs/OMEGA.md has 13", d.layers.len()));
+        return Err(format!("the Omega layer map has {} rows; 13 are required", d.layers.len()));
     }
     for l in &d.layers {
         if !STATUSES.contains(&l.status.as_str()) {
             return Err(format!("unknown status {:?} on {}", l.status, l.cuda));
         }
         if l.cuda.is_empty() || l.omega.is_empty() || l.job.is_empty() {
-            return Err(format!("empty cell in the CUDA map row {:?}", l.cuda));
+            return Err(format!("empty cell in the Omega layer map row {:?}", l.cuda));
         }
         boxes.push(&l.box_);
         links.extend(l.links.iter().map(|x| x.1.as_str()));
@@ -309,7 +308,7 @@ fn status_label(s: &str) -> &'static str {
         "PASS" => "PASS",
         "PARTIAL" => "PARTIAL",
         "MISSING" => "MISSING",
-        _ => "NOT REPLACEABLE",
+        _ => "AS SHIPPED",
     }
 }
 
@@ -345,7 +344,7 @@ fn box_foot(link: &str) -> Markup {
     }
 }
 
-/// Counts of each status word in the CUDA map, in legend order.
+/// Counts of each status word in the Omega layer map, in legend order.
 pub fn layer_counts(d: &OmegaData) -> Vec<(&'static str, usize)> {
     STATUSES.iter().map(|s| (*s, d.layers.iter().filter(|l| l.status == *s).count())).collect()
 }
@@ -396,11 +395,11 @@ pub fn render_omega_page() -> Markup {
                     nav class="om-toc" aria-label="On this page" {
                         a href="#seed-birth" { "How I made the language" }
                         a href="#parts" { "The parts" }
-                        a href="#cuda-map" { "CUDA, piece by piece" }
+                        a href="#cuda-map" { "Omega's layer map" }
                         a href="#today" { "True today" }
                         a href="#not-yet" { "Not true yet" }
                         a href="#bar" { "The bar, C1 to C6" }
-                        a href="#beyond" { "Beyond CUDA" }
+                        a href="#beyond" { "More Omega work" }
                         a href="#performance" { "Performance" }
                     }
                     p class="om-source" {
@@ -464,10 +463,10 @@ pub fn render_omega_page() -> Markup {
 
             section id="cuda-map" class="om-section" {
                 div class="container" {
-                    p class="om-kicker" { "2 \u{00B7} CUDA, piece by piece" }
-                    h2 class="om-h2" { "Each piece of CUDA and Omega's replacement" }
+                    p class="om-kicker" { "2 \u{00B7} Omega's layer map" }
+                    h2 class="om-h2" { "Omega's layer map" }
                     p class="om-sub" {
-                        "\u{201C}CUDA\u{201D} is a stack of NVIDIA software. This is each piece, top of the stack to the chip, and Omega's replacement for it. Missing pieces are shown as missing."
+                        "The layers run from the language to the chip. Each row describes the work at that layer. Missing pieces are shown as missing."
                     }
                     div class="om-meter" role="img" aria-label=(meter_label(&counts)) {
                         @for l in &d.layers {
@@ -479,11 +478,11 @@ pub fn render_omega_page() -> Markup {
                             li class=(status_class(s)) { span class="om-dot" aria-hidden="true" {} (s) " " span class="mono" { (n) } }
                         }
                     }
-                    div class="om-map" role="table" aria-label="CUDA pieces and Omega's replacements" {
+                    div class="om-map" role="table" aria-label="Omega layers and their implementation" {
                         div class="om-map-head" role="row" {
-                            span role="columnheader" { "CUDA piece" }
+                            span role="columnheader" { "Layer" }
                             span role="columnheader" { "Its job" }
-                            span role="columnheader" { "Omega's replacement" }
+                            span role="columnheader" { "Implementation" }
                             span role="columnheader" { "Status" }
                         }
                         @for l in &d.layers {
@@ -545,10 +544,10 @@ pub fn render_omega_page() -> Markup {
 
             section id="bar" class="om-section" {
                 div class="container" {
-                    p class="om-kicker" { "3 \u{00B7} The bar for \u{201C}Omega replaces CUDA\u{201D}" }
+                    p class="om-kicker" { "3 \u{00B7} GPU acceptance checks" }
                     h2 class="om-h2" { (met) " of " (d.bar.len()) " met" }
                     p class="om-sub" {
-                        "I say it when every row is PASS, each with a receipt pushed on the exact commit. No row is waived. A row is ticked here only when its receipt is in the data file; until then it shows where it stands on the CUDA map above."
+                        "I say it when every row is PASS, each with a receipt pushed on the exact commit. No row is waived. A row is ticked here only when its receipt is in the data file; until then it shows where it stands on the layer map above."
                     }
                     (bar_list(&d.bar, "o:docs/OMEGA.md#3-the-bar-for-omega-replaces-cuda"))
                 }
@@ -556,9 +555,9 @@ pub fn render_omega_page() -> Markup {
 
             section id="beyond" class="om-section" {
                 div class="container" {
-                    p class="om-kicker" { "4 \u{00B7} The rest of \u{201C}Omega replaces everything\u{201D}" }
-                    h2 class="om-h2" { "Beyond the CUDA claim" }
-                    p class="om-sub" { "These are not part of the CUDA claim. They are the rest of what Omega is for, and each has its own bar." }
+                    p class="om-kicker" { "4 \u{00B7} More Omega work" }
+                    h2 class="om-h2" { "Runtime, driver and host work" }
+                    p class="om-sub" { "The runtime, driver and host bindings each have their own acceptance checks." }
                     div class="om-gaps" {
                         @for g in &d.beyond {
                             article class="om-beyond" {
@@ -622,7 +621,7 @@ fn bar_list(bar: &[Bar], fallback: &str) -> Markup {
 
 fn meter_label(counts: &[(&str, usize)]) -> String {
     let parts: Vec<String> = counts.iter().map(|(s, n)| format!("{n} {s}")).collect();
-    format!("The CUDA stack: {}", parts.join(", "))
+    format!("The Omega layer map: {}", parts.join(", "))
 }
 
 /// Renders `text` with its first standalone "Omega" linked to /omega/.
@@ -662,7 +661,7 @@ mod tests {
         let s = render_omega_page().into_string();
         let h1 = s.find("<h1").unwrap();
         assert!(s[h1..].starts_with("<h1 class=\"om-title\">Omega is Aien&#39;s language for all computing, GPU to CPU.</h1>") || s[h1..].starts_with("<h1 class=\"om-title\">Omega is Aien's language for all computing, GPU to CPU.</h1>"), "{}", &s[h1..h1 + 120]);
-        assert!(s.contains("Replacing CUDA on the GPU is not true yet."));
+        assert!(s.contains("Omega does not yet cover every GPU layer above the kernel driver"));
         assert_eq!(s.matches("<h1").count(), 1);
     }
 
@@ -787,13 +786,13 @@ mod tests {
     }
 
     #[test]
-    fn a_tie_does_not_pass_the_cuda_bars() {
+    fn performance_bars_require_recorded_measurements() {
         let d = data();
         for id in ["P1", "P2", "P3"] {
             let bar = d.performance.bar.iter().find(|b| b.id == id).expect(id);
             assert!(
-                bar.done_when.contains("beats the best measured CUDA number"),
-                "{id} must require a beat: {}",
+                bar.done_when.contains("is measured") && bar.done_when.contains("three runs") && bar.done_when.contains("table and logs pushed"),
+                "{id} must require recorded measurements: {}",
                 bar.done_when
             );
             let lower = bar.done_when.to_ascii_lowercase();
@@ -814,7 +813,7 @@ mod tests {
         for w in ["beating cuda", "matching and then", "runs on omega", "omega runs"] {
             assert!(!lower.contains(w), "{w}");
         }
-        // The page is scanned. Only the exact CUDA bar sentences are allowed.
+        // The complete page stays subject to the comparison checker.
         let problems = crate::components::machines::comparison_errors_at("omega/index.html", &s);
         assert!(problems.is_empty(), "live sentences: {problems:?}");
         assert!(!crate::components::machines::is_prose_exempt("crates/site-builder/data/omega.json"));

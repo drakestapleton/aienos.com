@@ -57,7 +57,7 @@
   },
   {
     "path": "/cudaplusplus.json",
-    "purpose": "CUDA++: what it is for, every step from program to chip with whose code runs there and its status, how I did it, CUDA's pain points and the swap, each with its GitHub link.",
+    "purpose": "CUDA++: its execution path, layer status, receipts, developer workflow, and installation and rollback status.",
     "schema": "{ source, claim, claim_rest[], purpose_title, purpose, hops: [{ step, cuda, ours, status, note, ledger, links, box }], steps[], did_not[], pains: [{ title, text, status, ledger, command, receipt, links, box }], swaps[] }; links are short forms (cp: CUDA++ main, cp@: CUDA++ at a commit, om@: omega at a commit) expanded as on /cudaplusplus/",
     "cadence": "when a step or row changes",
     "media_type": "application/json",

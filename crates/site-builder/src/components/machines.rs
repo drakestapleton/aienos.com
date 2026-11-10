@@ -1029,42 +1029,18 @@ struct FixedSentence {
     pages: &'static [&'static str],
 }
 
-/// CUDA performance bars from omega.json, then two published chemistry results,
-/// then the planned same-Spark benchmark named in the gpu-head-to-head
-/// repository description. A tie does not pass a CUDA bar: each bar sentence
-/// must require a beat, and a different sentence with the same words does not.
+/// Published chemistry results, followed by the retained letter sentences.
+/// Removed Omega performance and benchmark comparisons are not allowances.
 /// The chemistry sentences match only as written. They are the scholar body in
 /// public/data/engineer.json. Line 89 of that file is the description. Both
 /// sentences are in body_html on line 91, and the link for each one is in the
-/// next paragraph. The benchmark sentence matches only as written. It names a
-/// plan. A result or a different comparative is not on the list.
+/// next paragraph. Removed benchmark plans and results are not on the list.
 /// Three call-to-humanity sentences stay as written, and only on that page:
 /// the HTML file, its llms-full section, and its llms.txt catalogue entry.
 /// Each matches only as that sentence. One changed word is not on the list,
 /// and neither is "a replacement for CUDA". The other allowances are scoped
 /// to the page that publishes them.
 const FIXED_SENTENCES: &[FixedSentence] = &[
-    FixedSentence {
-        sentence: "Omega's best format beats the best measured CUDA number at one conversation, with golden tokens identical to my host reference.",
-        source: "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/data/omega.json",
-        reason: "Omega performance bar from omega.json. A different wording does not pass, so a tie does not pass.",
-        done_when_prefix: true,
-        pages: &["omega/index.html"],
-    },
-    FixedSentence {
-        sentence: "Omega prefill beats the best measured CUDA number at 512 and 8k.",
-        source: "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/data/omega.json",
-        reason: "Omega performance bar from omega.json. A different wording does not pass, so a tie does not pass.",
-        done_when_prefix: true,
-        pages: &["omega/index.html"],
-    },
-    FixedSentence {
-        sentence: "Omega total words per second beats the best measured CUDA number at 8 and 32 conversations.",
-        source: "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/data/omega.json",
-        reason: "Omega performance bar from omega.json. A different wording does not pass, so a tie does not pass.",
-        done_when_prefix: true,
-        pages: &["omega/index.html"],
-    },
     FixedSentence {
         sentence: "Platinum deposited this way outperformed organic-solvent materials in photocatalytic dye degradation.",
         source: "https://doi.org/10.3762/bjnano.10.71",
@@ -1078,13 +1054,6 @@ const FIXED_SENTENCES: &[FixedSentence] = &[
         reason: "published chemistry result, sourced in the next paragraph",
         done_when_prefix: false,
         pages: &["engineer/scholar/index.html"],
-    },
-    FixedSentence {
-        sentence: "Same-Spark end-to-end head-to-head: aien-serve-http vs vLLM vs llama.cpp, Qwen3.6-35B-A3B (bar P0).",
-        source: "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/data/omega.json",
-        reason: "planned same-Spark benchmark; no result claimed until a receipt exists. omega.json bar P0, status MISSING, receipt null.",
-        done_when_prefix: false,
-        pages: &["agents/index.html"],
     },
     FixedSentence {
         sentence: "An open letter on breaking the CUDA stranglehold on the hardware market: a clean-room replacement for the CUDA user stack, built in the open, with public receipts.",
@@ -2718,9 +2687,9 @@ mod tests {
         assert!(comparison_problem("The quickest walkthrough of what exists today.").is_none());
         assert!(comparison_problem("Omega vs CUDA.").is_some());
         assert!(comparison_problem("This ties CUDA.").is_some());
-        assert!(comparison_problem_on("omega/index.html", "Omega's best format beats the best measured CUDA number at one conversation, with golden tokens identical to my host reference.").is_none());
-        assert!(comparison_problem_on("omega/index.html", "Done when: Omega prefill beats the best measured CUDA number at 512 and 8k.").is_none());
-        assert!(comparison_problem_on("omega/index.html", "Omega total words per second beats the best measured CUDA number at 8 and 32 conversations.").is_none());
+        assert!(comparison_problem_on("omega/index.html", "Omega's best format beats the best measured CUDA number at one conversation, with golden tokens identical to my host reference.").is_some());
+        assert!(comparison_problem_on("omega/index.html", "Done when: Omega prefill beats the best measured CUDA number at 512 and 8k.").is_some());
+        assert!(comparison_problem_on("omega/index.html", "Omega total words per second beats the best measured CUDA number at 8 and 32 conversations.").is_some());
         assert!(comparison_problem("Omega beats the best measured CUDA number.").is_some());
         assert!(comparison_problem("Game 2: Beat the memorizer").is_none());
         assert!(comparison_problem("Game 2: Beat CUDA").is_some());
@@ -2892,14 +2861,14 @@ mod tests {
     }
 
     #[test]
-    fn cuda_bar_tie_variants_fail() {
+    fn removed_cuda_bar_sentences_and_tie_variants_fail() {
         let bars = [
             "Omega's best format beats the best measured CUDA number at one conversation, with golden tokens identical to my host reference.",
             "Omega prefill beats the best measured CUDA number at 512 and 8k.",
             "Omega total words per second beats the best measured CUDA number at 8 and 32 conversations.",
         ];
         for bar in bars {
-            assert!(comparison_problem_on("omega/index.html", bar).is_none(), "{bar}");
+            assert!(comparison_problem_on("omega/index.html", bar).is_some(), "{bar}");
             assert!(comparison_problem_on("index.html", bar).is_some(), "{bar} is an omega sentence");
             let tied = bar.replacen("beats", "matches", 1);
             assert_ne!(tied, bar);
@@ -3271,19 +3240,14 @@ Published: yesterday.
     }
 
     #[test]
-    fn planned_head_to_head_is_exact_and_a_result_fails() {
+    fn removed_planned_head_to_head_and_results_are_refused() {
         const PLANNED: &str = "Same-Spark end-to-end head-to-head: aien-serve-http vs vLLM vs llama.cpp, Qwen3.6-35B-A3B (bar P0).";
-        const DESCRIPTION: &str = "Same-Spark end-to-end head-to-head: aien-serve-http vs vLLM vs llama.cpp, Qwen3.6-35B-A3B (bar P0). Published even if I lose.";
+        assert!(!FIXED_SENTENCES.iter().any(|row| row.sentence == PLANNED));
+        const DESCRIPTION: &str = "End-to-end Omega measurements on my DGX Spark, with the model, prompts, output length, dates and receipts recorded (bar P0).";
         let raw = include_str!("../../../../public/data/agent-repos.json");
-        let line = raw.lines().position(|l| l.contains(DESCRIPTION)).expect("gpu-head-to-head description") + 1;
+        let line = raw.lines().position(|l| l.contains(DESCRIPTION)).expect("Omega measurement description") + 1;
         assert_eq!(line, 197);
-        let row = FIXED_SENTENCES.iter().find(|row| row.sentence == PLANNED).expect("allowance");
-        assert!(row.source.contains("crates/site-builder/data/omega.json"), "{}", row.source);
-        assert_eq!(
-            row.reason,
-            "planned same-Spark benchmark; no result claimed until a receipt exists. omega.json bar P0, status MISSING, receipt null."
-        );
-        assert!(!row.done_when_prefix);
+        assert!(comparison_errors_at("agents/index.html", DESCRIPTION).is_empty());
         let omega: serde_json::Value = serde_json::from_str(include_str!("../../data/omega.json")).expect("omega.json");
         let p0 = omega["performance"]["bar"]
             .as_array()
@@ -3293,32 +3257,15 @@ Published: yesterday.
             .expect("bar P0");
         assert_eq!(p0["status"], "MISSING");
         assert!(p0["receipt"].is_null());
-        assert!(
-            comparison_problem_on("agents/index.html", PLANNED).is_none(),
-            "{:?}",
-            comparison_problem_on("agents/index.html", PLANNED)
-        );
-        assert!(comparison_problem_on("omega/index.html", PLANNED).is_some(), "the plan sentence is an agents sentence");
-        assert!(
-            comparison_errors_at("agents/index.html", DESCRIPTION).is_empty(),
-            "the published description is the plan sentence plus a sentence that is not a claim: {:?}",
-            comparison_errors_at("agents/index.html", DESCRIPTION)
-        );
+        assert!(comparison_problem_on("agents/index.html", PLANNED).is_some());
+        assert!(comparison_problem_on("omega/index.html", PLANNED).is_some());
         assert!(comparison_problem(&format!("Done when: {PLANNED}")).is_some());
-        let beats = DESCRIPTION.replacen("vs vLLM", "beats vLLM", 1);
-        assert_ne!(beats, DESCRIPTION);
-        assert!(
-            comparison_errors(&beats).iter().any(|e| e.contains("unsourced comparison") && e.contains("beats vLLM")),
-            "{:?}",
-            comparison_errors(&beats)
-        );
-        let numbered = PLANNED.replacen("vs vLLM", "is 2x faster than vLLM", 1);
-        assert_ne!(numbered, PLANNED);
-        assert_eq!(comparison_problem(&numbered), Some("unsourced comparison"), "{numbered}");
-        assert_eq!(
-            comparison_problem("aien-serve-http beats vLLM"),
-            Some("unsourced comparison")
-        );
+        for phrase in ["beats vLLM", "is 2x faster than vLLM"] {
+            let changed = PLANNED.replacen("vs vLLM", phrase, 1);
+            assert_ne!(changed, PLANNED);
+            assert_eq!(comparison_problem(&changed), Some("unsourced comparison"));
+        }
+        assert_eq!(comparison_problem("aien-serve-http beats vLLM"), Some("unsourced comparison"));
     }
 
     #[test]

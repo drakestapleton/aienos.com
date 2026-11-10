@@ -817,7 +817,7 @@ fn verify_site(dist: &Path) {
         let o = fs::read_to_string(&omega_page).expect("read omega page");
         for phrase in [
             "Omega is Aien&#39;s language for all computing, GPU to CPU.",
-            "Replacing CUDA on the GPU is not true yet.",
+            "Omega does not yet cover every GPU layer above the kernel driver",
             "id=\"seed-birth\"",
             "id=\"cuda-map\"",
             "id=\"today\"",
@@ -849,7 +849,7 @@ fn verify_site(dist: &Path) {
         let c = fs::read_to_string(&cudapp_page).expect("read cudaplusplus page");
         for phrase in [
             "CUDA++ is the GPU half of Omega",
-            "Less computation, out of the big data centers.",
+            "Useful work on a machine I own.",
             "id=\"path\"",
             "id=\"how\"",
             "id=\"pain-points\"",

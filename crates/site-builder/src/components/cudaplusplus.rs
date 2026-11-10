@@ -4,9 +4,8 @@
 //! The page renders, from `data/cudaplusplus.json`: what CUDA++ is and what
 //! it is for; the path from a program to the chip, each hop lit by whose
 //! code runs there (mine with a receipt, mine in part, mine being built,
-//! NVIDIA's for a physical reason); how I did it, step by step; CUDA's
-//! pain points and the fix for each; and the swap that takes CUDA off a
-//! machine down to the kernel driver.
+//! firmware as shipped); how I built the path; developer workflows;
+//! and installation and rollback down to the experimental kernel driver.
 //!
 //! The data file is checked at build time: an unknown status word, a PASS
 //! without a receipt under evidence/, an IN PROGRESS row without its ledger
@@ -22,14 +21,14 @@ use serde::Deserialize;
 use super::boxlink::{foot_labelled, Target};
 
 pub const TITLE: &str = "CUDA++ | AienOS";
-pub const DESCRIPTION: &str = "CUDA++ is the GPU half of Omega, plus the motor, on the NVIDIA GB10 so far, without NVIDIA's compiler, runtime or libraries. Apache-2.0 with the LLVM exception. What it is for, how I did it, CUDA's pain points and the swap.";
+pub const DESCRIPTION: &str = "CUDA++ is the GPU half of Omega, plus scheduling and data movement, on DGX Spark GB10. Its execution path, receipts, developer workflow and installation status.";
 pub const URL: &str = "https://www.aienos.com/cudaplusplus/";
 
 /// The data file, compiled in and published as /cudaplusplus.json.
 pub const RAW: &str = include_str!("../../data/cudaplusplus.json");
 
 /// Status words a hop or row may carry.
-pub const STATUSES: [&str; 4] = ["PASS", "PARTIAL", "IN PROGRESS", "NVIDIA"];
+pub const STATUSES: [&str; 4] = ["PASS", "PARTIAL", "IN PROGRESS", "AS SHIPPED"];
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -197,7 +196,7 @@ pub fn validate(d: &Data) -> Result<(), String> {
         links.extend(c.links.iter().map(|l| l.1.as_str()));
     }
     for r in d.pains.iter().chain(d.swaps.iter()) {
-        if r.status == "NVIDIA" || r.status == "PARTIAL" {
+        if r.status == "AS SHIPPED" || r.status == "PARTIAL" {
             return Err(format!("{}: a pain or swap row is PASS or IN PROGRESS", r.title));
         }
         check_status(&r.title, &r.status, &r.ledger, r.receipt.as_deref())?;
@@ -246,7 +245,7 @@ fn status_class(s: &str) -> &'static str {
 fn status_word(s: &str, ledger: &Option<String>) -> String {
     match (s, ledger) {
         ("IN PROGRESS", Some(l)) => format!("IN PROGRESS \u{00B7} {l}"),
-        ("NVIDIA", _) => "NVIDIA'S".to_string(),
+        ("AS SHIPPED", _) => "AS SHIPPED".to_string(),
         _ => s.to_string(),
     }
 }
@@ -393,8 +392,8 @@ pub fn render_cudaplusplus_page() -> Markup {
                     nav class="om-toc" aria-label="On this page" {
                         a href="#path" { "From your program to the chip" }
                         a href="#how" { "How I did it" }
-                        a href="#pain-points" { "CUDA's pain points" }
-                        a href="#swap" { "Swap CUDA out" }
+                        a href="#pain-points" { "Developer workflow" }
+                        a href="#swap" { "Installation and rollback" }
                     }
                 }
             }
@@ -402,9 +401,9 @@ pub fn render_cudaplusplus_page() -> Markup {
             section id="path" class="om-section" {
                 div class="container" {
                     p class="om-kicker" { "1 \u{00B7} From your program to the chip" }
-                    h2 class="om-h2" { "Whose code runs at each step" }
+                    h2 class="om-h2" { "The CUDA++ execution path" }
                     p class="om-sub" {
-                        "Each step a GPU program goes through, top to bottom, with the NVIDIA part CUDA uses there and what CUDA++ uses instead. The line on the left is lit by whose code runs: green mine with a receipt, blue mine in part, amber mine being built, grey NVIDIA's. Today "
+                        "Each step a GPU program goes through, top to bottom, with the work at that layer. The line on the left shows its state: green with a receipt, blue in part, amber being built, grey firmware as shipped. Today "
                         span class="mono" { (ours) } " steps are mine with a receipt and " span class="mono" { (building) } " is being built."
                     }
                     ol class="cp-path" {
@@ -413,8 +412,8 @@ pub fn render_cudaplusplus_page() -> Markup {
                                 span class="cp-node" aria-hidden="true" {}
                                 div class="cp-hop-body" {
                                     p class="cp-step" { (h.step) }
-                                    p class="cp-cuda" { span class="cp-lane" { "CUDA" } " " (h.cuda) }
-                                    p class="cp-ours" { span class="cp-lane cp-lane-ours" { "CUDA++" } " " (h.ours) }
+                                    p class="cp-cuda" { span class="cp-lane" { "Layer" } " " (h.cuda) }
+                                    p class="cp-ours" { span class="cp-lane cp-lane-ours" { "Implementation" } " " (h.ours) }
                                     (inline_links(&h.links))
                                 }
                                 div class="cp-hop-status" {
@@ -431,7 +430,7 @@ pub fn render_cudaplusplus_page() -> Markup {
             section id="how" class="om-section" {
                 div class="container" {
                     p class="om-kicker" { "2 \u{00B7} How I did it" }
-                    h2 class="om-h2" { "Skip every closed layer" }
+                    h2 class="om-h2" { "How I built the path" }
                     p class="om-sub" { (d.how_lead) }
                     div class="cp-steps" {
                         @for c in &d.steps {
@@ -444,7 +443,7 @@ pub fn render_cudaplusplus_page() -> Markup {
                         }
                     }
                     article class="cp-card cp-didnot" {
-                        h3 class="om-gap-title" { "What I did not do" }
+                        h3 class="om-gap-title" { "Source and hardware boundaries" }
                         ul class="cp-list" {
                             @for t in &d.did_not { li { (t) } }
                         }
@@ -455,8 +454,8 @@ pub fn render_cudaplusplus_page() -> Markup {
 
             section id="pain-points" class="om-section" {
                 div class="container" {
-                    p class="om-kicker" { "3 \u{00B7} CUDA's pain points" }
-                    h2 class="om-h2" { "Each pain point, its fix, and the command that shows it" }
+                    p class="om-kicker" { "3 \u{00B7} Developer workflow" }
+                    h2 class="om-h2" { "Each workflow, its status and the command that shows it" }
                     p class="om-sub" { (d.pain_lead) }
                     (rows(&d.pains))
                 }
@@ -464,7 +463,7 @@ pub fn render_cudaplusplus_page() -> Markup {
 
             section id="swap" class="om-section" {
                 div class="container" {
-                    p class="om-kicker" { "4 \u{00B7} Swap CUDA out" }
+                    p class="om-kicker" { "4 \u{00B7} Installation and rollback" }
                     h2 class="om-h2" { "Down to the kernel driver" }
                     p class="om-sub" { (d.swap_lead) }
                     (rows(&d.swaps))
@@ -513,7 +512,7 @@ mod tests {
         let s = render_cudaplusplus_page().into_string();
         assert!(s.contains("<h1 class=\"om-title\">CUDA++ is the GPU half of Omega, plus the motor.</h1>"));
         assert_eq!(s.matches("<h1").count(), 1);
-        assert!(s.contains("Less computation, out of the big data centers."));
+        assert!(s.contains("Useful work on a machine I own."));
         for id in ["path", "how", "pain-points", "swap"] {
             assert!(s.contains(&format!("id=\"{id}\"")), "{id}");
         }
@@ -538,7 +537,7 @@ mod tests {
                 assert!(s.contains(&format!("IN PROGRESS \u{00B7} {}", r.ledger.as_ref().unwrap())));
             }
         }
-        let driver = d.hops.iter().find(|h| h.cuda.contains("nvidia.ko")).unwrap();
+        let driver = d.hops.iter().find(|h| h.step == "Kernel driver").unwrap();
         assert_eq!(driver.status, "IN PROGRESS");
         assert_eq!(driver.ledger.as_deref(), Some("L332"));
     }
@@ -646,7 +645,7 @@ mod tests {
             assert!(claim_violations(name, &[&page]).is_empty(), "{name}: {:#?}", claim_violations(name, &[&page]));
         }
         let swap = &data().swaps[0].text;
-        assert!(swap.contains("libcuda.so.1 shim (planned, L401)"), "{swap}");
+        assert!(swap.contains("planned user-space compatibility entry point") && swap.contains("L401"), "{swap}");
         // /now/: ledger rows stay byte-identical; a withdrawn phrase must carry the note.
         let at = crate::components::now::parse_utc("2026-11-07T18:00Z").unwrap();
         let page = crate::components::now::render_ledger(NOW_SAMPLE, at);
