@@ -159,7 +159,7 @@
 .learn-terms dd { color: var(--learn-grey-78); }
 .learn-text-link { display: inline-block; margin-bottom: 12px; }
 .learn-outro { max-width: 760px; padding-top: 64px; }
-.learn-outro h2 { font: 400 clamp(32px, 5vw, 48px)/1.2 Georgia, 'Times New Roman', serif; letter-spacing: -.035em; margin: 0 0 26px; }
+.learn-outro h2 { font: 400 clamp(32px, 5vw, 48px)/1.2 var(--font-sans); letter-spacing: -.035em; margin: 0 0 26px; }
 .learn-outro > p:not(.learn-eyebrow) { color: var(--learn-muted); }
 .learn-source-links { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; font-size: 14px; padding-top: 16px; }
 @media (max-width: 760px) {
