@@ -50,11 +50,13 @@ There is no Node build, no `package.json`, and no package manager. The only tool
 GH_TOKEN="$(gh auth token)" cargo run --release --manifest-path crates/site-builder/Cargo.toml -- facts facts.json
 ```
 
-- `public/data/project-progress.json` feeds `/progress/`. Recollect it with:
+- `public/data/project-progress.json` feeds `/progress/`. The collector reads every repository of the public Radicle table (`data/radicle-rids.md`) from the local Radicle storage on the Spark with `git` and `rad` (no network, no token), and keeps the GitHub-era PR and CI record up to 2026-10-01 (`scripts/progress/github-era.json`) exactly as it was collected. Recollect it on the Spark, at nice 19 under a CPU pool lock, with:
 
 ```bash
-GH_TOKEN="$(gh auth token)" cargo run --release --manifest-path crates/site-builder/Cargo.toml -- progress public/data/project-progress.json
+cargo run --release --manifest-path crates/site-builder/Cargo.toml -- progress public/data/project-progress.json
 ```
+
+- The `aienos-progress` user service on the Spark (`scripts/progress/`; install or update it with `scripts/progress/install.sh`) recollects whenever a public repository's default branch or patches change in the Radicle storage, after 60 quiet seconds, into `~/.local/state/aienos-progress/project-progress.json`, with one line per run in `progress.log` beside it. It runs on change, never on a timer, and it never commits, deploys or writes into a release: a refreshed dataset reaches the site only when it is committed into a release head that is reviewed and merged like any other change.
 
 - `CNAME` holds the custom domain. SiteHub on Drake's own hardware serves the site; deploys never use GitHub Pages. `.github/workflows/pages.yml` is kept only as the reference build recipe.
 - That recipe uses SHA-pinned external actions with read-only repository permission. It runs the committed Hive skeleton digest test before producing `dist/`. The remaining suite runs on the Spark.
