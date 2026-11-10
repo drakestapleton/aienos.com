@@ -556,6 +556,12 @@ mod tests {
         d.pains[0].status = "PASS".into();
         d.pains[0].receipt = Some("cp/:evidence/X".into());
         assert!(validate(&d).unwrap_err().contains("command"));
+        let mut d = parse(RAW).unwrap();
+        d.pains[0].status = "AS SHIPPED".into();
+        assert!(validate(&d).unwrap_err().contains("a pain or swap row"));
+        let mut d = parse(RAW).unwrap();
+        d.pains[0].status = "NVIDIA".into();
+        assert!(validate(&d).unwrap_err().contains("unknown status"));
         assert!(expand("cp@:docs/how-we-did-it/docs/HOW_WE_DID_IT.md").unwrap_err().contains("pinned"));
         assert!(expand("om@:89aad7c/docs/OMEGA.md").is_err());
         assert!(expand("x:foo").is_err());
