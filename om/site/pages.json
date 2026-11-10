@@ -702,6 +702,19 @@
     "english": "/switched-off/"
   },
   {
+    "path": "/quickstart/",
+    "title": "Quickstart: from a blank computer to your first answer",
+    "description": "Copy and paste steps that take a fresh Linux computer to its first answer from an Omega compiler you grow yourself from 408 hand-written bytes. What you should see after each step, and the fix for each common mistake.",
+    "area": "SI",
+    "mode": "html",
+    "source": "public/quickstart/index.html",
+    "kind": "Page",
+    "published": "2026-11-09",
+    "image": "/og.png",
+    "doi": "",
+    "english": "/quickstart/"
+  },
+  {
     "path": "/spark/",
     "title": "The DGX Spark field manual: what I learned controlling GB10 without the CUDA stack",
     "description": "What I learned driving the NVIDIA GB10 in a DGX Spark directly, without the CUDA stack: completion flags, the L2 flush, the real memory ceiling, sm_121, and machine code from Omega. Each finding cites the docs and the code that reproduces it.",

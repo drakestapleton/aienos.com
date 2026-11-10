@@ -24,6 +24,11 @@ pub fn render_start_page() -> Markup {
                         "Sovereign Intelligence, built on AienOS, is in alpha testing. AienOS is its experimental OS layer. This page is the shortest route from what exists today to its evidence and how to take part."
                     }
                     p class="narr-standfirst" {
+                        "Want to try it on your own computer? "
+                        a href="/quickstart/" { "The quickstart" }
+                        " takes a blank Linux computer to its first answer in five copy and paste steps."
+                    }
+                    p class="narr-standfirst" {
                         "Here to learn to build with AI? "
                         a href="/learn/" { "Start with a practical working method" }
                         ", then visit "
