@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
   <link rel="icon" href="data:," />
-  <title>The Post-LLM Case | AienOS</title>
-  <meta name="description" content="Centralized AI consumes power, water, capital and patience while billions of devices idle. The case for a machine where verification, not prediction, decides." />
+  <title>The Case for Verified Learning | AienOS</title>
+  <meta name="description" content="A research proposal for programs, checks, and a learning loop. Sources on infrastructure, distributed computing, experience, and world models." />
   <link rel="stylesheet" href="/assets/site-nav.css">
   <style>
     :root {
@@ -376,8 +376,6 @@
     .step + .step { border-left: 0; }
     .arrow-step { flex: 0 0 26px; display: grid; place-items: center; color: var(--coral); }
     .flow.aien .step:nth-child(4), .flow.aien .step:nth-child(12) { background: var(--deep); color: var(--deep-ink); }
-    .flow.llm { max-width: 720px; }
-    .flow.llm .step { color: var(--muted); }
     .analogy { margin-top: 38px; padding: 28px 34px; background: var(--surface-2); display: grid; grid-template-columns: 160px 1fr; gap: 30px; }
     .analogy strong { font: 600 12px/1.5 "IBM Plex Mono", monospace; color: var(--green); }
     .analogy p { margin: 0; font-size: 18px; }
@@ -489,7 +487,7 @@
       <div class="index-links">
         <a href="#cost">Cost</a>
         <a href="#idle">Idle compute</a>
-        <a href="#critique">Critique</a>
+        <a href="#critique">Research context</a>
         <a href="#model">The model</a>
         <a href="#machine">The Machine</a>
         <a href="#sources">Sources</a>
@@ -500,13 +498,13 @@
   <header class="hero">
     <div class="wrap hero-grid">
       <div>
-        <div class="eyebrow">THE CASE AFTER NEXT-TOKEN PREDICTION</div>
-        <h1>The machine is bigger than the house.</h1>
-        <p class="hero-copy">Centralized AI is consuming more power, water, capital, and public patience. A different path starts with a different question: not “what word comes next?” but “what operation is worth trying next?”</p>
+        <div class="eyebrow">THE CASE FOR VERIFIED LEARNING</div>
+        <h1>Programs, checks, and a learning loop</h1>
+        <p class="hero-copy">I am researching a learning machine that proposes programs, checks their results, and keeps the procedures that survive. The question I want it to answer is: “what operation is worth trying next?”</p>
       </div>
       <aside class="hero-side">
         <p><strong>Research snapshot</strong>Evidence and sources reviewed 27 September 2026.</p>
-        <p><strong>Central claim</strong>The case is not that every data center is unnecessary. It is that scaling centralized language prediction cannot be treated as the only route to machine intelligence.</p>
+        <p><strong>Central claim</strong>I propose a machine that learns from program execution, external verification, and measured outcomes. The architecture and the evidence it still needs are separate.</p>
         <div class="date">FIXED SNAPSHOT · NOT LIVE DATA</div>
       </aside>
     </div>
@@ -516,23 +514,23 @@
     <div class="wrap">
       <div class="section-head">
         <div class="kicker">00 / THESIS</div>
-        <h2>Three failures point in the same direction.</h2>
+        <h2>Three areas inform this research.</h2>
       </div>
       <div class="thesis-grid">
         <article class="thesis-item">
           <div class="thesis-num">01</div>
-          <h3>Centralized scaling is encountering infrastructure constraints.</h3>
-          <p>Power availability is becoming a binding constraint, while water use, pollution, transmission costs, and local opposition move beyond the data center fence line.</p>
+          <h3>Infrastructure has measurable constraints.</h3>
+          <p>The sources below document electricity demand, water use, capacity costs, and community responses. These are planning constraints for computing infrastructure.</p>
         </article>
         <article class="thesis-item">
           <div class="thesis-num">02</div>
-          <h3>Useful compute already exists outside the cluster.</h3>
-          <p>Consumer hardware and enterprise fleets contain idle capacity. Folding@home demonstrated that coordinated volunteer machines can compute at extraordinary distributed scale.</p>
+          <h3>Distributed computing has a public record.</h3>
+          <p>Historical studies report idle capacity in enterprise fleets. Folding@home documents coordinated computing across volunteer machines.</p>
         </article>
         <article class="thesis-item">
           <div class="thesis-num">03</div>
-          <h3>Next-token prediction alone may not be enough for world understanding.</h3>
-          <p>Richard Sutton and Yann LeCun argue that intelligence needs goals, experience, world models, and consequences, not just larger text prediction systems.</p>
+          <h3>Experience and world models are research directions.</h3>
+          <p>Richard Sutton and Yann LeCun discuss goals, experience, world models, and consequences. I cite their work as research context.</p>
         </article>
       </div>
     </div>
@@ -542,7 +540,7 @@
     <div class="wrap">
       <div class="section-head">
         <div class="kicker">01 / SCALE</div>
-        <h2>The bill is no longer abstract.</h2>
+        <h2>Published infrastructure estimates</h2>
       </div>
       <div class="stat-grid">
         <article class="stat">
@@ -591,7 +589,7 @@
     <div class="wrap">
       <div class="section-head">
         <div class="kicker">02 / IMPACT</div>
-        <h2>Communities absorb the externalities.</h2>
+        <h2>Community surveys and project records</h2>
       </div>
       <div class="impact-grid">
         <aside class="impact-callout">
@@ -604,7 +602,7 @@
           <article class="case">
             <div class="case-place">MEMPHIS</div>
             <div>
-              <h3>Pollution becomes a legal question.</h3>
+              <h3>A lawsuit records emissions allegations.</h3>
               <p>In an April 2026 lawsuit, the plaintiffs alleged that 27 unpermitted methane-gas turbines at a Southaven, Mississippi power site serving Colossus 2 in Memphis had the potential to emit more than 1,700 tons of nitrogen oxides, 180 tons of fine particulate matter, and 19 tons of formaldehyde each year.</p>
               <span class="qualifier">PLAINTIFFS’ ALLEGATIONS IN ACTIVE LITIGATION</span><br>
               <a class="source-tag" href="https://earthjustice.org/press/2026/xai-sued-for-illegal-power-plant" target="_blank" rel="noopener">NAACP / EARTHJUSTICE ↗</a>
@@ -622,7 +620,7 @@
           <article class="case">
             <div class="case-place">PJM GRID</div>
             <div>
-              <h3>Modeled capacity costs reach households.</h3>
+              <h3>Modeled capacity costs</h3>
               <p>For the 2025/26 auction, Monitoring Analytics estimated data-center load’s contribution in a counterfactual analysis. These are modeled sensitivity estimates, not directly metered causal charges. IEEFA reported the modeled contribution as about 63%, or $9.3 billion, with average household impacts of $16 per month in Ohio and $18 in western Maryland.</p>
               <a class="source-tag" href="http://www.monitoringanalytics.com/reports/reports/2026/IMM_Analysis_of_the_20272028_RPM_Base_Residual_Auction_Part_A_20260105.pdf" target="_blank" rel="noopener">MONITORING ANALYTICS ↗</a>
               <a class="source-tag" href="https://ieefa.org/resources/projected-data-center-growth-spurs-pjm-capacity-prices-factor-10" target="_blank" rel="noopener">IEEFA ↗</a>
@@ -637,13 +635,13 @@
     <div class="wrap">
       <div class="section-head">
         <div class="kicker">03 / CAPACITY</div>
-        <h2>The counterexample is already twenty-six years old.</h2>
+        <h2>Historical distributed-computing evidence</h2>
       </div>
       <div class="proof-grid">
         <article class="proof-main">
           <div class="massive">2.43</div>
           <h3>exaflops reported by Folding@home in April 2020</h3>
-          <p>Folding@home reported 2.43 exaflops in April 2020 and described its volunteer network as bigger than the top 500 supercomputers combined. The separate figures of 4.63 million CPU cores and about 430,000 GPUs date from late March 2020, when the project was reported at around 1.5 exaflops. Distributed x86-equivalent throughput is not directly comparable to TOP500 HPL benchmark scores. This is evidence of distributed scale, not a benchmark win over supercomputers.</p>
+          <p>Folding@home reported 2.43 exaflops in April 2020. The separate figures of 4.63 million CPU cores and about 430,000 GPUs date from late March 2020, when the project was reported at around 1.5 exaflops. These are distributed x86-equivalent throughput figures, not TOP500 HPL benchmark scores.</p>
           <a class="source-tag" href="https://foldingathome.org/?p=12797" target="_blank" rel="noopener">FOLDING@HOME ↗</a>
           <a class="source-tag" href="https://www.techspot.com/news/84561-foldinghome-exceeds-15-exaflops-battle-against-covid-19.html" target="_blank" rel="noopener">MARCH 2020 COUNTS ↗</a>
         </article>
@@ -664,7 +662,7 @@
       </div>
       <div class="honesty">
         <strong>WHAT THE EVIDENCE DOES NOT PROVE</strong>
-        <p>No defensible aggregate measure of utilization across all household PCs, phones, and consoles was found in this research. Distributed home hardware is also not a direct substitute for tightly coupled AI clusters: interconnect, latency, memory, security, energy mix, and heterogeneous devices matter. Folding@home proves possibility, not equivalence.</p>
+        <p>No defensible aggregate measure of utilization across all household PCs, phones, and consoles was found in this research. Assessing distributed hardware requires accounting for interconnect, latency, memory, security, energy mix, and heterogeneous devices. The Folding@home figures establish scale for its own workload.</p>
       </div>
     </div>
   </section>
@@ -672,22 +670,22 @@
   <section class="voices" id="critique">
     <div class="wrap">
       <div class="section-head">
-        <div class="kicker">04 / CRITIQUE</div>
-        <h2>Predicting speech is not predicting reality.</h2>
+        <div class="kicker">04 / RESEARCH CONTEXT</div>
+        <h2>Experience and world models</h2>
       </div>
       <div class="quote-stage">
         <blockquote>
-          <p>“A world model would enable you to predict what would happen. They have the ability to predict what a person would say.”</p>
+          <p>“A world model would enable you to predict what would happen.”</p>
           <footer><strong>Richard Sutton</strong>, 2024 Turing Award laureate and a founder of modern reinforcement learning. <a href="https://podscripts.co/podcasts/dwarkesh-podcast/richard-sutton-father-of-rl-thinks-llms-are-a-dead-end" target="_blank" rel="noopener">Transcript ↗</a></footer>
         </blockquote>
         <blockquote>
-          <p>“We’re never going to get to human-level intelligence by training LLMs or by training on text only. We need the real world.”</p>
+          <p>“We need the real world.”</p>
           <footer><strong>Yann LeCun</strong>, Turing laureate, at Davos in January 2026. <a href="https://web.archive.org/web/20260124085042/https://fortune.com/2026/01/23/deepmind-demis-hassabis-anthropic-dario-amodei-yann-lecun-ai-davos/" target="_blank" rel="noopener">Fortune archive ↗</a></footer>
         </blockquote>
       </div>
       <div class="convergence">
         <div class="arrow">↘</div>
-        <p>Their alternatives differ in implementation but converge on experience, goals, consequences, and models of the world. Neither says that a larger next-token predictor is enough.</p>
+        <p>These sources discuss experience, goals, consequences, and models of the world. I cite them as research context, not as experimental evidence for Aien.</p>
       </div>
     </div>
   </section>
@@ -696,7 +694,7 @@
     <div class="wrap">
       <div class="section-head">
         <div class="kicker">05 / DEFINITION</div>
-        <h2>Aien is not a language model.</h2>
+        <h2>The proposed learning machine</h2>
       </div>
       <div class="nameplate">
         <div class="label">AIEN PROPOSED PARADIGM:</div>
@@ -707,13 +705,13 @@
         <article class="model-card">
           <div class="model-class">WORKING MODEL-CLASS LABEL:</div>
           <h3>Synthesis Policy Model</h3>
-          <p>AIEN_0 is planned as a verification-guided synthesis model, more specifically a learned search policy for program synthesis. “Synthesis Policy Model” is Aien’s own working descriptive label, not an established scientific taxonomy. The planned model would see the current problem state, remaining objective, and semantics of possible next operations, then rank which action OMEGA should try next. It is planned to learn from OMEGA-generated traces, not language prediction. Verification would remain outside the model.</p>
+          <p>AIEN_0 is planned as a verification-guided synthesis model, more specifically a learned search policy for program synthesis. “Synthesis Policy Model” is Aien’s own working descriptive label, not an established scientific taxonomy. The planned model would see the current problem state, remaining objective, and semantics of possible next operations, then rank which action OMEGA should try next. It is planned to learn from OMEGA-generated traces. Verification would remain outside the model.</p>
         </article>
         <div class="two-learnings">
           <article class="learning">
             <div class="num">1</div>
             <h3>Procedural learning</h3>
-            <p>Omega searches for programs, executes them, verifies them, measures them, and stores successful procedures and abstractions in a governed library. Capability accumulates as inspectable programs, not hidden weights.</p>
+            <p>Omega searches for programs, executes them, verifies them, measures them, and stores successful procedures and abstractions in a governed library. Capability accumulates as inspectable programs.</p>
           </article>
           <article class="learning">
             <div class="num">2</div>
@@ -723,7 +721,7 @@
         </div>
       </div>
       <div class="not-rl">
-        <strong>NOT PURE REINFORCEMENT LEARNING</strong>
+        <strong>PLANNED TRAINING SIGNAL</strong>
         <p>The planned supervision comes from synthesis traces. The eventual objective has not yet been frozen; candidate approaches include supervised/pairwise ranking, imitation learning, value learning, and potentially offline RL.</p>
       </div>
     </div>
@@ -746,7 +744,7 @@
         <article class="machine-layer planned-edge" style="--layer-width: 76%">
           <h3>Aien</h3>
           <div>
-            <p>Thinks, searches, and invents. The planned AIEN_0 is described by Aien with the working label “Synthesis Policy Model”: a small neural search guide planned to learn from OMEGA traces, not a language model.</p>
+            <p>Thinks, searches, and invents. The planned AIEN_0 is described by Aien with the working label “Synthesis Policy Model”: a small neural search guide planned to learn from OMEGA traces.</p>
           </div>
           <div class="machine-status planned">MACHINE LAYER BUILT<br>AIEN_0 NOT TRAINED</div>
         </article>
@@ -829,7 +827,7 @@
     <div class="wrap">
       <div class="section-head">
         <div class="kicker">07 / MECHANISM</div>
-        <h2>The difference is visible in the pipeline.</h2>
+        <h2>The proposed program-synthesis pipeline</h2>
       </div>
       <div class="pipeline-compare">
         <div class="pipeline">
@@ -846,19 +844,10 @@
             <div class="step">Procedure library + traces</div>
           </div>
         </div>
-        <div class="pipeline">
-          <div class="pipeline-label">LLM / LANGUAGE PATH</div>
-          <div class="flow llm" aria-label="Large language model pipeline">
-            <div class="step">Text</div><div class="arrow-step">→</div>
-            <div class="step">Transformer</div><div class="arrow-step">→</div>
-            <div class="step">Next-token distribution</div><div class="arrow-step">→</div>
-            <div class="step">More text</div>
-          </div>
-        </div>
       </div>
       <div class="analogy">
-        <strong>USEFUL ANALOGY</strong>
-        <p>AlphaZero-style learned search guidance, but over program construction rather than board moves. The planned neural part would not need to know the answer. It would need to identify the most promising next operation. OMEGA’s external verifier would determine validity.</p>
+        <strong>PLANNED SEARCH GUIDANCE</strong>
+        <p>The planned neural part would rank possible operations during program construction. OMEGA’s external verifier would determine validity.</p>
       </div>
     </div>
   </section>
@@ -884,14 +873,14 @@
     <div class="wrap">
       <div class="section-head">
         <div class="kicker">09 / TESTS</div>
-        <h2>The post-LLM case still has to earn itself.</h2>
+        <h2>The proposed learning loop still needs evidence.</h2>
       </div>
       <div class="test-list">
         <article class="test"><div class="tn">01</div><h3>Distributed efficiency</h3><p>Does useful work per joule remain favorable after coordination, redundancy, networking, and device cooling are counted?</p></article>
         <article class="test"><div class="tn">02</div><h3>Heterogeneous execution</h3><p>Can procedures run reproducibly and securely across different CPUs, GPUs, memory limits, and network conditions?</p></article>
         <article class="test"><div class="tn">03</div><h3>Generalization</h3><p>Do governed program libraries produce reusable abstractions beyond the tasks that created them?</p></article>
         <article class="test"><div class="tn">04</div><h3>Search advantage</h3><p>Will the planned AIEN_0 improve synthesis search under equal verification budgets compared with unguided or hand-designed heuristics?</p></article>
-        <article class="test"><div class="tn">05</div><h3>Community bargain</h3><p>Can a distributed system avoid exporting power, water, noise, pollution, and financial risk to the same communities it claims to help?</p></article>
+        <article class="test"><div class="tn">05</div><h3>Community bargain</h3><p>What power, water, noise, pollution, and financial costs would a distributed system impose on the communities using it?</p></article>
       </div>
     </div>
   </section>
@@ -900,7 +889,7 @@
     <div class="wrap">
       <div class="section-head">
         <div class="kicker">10 / SOURCES</div>
-        <h2>Read the evidence, not just the argument.</h2>
+        <h2>Read the sources and their limits.</h2>
       </div>
       <ol class="source-list">
         <li><a href="https://www.gartner.com/en/newsroom/press-releases/2026-06-10-gartner-says-data-center-electricity-demand-to-grow-26-percent-in-2026" target="_blank" rel="noopener">Data-center electricity forecast</a>, Gartner, 10 June 2026.</li>
@@ -923,7 +912,7 @@
         <li><a href="https://www.ibm.com/think/news/world-models-smarter-ai" target="_blank" rel="noopener">World models and the limits of text training</a>, IBM Think.</li>
       </ol>
       <div class="closing">
-        <strong>A proposal, not a victory lap.</strong>
+        <strong>A proposal, with open questions.</strong>
         <span>RESEARCH SNAPSHOT · 27 SEPTEMBER 2026</span>
       </div>
     </div>

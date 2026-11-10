@@ -81,9 +81,9 @@ pub fn render_glossary() -> Markup {
                         "The qualification ladder and every experiment with its verdict, receipt and limits. See "
                         a href="/research/status/" { "Research status" } "."
                     }))
-                    (term("Post-LLM", html! {
+                    (term("Verified learning", html! {
                         "The position that a learning machine can keep knowledge as inspectable programs, with verification deciding what is trusted. See "
-                        a href="/post-llm-case/" { "The Post-LLM Case" } "."
+                        a href="/post-llm-case/" { "The Case for Verified Learning" } "."
                     }))
                 }
 

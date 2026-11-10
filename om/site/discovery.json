@@ -6,13 +6,13 @@
     "intro": "These pages argue a stance and are not experimental results. For what has been measured, see Evidence.",
     "paragraphs": [
       "The Stapleton Doctrine argues that the artifact worth keeping is the verified program, not the prompt or the fluent answer. English is the conversation. The program is the thing that can be checked, reused and composed.",
-      "The Post-LLM Case argues that scaling centralized prediction cannot be the only route to machine intelligence. A machine can propose programs, verify them against held-out reality, and keep what survives as inspectable structure.",
+      "The Case for Verified Learning proposes a machine that proposes programs, verifies them against held-out reality, and keeps what survives as inspectable structure.",
       "These are positions, not measurements. The research status record and the evidence hub carry what has been tested. The philosophy pages state the stance behind the design, including where the design has not been established."
     ],
     "cards": [
       {"title":"Intelligence on hardware I own","href":"/owned/","description":"Drake Stapleton on keeping the code, data and receipts on hardware he owns, with the recorded limits of the work.","source":"https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/owned.rs"},
       {"title":"The Stapleton Doctrine","href":"/research/the-stapleton-doctrine/","description":"English is the conversation, not the language. The universal artifact is the verified program.","source":"https://interplane.io/drakestapleton/aienos.com/tree/main/public/research/the-stapleton-doctrine"},
-      {"title":"The Post-LLM Case","href":"/post-llm-case/","description":"Why scaling centralized language prediction cannot be the only route to machine intelligence, and what a different learning machine would look like.","source":"https://interplane.io/drakestapleton/aienos.com/tree/main/public/post-llm-case"},
+      {"title":"The Case for Verified Learning","href":"/post-llm-case/","description":"A proposal for a learning machine that proposes programs, checks them, and keeps knowledge as inspectable programs.","source":"https://interplane.io/drakestapleton/aienos.com/tree/main/public/post-llm-case"},
       {"title":"Drake Stapleton on philosophy","href":"https://www.drakestapleton.com/philosophy","description":"Longer essays on ownership, sovereignty, and how machines should earn trust, on drakestapleton.com.","source":"https://interplane.io/drakestapleton/aienos.com/blob/main/om/site/discovery.json"}
     ]
   },
@@ -56,6 +56,6 @@
     {"title":"Computing Machinery and Understanding","href":"/research/computing-machinery-and-understanding","description":"The formal paper. The current Turing definition and claim ceiling are in the canonical research record above.","label":"Formal paper","source":"https://interplane.io/drakestapleton/aienos.com/tree/main/public/research/computing-machinery-and-understanding"},
     {"title":"Computing Machinery and Understanding: Emergence","href":"/research/computing-machinery-and-understanding-emergence","description":"The companion paper: how understanding emerges in a system, and what the measure says about it.","label":"Companion paper","source":"https://interplane.io/drakestapleton/aienos.com/tree/main/public/research/computing-machinery-and-understanding-emergence"},
     {"title":"The Stapleton Doctrine","href":"/research/the-stapleton-doctrine","description":"The philosophy behind the architecture, stated as a position paper: build on physics, own the foundation, prove every claim.","label":"Position paper","source":"https://interplane.io/drakestapleton/aienos.com/tree/main/public/research/the-stapleton-doctrine"},
-    {"title":"The Post-LLM Case","href":"/post-llm-case/","description":"The case for building past the large language model era, and what an owned machine changes about who gets to think.","label":"Essay","source":"https://interplane.io/drakestapleton/aienos.com/tree/main/public/post-llm-case"}
+    {"title":"The Case for Verified Learning","href":"/post-llm-case/","description":"A proposal for programs, checks, and a learning loop on owned hardware.","label":"Essay","source":"https://interplane.io/drakestapleton/aienos.com/tree/main/public/post-llm-case"}
   ]
 }

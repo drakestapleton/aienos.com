@@ -1029,17 +1029,10 @@ struct FixedSentence {
     pages: &'static [&'static str],
 }
 
-/// Published chemistry results, followed by the retained letter sentences.
-/// Removed Omega performance and benchmark comparisons are not allowances.
+/// Published chemistry results, scoped to the scholar page.
+/// Removed Omega performance, benchmark and letter comparisons are not allowances.
 /// The chemistry sentences match only as written. They are the scholar body in
-/// public/data/engineer.json. Line 89 of that file is the description. Both
-/// sentences are in body_html on line 91, and the link for each one is in the
-/// next paragraph. Removed benchmark plans and results are not on the list.
-/// Three call-to-humanity sentences stay as written, and only on that page:
-/// the HTML file, its llms-full section, and its llms.txt catalogue entry.
-/// Each matches only as that sentence. One changed word is not on the list,
-/// and neither is "a replacement for CUDA". The other allowances are scoped
-/// to the page that publishes them.
+/// public/data/engineer.json; each source link follows its result.
 const FIXED_SENTENCES: &[FixedSentence] = &[
     FixedSentence {
         sentence: "Platinum deposited this way outperformed organic-solvent materials in photocatalytic dye degradation.",
@@ -1054,27 +1047,6 @@ const FIXED_SENTENCES: &[FixedSentence] = &[
         reason: "published chemistry result, sourced in the next paragraph",
         done_when_prefix: false,
         pages: &["engineer/scholar/index.html"],
-    },
-    FixedSentence {
-        sentence: "An open letter on breaking the CUDA stranglehold on the hardware market: a clean-room replacement for the CUDA user stack, built in the open, with public receipts.",
-        source: "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/seo.rs",
-        reason: "Drake's decision 2026-10-30 (relayed by Aien): keep these three call-to-humanity sentences as written.",
-        done_when_prefix: false,
-        pages: &["call-to-humanity/index.html"],
-    },
-    FixedSentence {
-        sentence: "I intend to break it, and this letter is how I am starting: a working replacement for the CUDA user software layer, built in the open, with receipts anyone on Earth can check.",
-        source: "https://interplane.io/drakestapleton/aienos.com/blob/main/public/call-to-humanity/index.html",
-        reason: "Drake's decision 2026-10-30 (relayed by Aien): keep these three call-to-humanity sentences as written.",
-        done_when_prefix: false,
-        pages: &["call-to-humanity/index.html"],
-    },
-    FixedSentence {
-        sentence: "What exists today is a clean-room replacement for the CUDA user stack on the GB10, with no nvcc, no libcuda, and no cuBLAS at run time.",
-        source: "https://interplane.io/drakestapleton/aienos.com/blob/main/public/call-to-humanity/index.html",
-        reason: "Drake's decision 2026-10-30 (relayed by Aien): keep these three call-to-humanity sentences as written.",
-        done_when_prefix: false,
-        pages: &["call-to-humanity/index.html"],
     },
 ];
 
@@ -3269,106 +3241,54 @@ Published: yesterday.
     }
 
     #[test]
-    fn call_to_humanity_sentences_are_exact_allowances() {
-        const REASON: &str = "Drake's decision 2026-10-30 (relayed by Aien): keep these three call-to-humanity sentences as written.";
-        let rows: Vec<_> = FIXED_SENTENCES.iter().filter(|row| row.reason == REASON).collect();
-        assert_eq!(rows.len(), 3);
-        let summary = rows[0].sentence;
-        let working = rows[1].sentence;
-        let gb10 = rows[2].sentence;
-        assert!(summary.contains("a clean-room replacement for the CUDA user stack"));
-        assert!(!summary.contains("GB10"));
-        assert!(working.contains("a working replacement for the CUDA user software layer"));
-        assert!(gb10.contains("a clean-room replacement for the CUDA user stack on the GB10"));
-        assert!(rows[0].source.ends_with("crates/site-builder/src/seo.rs"));
-        assert!(rows[1].source.ends_with("public/call-to-humanity/index.html"));
-        assert!(rows[2].source.ends_with("public/call-to-humanity/index.html"));
-        assert!(rows.iter().all(|row| !row.done_when_prefix));
-        assert!(rows.iter().all(|row| row.pages == ["call-to-humanity/index.html"]));
-        for row in &rows {
-            assert!(
-                comparison_problem_on("call-to-humanity/index.html", row.sentence).is_none(),
-                "{}",
-                row.sentence
-            );
-            assert!(
-                comparison_problem_on("public/call-to-humanity/index.html", row.sentence).is_none(),
-                "{}",
-                row.sentence
-            );
-            assert!(
-                comparison_problem_on("omega/index.html", row.sentence).is_some(),
-                "the same sentence fails on another page: {}",
-                row.sentence
-            );
-            assert!(comparison_problem_on("call-to-humanity/index.html", &format!("Done when: {}", row.sentence)).is_some());
-        }
+    fn call_to_humanity_has_no_comparison_allowances() {
+        assert!(FIXED_SENTENCES.iter().all(|row| !row.pages.contains(&"call-to-humanity/index.html")));
+        let summary = "An open letter: what I built on one NVIDIA GB10, what was measured, and how to check it, built in the open, with public receipts.";
+        let working = "This letter is how I am starting: the GPU software I wrote for the NVIDIA GB10, built in the open, with receipts anyone on Earth can check.";
+        let gb10 = "What exists today is CUDA++, the GPU machine-code toolchain and runtime I wrote for the GB10.";
         let seo = include_str!("../seo.rs");
-        let seo_line = seo
-            .lines()
+        let seo_line = seo.lines()
             .find(|line| line.contains("path: \"/call-to-humanity/\""))
             .expect("seo.rs has a PageInfo for /call-to-humanity/");
-        assert!(seo_line.contains(summary), "the /call-to-humanity/ PageInfo carries the page summary");
+        assert!(seo_line.contains(summary), "the page summary stays in the catalogue");
         let html = include_str!("../../../../public/call-to-humanity/index.html");
-        let html_lines: Vec<_> = html.lines().collect();
-        assert!(html_lines[6].contains(summary), "line 7 is the page summary");
-        assert!(html_lines[84].contains(working), "line 85");
-        assert!(html_lines[94].contains(gb10), "line 95");
-        let catalogue = format!("- [A Call to Humanity](https://www.aienos.com/call-to-humanity/): {summary} DOI 10.5281/zenodo.23614947.");
-        assert!(
-            comparison_errors_at("llms.txt", &catalogue).is_empty(),
-            "the llms.txt entry for this page is the same sentence: {:?}",
-            comparison_errors_at("llms.txt", &catalogue)
-        );
-        let other_entry = format!("- [Omega](https://www.aienos.com/omega/): {summary}");
-        assert!(
-            comparison_errors_at("llms.txt", &other_entry).iter().any(|e| e.contains("overclaim")),
-            "the same sentence in another llms.txt entry fails: {:?}",
-            comparison_errors_at("llms.txt", &other_entry)
-        );
-        assert!(
-            comparison_errors_at("public/call-to-humanity/index.html", html).is_empty(),
-            "{:?}",
-            comparison_errors_at("public/call-to-humanity/index.html", html)
-        );
-        let sectioned = format!(
-            "---\n\n# Call\n\nSource: https://www.aienos.com/call-to-humanity/\nPublished: 2026-10-24. Last changed: 2026-10-16T16:29:47Z.\n\n{working}\n\n---\n\n# Omega\n\nSource: https://www.aienos.com/omega/\nPublished: 2026-10-21. Last changed: 2026-10-16T16:29:47Z.\n\n{working}\n"
-        );
-        let section_problems = llms_full_problems(&sectioned, "").join("\n");
-        assert!(
-            !section_problems.contains("call-to-humanity/index.html"),
-            "the sentence passes in its own llms-full section: {section_problems}"
-        );
-        assert!(
-            section_problems.contains("omega/index.html") && section_problems.contains("overclaim"),
-            "the same sentence fails in another llms-full section: {section_problems}"
-        );
-        assert_eq!(comparison_problem("a replacement for CUDA"), Some("overclaim"));
-        assert_eq!(
-            comparison_problem("The lab page is a replacement for CUDA."),
-            Some("overclaim")
-        );
-        let changed = [
-            summary.replacen("clean-room", "partial", 1),
-            working.replacen("working", "partial", 1),
-            gb10.replacen("GB10", "GB200", 1),
-        ];
-        for sentence in changed {
-            assert_eq!(comparison_problem(&sentence), Some("overclaim"), "{sentence}");
+        for sentence in [summary, working, gb10] {
+            assert!(html.contains(sentence), "the page carries the neutral sentence: {sentence}");
+            assert!(comparison_problem_on("call-to-humanity/index.html", sentence).is_none());
+            assert!(comparison_problem_on("omega/index.html", sentence).is_none());
         }
-        let wrapped = format!(
-            "- [Omega](https://www.aienos.com/omega/): {}",
-            summary.replacen("clean-room", "partial", 1)
+        let catalogue = format!("- [A Call to Humanity](https://www.aienos.com/call-to-humanity/): {summary} DOI 10.5281/zenodo.23614947.");
+        assert!(comparison_errors_at("llms.txt", &catalogue).is_empty());
+        assert!(comparison_errors_at("public/call-to-humanity/index.html", html).is_empty());
+        let sectioned = format!(
+            "---\n\n# Call\n\nSource: https://www.aienos.com/call-to-humanity/\nPublished: 2026-10-24. Last changed: 2026-10-16T16:29:47Z.\n\n{working}\n"
         );
-        assert!(
-            comparison_errors(&wrapped).iter().any(|e| e.contains("overclaim")),
-            "the catalogue wrapper does not allow a changed sentence: {:?}",
-            comparison_errors(&wrapped)
-        );
-        assert!(
-            comparison_problem("I only compare my work with other systems when I can show a dated receipt.").is_none(),
-            "the engineer sentence is not a comparison claim"
-        );
+        assert!(llms_full_problems(&sectioned, "").is_empty());
+        let retired = [
+            "An open letter on breaking the CUDA stranglehold on the hardware market: a clean-room replacement for the CUDA user stack, built in the open, with public receipts.",
+            "I intend to break it, and this letter is how I am starting: a working replacement for the CUDA user software layer, built in the open, with receipts anyone on Earth can check.",
+            "What exists today is a clean-room replacement for the CUDA user stack on the GB10, with no nvcc, no libcuda, and no cuBLAS at run time.",
+        ];
+        for sentence in retired {
+            assert!(!html.contains(sentence), "the retired comparison is absent: {sentence}");
+            for path in ["call-to-humanity/index.html", "public/call-to-humanity/index.html", "omega/index.html"] {
+                assert_eq!(comparison_problem_on(path, sentence), Some("overclaim"), "{path}: {sentence}");
+                assert!(comparison_problem_on(path, &format!("Done when: {sentence}")).is_some());
+            }
+            let wrapped = format!("- [A Call to Humanity](https://www.aienos.com/call-to-humanity/): {sentence}");
+            assert!(comparison_errors_at("llms.txt", &wrapped).iter().any(|e| e.contains("overclaim")));
+            let sectioned = format!(
+                "---\n\n# Call\n\nSource: https://www.aienos.com/call-to-humanity/\nPublished: 2026-10-24. Last changed: 2026-10-16T16:29:47Z.\n\n{sentence}\n"
+            );
+            let problems = llms_full_problems(&sectioned, "").join("\n");
+            assert!(problems.contains("call-to-humanity/index.html") && problems.contains("overclaim"));
+            let changed = sentence.replacen("replacement", "partial replacement", 1);
+            assert_ne!(changed, sentence);
+            assert_eq!(comparison_problem(&changed), Some("overclaim"));
+        }
+        assert_eq!(comparison_problem("a replacement for CUDA"), Some("overclaim"));
+        assert_eq!(comparison_problem("The lab page is a replacement for CUDA."), Some("overclaim"));
+        assert!(comparison_problem("I only compare my work with other systems when I can show a dated receipt.").is_none());
     }
 
     #[test]

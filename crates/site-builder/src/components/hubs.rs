@@ -77,7 +77,7 @@ pub static HUBS: [Hub; 3] = [
     Hub {
         slug: "philosophy",
         title: "Philosophy | AienOS",
-        description: "Position papers behind Aien: the Stapleton Doctrine and the Post-LLM Case. These argue a stance and are not experimental results.",
+        description: "Position papers behind Aien: the Stapleton Doctrine and the Case for Verified Learning. These argue a stance and are not experimental results.",
         required: &[PHILOSOPHY_PHRASE],
         status: StatusSource::Absent,
         render: render_philosophy_hub,
@@ -215,9 +215,9 @@ pub fn render_philosophy_hub() -> Markup {
             source_dir_href("public/research/the-stapleton-doctrine"),
         ),
         (
-            "The Post-LLM Case",
+            "The Case for Verified Learning",
             "/post-llm-case/",
-            "Why scaling centralized language prediction cannot be the only route to machine intelligence, and what a different learning machine would look like.",
+            "A proposal for a learning machine that proposes programs, checks them, and keeps knowledge as inspectable programs.",
             false,
             source_dir_href("public/post-llm-case"),
         ),
@@ -244,7 +244,7 @@ pub fn render_philosophy_hub() -> Markup {
                     "The Stapleton Doctrine argues that the artifact worth keeping is the verified program, not the prompt or the fluent answer. English is the conversation. The program is the thing that can be checked, reused and composed."
                 }
                 p {
-                    "The Post-LLM Case argues that scaling centralized prediction cannot be the only route to machine intelligence. A machine can propose programs, verify them against held-out reality, and keep what survives as inspectable structure."
+                    "The Case for Verified Learning proposes a machine that proposes programs, verifies them against held-out reality, and keeps what survives as inspectable structure."
                 }
                 p {
                     "These are positions, not measurements. The research status record and the evidence hub carry what has been tested. The philosophy pages state the stance behind the design, including where the design has not been established."

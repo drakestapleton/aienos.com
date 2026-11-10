@@ -430,8 +430,8 @@
   },
   {
     "path": "/post-llm-case/",
-    "title": "The Post-LLM Case",
-    "description": "The case for a different learning machine: programs proposed, verification deciding, knowledge kept as inspectable programs.",
+    "title": "The Case for Verified Learning",
+    "description": "The case for verified learning: programs proposed, verification deciding, knowledge kept as inspectable programs.",
     "area": "Learn",
     "mode": "html",
     "source": "public/post-llm-case/index.html",
@@ -457,7 +457,7 @@
   {
     "path": "/call-to-humanity/",
     "title": "A Call to Humanity",
-    "description": "An open letter on breaking the CUDA stranglehold on the hardware market: a clean-room replacement for the CUDA user stack, built in the open, with public receipts. DOI 10.5281/zenodo.23614947.",
+    "description": "An open letter: what I built on one NVIDIA GB10, what was measured, and how to check it, built in the open, with public receipts. DOI 10.5281/zenodo.23614947.",
     "area": "Learn",
     "mode": "html",
     "source": "public/call-to-humanity/index.html",
@@ -716,8 +716,8 @@
   },
   {
     "path": "/spark/",
-    "title": "The DGX Spark field manual: what I learned controlling GB10 without the CUDA stack",
-    "description": "What I learned driving the NVIDIA GB10 in a DGX Spark directly, without the CUDA stack: completion flags, the L2 flush, the real memory ceiling, sm_121, and machine code from Omega. Each finding cites the docs and the code that reproduces it.",
+    "title": "The DGX Spark field manual: what I learned controlling GB10",
+    "description": "What I learned driving the NVIDIA GB10 in a DGX Spark directly: completion flags, the L2 flush, the real memory ceiling, sm_121, and machine code from Omega. Each finding cites the docs and the code that reproduces it.",
     "area": "Machine",
     "mode": "html",
     "source": "public/spark/index.html",

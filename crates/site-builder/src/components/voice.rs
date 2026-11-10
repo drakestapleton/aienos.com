@@ -18,10 +18,10 @@ use std::path::Path;
 /// every entry is someone else's words or a code identifier, never site copy.
 pub const ALLOW: &[(&str, &str)] = &[
     // Yann LeCun, quoted on the post-LLM case and in its markdown and llms mirrors.
-    ("post-llm-case/index.html", "We\u{2019}re never going to get to human-level intelligence by training LLMs or by training on text only. We need the real world."),
-    ("post-llm-case/index.md", "We\u{2019}re never going to get to human-level intelligence by training LLMs or by training on text only. We need the real world."),
-    ("post-llm-case.md", "We\u{2019}re never going to get to human-level intelligence by training LLMs or by training on text only. We need the real world."),
-    ("llms-full.txt", "We\u{2019}re never going to get to human-level intelligence by training LLMs or by training on text only. We need the real world."),
+    ("post-llm-case/index.html", "We need the real world."),
+    ("post-llm-case/index.md", "We need the real world."),
+    ("post-llm-case.md", "We need the real world."),
+    ("llms-full.txt", "We need the real world."),
     // The Continuation Test quotes the objections it answers, in the objectors' words.
     ("engineer/works/the-continuation-test/index.html", "It only does what we tell it."),
     ("engineer/works/the-continuation-test/index.md", "It only does what we tell it."),

@@ -6,7 +6,7 @@
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <meta content="light dark" name="color-scheme"/>
 <link href="data:," rel="icon"/>
-<title>后大语言模型时代案例 | AienOS</title><meta name="description" content="集中式人工智能正在消耗电力、水、资本和公众耐心，而数十亿台设备闲置。本文论证一种不同的学习机器：提出程序，由验证来决定，知识以可检查的程序形式保存。" />
+<title>可验证学习的论证 | AienOS</title><meta name="description" content="关于程序、检查和学习循环的研究提案。附有基础设施、分布式计算、经验和世界模型的来源。" />
 <link href="/assets/site-nav.css" rel="stylesheet"/>
 <style>
     :root {
@@ -376,8 +376,6 @@
     .step + .step { border-left: 0; }
     .arrow-step { flex: 0 0 26px; display: grid; place-items: center; color: var(--coral); }
     .flow.aien .step:nth-child(4), .flow.aien .step:nth-child(12) { background: var(--deep); color: var(--deep-ink); }
-    .flow.llm { max-width: 720px; }
-    .flow.llm .step { color: var(--muted); }
     .analogy { margin-top: 38px; padding: 28px 34px; background: var(--surface-2); display: grid; grid-template-columns: 160px 1fr; gap: 30px; }
     .analogy strong { font: 600 12px/1.5 "IBM Plex Mono", monospace; color: var(--green); }
     .analogy p { margin: 0; font-size: 18px; }
@@ -506,19 +504,19 @@
 <nav aria-label="页面章节" class="top-index">
 <div class="wrap">
 <span class="index-mark">研究 / 2026</span>
-<div class="index-links"><a href="#cost">成本</a> <a href="#idle">闲置算力</a> <a href="#critique">批判</a> <a href="#model">模型</a> <a href="#machine">机器</a> <a href="#sources">来源</a></div>
+<div class="index-links"><a href="#cost">成本</a> <a href="#idle">闲置算力</a> <a href="#critique">研究背景</a> <a href="#model">模型</a> <a href="#machine">机器</a> <a href="#sources">来源</a></div>
 </div>
 </nav>
 <header class="hero">
 <div class="wrap hero-grid">
 <div>
-<div class="eyebrow">下一个案例：超越下一个词预测</div>
-<h1>机器比房子还要大。</h1>
-<p class="hero-copy">集中式人工智能正在消耗越来越多的电力、水资源、资本和公众耐心。另一条路径始于一个不同的问题：不是“下一个词是什么？”，而是“下一个值得尝试的操作是什么？”</p>
+<div class="eyebrow">可验证学习的论证</div>
+<h1>程序、检查和学习循环</h1>
+<p class="hero-copy">我正在研究一种学习机器：它提出程序，检查结果，并保留通过检验的过程。我希望它回答的问题是：“下一个值得尝试的操作是什么？”</p>
 </div>
 <aside class="hero-side">
 <p><strong>研究快照</strong>证据与来源审查于 2026 年 9 月 27 日。</p>
-<p><strong>核心主张</strong>该论点并非认为每个数据中心都无用。而是指出，集中式语言预测的扩展不能被视为机器智能的唯一路径。</p>
+<p><strong>核心主张</strong>我提出一种从程序执行、外部验证和实测结果中学习的机器。架构提案与它仍需取得的证据是两回事。</p>
 <div class="date">固定快照 · 非实时数据</div>
 </aside>
 </div>
@@ -527,23 +525,23 @@
 <div class="wrap">
 <div class="section-head">
 <div class="kicker">00 / 论点</div>
-<h2>三个失败指向同一方向。</h2>
+<h2>三个研究背景</h2>
 </div>
 <div class="thesis-grid">
 <article class="thesis-item">
 <div class="thesis-num">01</div>
-<h3>集中式扩展正遭遇基础设施限制。</h3>
-<p>电力供应正成为关键约束，而水资源使用、污染、传输成本以及当地反对意见已超出数据中心围墙。</p>
+<h3>基础设施具有可测量的约束。</h3>
+<p>下列来源记录了电力需求、用水、容量成本和社区回应。这些是计算基础设施规划需要考虑的约束。</p>
 </article>
 <article class="thesis-item">
 <div class="thesis-num">02</div>
-<h3>有用的算力早已存在于集群之外。</h3>
-<p>消费级硬件和企业设备群中存在闲置容量。Folding@home 证明了协调的志愿者机器可以实现非凡的分布式计算规模。</p>
+<h3>分布式计算已有公开记录。</h3>
+<p>历史研究记录了企业设备群的闲置容量。Folding@home 记录了志愿者机器之间的协同计算。</p>
 </article>
 <article class="thesis-item">
 <div class="thesis-num">03</div>
-<h3>仅靠下一个词预测可能不足以实现对世界的理解。</h3>
-<p>理查德·萨顿和杨·勒昆认为，智能需要目标、经验、世界模型和后果，而不仅仅是更大的文本预测系统。</p>
+<h3>经验和世界模型是研究方向。</h3>
+<p>理查德·萨顿和杨·勒昆讨论了目标、经验、世界模型和后果。我引用这些工作作为研究背景。</p>
 </article>
 </div>
 </div>
@@ -552,7 +550,7 @@
 <div class="wrap">
 <div class="section-head">
 <div class="kicker">01 / 扩展</div>
-<h2>账单已不再抽象。</h2>
+<h2>已发表的基础设施估算</h2>
 </div>
 <div class="stat-grid">
 <article class="stat">
@@ -599,7 +597,7 @@
 <div class="wrap">
 <div class="section-head">
 <div class="kicker">02 / 影响</div>
-<h2>社区承受外部性。</h2>
+<h2>社区调查与项目记录</h2>
 </div>
 <div class="impact-grid">
 <aside class="impact-callout">
@@ -612,7 +610,7 @@
 <article class="case">
 <div class="case-place">MEMPHIS</div>
 <div>
-<h3>污染成为法律问题。</h3>
+<h3>诉讼记录了排放指控。</h3>
 <p>在 2026 年 4 月的一起诉讼中，原告指控位于密西西比州南文市、为孟菲斯 Colossus 2 供电的 27 台未获许可的甲烷燃气涡轮机，每年可能排放超过 1,700 吨氮氧化物、180 吨细颗粒物和 19 吨甲醛。</p>
 <span class="qualifier">原告在诉讼中的指控</span><br/>
 <a class="source-tag" href="https://earthjustice.org/press/2026/xai-sued-for-illegal-power-plant" rel="noopener" target="_blank">NAACP / EARTHJUSTICE ↗</a>
@@ -644,13 +642,13 @@
 <div class="wrap">
 <div class="section-head">
 <div class="kicker">03 / 容量</div>
-<h2>反例早已存在二十六年。</h2>
+<h2>历史分布式计算证据</h2>
 </div>
 <div class="proof-grid">
 <article class="proof-main">
 <div class="massive">2.43</div>
 <h3>Folding@home 在 2020 年 4 月报告的艾克萨弗洛普斯值</h3>
-<p>Folding@home 在 2020 年 4 月报告了 2.43 exaflops 的算力，并将其志愿者网络描述为比全球前 500 台超级计算机的总和还要庞大。463 万个 CPU 核心和约 43 万个 GPU 的独立数据来自 2020 年 3 月下旬，当时该项目的算力约为 1.5 exaflops。分布式 x86 等效吞吐量与 TOP500 HPL 基准测试分数无法直接比较。这证明了分布式规模的存在，而非在基准测试中胜过超级计算机。</p>
+<p>Folding@home 在 2020 年 4 月报告了 2.43 exaflops 的算力。463 万个 CPU 核心和约 43 万个 GPU 的独立数据来自 2020 年 3 月下旬，当时该项目的算力约为 1.5 exaflops。这些数字是分布式 x86 等效吞吐量，不是 TOP500 HPL 基准测试分数。</p>
 <a class="source-tag" href="https://foldingathome.org/?p=12797" rel="noopener" target="_blank">FOLDING@HOME ↗</a>
 <a class="source-tag" href="https://www.techspot.com/news/84561-foldinghome-exceeds-15-exaflops-battle-against-covid-19.html" rel="noopener" target="_blank">2020 年 3 月统计 ↗</a>
 </article>
@@ -671,29 +669,29 @@
 </div>
 <div class="honesty">
 <strong>证据无法证明的内容</strong>
-<p>本研究未发现可用于所有家用电脑、手机和游戏机的可信赖的总体利用率度量。分布式家庭硬件也并非紧密耦合 AI 集群的即插即用替代品：互连、延迟、内存、安全、能源结构以及异构设备均至关重要。Folding@home 证明了可能性，而非等价性。</p>
+<p>本研究未发现可用于所有家用电脑、手机和游戏机的可信赖的总体利用率度量。评估分布式硬件需要考虑互连、延迟、内存、安全、能源结构和异构设备。Folding@home 的数字说明了其自身工作负载的规模。</p>
 </div>
 </div>
 </section>
 <section class="voices" id="critique">
 <div class="wrap">
 <div class="section-head">
-<div class="kicker">04 / 批评</div>
-<h2>预测语音并不等于预测现实</h2>
+<div class="kicker">04 / 研究背景</div>
+<h2>经验和世界模型</h2>
 </div>
 <div class="quote-stage">
 <blockquote>
-<p>“一个世界模型将使你能够预测会发生什么。他们有能力预测一个人会说什么。”</p>
+<p>“一个世界模型将使你能够预测会发生什么。”</p>
 <footer><strong>理查德·萨顿</strong>，2024 年图灵奖得主，现代强化学习的奠基人之一。<a href="https://podscripts.co/podcasts/dwarkesh-podcast/richard-sutton-father-of-rl-thinks-llms-are-a-dead-end" rel="noopener" target="_blank">演讲稿 ↗</a></footer>
 </blockquote>
 <blockquote>
-<p>“我们永远无法通过训练大型语言模型或仅基于文本训练来实现人类级别的智能。我们需要真实世界。”</p>
+<p>“我们需要真实世界。”</p>
 <footer><strong>杨立昆</strong>，图灵奖得主，2026 年 1 月在达沃斯发表讲话。<a href="https://web.archive.org/web/20260124085042/https://fortune.com/2026/01/23/deepmind-demis-hassabis-anthropic-dario-amodei-yann-lecun-ai-davos/" rel="noopener" target="_blank">福布斯档案 ↗</a></footer>
 </blockquote>
 </div>
 <div class="convergence">
 <div class="arrow">↘</div>
-<p>他们的替代方案在实现方式上有所不同，但在经验、目标、后果和世界模型上趋于一致。两者均未声称更大的下一个词预测器就足够了。</p>
+<p>这些来源讨论了经验、目标、后果和世界模型。我将它们作为研究背景引用，而不是 Aien 的实验证据。</p>
 </div>
 </div>
 </section>
@@ -701,7 +699,7 @@
 <div class="wrap">
 <div class="section-head">
 <div class="kicker">05 / 定义</div>
-<h2>Aien 不是语言模型。</h2>
+<h2>拟议的学习机器</h2>
 </div>
 <div class="nameplate">
 <div class="label">Aien 提出的范式：</div>
@@ -712,13 +710,13 @@
 <article class="model-card">
 <div class="model-class">工作模型类别标签：</div>
 <h3>合成策略模型</h3>
-<p>AIEN_0 计划作为基于验证引导的合成模型，更具体地说，是程序合成的已学习搜索策略。“合成策略模型”是 Aien 自己的工作描述标签，并非既定的科学分类。该计划中的模型将观察当前问题状态、剩余目标以及可能的下一步操作语义，然后对 OMEGA 应该尝试的下一个动作进行排序。它计划从 OMEGA 生成的追踪记录中学习，而非语言预测。验证将保留在模型之外。</p>
+<p>AIEN_0 计划作为基于验证引导的合成模型，更具体地说，是程序合成的已学习搜索策略。“合成策略模型”是 Aien 自己的工作描述标签，并非既定的科学分类。该计划中的模型将观察当前问题状态、剩余目标以及可能的下一步操作语义，然后对 OMEGA 应该尝试的下一个动作进行排序。它计划从 OMEGA 生成的追踪记录中学习。验证将保留在模型之外。</p>
 </article>
 <div class="two-learnings">
 <article class="learning">
 <div class="num">1</div>
 <h3>过程式学习</h3>
-<p>Omega 搜索程序，执行它们，验证它们，测量它们，并将成功的程序和抽象存入受控库中。能力通过可检查的程序积累，而非隐藏的权重。</p>
+<p>Omega 搜索程序，执行它们，验证它们，测量它们，并将成功的程序和抽象存入受控库中。能力通过可检查的程序积累。</p>
 </article>
 <article class="learning">
 <div class="num">2</div>
@@ -728,7 +726,7 @@
 </div>
 </div>
 <div class="not-rl">
-<strong>非纯强化学习</strong>
+<strong>计划中的训练信号</strong>
 <p>计划中的监督来自合成追踪。最终目标尚未确定；候选方法包括监督/成对排序、模仿学习、价值学习，以及可能的离线强化学习。</p>
 </div>
 </div>
@@ -746,7 +744,7 @@
 <article class="machine-layer planned-edge" style="--layer-width: 76%">
 <h3>Aien</h3>
 <div>
-<p>思考、搜索并创造。计划中的 AIEN_0 由 Aien 以工作标签“合成策略模型”描述：一个小型神经搜索引导，计划从 OMEGA 追踪中学习，而非语言模型。</p>
+<p>思考、搜索并创造。计划中的 AIEN_0 由 Aien 以工作标签“合成策略模型”描述：一个小型神经搜索引导，计划从 OMEGA 追踪中学习。</p>
 </div>
 <div class="machine-status planned">已构建机器层<br/>AIEN_0 未训练</div>
 </article>
@@ -827,7 +825,7 @@
 <div class="wrap">
 <div class="section-head">
 <div class="kicker">07 / 机制</div>
-<h2>差异在流水线中可见。</h2>
+<h2>拟议的程序合成流水线</h2>
 </div>
 <div class="pipeline-compare">
 <div class="pipeline">
@@ -844,19 +842,10 @@
 <div class="step">程序库 + 跟踪记录</div>
 </div>
 </div>
-<div class="pipeline">
-<div class="pipeline-label">LLM / 语言路径</div>
-<div aria-label="大型语言模型流程" class="flow llm">
-<div class="step">文本</div><div class="arrow-step">→</div>
-<div class="step">Transformer</div><div class="arrow-step">→</div>
-<div class="step">下一个词的概率分布</div><div class="arrow-step">→</div>
-<div class="step">更多文本</div>
-</div>
-</div>
 </div>
 <div class="analogy">
-<strong>有用的类比</strong>
-<p>类似 AlphaZero 的学习搜索引导，但针对程序构建而非棋盘走法。计划中的神经部分无需知道答案，只需识别最有希望的下一步操作。OMEGA 的外部验证器将决定正确性。</p>
+<strong>计划中的搜索引导</strong>
+<p>计划中的神经部分将在程序构建过程中对可能的操作进行排序。OMEGA 的外部验证器将决定正确性。</p>
 </div>
 </div>
 </section>
@@ -880,14 +869,14 @@
 <div class="wrap">
 <div class="section-head">
 <div class="kicker">09 / 测试</div>
-<h2>LLM 之后的情况仍需自我证明。</h2>
+<h2>拟议的学习循环仍需证据。</h2>
 </div>
 <div class="test-list">
 <article class="test"><div class="tn">01</div><h3>分布式效率</h3><p>协调、冗余、网络化和设备冷却后，每焦耳能量所做的有用功是否仍然有利？</p></article>
 <article class="test"><div class="tn">02</div><h3>异构执行</h3><p>不同CPU、GPU、内存限制和网络条件下，程序能否可重复且安全地运行？</p></article>
 <article class="test"><div class="tn">03</div><h3>泛化能力</h3><p>受控程序库是否能产生超越其创建任务的可复用抽象？</p></article>
 <article class="test"><div class="tn">04</div><h3>搜索优势</h3><p>在相同的验证预算下，计划中的AIEN_0是否比无引导或人工设计的启发式方法在合成搜索方面表现更优？</p></article>
-<article class="test"><div class="tn">05</div><h3>社区权衡</h3><p>分布式系统能否避免将电力、水资源、噪音、污染和财务风险转嫁给它声称要帮助的同一社区？</p></article>
+<article class="test"><div class="tn">05</div><h3>社区权衡</h3><p>分布式系统会给使用它的社区带来哪些电力、水资源、噪音、污染和财务成本？</p></article>
 </div>
 </div>
 </section>
@@ -895,7 +884,7 @@
 <div class="wrap">
 <div class="section-head">
 <div class="kicker">10 / 来源</div>
-<h2>阅读证据，而不仅仅是论点。</h2>
+<h2>阅读来源及其限制。</h2>
 </div>
 <ol class="source-list">
 <li><a href="https://www.gartner.com/en/newsroom/press-releases/2026-06-10-gartner-says-data-center-electricity-demand-to-grow-26-percent-in-2026" rel="noopener" target="_blank">数据中心电力预测</a>，Gartner，2026年6月10日。</li>
@@ -917,7 +906,7 @@
 <li><a href="https://web.archive.org/web/20260124085042/https://fortune.com/2026/01/23/deepmind-demis-hassabis-anthropic-dario-amodei-yann-lecun-ai-davos/" rel="noopener" target="_blank">Yann LeCun在达沃斯的演讲</a>，Fortune档案，2026年1月。</li>
 <li><a href="https://www.ibm.com/think/news/world-models-smarter-ai" rel="noopener" target="_blank">世界模型与文本训练的局限</a>，IBM Think。</li>
 </ol>
-<div class="closing"><strong>这是一项提案，而非胜利宣言。</strong> <span>研究快照 · 2026年9月27日</span></div>
+<div class="closing"><strong>这是一项仍有待解答问题的提案。</strong> <span>研究快照 · 2026年9月27日</span></div>
 </div>
 </section>
 <script src="/js/post-llm-case.js"></script>

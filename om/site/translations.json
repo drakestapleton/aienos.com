@@ -118,8 +118,8 @@
   },
   {
     "path": "/zh-CN/post-llm-case/",
-    "title": "后大语言模型时代案例 | AienOS",
-    "description": "集中式人工智能正在消耗电力、水、资本和公众耐心，而数十亿台设备闲置。本文论证一种不同的学习机器：提出程序，由验证来决定，知识以可检查的程序形式保存。",
+    "title": "可验证学习的论证 | AienOS",
+    "description": "关于程序、检查和学习循环的研究提案。附有基础设施、分布式计算、经验和世界模型的来源。",
     "area": "Learn",
     "mode": "html",
     "source": "public/zh-CN/post-llm-case/index.html",

@@ -33,8 +33,8 @@ pub fn render_research() -> Markup {
             "public/research/the-stapleton-doctrine",
         ),
         (
-            "The Post-LLM Case",
-            "The case for building past the large language model era, and what an owned machine changes about who gets to think.",
+            "The Case for Verified Learning",
+            "A proposal for programs, checks, and a learning loop on owned hardware.",
             "Essay",
             "/post-llm-case/",
             "Read the essay",

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A Call to Humanity | Aien</title>
-<meta name="description" content="An open letter on breaking the CUDA stranglehold on the hardware market: a clean-room replacement for the CUDA user stack, built in the open, with public receipts. DOI 10.5281/zenodo.23614947.">
+<meta name="description" content="An open letter: what I built on one NVIDIA GB10, what was measured, and how to check it, built in the open, with public receipts. DOI 10.5281/zenodo.23614947.">
 <link rel="canonical" href="https://aienos.com/call-to-humanity">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<meta property="og:title" content="A Call to Humanity: Breaking the CUDA Stranglehold on the Hardware Market">
-<meta property="og:description" content="One company's software decides whose hardware counts. A working replacement, built in the open, with receipts anyone can check.">
+<meta property="og:title" content="A Call to Humanity: What I Built on the GB10, With Receipts">
+<meta property="og:description" content="What I built on one NVIDIA GB10, what was measured, and how to check it. Built in the open, with receipts anyone can check.">
 <meta property="og:url" content="https://aienos.com/call-to-humanity">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://aienos.com/og-philosophy.png">
@@ -64,7 +64,7 @@ pre.cite{background:var(--bg-surface);border:1px solid var(--border-subtle);bord
 <main class="research-wrap">
 <div class="kicker">Open Letter</div>
 <h1 class="paper-title">A Call to Humanity</h1>
-<p class="paper-sub">Breaking the CUDA stranglehold on the hardware market</p>
+<p class="paper-sub">What I built on one GB10, what was measured, and how to check it</p>
 <div class="byline"><strong>Michael Drake Stapleton</strong> &middot; AI Architect &amp; Engineer &middot; October 24, 2026</div>
 <div class="version-row">
 <span class="badge">Open letter</span> <span class="badge">Zenodo record</span>
@@ -81,35 +81,30 @@ pre.cite{background:var(--bg-surface);border:1px solid var(--border-subtle);bord
 </div>
 
 <div class="section">
-<h2>The problem</h2>
-<p>Here is the problem this letter answers. One company's software decides whose hardware counts. A chip that cannot speak CUDA gets treated by the market as a chip that does not exist, no matter how good the silicon is. That grip holds back every rival chipmaker, every independent builder, and every person who wants intelligence running on hardware they own. I intend to break it, and this letter is how I am starting: a working replacement for the CUDA user software layer, built in the open, with receipts anyone on Earth can check.</p>
-</div>
-
-<div class="section">
-<h2>Where the rented road leads</h2>
-<p>And look at where the rented road leads. Data centers the size of towns are rising on other people's land, drawing their water and their power, and the companies behind them are already talking about launching more of them into orbit. Intelligence that lives in warehouses belongs to the warehouse owners. Intelligence that runs on your own hardware belongs to you. Competition and free innovation used to be how this field moved. I am putting them back on the table.</p>
+<h2>Why I am writing</h2>
+<p>Here is why I am writing. I want intelligence that runs on hardware the people using it own, and I want every claim about it to be something anyone can check. This letter is how I am starting: the GPU software I wrote for the NVIDIA GB10, built in the open, with receipts anyone on Earth can check.</p>
 </div>
 
 <div class="section">
 <h2>What exists today</h2>
-<p>What exists today is a clean-room replacement for the CUDA user stack on the GB10, with no nvcc, no libcuda, and no cuBLAS at run time. On October 22 it passed a <a href="https://interplane.io/drakestapleton/CUDApp/commit/2b4b2b14f1c6" target="_blank" rel="noopener">full-chip correctness run</a> <code>rad:z4RxD8vXigmWg61nM8miQ8DVPAXEP 2b4b2b14f1c6</code>: 1,048,576 of 1,048,576 values correct, the hash matching the simulator. The method, the measurements, and the limits are <a href="https://doi.org/10.5281/zenodo.23578453" target="_blank" rel="noopener">published</a> for anyone to read.</p>
+<p>What exists today is CUDA++, the GPU machine-code toolchain and runtime I wrote for the GB10. On October 22 it passed a <a href="https://interplane.io/drakestapleton/CUDApp/commit/2b4b2b14f1c6" target="_blank" rel="noopener">full-chip correctness run</a> <code>rad:z4RxD8vXigmWg61nM8miQ8DVPAXEP 2b4b2b14f1c6</code>: 1,048,576 of 1,048,576 values correct, the hash matching the simulator. The method, the measurements, and the limits are <a href="https://doi.org/10.5281/zenodo.23578453" target="_blank" rel="noopener">published</a> for anyone to read.</p>
 <p>There is also <a href="https://interplane.io/drakestapleton/omega-mv" target="_blank" rel="noopener">Omega</a>, a programming language designed for AI systems to write in, with its compiler and runtime developed in the open.</p>
 </div>
 
 <div class="section">
 <h2>Full disclosure</h2>
-<p>Full disclosure, because a call like this one has to be honest to work: the qualification queue for the GPU stack is still open, everything is measured on one machine, the kernel module is still NVIDIA's open one, and the GSP firmware is untouched. Where this work reaches toward other platforms, that reach is proposal-stage today and is labeled as such.</p>
+<p>Full disclosure, because a call like this one has to be honest to work: the qualification queue for the GPU stack is still open, everything is measured on one machine, and the kernel module and the GSP firmware are the ones NVIDIA ships with the machine, unchanged. Where this work reaches toward other platforms, that reach is proposal-stage today and is labeled as such.</p>
 </div>
 
 <div class="section">
 <h2>The call</h2>
 <p>This call goes out to everyone. It goes in particular to the leaders of the open source community, the maintainers, the foundations, and the people building sovereign, owned tools, because your communities follow where you point. And it goes to the world's political leaders, who are deciding right now what the next phase of AI looks like and who it belongs to. Check the receipts. Test the claims. Tell me where it breaks.</p>
-<p>Everything I build is public. Take the work, test it, build on it. Hardware should compete on hardware.</p>
+<p>Everything I build is public. Take the work, test it, build on it.</p>
 </div>
 
 <div class="section">
 <h2>My goals</h2>
-<p>My goals here are simple. I want intelligence owned by the people who use it, running on hardware they hold, under rules they set. I want a field where any chipmaker, any builder, and any person can compete without asking one company's permission. And I want to work with the people building that world, the labs, the open source projects, the hardware makers, as an independent builder. I'm not trying to work for you. I don't need your money. This is not that kind of letter. I'm trying to partner with you to save humanity.</p>
+<p>My goals here are simple. I want intelligence owned by the people who use it, running on hardware they hold, under rules they set. I want a field where any chipmaker, any builder, and any person can take this work, run it, and check it for themselves. I want to work with the people building that world, the labs, the open source projects, and the hardware makers, as an independent builder.</p>
 </div>
 
 <div class="section">
@@ -117,10 +112,10 @@ pre.cite{background:var(--bg-surface);border:1px solid var(--border-subtle);bord
 <p><strong style="color:var(--text-primary)">Read the receipts.</strong> The chip run, the paper, the code. Everything is linked above, and all of it is public.</p>
 <p><strong style="color:var(--text-primary)">Run it.</strong> If you have a DGX Spark, or any GB10 machine, the stack is open. Put it on your hardware and see if my numbers survive your bench.</p>
 <p><strong style="color:var(--text-primary)">Break it.</strong> File an issue. Publish a failing case. Show me the dependency I missed. A public failure I can fix is worth more to this work than praise.</p>
-<p><strong style="color:var(--text-primary)">Build on it.</strong> Hardware makers, compiler people, independent builders: the code is there to be used. If your chip sits locked out of this market by a software layer, this is a door.</p>
-<p><strong style="color:var(--text-primary)">Lead.</strong> If you lead an open source project, a foundation, or a hardware effort locked out by this layer, this letter is addressed to you directly. Bring your project to the table. Test the stack against your workloads. And if it holds, help carry it to your community.</p>
-<p><strong style="color:var(--text-primary)">Decide.</strong> If you govern, the next phase of AI is being decided on your watch. A field where one company's software picks the winners, and where intelligence lives in warehouses owned by a few firms, is a field your people will rent forever. Owned, open, competitive intelligence is a policy choice as much as a technical one. Choose it on purpose.</p>
-<p><strong style="color:var(--text-primary)">Pass it on.</strong> Send this letter to one builder who is tired of asking permission.</p>
+<p><strong style="color:var(--text-primary)">Build on it.</strong> Hardware makers, compiler people, independent builders: the code is there to be used. If you make a chip, the method and the receipts are there to read and test.</p>
+<p><strong style="color:var(--text-primary)">Lead.</strong> If you lead an open source project, a foundation, or a hardware effort, this letter is addressed to you directly. Bring your project to the table. Test the stack against your workloads. And if it holds, help carry it to your community.</p>
+<p><strong style="color:var(--text-primary)">Decide.</strong> If you govern, the next phase of AI is being decided on your watch. Owned, open, checkable intelligence is a policy choice as much as a technical one. Choose it on purpose.</p>
+<p><strong style="color:var(--text-primary)">Pass it on.</strong> Send this letter to one builder who would want to check it.</p>
 <p>And write me at <a href="mailto:drake@aienos.com">drake@aienos.com</a> if you are building in this direction and want to compare notes.</p>
 </div>
 
@@ -132,8 +127,8 @@ pre.cite{background:var(--bg-surface);border:1px solid var(--border-subtle);bord
 <h2>Cite this letter</h2>
 <pre class="cite">@misc{stapleton2026calltohumanity,
   author = {M. Drake Stapleton},
-  title = {A Call to Humanity: Breaking the CUDA
-           Stranglehold on the Hardware Market},
+  title = {A Call to Humanity: What I Built on the GB10,
+           With Receipts},
   year = {2026},
   month = {October},
   doi = {10.5281/zenodo.23614947},

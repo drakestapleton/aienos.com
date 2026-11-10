@@ -63,7 +63,7 @@ div.entry.future{cursor:default}
 <div class="title">Reverse Engineering the CUDA Software Stack</div>
 <div class="sub">An independently implemented GPU machine-code toolchain for the NVIDIA GB10. Version 2.</div>
 <div class="meta"><span class="badge">M. Drake Stapleton &middot; October 26, 2026</span><span class="badge">DOI 10.5281/zenodo.23677465</span><span class="badge preprint">Not peer reviewed</span></div>
-<p class="desc">CUDA++, a research-stage toolchain and runtime that runs demonstrated workloads on the GB10 without NVIDIA's proprietary CUDA user-space compiler, runtime, driver library or mathematics libraries. It still uses NVIDIA's open kernel modules and signed firmware, and it does not implement the CUDA language, APIs or library ecosystem. PDF, TeX source and SHA256SUMS served here.</p>
+<p class="desc">CUDA++, a research-stage GPU machine-code toolchain and runtime for demonstrated workloads on the GB10. The paper records its implementation, measurements, dependencies and limits. PDF, TeX source and SHA256SUMS served here.</p>
 <div class="readmore">Read the paper &rarr;</div>
 </a>
 
@@ -79,9 +79,9 @@ div.entry.future{cursor:default}
 <a class="entry" href="/spark/">
 <div class="kind">Field Manual</div>
 <div class="title">The DGX Spark field manual</div>
-<div class="sub">What I learned controlling GB10 without the CUDA stack.</div>
+<div class="sub">What I learned controlling GB10.</div>
 <div class="meta"><span class="badge">M. Drake Stapleton &middot; November 7, 2026</span><span class="badge">six findings</span><span class="badge">sources cited</span></div>
-<p class="desc">Completion flags that must be uncached, the L2 flush before the host reads, why DRAM and not the chip-to-chip link is the ceiling, why sm_121 is not datacenter Blackwell, and sm_121 machine code from Omega with no nvcc. Each finding quotes the docs, labels what ran on the chip, and names the code that reproduces it.</p>
+<p class="desc">Completion flags that must be uncached, the L2 flush before the host reads, why DRAM and not the chip-to-chip link is the ceiling, the sm_121 instruction target, and sm_121 machine code from Omega. Each finding quotes the docs, labels what ran on the chip, and names the code that reproduces it.</p>
 <div class="readmore">Read the field manual &rarr;</div>
 </a>
 
@@ -117,7 +117,7 @@ div.entry.future{cursor:default}
 <div class="title">The Stapleton Doctrine</div>
 <div class="sub">A Personal Philosophy of AI Architecture and Programming</div>
 <div class="meta"><span class="badge">M. Drake Stapleton &middot; October 2, 2026</span><span class="badge">v1.5</span><span class="badge">10 pages</span><span class="badge preprint">Not peer reviewed</span></div>
-<p class="desc">The philosophy behind the architecture, stated as a position paper. It names and answers the claim &ldquo;English is a better programming language than Ruby&rdquo; (David Heinemeier Hansson, Rails World 2026): English is the conversation, not the language, and the universal artifact is the verified program. Weights suggest, programs explain, Omega verifies, physics authorizes, evidence teaches. The stack is stripped layer by layer to a foundation owned outright, because whoever owns the interpreter decides what your words mean.</p>
+<p class="desc">The philosophy behind the architecture, stated as a position paper. It treats the verified program as the artifact to keep. Weights suggest, programs explain, Omega verifies, physics authorizes, evidence teaches. The paper describes ownership, verification and how the layers of the system fit together.</p>
 <div class="readmore">Read the paper &rarr;</div>
 </a>
 
@@ -160,8 +160,8 @@ div.entry.future{cursor:default}
 <a class="entry" href="/omega/">
 <div class="kind">Where Omega stands today</div>
 <div class="title">What Omega is</div>
-<div class="sub">Aien's language for all computing, GPU to CPU. Replacing CUDA is not true yet.</div>
-<p class="desc">The CUDA stack piece by piece, with the Omega work beside each piece and its status, the receipt for what is true today, what is not true yet, and the bar C1 to C6. The language design paper above is the proposal it started from and is kept as written.</p>
+<div class="sub">Aien's language for all computing, GPU to CPU.</div>
+<p class="desc">The language, compiler, runtime and GPU work, with a status and receipt for each part. The page separates measured results from planned work. The language design paper above is the proposal it started from and is kept as written.</p>
 <div class="readmore">Read the page &rarr;</div>
 </a>
 
