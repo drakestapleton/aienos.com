@@ -1,0 +1,1213 @@
+{
+ "about": "The GitHub-era pull request and Actions record of /progress/, carried unchanged from public/data/project-progress.json at aienos.com ec4df65645d5ed1fcb29632a8fb35b3576844a0e (collected from the public GitHub listings at the asof below). Radicle does not carry this history. site-builder progress uses these figures for every day up to last and never edits them; Radicle patches are counted only after last, and no CI runs are added after it.",
+ "asof": "2026-10-01T19:37:24.600923+00:00",
+ "last": "2026-10-01",
+ "series": [
+  {
+   "date": "2026-08-13",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-08-14",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-08-15",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-08-16",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-08-17",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-08-18",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-08-19",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-08-20",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-08-21",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-08-22",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-08-23",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-08-24",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-08-25",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-08-26",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-08-27",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-08-28",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-08-29",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-08-30",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-08-31",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-09-01",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-09-02",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-09-03",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-09-04",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-09-05",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-09-06",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-09-07",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-09-08",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-09-09",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-09-10",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-09-11",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-09-12",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-09-13",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-09-14",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-09-15",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-09-16",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-09-17",
+   "prs": 0,
+   "merged": 0,
+   "ci": 0,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-09-18",
+   "prs": 130,
+   "merged": 129,
+   "ci": 46,
+   "ciDaily": 46
+  },
+  {
+   "date": "2026-09-19",
+   "prs": 233,
+   "merged": 229,
+   "ci": 231,
+   "ciDaily": 185
+  },
+  {
+   "date": "2026-09-20",
+   "prs": 268,
+   "merged": 263,
+   "ci": 360,
+   "ciDaily": 129
+  },
+  {
+   "date": "2026-09-21",
+   "prs": 298,
+   "merged": 293,
+   "ci": 420,
+   "ciDaily": 60
+  },
+  {
+   "date": "2026-09-22",
+   "prs": 337,
+   "merged": 330,
+   "ci": 575,
+   "ciDaily": 155
+  },
+  {
+   "date": "2026-09-23",
+   "prs": 400,
+   "merged": 392,
+   "ci": 675,
+   "ciDaily": 100
+  },
+  {
+   "date": "2026-09-24",
+   "prs": 474,
+   "merged": 463,
+   "ci": 735,
+   "ciDaily": 60
+  },
+  {
+   "date": "2026-09-25",
+   "prs": 507,
+   "merged": 495,
+   "ci": 820,
+   "ciDaily": 85
+  },
+  {
+   "date": "2026-09-26",
+   "prs": 536,
+   "merged": 524,
+   "ci": 820,
+   "ciDaily": 0
+  },
+  {
+   "date": "2026-09-27",
+   "prs": 575,
+   "merged": 557,
+   "ci": 888,
+   "ciDaily": 68
+  },
+  {
+   "date": "2026-09-28",
+   "prs": 600,
+   "merged": 577,
+   "ci": 925,
+   "ciDaily": 37
+  },
+  {
+   "date": "2026-09-29",
+   "prs": 669,
+   "merged": 651,
+   "ci": 1073,
+   "ciDaily": 148
+  },
+  {
+   "date": "2026-09-30",
+   "prs": 741,
+   "merged": 719,
+   "ci": 1248,
+   "ciDaily": 175
+  },
+  {
+   "date": "2026-10-01",
+   "prs": 901,
+   "merged": 852,
+   "ci": 2328,
+   "ciDaily": 1080
+  }
+ ],
+ "ciConclusions": {
+  "failure": 385,
+  "queued": 77,
+  "success": 1776,
+  "cancelled": 69,
+  "skipped": 10,
+  "pending": 1,
+  "in_progress": 10
+ },
+ "repos": [
+  {
+   "name": "omega",
+   "head": "57e3a1515f6e255b16ab4c59b97e63d4fbdb720a",
+   "branch": "main",
+   "first": "2026-09-26",
+   "last": "2026-10-01",
+   "archived": false,
+   "group": "Core",
+   "size": {
+    "source": 118943,
+    "test": 79984,
+    "docs": 26308,
+    "files": 588,
+    "testfiles": 183,
+    "docfiles": 157
+   },
+   "langs": {
+    "Shell": 13327,
+    "C": 184858,
+    "Mojo": 250,
+    "Assembly": 464,
+    "Rust": 28
+   },
+   "revisions": 689,
+   "prCount": 171,
+   "mergedCount": 156,
+   "ciCount": 753
+  },
+  {
+   "name": "aienux",
+   "head": "baa35369e54dc7538f68628e192796ef3d4f665d",
+   "branch": "main",
+   "first": "2026-09-23",
+   "last": "2026-10-01",
+   "archived": false,
+   "group": "Core",
+   "size": {
+    "source": 86914,
+    "test": 39433,
+    "docs": 15551,
+    "files": 417,
+    "testfiles": 101,
+    "docfiles": 79
+   },
+   "langs": {
+    "Rust": 61521,
+    "C": 53446,
+    "Shell": 10809,
+    "Assembly": 571
+   },
+   "revisions": 359,
+   "prCount": 207,
+   "mergedCount": 196,
+   "ciCount": 613,
+   "url": "https://interplane.io/drakestapleton/aienux",
+   "rid": "rad:z2Q6ob2gL6Qo5oUMpyehukayVF7mN"
+  },
+  {
+   "name": "aien-sovereign-core",
+   "head": "cfd99827ca5483c08d549ca32c7ee3d3bde6f2d8",
+   "branch": "main",
+   "first": "2026-09-19",
+   "last": "2026-10-01",
+   "archived": false,
+   "group": "Core",
+   "size": {
+    "source": 98032,
+    "test": 14755,
+    "docs": 8952,
+    "files": 365,
+    "testfiles": 56,
+    "docfiles": 63
+   },
+   "langs": {
+    "Rust": 94591,
+    "CUDA": 1755,
+    "C": 61,
+    "Shell": 1999,
+    "Mojo": 2035,
+    "Web": 10870,
+    "Python": 1476
+   },
+   "revisions": 158,
+   "prCount": 134,
+   "mergedCount": 128,
+   "ciCount": 346
+  },
+  {
+   "name": "spark-rsi",
+   "head": "d25d751b54d39f36fddb033292318120d973537e",
+   "branch": "main",
+   "first": "2026-09-19",
+   "last": "2026-10-01",
+   "archived": false,
+   "group": "Experimental",
+   "size": {
+    "source": 15597,
+    "test": 3397,
+    "docs": 487,
+    "files": 73,
+    "testfiles": 13,
+    "docfiles": 11
+   },
+   "langs": {
+    "Rust": 18487,
+    "Mojo": 77,
+    "Python": 430
+   },
+   "revisions": 44,
+   "prCount": 30,
+   "mergedCount": 29,
+   "ciCount": 73
+  },
+  {
+   "name": "physics",
+   "head": "c5f482890c112ac46e2733be26e48ec9d2e4b6b2",
+   "branch": "main",
+   "first": "2026-09-26",
+   "last": "2026-10-01",
+   "archived": false,
+   "group": "Core",
+   "size": {
+    "source": 12245,
+    "test": 4493,
+    "docs": 1625,
+    "files": 61,
+    "testfiles": 16,
+    "docfiles": 7
+   },
+   "langs": {
+    "Assembly": 4375,
+    "C": 9864,
+    "Shell": 2499
+   },
+   "revisions": 45,
+   "prCount": 18,
+   "mergedCount": 18,
+   "ciCount": 7
+  },
+  {
+   "name": "aegis-runtime",
+   "head": "7288fa65b22fe45e36a88f44150f21ed8781dc89",
+   "branch": "main",
+   "first": "2026-09-19",
+   "last": "2026-10-01",
+   "archived": false,
+   "group": "Experimental",
+   "size": {
+    "source": 7908,
+    "test": 2342,
+    "docs": 464,
+    "files": 59,
+    "testfiles": 8,
+    "docfiles": 9
+   },
+   "langs": {
+    "Rust": 10007,
+    "Shell": 188,
+    "Mojo": 55
+   },
+   "revisions": 36,
+   "prCount": 35,
+   "mergedCount": 34,
+   "ciCount": 75
+  },
+  {
+   "name": "drakestapleton.com",
+   "head": "928b287c47ebcce2195a2e4f415e4e9a87378cca",
+   "branch": "main",
+   "first": "2026-08-13",
+   "last": "2026-09-28",
+   "archived": false,
+   "group": "Sites",
+   "size": {
+    "source": 8806,
+    "test": 0,
+    "docs": 1072,
+    "files": 42,
+    "testfiles": 0,
+    "docfiles": 17
+   },
+   "langs": {
+    "Web": 6308,
+    "Rust": 2488,
+    "Shell": 10
+   },
+   "revisions": 192,
+   "prCount": 44,
+   "mergedCount": 44,
+   "ciCount": 133
+  },
+  {
+   "name": "aienos.com",
+   "head": "b793ac0d3439fa63e4eb5b404ad2cb008b336fd2",
+   "branch": "main",
+   "first": "2026-09-20",
+   "last": "2026-10-01",
+   "archived": false,
+   "group": "Sites",
+   "size": {
+    "source": 7452,
+    "test": 0,
+    "docs": 514,
+    "files": 33,
+    "testfiles": 0,
+    "docfiles": 4
+   },
+   "langs": {
+    "Rust": 3223,
+    "Web": 4179,
+    "Shell": 50
+   },
+   "revisions": 49,
+   "prCount": 22,
+   "mergedCount": 13,
+   "ciCount": 91,
+   "url": "https://interplane.io/drakestapleton/aienos.com",
+   "rid": "rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU"
+  },
+  {
+   "name": "aien-protocols",
+   "head": "4a4877a88e141cb0c2d397191459912b8bfa993a",
+   "branch": "main",
+   "first": "2026-09-21",
+   "last": "2026-10-01",
+   "archived": false,
+   "group": "Core",
+   "size": {
+    "source": 4409,
+    "test": 1051,
+    "docs": 1283,
+    "files": 22,
+    "testfiles": 4,
+    "docfiles": 19
+   },
+   "langs": {
+    "Rust": 4099,
+    "Shell": 861,
+    "C": 500
+   },
+   "revisions": 13,
+   "prCount": 12,
+   "mergedCount": 12,
+   "ciCount": 22
+  },
+  {
+   "name": "benchmarks",
+   "head": "959dedd24c03192bb4e6a10bf8b377a891aa78a1",
+   "branch": "main",
+   "first": "2026-09-19",
+   "last": "2026-09-23",
+   "archived": false,
+   "group": "Core",
+   "size": {
+    "source": 4381,
+    "test": 0,
+    "docs": 538,
+    "files": 18,
+    "testfiles": 0,
+    "docfiles": 8
+   },
+   "langs": {
+    "Python": 824,
+    "Rust": 3557
+   },
+   "revisions": 21,
+   "prCount": 12,
+   "mergedCount": 12,
+   "ciCount": 18
+  },
+  {
+   "name": "spark-inquisitor",
+   "head": "230d257199b7ed685794645df4791c7c113047ab",
+   "branch": "main",
+   "first": "2026-09-19",
+   "last": "2026-09-23",
+   "archived": true,
+   "group": "Archived",
+   "size": {
+    "source": 2181,
+    "test": 1208,
+    "docs": 266,
+    "files": 20,
+    "testfiles": 6,
+    "docfiles": 3
+   },
+   "langs": {
+    "Shell": 73,
+    "Rust": 3316
+   },
+   "revisions": 15,
+   "prCount": 9,
+   "mergedCount": 9,
+   "ciCount": 12
+  },
+  {
+   "name": "atlas",
+   "head": "0ec17d4b45c93e9d7577453995519997431e1b67",
+   "branch": "master",
+   "first": "2026-09-25",
+   "last": "2026-09-26",
+   "archived": false,
+   "group": "Core",
+   "size": {
+    "source": 2771,
+    "test": 81,
+    "docs": 110,
+    "files": 12,
+    "testfiles": 1,
+    "docfiles": 3
+   },
+   "langs": {
+    "Assembly": 637,
+    "Python": 762,
+    "Shell": 154,
+    "C": 1299
+   },
+   "revisions": 5,
+   "prCount": 1,
+   "mergedCount": 1,
+   "ciCount": 0
+  },
+  {
+   "name": "spark-hive",
+   "head": "44fd6926101e7984f4dc5699f03918561c5a6a30",
+   "branch": "main",
+   "first": "2026-09-19",
+   "last": "2026-09-23",
+   "archived": true,
+   "group": "Archived",
+   "size": {
+    "source": 2731,
+    "test": 0,
+    "docs": 463,
+    "files": 5,
+    "testfiles": 0,
+    "docfiles": 7
+   },
+   "langs": {
+    "Rust": 2731
+   },
+   "revisions": 9,
+   "prCount": 8,
+   "mergedCount": 8,
+   "ciCount": 6
+  },
+  {
+   "name": "cortex-rs",
+   "head": "0606636f110d8e8d3727c4c7e94fb9cdd82d77aa",
+   "branch": "main",
+   "first": "2026-09-19",
+   "last": "2026-09-23",
+   "archived": true,
+   "group": "Archived",
+   "size": {
+    "source": 2547,
+    "test": 0,
+    "docs": 494,
+    "files": 9,
+    "testfiles": 0,
+    "docfiles": 7
+   },
+   "langs": {
+    "Shell": 81,
+    "Rust": 2466
+   },
+   "revisions": 12,
+   "prCount": 15,
+   "mergedCount": 15,
+   "ciCount": 14
+  },
+  {
+   "name": "open-humanity",
+   "head": "2072338cda376a55ed27877df5e2991c2a694ef7",
+   "branch": "main",
+   "first": "2026-09-19",
+   "last": "2026-09-23",
+   "archived": false,
+   "group": "Experimental",
+   "size": {
+    "source": 2137,
+    "test": 0,
+    "docs": 450,
+    "files": 12,
+    "testfiles": 0,
+    "docfiles": 8
+   },
+   "langs": {
+    "Rust": 2102,
+    "Shell": 35
+   },
+   "revisions": 13,
+   "prCount": 11,
+   "mergedCount": 10,
+   "ciCount": 9
+  },
+  {
+   "name": "spark-adapters",
+   "head": "e6f9e0efefcfc14fba34ff9258d923ffdf668aec",
+   "branch": "main",
+   "first": "2026-09-19",
+   "last": "2026-09-23",
+   "archived": true,
+   "group": "Archived",
+   "size": {
+    "source": 1585,
+    "test": 0,
+    "docs": 313,
+    "files": 10,
+    "testfiles": 0,
+    "docfiles": 6
+   },
+   "langs": {
+    "Rust": 1585
+   },
+   "revisions": 9,
+   "prCount": 7,
+   "mergedCount": 7,
+   "ciCount": 6
+  },
+  {
+   "name": "aien-local-stack",
+   "head": "f0fdd95a4887ca1a8953b1d663bdf95e1e3677d7",
+   "branch": "main",
+   "first": "2026-09-21",
+   "last": "2026-09-23",
+   "archived": true,
+   "group": "Archived",
+   "size": {
+    "source": 1319,
+    "test": 183,
+    "docs": 21,
+    "files": 6,
+    "testfiles": 1,
+    "docfiles": 1
+   },
+   "langs": {
+    "Rust": 1502
+   },
+   "revisions": 10,
+   "prCount": 6,
+   "mergedCount": 6,
+   "ciCount": 4
+  },
+  {
+   "name": "aien-architecture",
+   "head": "016f8c51a377a82fee5c29a7a5e286e949f7e4b2",
+   "branch": "main",
+   "first": "2026-09-22",
+   "last": "2026-10-01",
+   "archived": false,
+   "group": "Core",
+   "size": {
+    "source": 1186,
+    "test": 40,
+    "docs": 30790,
+    "files": 4,
+    "testfiles": 1,
+    "docfiles": 125
+   },
+   "langs": {
+    "Shell": 285,
+    "C": 941
+   },
+   "revisions": 168,
+   "prCount": 87,
+   "mergedCount": 82,
+   "ciCount": 103
+  },
+  {
+   "name": "spark-crumbs",
+   "head": "98bb7cbf7b7b5aba2d3f03c73b6e7045ad0f07eb",
+   "branch": "main",
+   "first": "2026-09-19",
+   "last": "2026-09-23",
+   "archived": true,
+   "group": "Archived",
+   "size": {
+    "source": 963,
+    "test": 0,
+    "docs": 324,
+    "files": 2,
+    "testfiles": 0,
+    "docfiles": 6
+   },
+   "langs": {
+    "Rust": 963
+   },
+   "revisions": 9,
+   "prCount": 8,
+   "mergedCount": 8,
+   "ciCount": 5
+  },
+  {
+   "name": "aien-edge",
+   "head": "843cc77ca64cb262c8bb0ca7c84baf968aa62434",
+   "branch": "main",
+   "first": "2026-09-23",
+   "last": "2026-09-23",
+   "archived": false,
+   "group": "Experimental",
+   "size": {
+    "source": 882,
+    "test": 0,
+    "docs": 76,
+    "files": 5,
+    "testfiles": 0,
+    "docfiles": 2
+   },
+   "langs": {
+    "Shell": 29,
+    "Rust": 853
+   },
+   "revisions": 3,
+   "prCount": 2,
+   "mergedCount": 2,
+   "ciCount": 0
+  },
+  {
+   "name": "crumb-spec",
+   "head": "10b825133580f7a4388ce78aca64b5db52c5d35b",
+   "branch": "main",
+   "first": "2026-09-19",
+   "last": "2026-09-23",
+   "archived": true,
+   "group": "Archived",
+   "size": {
+    "source": 802,
+    "test": 0,
+    "docs": 923,
+    "files": 4,
+    "testfiles": 0,
+    "docfiles": 12
+   },
+   "langs": {
+    "Python": 166,
+    "Rust": 636
+   },
+   "revisions": 6,
+   "prCount": 10,
+   "mergedCount": 10,
+   "ciCount": 5
+  },
+  {
+   "name": "spark-dream",
+   "head": "1a2785ef232efdd499b52176536d0d48b970b555",
+   "branch": "main",
+   "first": "2026-09-19",
+   "last": "2026-09-23",
+   "archived": true,
+   "group": "Archived",
+   "size": {
+    "source": 784,
+    "test": 0,
+    "docs": 377,
+    "files": 2,
+    "testfiles": 0,
+    "docfiles": 7
+   },
+   "langs": {
+    "Rust": 784
+   },
+   "revisions": 9,
+   "prCount": 8,
+   "mergedCount": 8,
+   "ciCount": 6
+  },
+  {
+   "name": "spark-debugger",
+   "head": "df13919f330e1dfe74e007897c1a31de1fadc73e",
+   "branch": "main",
+   "first": "2026-09-19",
+   "last": "2026-09-23",
+   "archived": true,
+   "group": "Archived",
+   "size": {
+    "source": 639,
+    "test": 0,
+    "docs": 416,
+    "files": 5,
+    "testfiles": 0,
+    "docfiles": 7
+   },
+   "langs": {
+    "Rust": 639
+   },
+   "revisions": 9,
+   "prCount": 7,
+   "mergedCount": 7,
+   "ciCount": 5
+  },
+  {
+   "name": "aien-harness",
+   "head": "ff6b318f8e104c93bbee970238e25e2626f73475",
+   "branch": "main",
+   "first": "2026-09-19",
+   "last": "2026-09-23",
+   "archived": true,
+   "group": "Archived",
+   "size": {
+    "source": 608,
+    "test": 0,
+    "docs": 452,
+    "files": 2,
+    "testfiles": 0,
+    "docfiles": 10
+   },
+   "langs": {
+    "Rust": 608
+   },
+   "revisions": 9,
+   "prCount": 6,
+   "mergedCount": 6,
+   "ciCount": 5
+  },
+  {
+   "name": "spark-supervisor",
+   "head": "371ffbebfbd89512d9fc0d76e260e9ade49ea9d8",
+   "branch": "main",
+   "first": "2026-09-19",
+   "last": "2026-09-23",
+   "archived": true,
+   "group": "Archived",
+   "size": {
+    "source": 468,
+    "test": 0,
+    "docs": 435,
+    "files": 4,
+    "testfiles": 0,
+    "docfiles": 7
+   },
+   "langs": {
+    "Rust": 468
+   },
+   "revisions": 9,
+   "prCount": 7,
+   "mergedCount": 7,
+   "ciCount": 5
+  },
+  {
+   "name": "harvester",
+   "head": "eaefaf9648c2b823e71f8c2b355d2e2bfc4469be",
+   "branch": "main",
+   "first": "2026-09-19",
+   "last": "2026-09-23",
+   "archived": true,
+   "group": "Archived",
+   "size": {
+    "source": 425,
+    "test": 0,
+    "docs": 366,
+    "files": 6,
+    "testfiles": 0,
+    "docfiles": 6
+   },
+   "langs": {
+    "Rust": 425
+   },
+   "revisions": 10,
+   "prCount": 7,
+   "mergedCount": 7,
+   "ciCount": 2
+  },
+  {
+   "name": "rad-id-sync",
+   "head": "f48e5e628ff832893c19ac2770fa70ee1f5a1ee3",
+   "branch": "main",
+   "first": "2026-09-19",
+   "last": "2026-09-23",
+   "archived": true,
+   "group": "Archived",
+   "size": {
+    "source": 382,
+    "test": 0,
+    "docs": 437,
+    "files": 5,
+    "testfiles": 0,
+    "docfiles": 8
+   },
+   "langs": {
+    "Rust": 382
+   },
+   "revisions": 10,
+   "prCount": 7,
+   "mergedCount": 7,
+   "ciCount": 6
+  },
+  {
+   "name": ".github",
+   "head": "4a9babd09009cf2110440ad274dfc560d026fb18",
+   "branch": "main",
+   "first": "2026-09-18",
+   "last": "2026-10-01",
+   "archived": false,
+   "group": "Sites",
+   "size": {
+    "source": 0,
+    "test": 0,
+    "docs": 249,
+    "files": 0,
+    "testfiles": 0,
+    "docfiles": 4
+   },
+   "langs": {},
+   "revisions": 9,
+   "prCount": 6,
+   "mergedCount": 6,
+   "ciCount": 0,
+   "url": "https://interplane.io/drakestapleton/.github",
+   "rid": "rad:z36odegYfUoEoX8xwjJ4so68jb1W3"
+  },
+  {
+   "name": "aien-dev",
+   "head": "ba33deb766eb6d131c896e6b795f718b747db67c",
+   "branch": "main",
+   "first": "2026-09-19",
+   "last": "2026-09-23",
+   "archived": false,
+   "group": "Sites",
+   "size": {
+    "source": 0,
+    "test": 0,
+    "docs": 233,
+    "files": 0,
+    "testfiles": 0,
+    "docfiles": 4
+   },
+   "langs": {},
+   "revisions": 11,
+   "prCount": 4,
+   "mergedCount": 4,
+   "ciCount": 4
+  }
+ ],
+ "activity": [
+  {
+   "repo": "aienux",
+   "title": "native/kernel: C continuity codec, cut 1 of #222 [host PASS, QEMU n/a, hardware NOT_RUN]",
+   "number": 227,
+   "url": "https://interplane.io/drakestapleton/aienux/commit/baa35369e54d",
+   "state": "Merged",
+   "date": "2026-10-01",
+   "timestamp": "2026-10-01T19:31:49Z",
+   "rid": "rad:z2Q6ob2gL6Qo5oUMpyehukayVF7mN"
+  },
+  {
+   "repo": "omega",
+   "title": "HD-09: enforce declared deadline at publish (cancel on overrun)",
+   "number": 183,
+   "url": "",
+   "state": "Merged",
+   "date": "2026-10-01",
+   "timestamp": "2026-10-01T19:25:54Z"
+  },
+  {
+   "repo": "aien-protocols",
+   "title": "S1: TRN1 0.2.0 (types 17-21, 32-byte cause id) [NOT_RUN]",
+   "number": 12,
+   "url": "",
+   "state": "Merged",
+   "date": "2026-10-01",
+   "timestamp": "2026-10-01T19:23:10Z"
+  },
+  {
+   "repo": "aien-architecture",
+   "title": "HD-08: TRN1 0.2.0 spec amendments (Q2-Q5, Q7, type 20, schema 3)",
+   "number": 102,
+   "url": "",
+   "state": "Merged",
+   "date": "2026-10-01",
+   "timestamp": "2026-10-01T19:22:01Z"
+  },
+  {
+   "repo": "aien-architecture",
+   "title": "PREFILL-4: cache-aware cost model spec [docs]",
+   "number": 105,
+   "url": "",
+   "state": "Open",
+   "date": "2026-10-01",
+   "timestamp": "2026-10-01T19:22:00Z"
+  },
+  {
+   "repo": "aien-architecture",
+   "title": "PREFILL-3: branch-aware exact shared-prefix attention spec [docs]",
+   "number": 104,
+   "url": "",
+   "state": "Open",
+   "date": "2026-10-01",
+   "timestamp": "2026-10-01T19:21:47Z"
+  },
+  {
+   "repo": "omega",
+   "title": "[NOT_RUN] M20 reducemulti: reduce_axes + sum_to_shape (CR-5)",
+   "number": 192,
+   "url": "",
+   "state": "Draft",
+   "date": "2026-10-01",
+   "timestamp": "2026-10-01T19:20:24Z"
+  },
+  {
+   "repo": "omega",
+   "title": "[NOT_RUN] M20 mask: CMP_* mask compare ops + where() (CR-3)",
+   "number": 191,
+   "url": "",
+   "state": "Draft",
+   "date": "2026-10-01",
+   "timestamp": "2026-10-01T19:20:21Z"
+  },
+  {
+   "repo": "omega",
+   "title": "[NOT_RUN] M20 scatter: omega_tensor_embed + omega_tensor_concat (CR-4)",
+   "number": 190,
+   "url": "",
+   "state": "Draft",
+   "date": "2026-10-01",
+   "timestamp": "2026-10-01T19:19:46Z"
+  },
+  {
+   "repo": "omega",
+   "title": "[NOT_RUN] M20 const: full/zeros/ones and NEG tensor ops",
+   "number": 189,
+   "url": "",
+   "state": "Draft",
+   "date": "2026-10-01",
+   "timestamp": "2026-10-01T19:19:12Z"
+  },
+  {
+   "repo": "aienux",
+   "title": "ck: checked fork sum in Rust branch-table validation [host PASS]",
+   "number": 232,
+   "url": "https://interplane.io/drakestapleton/aienux/commit/5849a7acc260",
+   "state": "Merged",
+   "date": "2026-10-01",
+   "timestamp": "2026-10-01T19:18:00Z",
+   "rid": "rad:z2Q6ob2gL6Qo5oUMpyehukayVF7mN"
+  },
+  {
+   "repo": "omega",
+   "title": "[NOT_RUN] M20 trig: SIN/COS tensor unary ops (CPU tier, GB10 MISSING_IMPLEMENTATION)",
+   "number": 188,
+   "url": "",
+   "state": "Draft",
+   "date": "2026-10-01",
+   "timestamp": "2026-10-01T19:17:52Z"
+  }
+ ]
+}

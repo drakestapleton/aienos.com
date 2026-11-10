@@ -1,15 +1,16 @@
-//! Project progress for /progress/. `progress` reads the retained public history of every
-//! public project repository and writes `public/data/project-progress.json` (schemaVersion 2),
-//! the file `public/js/project-progress.js` draws.
+//! Project progress for /progress/. `progress` reads every public project repository from the
+//! local Radicle storage and writes `public/data/project-progress.json` (schemaVersion 2), the
+//! file `public/js/project-progress.js` draws.
 //!
-//! Every figure comes from a public record: Git objects in mirror clones of public repositories,
-//! and the public pull request and Actions run listings read through `gh api`. Nothing here
-//! estimates or fills in a number. A snapshot that does not reconcile is refused before it is
-//! written, so a failed refresh leaves the last good file in place.
-//!
-//! Port of the former `scripts/collect-progress.mjs`; the rules below are the same rules.
+//! The repositories are the public Radicle table (`data/radicle-rids.md`, the forge table).
+//! Every figure comes from a public record: Git objects at each repository's canonical default
+//! branch in the Radicle storage, its Radicle patches (read with `rad cob`), and the GitHub-era
+//! pull request and Actions record up to 2026-10-01 (`scripts/progress/github-era.json`), which
+//! Radicle does not carry and which is kept exactly as it was collected. Nothing here estimates
+//! or fills in a number, and nothing here uses the network. A snapshot that does not reconcile
+//! is refused before it is written, so a failed refresh leaves the last good file in place.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::{BufRead, BufReader, Write};
@@ -19,47 +20,35 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Mutex;
 
-pub const OWNER: &str = "aien-dev";
-/// Every named project repository, in one place: the project name the page shows (and the
-/// Core and Sites groups match on), then where GitHub keeps it now (owner, repository name).
-/// Since 2026-10-16 the AIEN repositories live in aien-dev; twelve carry a temporary `-mv`
-/// suffix while GitHub's retired-name block holds. When a suffix goes away or a repository
-/// moves, that is a one-line edit here. Other public repositories in OWNER that match the name
-/// rule are read as well, under their GitHub name.
-pub const REPOS: &[(&str, &str, &str)] = &[
-    ("aien-sovereign-core", "aien-dev", "aien-sovereign-core-mv"),
-    ("aienux", "aien-dev", "aienux"),
-    ("omega", "aien-dev", "omega-mv"),
-    ("physics", "aien-dev", "physics-mv"),
-    ("atlas", "aien-dev", "atlas"),
-    ("aien-protocols", "aien-dev", "aien-protocols-mv"),
-    ("aien-architecture", "aien-dev", "aien-architecture-mv"),
-    ("benchmarks", "aien-dev", "benchmarks-mv"),
-    ("aegis-runtime", "aien-dev", "aegis-runtime-mv"),
-    ("spark-rsi", "aien-dev", "spark-rsi-mv"),
-    ("open-humanity", "aien-dev", "open-humanity"),
-    ("aien-edge", "aien-dev", "aien-edge"),
-    ("aienos.com", "aien-dev", "aienos.com"),
-    (".github", "aien-dev", ".github"),
-    ("drakestapleton.com", "aien-spark", "drakestapleton.com"),
-    ("aien-dev", "aien-spark", "aien-dev"),
-    ("crumb-spec", "aien-dev", "crumb-spec-mv"),
-    ("spark-crumbs", "aien-dev", "spark-crumbs-mv"),
-    ("spark-hive", "aien-dev", "spark-hive"),
-    ("aien-harness", "aien-dev", "aien-harness"),
-    ("spark-dream", "aien-dev", "spark-dream"),
-    ("cortex-rs", "aien-dev", "cortex-rs"),
-    ("spark-supervisor", "aien-dev", "spark-supervisor"),
-    ("spark-debugger", "aien-dev", "spark-debugger"),
-    ("rad-id-sync", "aien-dev", "rad-id-sync"),
-    ("spark-adapters", "aien-dev", "spark-adapters"),
-    ("harvester", "aien-dev", "harvester"),
-    ("spark-inquisitor", "aien-dev", "spark-inquisitor"),
-    ("aien-local-stack", "aien-dev", "aien-local-stack"),
-    ("interplane", "aien-dev", "interplane-mv"),
-    ("synapse", "aien-dev", "synapse"),
-    ("interplane.io", "aien-dev", "interplane.io"),
+/// Every named project repository on the public Radicle table: the project name the page shows
+/// (and the Core and Sites groups match on), then its name in that table and on the forge. Some
+/// still carry the `-mv` suffix of the GitHub retired-name block; when a name changes, that is a
+/// one-line edit here. Other repositories in the table that match the name rule are read as
+/// well, under their Radicle name.
+pub const REPOS: &[(&str, &str)] = &[
+    ("aien-sovereign-core", "aien-sovereign-core-mv"),
+    ("aienux", "aienux"),
+    ("omega", "omega-mv"),
+    ("physics", "physics-mv"),
+    ("aien-protocols", "aien-protocols-mv"),
+    ("aien-architecture", "aien-architecture-mv"),
+    ("benchmarks", "benchmarks-mv"),
+    ("aegis-runtime", "aegis-runtime-mv"),
+    ("spark-rsi", "spark-rsi-mv"),
+    ("aienos.com", "aienos.com"),
+    (".github", ".github"),
+    ("interplane", "interplane-mv"),
+    ("synapse", "synapse"),
+    ("interplane.io", "interplane.io"),
 ];
+/// The public Radicle table: `| repo | rad:RID | default branch |`.
+const TABLE: &str = include_str!("../../../data/radicle-rids.md");
+/// Local-only repositories: never read, whatever a table says.
+const NEVER_READ: &[&str] = &["omega-pearl", "aien-crypto"];
+const NEVER_READ_RID_PREFIX: &str = "z2ft64";
+/// The GitHub-era pull request and Actions record (see the module notes).
+const GITHUB_ERA: &str = include_str!("../../../scripts/progress/github-era.json");
+const PATCH_TYPE: &str = "xyz.radicle.patch";
 pub const TIMEZONE: &str = "America/Chicago";
 
 const EXTENSIONS: &[(&str, &str)] = &[
@@ -81,63 +70,62 @@ const EXCLUDED_DIRS: &[&str] = &[
 const CORE_NAMES: &[&str] = &["aien-sovereign-core", "aienux", "aienos", "omega", "physics", "forge", "atlas", "aien-protocols", "aien-architecture", "benchmarks"];
 const SITE_NAMES: &[&str] = &["aienos.com", "drakestapleton.com", "interplane.io", ".github", "aien-dev"];
 
-/// The accounts whose public repository listings are read: OWNER, then every owner in REPOS.
-fn owners() -> Vec<&'static str> {
-    let mut list = vec![OWNER];
-    for (_, o, _) in REPOS {
-        if !list.contains(o) {
-            list.push(o);
-        }
-    }
-    list
-}
-
 /// A repository the collector reads.
 #[derive(Debug)]
 struct Target {
     /// The project name the page shows.
     name: String,
-    /// Where GitHub keeps it now.
-    owner: String,
-    github_name: String,
-    /// Its forge page, or None when it has no Radicle copy. GitHub's own
-    /// address is read for the mirror only and never published.
-    url: Option<String>,
-    info: Value,
+    /// Its name in the public Radicle table and on the forge.
+    repo: String,
+    /// Its Radicle ID, without `rad:`.
+    rid: &'static str,
+    /// The default branch the table records.
+    branch: String,
 }
 
-/// Pick the repositories to read from GitHub's public listings. A repository in REPOS is
-/// matched by its current owner and GitHub name and read under its project name. Any other
-/// public, non-fork repository of OWNER that matches the name rule is read under its GitHub
-/// name, unless a REPOS entry was found under that project name. Returns the targets in listing
-/// order and the REPOS entries that GitHub did not list.
-fn select_repos(listing: &[Value]) -> (Vec<Target>, Vec<String>) {
-    let public = |r: &&Value| {
-        let flag = |k: &str| r.get(k).and_then(Value::as_bool).unwrap_or(false);
-        !flag("private") && !flag("fork")
-    };
-    let identity = |r: &Value| -> Option<(String, String)> {
-        Some((r.pointer("/owner/login")?.as_str()?.to_string(), r.get("name")?.as_str()?.to_string()))
-    };
-    let mapped = |owner: &str, name: &str| REPOS.iter().find(|(_, o, g)| *o == owner && *g == name);
-    let found: HashSet<&str> = listing
-        .iter()
-        .filter(public)
-        .filter_map(identity)
-        .filter_map(|(owner, name)| mapped(&owner, &name).map(|(p, _, _)| *p))
-        .collect();
+fn valid_branch(b: &str) -> bool {
+    !b.is_empty() && !b.contains("..") && b.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'_' | b'-' | b'/'))
+}
+
+/// The readable rows of a public table, `(repo, rid, default branch)`: every three-cell
+/// `| repo | rad:RID | branch |` row whose RID is the one the forge table holds for that repo.
+/// A row marked PRIVATE or WITHDRAWN and the local-only repositories are dropped.
+fn table_rows(table: &str) -> Vec<(String, &'static str, String)> {
+    table
+        .lines()
+        .filter_map(|l| {
+            let cells: Vec<&str> = l.trim().strip_prefix('|')?.strip_suffix('|')?.split('|').map(str::trim).collect();
+            let [repo, rid, branch] = cells[..] else { return None };
+            if cells.iter().any(|c| c.contains("PRIVATE") || c.contains("WITHDRAWN")) || NEVER_READ.contains(&repo) {
+                return None;
+            }
+            let known = crate::forge::rid(repo)?;
+            let ok = rid.strip_prefix("rad:") == Some(known)
+                && !known.starts_with(NEVER_READ_RID_PREFIX)
+                && valid_repo_name(repo)
+                && valid_branch(branch);
+            ok.then(|| (repo.to_string(), known, branch.to_string()))
+        })
+        .collect()
+}
+
+/// Pick the repositories to read from the public table rows. A repository in REPOS is read
+/// under its project name. Any other repository that matches the name rule is read under its
+/// Radicle name, unless a REPOS entry was found under that project name. Returns the targets
+/// in table order and the REPOS entries the table does not hold.
+fn select_targets(rows: &[(String, &'static str, String)]) -> (Vec<Target>, Vec<String>) {
+    let mapped = |repo: &str| REPOS.iter().find(|(_, r)| *r == repo).map(|(p, _)| *p);
+    let found: HashSet<&str> = rows.iter().filter_map(|(repo, _, _)| mapped(repo)).collect();
     let mut targets = Vec::new();
-    for r in listing.iter().filter(public) {
-        let Some((owner, github_name)) = identity(r) else { continue };
-        let name = match mapped(&owner, &github_name) {
-            Some((project, _, _)) => project.to_string(),
-            None if owner == OWNER && project_named(&github_name) && !found.contains(github_name.as_str()) => github_name.clone(),
+    for (repo, rid, branch) in rows {
+        let name = match mapped(repo) {
+            Some(project) => project.to_string(),
+            None if project_named(repo) && !found.contains(repo.as_str()) => repo.clone(),
             None => continue,
         };
-        let url = crate::forge::repo_url(&github_name);
-        targets.push(Target { name, owner, github_name, url, info: r.clone() });
+        targets.push(Target { name, repo: repo.clone(), rid: *rid, branch: branch.clone() });
     }
-    let missing = REPOS.iter().filter(|(p, _, _)| !found.contains(p)).map(|(p, o, g)| format!("{o}/{g} ({p})")).collect();
+    let missing = REPOS.iter().filter(|(p, _)| !found.contains(p)).map(|(p, r)| format!("{r} ({p})")).collect();
     (targets, missing)
 }
 
@@ -240,11 +228,6 @@ fn ymd(days: i64) -> String {
 pub fn day_ms(ms: i64) -> String {
     let secs = ms.div_euclid(1000);
     ymd((secs + chicago_offset(secs)).div_euclid(86_400))
-}
-
-/// The America/Chicago calendar day of an RFC 3339 timestamp.
-pub fn day(timestamp: &str) -> Result<String, String> {
-    parse_time_ms(timestamp).map(day_ms).ok_or_else(|| format!("Invalid timestamp: {timestamp}"))
 }
 
 /// Milliseconds since the epoch for `YYYY-MM-DD` (midnight UTC) or
@@ -403,7 +386,7 @@ pub struct Entry {
     pub lang: &'static str,
 }
 
-#[derive(Debug, Clone, Default, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Size {
     pub source: u64,
     pub test: u64,
@@ -483,6 +466,21 @@ fn is_day(s: &str) -> bool {
         && b.iter().enumerate().all(|(i, c)| if i == 4 || i == 7 { *c == b'-' } else { c.is_ascii_digit() })
 }
 
+/// `rad:` and a base58 Radicle ID, as the page's RID pattern.
+fn valid_rid(rid: &str) -> bool {
+    rid.strip_prefix("rad:z")
+        .is_some_and(|id| !id.is_empty() && id.bytes().all(|c| c.is_ascii_alphanumeric() && !matches!(c, b'0' | b'O' | b'I' | b'l')))
+}
+
+/// An event or activity link: plain text (""), or a page on the forge, as the page's SOURCE_URL.
+fn valid_source_link(url: &str) -> bool {
+    url.is_empty()
+        || url.strip_prefix(crate::forge::FORGE).and_then(|r| r.strip_prefix('/')).is_some_and(|path| {
+            path.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'_' | b'-' | b'/'))
+                && path.split('/').all(|seg| !seg.is_empty() && !seg.chars().all(|c| c == '.'))
+        })
+}
+
 pub fn validate_snapshot(data: &Value) -> Result<(), String> {
     let series = data.get("series").and_then(Value::as_array).filter(|a| !a.is_empty());
     let repos = data.get("repos").and_then(Value::as_array).filter(|a| !a.is_empty());
@@ -550,75 +548,30 @@ pub fn validate_snapshot(data: &Value) -> Result<(), String> {
                 return Err("Invalid repository link".into());
             }
         }
+        if let Some(rid) = repo.get("rid") {
+            if !rid.as_str().is_some_and(valid_rid) {
+                return Err("Invalid Radicle ID".into());
+            }
+        }
+    }
+    // The page refuses a dataset with any other link; refuse it here first.
+    for list in ["events", "activity"] {
+        for item in data.get(list).and_then(Value::as_array).into_iter().flatten() {
+            if !item.get("url").and_then(Value::as_str).is_some_and(valid_source_link) {
+                return Err(format!("Invalid {list} link"));
+            }
+            if let Some(rid) = item.get("rid") {
+                if !rid.as_str().is_some_and(valid_rid) {
+                    return Err(format!("Invalid {list} Radicle ID"));
+                }
+            }
+        }
     }
     Ok(())
 }
 
 // ---------------------------------------------------------------------------------------------
-// GitHub: public listings through `gh api`, every page, duplicates removed.
-// ---------------------------------------------------------------------------------------------
-
-/// Follow `per_page=100&page=N` until a short page. Records are keyed by `id`, else `url`,
-/// else `number`; a record seen twice keeps its first position and its latest value.
-pub fn paginate<F>(endpoint: &str, key: Option<&str>, mut get: F) -> Result<Vec<Value>, String>
-where
-    F: FnMut(&str) -> Result<Value, String>,
-{
-    let mut order: Vec<String> = Vec::new();
-    let mut records: HashMap<String, Value> = HashMap::new();
-    let join = if endpoint.contains('?') { '&' } else { '?' };
-    for page in 1..=10_000 {
-        let response = get(&format!("{endpoint}{join}per_page=100&page={page}"))?;
-        let rows = match key {
-            Some(k) => response.get(k),
-            None => Some(&response),
-        }
-        .and_then(Value::as_array)
-        .ok_or_else(|| format!("Invalid GitHub collection: {endpoint}"))?;
-        for row in rows {
-            let id = ["id", "url", "number"]
-                .iter()
-                .find_map(|k| row.get(*k).filter(|v| !v.is_null()))
-                .map(|v| v.to_string())
-                .unwrap_or_else(|| "undefined".into());
-            if records.insert(id.clone(), row.clone()).is_none() {
-                order.push(id);
-            }
-        }
-        if rows.len() < 100 {
-            return Ok(order.into_iter().map(|id| records.remove(&id).expect("recorded")).collect());
-        }
-    }
-    Err("Pagination exceeded the supported limit".into())
-}
-
-static API_CALLS: AtomicUsize = AtomicUsize::new(0);
-
-/// One GET through `gh api`. Rate limits and server errors are retried three times.
-fn github_get(endpoint: &str) -> Result<Value, String> {
-    let path = endpoint.trim_start_matches('/');
-    for attempt in 0..4u64 {
-        API_CALLS.fetch_add(1, Ordering::Relaxed);
-        let out = Command::new("gh")
-            .args(["api", "-H", "Accept: application/vnd.github+json", "-H", "X-GitHub-Api-Version: 2022-11-28", path])
-            .output()
-            .map_err(|e| format!("cannot run gh: {e}"))?;
-        if out.status.success() {
-            return serde_json::from_slice(&out.stdout).map_err(|e| format!("GitHub sent bad JSON for {endpoint}: {e}"));
-        }
-        let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
-        let retry = err.contains("HTTP 429") || err.contains("HTTP 5") || err.contains("rate limit");
-        if retry && attempt < 3 {
-            std::thread::sleep(std::time::Duration::from_secs(2 * (attempt + 1)));
-            continue;
-        }
-        return Err(format!("GitHub refused {endpoint}: {err}"));
-    }
-    unreachable!("the last attempt returns")
-}
-
-// ---------------------------------------------------------------------------------------------
-// Git: mirror clones and the objects inside them.
+// Git: the Radicle storage and the objects inside it.
 // ---------------------------------------------------------------------------------------------
 
 fn git(dir: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
@@ -631,22 +584,6 @@ fn git(dir: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
         return Err(format!("git {} failed in {}: {}", args.join(" "), dir.display(), String::from_utf8_lossy(&out.stderr).trim()));
     }
     Ok(out.stdout)
-}
-
-/// Clone or fetch, keeping only the end of the error output.
-fn git_network(args: &[String]) -> Result<(), String> {
-    let out = Command::new("git")
-        .args(args)
-        .env("GIT_TERMINAL_PROMPT", "0")
-        .stdout(Stdio::null())
-        .output()
-        .map_err(|e| format!("cannot run git: {e}"))?;
-    if out.status.success() {
-        return Ok(());
-    }
-    let err = String::from_utf8_lossy(&out.stderr);
-    let tail: String = err.chars().rev().take(3000).collect::<Vec<_>>().into_iter().rev().collect();
-    Err(format!("git failed: {tail}"))
 }
 
 #[derive(Debug, Clone)]
@@ -763,44 +700,188 @@ fn read_entries(
 }
 
 // ---------------------------------------------------------------------------------------------
+// Radicle: the storage, identities and patches, read locally through `rad`.
+// ---------------------------------------------------------------------------------------------
+
+/// The Radicle storage, where `rad` finds it: `$RAD_HOME/storage`, else `~/.radicle/storage`.
+fn storage_dir() -> Result<PathBuf, String> {
+    if let Some(home) = std::env::var_os("RAD_HOME") {
+        return Ok(PathBuf::from(home).join("storage"));
+    }
+    let home = std::env::var_os("HOME").ok_or("Neither RAD_HOME nor HOME is set")?;
+    Ok(PathBuf::from(home).join(".radicle/storage"))
+}
+
+fn rad(args: &[&str]) -> Result<Vec<u8>, String> {
+    let out = Command::new("rad")
+        .args(args)
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|e| format!("cannot run rad: {e}"))?;
+    if !out.status.success() {
+        return Err(format!("rad {} failed: {}", args.join(" "), String::from_utf8_lossy(&out.stderr).trim()));
+    }
+    Ok(out.stdout)
+}
+
+fn is_oid(s: &str) -> bool {
+    s.len() == 40 && s.bytes().all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+/// The merge of a merged patch.
+#[derive(Debug, Clone, PartialEq)]
+struct Merge {
+    ms: i64,
+    day: String,
+    commit: String,
+}
+
+/// A Radicle patch, as `rad cob show --format json` prints it.
+#[derive(Debug, Clone, PartialEq)]
+struct Patch {
+    id: String,
+    title: Value,
+    /// draft, open, archived or merged.
+    status: String,
+    created_ms: i64,
+    created_day: String,
+    merge: Option<Merge>,
+}
+
+/// Parse one patch. A patch's ID is the ID of its root revision, and it was opened at that
+/// revision's time. A merged patch was merged when the commit its state names was merged (the
+/// earliest such merge when several delegates merged it).
+fn parse_patch(id: &str, v: &Value) -> Result<Patch, String> {
+    let bad = |what: &str| format!("Patch {id}: {what}");
+    if !is_oid(id) {
+        return Err(bad("invalid ID"));
+    }
+    let created_ms = v
+        .get("revisions")
+        .and_then(|r| r.get(id))
+        .and_then(|r| r.get("timestamp"))
+        .and_then(Value::as_i64)
+        .filter(|t| *t > 0)
+        .ok_or_else(|| bad("no root revision"))?;
+    let status = v.pointer("/state/status").and_then(Value::as_str).ok_or_else(|| bad("no state"))?.to_string();
+    if !matches!(status.as_str(), "draft" | "open" | "archived" | "merged") {
+        return Err(bad("unknown state"));
+    }
+    let merge = if status == "merged" {
+        let commit = v.pointer("/state/commit").and_then(Value::as_str).filter(|c| is_oid(c)).ok_or_else(|| bad("merged without a commit"))?;
+        let ms = v
+            .get("merges")
+            .and_then(Value::as_object)
+            .into_iter()
+            .flatten()
+            .filter(|(_, m)| m.get("commit").and_then(Value::as_str) == Some(commit))
+            .filter_map(|(_, m)| m.get("timestamp").and_then(Value::as_i64))
+            .filter(|t| *t > 0)
+            .min()
+            .ok_or_else(|| bad("merged without a merge record"))?;
+        Some(Merge { ms, day: day_ms(ms), commit: commit.to_string() })
+    } else {
+        None
+    };
+    Ok(Patch { id: id.to_string(), title: v.get("title").cloned().unwrap_or(Value::Null), status, created_ms, created_day: day_ms(created_ms), merge })
+}
+
+/// Every patch of a repository, read from the local storage.
+fn read_patches(rid: &str) -> Result<Vec<Patch>, String> {
+    let repo = format!("rad:{rid}");
+    let list = String::from_utf8(rad(&["cob", "list", "--repo", &repo, "--type", PATCH_TYPE])?).map_err(|_| "rad cob list is not UTF-8")?;
+    let ids: Vec<&str> = list.split_whitespace().collect();
+    let mut patches = Vec::with_capacity(ids.len());
+    for chunk in ids.chunks(64) {
+        let mut args = vec!["cob", "show", "--repo", repo.as_str(), "--type", PATCH_TYPE, "--format", "json"];
+        for id in chunk {
+            args.extend(["--object", id]);
+        }
+        let text = String::from_utf8(rad(&args)?).map_err(|_| "rad cob show is not UTF-8")?;
+        let rows: Vec<&str> = text.lines().filter(|l| !l.trim().is_empty()).collect();
+        if rows.len() != chunk.len() {
+            return Err(format!("rad cob show printed {} of {} patches of {repo}", rows.len(), chunk.len()));
+        }
+        // One JSON object per line, in the order asked; parse_patch checks each against its ID.
+        for (id, row) in chunk.iter().zip(rows) {
+            let v: Value = serde_json::from_str(row).map_err(|e| format!("rad cob show sent bad JSON for {id}: {e}"))?;
+            patches.push(parse_patch(id, &v)?);
+        }
+    }
+    Ok(patches)
+}
+
+// ---------------------------------------------------------------------------------------------
+// The GitHub-era record.
+// ---------------------------------------------------------------------------------------------
+
+/// The pull request and Actions figures GitHub held up to the move, as collected then.
+struct GithubEra {
+    /// Its last day; Radicle patches count only after it.
+    last: String,
+    /// Per day: prs, merged, ci, ciDaily.
+    days: BTreeMap<String, [u64; 4]>,
+    ci_conclusions: BTreeMap<String, u64>,
+    /// Repository rows as collected then.
+    repos: Vec<Value>,
+    activity: Vec<Activity>,
+}
+
+impl GithubEra {
+    fn day(&self, date: &str) -> Result<[u64; 4], String> {
+        match self.days.get(date) {
+            Some(d) => Ok(*d),
+            None if self.days.keys().next().is_some_and(|first| date < first.as_str()) => Ok([0; 4]),
+            None => Err(format!("The GitHub-era record has no day {date}")),
+        }
+    }
+
+    fn row(&self, name: &str) -> Option<&Value> {
+        self.repos.iter().find(|r| r.get("name").and_then(Value::as_str) == Some(name))
+    }
+}
+
+/// Read the record and check that it reconciles with itself.
+fn github_era(text: &str) -> Result<GithubEra, String> {
+    let v: Value = serde_json::from_str(text).map_err(|e| format!("The GitHub-era record is not JSON: {e}"))?;
+    let last = s(&v, "last").filter(|d| is_day(d)).ok_or("The GitHub-era record has no last day")?;
+    let mut days = BTreeMap::new();
+    for row in v.get("series").and_then(Value::as_array).ok_or("The GitHub-era record has no series")? {
+        let date = s(row, "date").filter(|d| is_day(d) && *d <= last).ok_or("Invalid GitHub-era day")?;
+        let n = |k: &str| safe_count(row.get(k)).ok_or_else(|| format!("Invalid GitHub-era {k} on {date}"));
+        let day = [n("prs")?, n("merged")?, n("ci")?, n("ciDaily")?];
+        if day[1] > day[0] || days.insert(date.clone(), day).is_some() {
+            return Err(format!("Invalid GitHub-era day {date}"));
+        }
+    }
+    let end = *days.get(&last).ok_or("The GitHub-era record lacks its last day")?;
+    let ci_conclusions: BTreeMap<String, u64> =
+        serde_json::from_value(v.get("ciConclusions").cloned().unwrap_or(Value::Null)).map_err(|_| "Invalid GitHub-era CI conclusions")?;
+    let repos = v.get("repos").and_then(Value::as_array).cloned().ok_or("The GitHub-era record has no repositories")?;
+    let sum = |k: &str| repos.iter().map(|r| safe_count(r.get(k))).sum::<Option<u64>>();
+    if sum("prCount") != Some(end[0]) || sum("mergedCount") != Some(end[1]) || sum("ciCount") != Some(end[2]) || ci_conclusions.values().sum::<u64>() != end[2] {
+        return Err("The GitHub-era record does not reconcile".into());
+    }
+    let activity = serde_json::from_value(v.get("activity").cloned().unwrap_or_else(|| Value::Array(vec![])))
+        .map_err(|e| format!("Invalid GitHub-era activity: {e}"))?;
+    Ok(GithubEra { last, days, ci_conclusions, repos, activity })
+}
+
+// ---------------------------------------------------------------------------------------------
 // Collection.
 // ---------------------------------------------------------------------------------------------
 
 #[derive(Debug, Clone)]
-struct Pr {
-    number: Value,
-    title: Value,
-    created: String,
-    merged: Option<String>,
-    merged_ms: Option<i64>,
-    state: String,
-    draft: bool,
-    /// The merge commit on the forge, or "" (no Radicle copy, or not merged).
-    url: String,
-    rid: Option<String>,
-    created_day: String,
-    merged_day: Option<String>,
-}
-
-#[derive(Debug, Clone)]
-struct Run {
-    conclusion: Option<String>,
-    status: Option<String>,
-    created_day: String,
-}
-
-#[derive(Debug, Clone)]
 struct Repo {
     name: String,
-    url: Option<String>,
+    repo: String,
+    rid: &'static str,
     dir: PathBuf,
     head: String,
     branch: String,
     commits: Vec<Commit>,
     fp: Vec<Commit>,
-    prs: Vec<Pr>,
-    runs: Vec<Run>,
-    archived: bool,
+    patches: Vec<Patch>,
     group: &'static str,
     first: String,
     last: String,
@@ -840,18 +921,20 @@ struct Summary {
     archived: u64,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct PublicRepo {
     name: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    rid: Option<String>,
     head: String,
     branch: String,
     first: String,
     last: String,
     archived: bool,
-    group: &'static str,
+    group: String,
     size: Size,
     langs: BTreeMap<String, u64>,
     revisions: u64,
@@ -860,15 +943,15 @@ struct PublicRepo {
     ci_count: u64,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 struct Activity {
     repo: String,
     title: Value,
     number: Value,
     url: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     rid: Option<String>,
-    state: &'static str,
+    state: String,
     date: String,
     timestamp: String,
 }
@@ -887,19 +970,15 @@ struct Snapshot {
     repos: Vec<PublicRepo>,
     events: Value,
     activity: Vec<Activity>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    source_policy: Option<Value>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    commit_policy: Option<Value>,
+    source_policy: String,
+    commit_policy: String,
 }
 
 pub struct Options {
+    /// The dataset to replace; its curated events are kept.
     pub output: PathBuf,
-    pub cache_dir: PathBuf,
     /// Measurement cutoff (RFC 3339). Default: the moment the history has been read.
     pub asof: Option<String>,
-    /// false: measure the mirrors as they are, without fetching (reproducible reruns).
-    pub fetch: bool,
 }
 
 pub struct Report {
@@ -907,9 +986,9 @@ pub struct Report {
     pub loc: u64,
     pub commits: u64,
     pub prs: u64,
+    pub patches: u64,
     pub ci: u64,
     pub asof: String,
-    pub api_calls: usize,
 }
 
 fn s(v: &Value, key: &str) -> Option<String> {
@@ -958,93 +1037,74 @@ fn valid_repo_name(name: &str) -> bool {
     !name.is_empty() && name.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'_' | b'-'))
 }
 
-fn collect_repo(target: &Target, opts: &Options, cutoff: i64) -> Result<Repo, String> {
-    let Target { name, owner, github_name, url, info } = target;
-    let name = name.clone();
-    let branch = s(info, "default_branch").unwrap_or_default();
-    if ![&name, owner, github_name].iter().all(|n| valid_repo_name(n)) || branch.is_empty() {
-        return Err("Invalid repository identity".into());
-    }
-    std::fs::create_dir_all(&opts.cache_dir).map_err(|e| format!("cannot create {}: {e}", opts.cache_dir.display()))?;
-    let cache = std::fs::canonicalize(&opts.cache_dir).map_err(|e| e.to_string())?;
-    let dir = cache.join(format!("{github_name}.git"));
-    let remote = format!("https://github.com/{owner}/{github_name}.git");
-    if opts.fetch {
-        if dir.exists() {
-            // A mirror made before a move still points at the old address; read from the current one.
-            git(&dir, &["remote", "set-url", "origin", &remote])?;
-            git_network(&[format!("--git-dir={}", dir.display()), "fetch".into(), "--prune".into(), "origin".into()])?;
-        } else {
-            git_network(&["clone".into(), "--mirror".into(), remote, dir.display().to_string()])?;
-        }
-    } else if !dir.exists() {
-        return Err(format!("No mirror for {owner}/{github_name} in {} (run without --no-fetch first)", cache.display()));
-    }
-    let head = String::from_utf8_lossy(&git(&dir, &["rev-parse", &format!("refs/heads/{branch}")])?).trim().to_string();
-    let commits = commits_at(&dir, &head, false)?;
-    let fp = commits_at(&dir, &head, true)?;
-    // Normal Git history cannot place the candidate's parent after its measurement cutoff.
+/// Normal Git history cannot place a commit after the moment it was measured.
+fn refuse_future(name: &str, commits: &[Commit], cutoff: i64) -> Result<(), String> {
     if commits.iter().any(|c| c.ts.saturating_mul(1000) > cutoff) {
         return Err(format!("Pinned repository contains a future-dated commit: {name}"));
     }
-    let raw_prs = paginate(&format!("/repos/{owner}/{github_name}/pulls?state=all"), None, github_get)?;
-    let raw_runs = paginate(&format!("/repos/{owner}/{github_name}/actions/runs"), Some("workflow_runs"), github_get)?;
-    let mut prs = Vec::new();
-    for p in &raw_prs {
-        let Some(created) = s(p, "created_at") else { continue };
-        if parse_time_ms(&created).is_none_or(|t| t > cutoff) {
-            continue;
-        }
-        let merged = s(p, "merged_at").filter(|m| !m.is_empty());
-        let merged_ms = merged.as_deref().and_then(parse_time_ms);
-        // A merged pull request is published as its merge commit on the forge; one with no
-        // merge commit, or in a repository with no Radicle copy, is published as plain text.
-        let merge = merged.as_ref().and(s(p, "merge_commit_sha"));
-        let (url, rid) = match (crate::forge::repo_url(github_name), crate::forge::rid(github_name), merge) {
-            (Some(repo), Some(rid), Some(sha)) => (format!("{repo}/commit/{sha}"), Some(format!("rad:{rid}"))),
-            _ => (String::new(), None),
-        };
-        prs.push(Pr {
-            number: p.get("number").cloned().unwrap_or(Value::Null),
-            title: p.get("title").cloned().unwrap_or(Value::Null),
-            created_day: day(&created)?,
-            merged_day: merged.as_deref().map(day).transpose()?,
-            created,
-            merged,
-            merged_ms,
-            state: s(p, "state").unwrap_or_default(),
-            draft: p.get("draft").and_then(Value::as_bool).unwrap_or(false),
-            url,
-            rid,
-        });
+    Ok(())
+}
+
+/// Read one repository from the storage: the canonical default branch (Radicle keeps it at the
+/// delegates' branch), its history, and its patches.
+fn collect_repo(target: &Target, storage: &Path, cutoff: i64) -> Result<Repo, String> {
+    let Target { name, repo, rid, branch } = target;
+    if !valid_repo_name(name) || !valid_repo_name(repo) || !valid_branch(branch) {
+        return Err("Invalid repository identity".into());
     }
-    // The same run reached through two pages counts once.
-    let mut by_url: Vec<String> = Vec::new();
-    let mut unique: HashMap<String, &Value> = HashMap::new();
-    for r in &raw_runs {
-        let key = r.get("html_url").filter(|v| !v.is_null()).or_else(|| r.get("url")).map(|v| v.to_string()).unwrap_or_else(|| "undefined".into());
-        if unique.insert(key.clone(), r).is_none() {
-            by_url.push(key);
-        }
+    let payload: Value = serde_json::from_slice(&rad(&["inspect", &format!("rad:{rid}"), "--payload"])?)
+        .map_err(|e| format!("rad inspect sent bad JSON for {repo}: {e}"))?;
+    let declared = payload.pointer("/xyz.radicle.project/defaultBranch").and_then(Value::as_str);
+    if declared != Some(branch.as_str()) {
+        return Err(format!("{repo}: the identity names default branch {declared:?}, the public table {branch}"));
     }
-    let mut runs = Vec::new();
-    for key in &by_url {
-        let r = unique[key];
-        let Some(created) = s(r, "created_at") else { continue };
-        if parse_time_ms(&created).is_none_or(|t| t > cutoff) {
-            continue;
-        }
-        runs.push(Run {
-            conclusion: s(r, "conclusion").filter(|c| !c.is_empty()),
-            status: s(r, "status"),
-            created_day: day(&created)?,
-        });
+    let dir = storage.join(rid);
+    let head = String::from_utf8_lossy(&git(&dir, &["rev-parse", "--verify", &format!("refs/heads/{branch}^{{commit}}")])?).trim().to_string();
+    if !is_oid(&head) {
+        return Err(format!("{repo}: no canonical {branch} in {}", dir.display()));
     }
-    let archived = info.get("archived").and_then(Value::as_bool).unwrap_or(false);
-    let group = group_of(&name, archived);
+    let commits = commits_at(&dir, &head, false)?;
+    let fp = commits_at(&dir, &head, true)?;
+    refuse_future(name, &commits, cutoff)?;
+    let patches = read_patches(rid)?;
     let first = commits.iter().map(|c| c.date.as_str()).fold("9999-12-31", |a, b| if b < a { b } else { a }).to_string();
     let last = commits.iter().map(|c| c.date.as_str()).fold("0000-01-01", |a, b| if b > a { b } else { a }).to_string();
-    Ok(Repo { name, url: url.clone(), dir, head, branch, commits, fp, prs, runs, archived, group, first, last })
+    Ok(Repo {
+        name: name.clone(),
+        repo: repo.clone(),
+        rid: *rid,
+        dir,
+        head,
+        branch: branch.clone(),
+        commits,
+        fp,
+        patches,
+        group: group_of(name, false),
+        first,
+        last,
+    })
+}
+
+/// Where the rules of this file are stated for readers of the dataset.
+fn policies(era: &GithubEra) -> (String, String) {
+    let last = &era.last;
+    let source = format!(
+        "Physical lines including blanks/comments in listed source extensions at each repository's pinned canonical default branch in the Radicle storage. \
+         The repositories are the public Radicle table (data/radicle-rids.md) under their project names; private, withdrawn and local-only repositories are never read. \
+         Excludes evidence, receipts, data, results, fixture directories, generated/build/vendor trees and symlinks. \
+         Exact matching blobs deduplicated across repositories at each snapshot; similar migrated copies may remain. \
+         Test footprint uses file-path naming, not executed test count. \
+         Rows marked archived are GitHub-era repositories that are not on the public Radicle table: their figures are the last GitHub collection ({last}), carried unchanged, and they are not part of the daily series."
+    );
+    let commit = format!(
+        "Unique commit SHAs reachable from each pinned default branch, including merge commits. \
+         Daily timestamps use committer date, America/Chicago. Snapshots use first-parent state at each day end. \
+         Pre-import/unrecorded work cannot be reconstructed. \
+         Pull requests: up to {last}, the GitHub pull request record exactly as collected then (it includes repositories no longer read); \
+         after {last}, the Radicle patches of the repositories read, in every state, a merged patch counted on its merge day and linked to its merge commit on the forge. \
+         CI: the GitHub Actions record up to {last}, exactly as collected then. Radicle keeps no CI record, so no runs are counted after {last}."
+    );
+    (source, commit)
 }
 
 pub fn collect(opts: &Options) -> Result<Report, String> {
@@ -1056,21 +1116,18 @@ pub fn collect(opts: &Options) -> Result<Report, String> {
         &std::fs::read_to_string(&opts.output).map_err(|e| format!("cannot read the existing {}: {e}", opts.output.display()))?,
     )
     .map_err(|e| format!("{} is not JSON: {e}", opts.output.display()))?;
+    let mut era = github_era(GITHUB_ERA)?;
+    let era_activity = std::mem::take(&mut era.activity);
+    let (source_policy, commit_policy) = policies(&era);
+    let storage = storage_dir()?;
 
-    let mut listing = Vec::new();
-    for owner in owners() {
-        match paginate(&format!("/users/{owner}/repos?type=owner&sort=full_name"), None, github_get) {
-            Ok(rows) => listing.extend(rows),
-            Err(e) => eprintln!("Warning: skipping repositories of {owner}: {e}"),
-        }
-    }
-    let (targets, missing) = select_repos(&listing);
+    let (targets, missing) = select_targets(&table_rows(TABLE));
     for m in &missing {
-        eprintln!("Warning: expected public project repository missing, skipping: {m}");
+        eprintln!("Warning: a named project repository is not on the public Radicle table, skipping: {m}");
     }
     let started = std::time::Instant::now();
-    let repos = limited(&targets, 4, |target| collect_repo(target, opts, cutoff))?;
-    println!("  [PROGRESS] read {} repositories (git history, PRs, runs) in {:.2?}", repos.len(), started.elapsed());
+    let repos = limited(&targets, 4, |target| collect_repo(target, &storage, cutoff))?;
+    println!("  [PROGRESS] read {} repositories (git history, patches) from {} in {:.2?}", repos.len(), storage.display(), started.elapsed());
 
     let asof = match &opts.asof {
         Some(a) => a.clone(),
@@ -1080,8 +1137,8 @@ pub fn collect(opts: &Options) -> Result<Report, String> {
             a
         }
     };
-    if repos.iter().any(|r| r.commits.iter().any(|c| c.ts.saturating_mul(1000) > cutoff)) {
-        return Err("Pinned history contains a future-dated commit".into());
+    for r in &repos {
+        refuse_future(&r.name, &r.commits, cutoff)?;
     }
     let first = repos.iter().map(|r| r.first.as_str()).fold("9999-12-31", |a, b| if b < a { b } else { a }).to_string();
     let last = day_ms(cutoff);
@@ -1103,8 +1160,11 @@ pub fn collect(opts: &Options) -> Result<Report, String> {
     }
     let mut commit_dates: Vec<&str> = commit_days.into_values().collect();
     commit_dates.sort_unstable();
-    let all_prs: Vec<&Pr> = repos.iter().flat_map(|r| r.prs.iter()).collect();
-    let all_runs: Vec<&Run> = repos.iter().flat_map(|r| r.runs.iter()).collect();
+    // Patches count after the GitHub-era record ends, merges up to the cutoff.
+    let counted = |p: &Patch| p.created_day > era.last && p.created_ms <= cutoff;
+    let merge_of = |p: &Patch| p.merge.as_ref().filter(|m| m.ms <= cutoff).map(|m| m.day.clone());
+    let all_patches: Vec<&Patch> = repos.iter().flat_map(|r| r.patches.iter()).filter(|p| counted(p)).collect();
+    let end = era.day(&era.last)?;
 
     let mut series = Vec::with_capacity(dates.len());
     for date in &dates {
@@ -1119,13 +1179,13 @@ pub fn collect(opts: &Options) -> Result<Report, String> {
         }
         let upto = commit_dates.partition_point(|d| *d <= date.as_str());
         let before = commit_dates.partition_point(|d| *d < date.as_str());
-        let ps: Vec<&&Pr> = all_prs.iter().filter(|p| p.created_day.as_str() <= date.as_str()).collect();
-        let merged = ps
-            .iter()
-            .filter(|p| p.merged.is_some() && p.merged_ms.is_some_and(|m| m <= cutoff) && p.merged_day.as_deref().is_some_and(|d| d <= date.as_str()))
-            .count();
-        let ci = all_runs.iter().filter(|r| r.created_day.as_str() <= date.as_str()).count();
-        let ci_daily = all_runs.iter().filter(|r| r.created_day == *date).count();
+        let [prs, merged, ci, ci_daily] = if *date <= era.last {
+            era.day(date)?
+        } else {
+            let opened = all_patches.iter().filter(|p| p.created_day <= *date).count() as u64;
+            let landed = all_patches.iter().filter(|p| merge_of(p).is_some_and(|d| d <= *date)).count() as u64;
+            [end[0] + opened, end[1] + landed, end[2], 0]
+        };
         series.push(Row {
             date: date.clone(),
             loc: total.size.source + total.size.test,
@@ -1134,46 +1194,55 @@ pub fn collect(opts: &Options) -> Result<Report, String> {
             repos: number,
             commits: upto as u64,
             daily: (upto - before) as u64,
-            prs: ps.len() as u64,
-            merged: merged as u64,
-            ci: ci as u64,
-            ci_daily: ci_daily as u64,
+            prs,
+            merged,
+            ci,
+            ci_daily,
         });
     }
-
     println!("  [PROGRESS] measured {} daily snapshots in {:.2?}", series.len(), started.elapsed());
-    let mut ci_conclusions: BTreeMap<String, u64> = BTreeMap::new();
-    for r in &repos {
-        for run in &r.runs {
-            let key = run.conclusion.clone().or_else(|| run.status.clone()).unwrap_or_else(|| "null".into());
-            *ci_conclusions.entry(key).or_insert(0) += 1;
-        }
-    }
-    let mut public_repos = Vec::with_capacity(repos.len());
+
+    let mut public_repos = Vec::with_capacity(repos.len() + era.repos.len());
     for r in &repos {
         let entries = read_entries(r, &r.head, &mut blobs, &mut trees)?;
         let counts = count_entries(&entries, &blobs, &mut HashSet::new())?;
+        let before = |k: &str| era.row(&r.name).and_then(|row| safe_count(row.get(k))).unwrap_or(0);
+        let mine: Vec<&Patch> = r.patches.iter().filter(|p| counted(p)).collect();
         public_repos.push(PublicRepo {
             name: r.name.clone(),
-            url: r.url.clone(),
+            url: crate::forge::repo_url(&r.repo),
+            rid: Some(format!("rad:{}", r.rid)),
             head: r.head.clone(),
             branch: r.branch.clone(),
             first: r.first.clone(),
             last: r.last.clone(),
-            archived: r.archived,
-            group: r.group,
+            archived: false,
+            group: r.group.to_string(),
             size: counts.size,
             langs: counts.langs,
             revisions: r.commits.len() as u64,
-            pr_count: r.prs.len() as u64,
-            merged_count: r.prs.iter().filter(|p| p.merged_ms.is_some_and(|m| m <= cutoff)).count() as u64,
-            ci_count: r.runs.len() as u64,
+            pr_count: before("prCount") + mine.len() as u64,
+            merged_count: before("mergedCount") + mine.iter().filter(|p| merge_of(p).is_some()).count() as u64,
+            ci_count: before("ciCount"),
         });
+    }
+    // A GitHub-era repository that is not read any more keeps its recorded row, archived.
+    for row in &era.repos {
+        let name = s(row, "name").ok_or("A GitHub-era repository has no name")?;
+        if repos.iter().any(|r| r.name == name) {
+            continue;
+        }
+        let mut carried: PublicRepo = serde_json::from_value(row.clone()).map_err(|e| format!("Invalid GitHub-era repository {name}: {e}"))?;
+        carried.url = None;
+        carried.rid = None;
+        carried.archived = true;
+        carried.group = group_of(&name, true).to_string();
+        public_repos.push(carried);
     }
     public_repos.sort_by_key(|r| std::cmp::Reverse(r.size.source + r.size.test));
 
     let latest = series.last().ok_or("Empty or invalid snapshot")?;
-    let active = repos.iter().filter(|r| !r.archived).count() as u64;
+    let active = public_repos.iter().filter(|r| !r.archived).count() as u64;
     let summary = Summary {
         size: latest.size.clone(),
         loc: latest.loc,
@@ -1185,19 +1254,36 @@ pub fn collect(opts: &Options) -> Result<Report, String> {
         ci: latest.ci,
         ci_daily: latest.ci_daily,
         active,
-        archived: repos.len() as u64 - active,
+        archived: public_repos.len() as u64 - active,
     };
 
     let mut activity: Vec<(i64, Activity)> = Vec::new();
+    for a in era_activity {
+        let ms = parse_time_ms(&a.timestamp).ok_or_else(|| format!("Invalid timestamp: {}", a.timestamp))?;
+        activity.push((ms, a));
+    }
     for r in &repos {
-        for p in r.prs.iter().filter(|p| p.state == "open" || p.merged.is_some()) {
-            let timestamp = p.merged.clone().unwrap_or_else(|| p.created.clone());
-            let state = if p.merged.is_some() { "Merged" } else if p.draft { "Draft" } else { "Open" };
-            let ms = parse_time_ms(&timestamp).ok_or_else(|| format!("Invalid timestamp: {timestamp}"))?;
-            activity.push((
-                ms,
-                Activity { repo: r.name.clone(), title: p.title.clone(), number: p.number.clone(), url: p.url.clone(), rid: p.rid.clone(), state, date: day_ms(ms), timestamp },
-            ));
+        for p in r.patches.iter().filter(|p| counted(p)) {
+            let (state, ms, url, rid) = match (&p.merge, p.status.as_str()) {
+                (Some(m), _) if m.ms <= cutoff => {
+                    let repo_url = crate::forge::repo_url(&r.repo).ok_or("A read repository is not on the forge")?;
+                    ("Merged", m.ms, format!("{repo_url}/commit/{}", m.commit), Some(format!("rad:{}", r.rid)))
+                }
+                (_, "open") => ("Open", p.created_ms, String::new(), None),
+                (_, "draft") => ("Draft", p.created_ms, String::new(), None),
+                _ => continue,
+            };
+            let activity_row = Activity {
+                repo: r.name.clone(),
+                title: p.title.clone(),
+                number: Value::from(&p.id[..7]),
+                url,
+                rid,
+                state: state.to_string(),
+                date: day_ms(ms),
+                timestamp: iso_ms(ms),
+            };
+            activity.push((ms, activity_row));
         }
     }
     activity.sort_by_key(|a| std::cmp::Reverse(a.0));
@@ -1212,12 +1298,12 @@ pub fn collect(opts: &Options) -> Result<Report, String> {
         last,
         series,
         summary,
-        ci_conclusions,
+        ci_conclusions: era.ci_conclusions.clone(),
         repos: public_repos,
         events,
         activity,
-        source_policy: existing.get("sourcePolicy").cloned(),
-        commit_policy: existing.get("commitPolicy").cloned(),
+        source_policy,
+        commit_policy,
     };
     let value = serde_json::to_value(&snapshot).map_err(|e| e.to_string())?;
     validate_snapshot(&value)?;
@@ -1234,9 +1320,9 @@ pub fn collect(opts: &Options) -> Result<Report, String> {
         loc: snapshot.summary.loc,
         commits: snapshot.summary.commits,
         prs: snapshot.summary.prs,
+        patches: all_patches.len() as u64,
         ci: snapshot.summary.ci,
         asof,
-        api_calls: API_CALLS.load(Ordering::Relaxed),
     })
 }
 
@@ -1314,31 +1400,9 @@ mod tests {
         assert!(count_entries(&[entry("missing", Kind::Test, "C")], &lines, &mut HashSet::new()).is_err());
     }
 
-    #[test]
-    fn github_collections_follow_every_page_and_deduplicate_overlapping_records() {
-        let mut calls = Vec::new();
-        let rows = paginate("/example", Some("workflow_runs"), |url| {
-            calls.push(url.to_string());
-            let rows: Vec<Value> = if url.ends_with("page=1") {
-                (0..100).map(|id| serde_json::json!({ "id": id })).collect()
-            } else {
-                vec![serde_json::json!({ "id": 99 }), serde_json::json!({ "id": 100 })]
-            };
-            Ok(serde_json::json!({ "workflow_runs": rows }))
-        })
-        .unwrap();
-        assert_eq!(rows.len(), 101);
-        assert_eq!(calls.len(), 2);
-        assert_eq!(calls[0], "/example?per_page=100&page=1");
-        let bad = paginate("/bad", Some("workflow_runs"), |_| Ok(serde_json::json!({}))).unwrap_err();
-        assert!(bad.contains("Invalid GitHub collection"), "{bad}");
-        let mut seen = Vec::new();
-        paginate("/x?state=all", None, |url| {
-            seen.push(url.to_string());
-            Ok(serde_json::json!([]))
-        })
-        .unwrap();
-        assert_eq!(seen, ["/x?state=all&per_page=100&page=1"]);
+    /// The America/Chicago calendar day of an RFC 3339 timestamp.
+    fn day(timestamp: &str) -> Result<String, String> {
+        parse_time_ms(timestamp).map(day_ms).ok_or_else(|| format!("Invalid timestamp: {timestamp}"))
     }
 
     #[test]
@@ -1392,156 +1456,82 @@ mod tests {
         for n in ["omegaman", "aien", "forgery", "physicsx", "cortex", "sparky"] {
             assert!(!project_named(n), "{n}");
         }
-        assert_eq!(owners(), vec!["aien-dev", "aien-spark"]);
-    }
-
-    /// The public repository listing of aien-dev and aien-spark as GitHub returned it on
-    /// 2026-10-17 (`/users/{owner}/repos?type=owner`): owner, name, fork, archived. The
-    /// kernel row carries its current name: aienos-mv was renamed aienux afterwards.
-    const LISTING_2026_10_17: &[&str] = &[
-        "aien-dev .github - -",
-        "aien-dev aegis-runtime-mv - -",
-        "aien-dev agent-archive - -",
-        "aien-dev aien-architecture-mv - -",
-        "aien-dev aien-edge - -",
-        "aien-dev aien-harness - archived",
-        "aien-dev aien-local-stack - archived",
-        "aien-dev aien-protocols-mv - -",
-        "aien-dev aien-receipts - -",
-        "aien-dev aien-sovereign-core-mv - -",
-        "aien-dev aien-yardsticks - archived",
-        "aien-dev aienux - -",
-        "aien-dev aienos.com - -",
-        "aien-dev arm-trusted-firmware fork archived",
-        "aien-dev atlas - -",
-        "aien-dev benchmarks-mv - -",
-        "aien-dev cortex-rs - archived",
-        "aien-dev crumb-spec-mv - archived",
-        "aien-dev edk2 fork archived",
-        "aien-dev edk2-non-osi fork -",
-        "aien-dev edk2-platforms fork archived",
-        "aien-dev encounter - archived",
-        "aien-dev harvester - archived",
-        "aien-dev interplane-mv - -",
-        "aien-dev interplane.io - -",
-        "aien-dev mobhub - -",
-        "aien-dev MojoLlama - archived",
-        "aien-dev odysseus fork archived",
-        "aien-dev omega-mv - -",
-        "aien-dev open-humanity - -",
-        "aien-dev physics-mv - -",
-        "aien-dev physics0 - archived",
-        "aien-dev pi-register - -",
-        "aien-dev rad-id-sync - archived",
-        "aien-dev readings-window - -",
-        "aien-dev rpi5-uefi fork -",
-        "aien-dev spark-adapters - archived",
-        "aien-dev spark-crumbs-mv - archived",
-        "aien-dev spark-debugger - archived",
-        "aien-dev spark-dream - archived",
-        "aien-dev spark-hive - archived",
-        "aien-dev spark-inquisitor - archived",
-        "aien-dev spark-rsi-mv - -",
-        "aien-dev spark-supervisor - archived",
-        "aien-dev synapse - -",
-        "aien-dev t3code fork -",
-        "aien-spark aien-dev - -",
-        "aien-spark drakestapleton.com - -",
-        "aien-spark jan fork archived",
-        "aien-spark NightDriverStrip fork archived",
-        "aien-spark waldo fork archived",
-    ];
-
-    fn listing(rows: &[&str]) -> Vec<Value> {
-        rows.iter()
-            .map(|row| {
-                let f: Vec<&str> = row.split(' ').collect();
-                serde_json::json!({
-                    "owner": { "login": f[0] }, "name": f[1], "fork": f[2] == "fork", "archived": f[3] == "archived",
-                    "private": f[2] == "private", "html_url": format!("https://github.com/{}/{}", f[0], f[1]),
-                })
-            })
-            .collect()
     }
 
     fn find<'a>(targets: &'a [Target], name: &str) -> &'a Target {
         targets.iter().find(|t| t.name == name).unwrap_or_else(|| panic!("{name} not selected"))
     }
 
+    fn row(repo: &str, rid: &'static str) -> (String, &'static str, String) {
+        (repo.to_string(), rid, "main".to_string())
+    }
+
     #[test]
-    fn the_repository_map_follows_the_move_to_aien_dev() {
-        let mut rows = LISTING_2026_10_17.to_vec();
-        rows.push("aien-dev aien-hidden private -");
-        let (targets, missing) = select_repos(&listing(&rows));
+    fn the_public_radicle_table_maps_to_project_names() {
+        let rows = table_rows(TABLE);
+        let (targets, missing) = select_targets(&rows);
         assert!(missing.is_empty(), "missing: {missing:?}");
-        // Every named repository is read from where GitHub keeps it now, under its project name.
-        for (project, owner, github_name) in REPOS {
+        // Every named repository is read from its Radicle copy under its project name.
+        for (project, repo) in REPOS {
             let t = find(&targets, project);
-            assert_eq!((t.owner.as_str(), t.github_name.as_str()), (*owner, *github_name), "{project}");
-            assert_eq!(t.url, crate::forge::repo_url(github_name), "{project}");
-            assert!(!t.url.as_deref().unwrap_or("").contains("github.com"), "{project}");
+            assert_eq!(t.repo, *repo);
+            assert_eq!(Some(t.rid), crate::forge::rid(repo), "{project}");
+            assert_eq!(t.branch, "main");
         }
-        // The -mv core repositories stay Core; the two the old map lost are counted again.
-        for core in ["aien-sovereign-core", "aienux", "omega", "physics", "aien-protocols", "aien-architecture", "benchmarks", "atlas"] {
-            let t = find(&targets, core);
-            assert_eq!(group_of(&t.name, t.info["archived"].as_bool().unwrap()), "Core", "{core}");
+        assert_eq!(find(&targets, "omega").rid, "z6do9WDBhuSnvopDkgFdFr1yWA62");
+        for core in ["aien-sovereign-core", "aienux", "omega", "physics", "aien-protocols", "aien-architecture", "benchmarks"] {
+            assert_eq!(group_of(core, false), "Core", "{core}");
         }
-        assert_eq!(find(&targets, "benchmarks").github_name, "benchmarks-mv");
-        assert_eq!(find(&targets, "open-humanity").owner, "aien-dev");
-        // Links go to the forge or nowhere: these three have no Radicle copy, so none.
-        assert_eq!(find(&targets, "drakestapleton.com").url, None);
-        assert_eq!(find(&targets, "aien-dev").url, None);
-        assert_eq!(find(&targets, "spark-crumbs").url, None);
-        assert_eq!(find(&targets, "aienux").url.as_deref(), Some("https://interplane.io/drakestapleton/aienux"));
-        assert_eq!(group_of("spark-crumbs", true), "Archived");
-        assert_eq!(group_of("drakestapleton.com", false), "Sites");
-        // The name rule still finds new repositories; forks, private and unrelated names stay out.
+        assert_eq!(group_of("aienos.com", false), "Sites");
+        // The name rule finds the other project repositories of the table and nothing else.
         let mut names: Vec<&str> = targets.iter().map(|t| t.name.as_str()).collect();
         names.sort_unstable();
-        let mut expected: Vec<&str> = REPOS.iter().map(|(p, _, _)| *p).chain(["aien-receipts", "aien-yardsticks"]).collect();
+        let mut expected: Vec<&str> = REPOS.iter().map(|(p, _)| *p).collect();
+        expected.extend(["aien-receipts", "aien-rig", "aien-train", "omega-blas", "omega-bridge", "omega-gpu-driver", "omega-harness", "omega-mcp", "omega-mission"]);
         expected.sort_unstable();
         assert_eq!(names, expected);
-        assert_eq!(targets.len(), 34);
-        // Added after review of #37: the core tree, the protocol, the changeset service and the protocol site.
-        assert_eq!(find(&targets, "interplane").github_name, "interplane-mv");
-        assert_eq!(group_of("aien-sovereign-core", false), "Core");
-        assert_eq!(group_of("interplane", false), "Experimental");
-        assert_eq!(group_of("synapse", false), "Experimental");
-        assert_eq!(group_of("interplane.io", false), "Sites");
+        for skipped in ["aien", "aienix", "CUDApp", "cuda-crack", "gpu-head-to-head", "interplane-forge", "sovereign-intelligence"] {
+            assert!(rows.iter().any(|(r, _, _)| r == skipped), "{skipped} is in the table");
+            assert!(targets.iter().all(|t| t.repo != skipped), "{skipped} is read");
+        }
     }
 
     #[test]
-    fn a_lifted_suffix_is_still_read_as_the_same_project() {
-        // GitHub lifts the block and omega-mv becomes omega before the map is edited.
-        let rows: Vec<String> = LISTING_2026_10_17.iter().map(|r| r.replace(" omega-mv ", " omega ")).collect();
-        let rows: Vec<&str> = rows.iter().map(String::as_str).collect();
-        let (targets, missing) = select_repos(&listing(&rows));
-        assert_eq!(missing, vec!["aien-dev/omega-mv (omega)".to_string()]);
-        let t = find(&targets, "omega");
-        assert_eq!((t.github_name.as_str(), t.url.as_deref(), group_of(&t.name, false)), ("omega", None, "Core"));
-        // Both names listed at once: the map wins and the project is read once.
-        let mut both = LISTING_2026_10_17.to_vec();
-        both.push("aien-dev omega - -");
-        let (targets, _) = select_repos(&listing(&both));
+    fn private_withdrawn_unknown_and_local_only_rows_are_never_read() {
+        let table = "\
+| repo | RID | default branch |
+|---|---|---|
+| aienux | rad:z2Q6ob2gL6Qo5oUMpyehukayVF7mN | main |
+| omega-mv | rad:z6do9WDBhuSnvopDkgFdFr1yWA62 | main | PRIVATE |
+| physics-mv | rad:z49She8eifZpLd2aiSvk2pph3DMUo | WITHDRAWN |
+| aien-protocols-mv PRIVATE | rad:zzxgxYRc5tw6VwYXkQNLC2hqKkfb | main |
+| benchmarks-mv | rad:z6do9WDBhuSnvopDkgFdFr1yWA62 | main |
+| omega-pearl | rad:z2ft64aaaaaaaaaaaaaaaaaaaaaa | main |
+| aien-crypto | rad:z2ft64bbbbbbbbbbbbbbbbbbbbbb | main |
+| aien-unknown | rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU | main |
+| aienos.com | rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU | ../x |
+";
+        let rows = table_rows(table);
+        assert_eq!(rows, vec![row("aienux", "z2Q6ob2gL6Qo5oUMpyehukayVF7mN")]);
+        let (targets, _) = select_targets(&rows);
+        assert_eq!(targets.len(), 1);
+        // The compiled table holds no row that is not public.
+        assert!(table_rows(TABLE).iter().all(|(r, rid, _)| !NEVER_READ.contains(&r.as_str()) && !rid.starts_with(NEVER_READ_RID_PREFIX)));
+    }
+
+    #[test]
+    fn a_mapped_name_is_read_once_and_aienos_is_its_own_project() {
+        // A repository literally named omega next to omega-mv: the map wins, omega is read once.
+        let rows = [row("omega", "zOmega"), row("omega-mv", "z6do9WDBhuSnvopDkgFdFr1yWA62")];
+        let (targets, _) = select_targets(&rows);
         assert_eq!(targets.iter().filter(|t| t.name == "omega").count(), 1);
-        assert_eq!(find(&targets, "omega").github_name, "omega-mv");
-    }
-
-    #[test]
-    fn the_kernel_and_a_repository_named_aienos_are_two_projects() {
-        // A repository named aienos is its own Core project beside the kernel.
-        // ADR 0045 retired aien-dev/aienix. This snapshot does not treat that
-        // repository as the whole system.
-        let mut rows = LISTING_2026_10_17.to_vec();
-        rows.push("aien-dev aienos - -");
-        let (targets, missing) = select_repos(&listing(&rows));
-        assert!(missing.is_empty(), "missing: {missing:?}");
-        let kernel = find(&targets, "aienux");
-        let system = find(&targets, "aienos");
-        assert_eq!((kernel.github_name.as_str(), kernel.url.as_deref()), ("aienux", Some("https://interplane.io/drakestapleton/aienux")));
-        assert_eq!((system.github_name.as_str(), system.url.as_deref()), ("aienos", None));
-        assert_eq!(targets.iter().filter(|t| t.name == "aienux" || t.name == "aienos").count(), 2);
-        assert_eq!((group_of(&kernel.name, false), group_of(&system.name, false)), ("Core", "Core"));
+        assert_eq!(find(&targets, "omega").repo, "omega-mv");
+        // A repository named aienos is its own Core project beside the kernel; ADR 0045 retired
+        // aienix, and no snapshot treats either as the whole system.
+        let rows = [row("aienux", "z2Q6ob2gL6Qo5oUMpyehukayVF7mN"), row("aienos", "zAienos")];
+        let (targets, _) = select_targets(&rows);
+        assert_eq!((find(&targets, "aienux").repo.as_str(), find(&targets, "aienos").repo.as_str()), ("aienux", "aienos"));
+        assert_eq!((group_of("aienux", false), group_of("aienos", false)), ("Core", "Core"));
         // A snapshot carrying both projects passes; the same rows under one name are refused.
         let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../public/data/project-progress.json");
         let mut data: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
@@ -1557,6 +1547,112 @@ mod tests {
             r["name"] = Value::from("aienos");
         }
         assert_eq!(validate_snapshot(&data), Err("Duplicate repositories".into()));
+    }
+
+    /// A merged patch as `rad cob show --format json` printed it (omega-mv, 2026-11-10).
+    const MERGED: &str = r#"{"title":"omc-train-4: training chain on main 2239dccd","author":{"id":"did:key:z6MkfZDue1TbaNFi3ZzcD9uiTeduPLC52ucdFVuLKZwexxhK"},"state":{"status":"merged","revision":"f5c457f479e0835f4224a2868644b5a11bba124e","commit":"12bdb787b5d4507f3d219d7a958fc05e2f620e20"},"target":"delegates","labels":[],"merges":{"z6MkfZDue1TbaNFi3ZzcD9uiTeduPLC52ucdFVuLKZwexxhK":{"revision":"f5c457f479e0835f4224a2868644b5a11bba124e","commit":"12bdb787b5d4507f3d219d7a958fc05e2f620e20","timestamp":1794306153000}},"revisions":{"f5c457f479e0835f4224a2868644b5a11bba124e":{"id":"f5c457f479e0835f4224a2868644b5a11bba124e","author":{"id":"did:key:z6MkfZDue1TbaNFi3ZzcD9uiTeduPLC52ucdFVuLKZwexxhK"},"description":[],"base":"2239dccd89631aa9e0d79cb5d60d15ead6d16820","oid":"12bdb787b5d4507f3d219d7a958fc05e2f620e20","discussion":{"comments":{},"timeline":[]},"reviews":{},"timestamp":1794306148000,"resolves":[],"reactions":[]}},"assignees":[],"timeline":["f5c457f479e0835f4224a2868644b5a11bba124e"],"reviews":{}}"#;
+    const MERGED_ID: &str = "f5c457f479e0835f4224a2868644b5a11bba124e";
+
+    #[test]
+    fn patches_parse_from_rad_cob_show() {
+        let v: Value = serde_json::from_str(MERGED).unwrap();
+        let p = parse_patch(MERGED_ID, &v).unwrap();
+        assert_eq!((p.status.as_str(), p.created_ms, p.created_day.as_str()), ("merged", 1794306148000, "2026-11-10"));
+        assert_eq!(p.title, Value::from("omc-train-4: training chain on main 2239dccd"));
+        assert_eq!(
+            p.merge,
+            Some(Merge { ms: 1794306153000, day: "2026-11-10".into(), commit: "12bdb787b5d4507f3d219d7a958fc05e2f620e20".into() })
+        );
+        // An open patch has no merge; the state decides, not leftover merge records.
+        let mut open = v.clone();
+        open["state"] = serde_json::json!({ "status": "open" });
+        assert_eq!(parse_patch(MERGED_ID, &open).unwrap().merge, None);
+        // Malformed records are refused rather than counted.
+        let refused: Vec<fn(&mut Value)> = vec![
+            |v| v["state"]["status"] = Value::from("closed"),
+            |v| v["merges"] = serde_json::json!({}),
+            |v| v["state"]["commit"] = Value::from("main"),
+            |v| v["merges"]["z6MkfZDue1TbaNFi3ZzcD9uiTeduPLC52ucdFVuLKZwexxhK"]["commit"] = Value::from("0000000000000000000000000000000000000000"),
+            |v| v["revisions"] = serde_json::json!({}),
+            |v| {
+                v.as_object_mut().unwrap().remove("state");
+            },
+        ];
+        for corrupt in refused {
+            let mut copy = v.clone();
+            corrupt(&mut copy);
+            assert!(parse_patch(MERGED_ID, &copy).is_err(), "{copy}");
+        }
+        // Another patch's record under this ID is refused: the root revision must be its own.
+        assert!(parse_patch("05f5a8bcbcd69f69c703bbf6e3edc620ae20cd7b", &v).is_err());
+        assert!(parse_patch("F5C457F479E0835F4224A2868644B5A11BBA124E", &v).is_err());
+    }
+
+    #[test]
+    fn the_github_era_record_is_kept_exactly_and_reconciles() {
+        let era = github_era(GITHUB_ERA).unwrap();
+        assert_eq!(era.last, "2026-10-01");
+        // The figures of public/data/project-progress.json at ec4df656 (collected 2026-10-01).
+        assert_eq!(era.day("2026-10-01").unwrap(), [901, 852, 2328, 1080]);
+        assert_eq!(era.day("2026-09-18").unwrap()[0], 130);
+        assert_eq!(era.day("2026-01-01").unwrap(), [0; 4]);
+        assert_eq!(era.ci_conclusions.values().sum::<u64>(), 2328);
+        assert_eq!((era.repos.len(), era.activity.len()), (29, 12));
+        assert!(era.day("2026-10-02").is_err());
+        // An edited record no longer reconciles and is refused.
+        let mut edited: Value = serde_json::from_str(GITHUB_ERA).unwrap();
+        edited["repos"][0]["prCount"] = Value::from(edited["repos"][0]["prCount"].as_u64().unwrap() + 1);
+        assert!(github_era(&edited.to_string()).is_err());
+        let mut edited: Value = serde_json::from_str(GITHUB_ERA).unwrap();
+        edited["ciConclusions"]["success"] = Value::from(0);
+        assert!(github_era(&edited.to_string()).is_err());
+    }
+
+    #[test]
+    fn future_dated_commits_are_refused() {
+        let cutoff = parse_time_ms("2026-11-10T12:00:00Z").unwrap();
+        let at = |ts: i64| Commit { sha: "a".repeat(40), ts, date: day_ms(ts * 1000) };
+        assert!(refuse_future("omega", &[at(cutoff / 1000 - 60), at(cutoff / 1000)], cutoff).is_ok());
+        assert_eq!(
+            refuse_future("omega", &[at(cutoff / 1000 - 60), at(cutoff / 1000 + 1)], cutoff),
+            Err("Pinned repository contains a future-dated commit: omega".into())
+        );
+    }
+
+    #[test]
+    fn activity_and_event_links_must_be_forge_links_or_plain_text() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../public/data/project-progress.json");
+        let data: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        validate_snapshot(&data).unwrap();
+        let with = |list: &str, url: Value, rid: Option<&str>| {
+            let mut d = data.clone();
+            d[list][0]["url"] = url;
+            match rid {
+                Some(r) => d[list][0]["rid"] = Value::from(r),
+                None => {
+                    d[list][0].as_object_mut().unwrap().remove("rid");
+                }
+            }
+            validate_snapshot(&d)
+        };
+        for list in ["activity", "events"] {
+            assert!(with(list, Value::from(""), None).is_ok());
+            assert!(with(list, Value::from("https://interplane.io/drakestapleton/omega-mv/commit/12bdb787b5d4"), Some("rad:z6do9WDBhuSnvopDkgFdFr1yWA62")).is_ok());
+            for bad in [
+                "https://github.com/aien-dev/omega/pull/1",
+                "https://interplane.io/drakestapleton/",
+                "https://interplane.io/drakestapleton/../x",
+                "https://interplane.io/drakestapleton/omega-mv/commit/1?x=<b>",
+                "javascript:alert(1)",
+            ] {
+                assert!(with(list, Value::from(bad), None).is_err(), "{list} {bad}");
+            }
+            assert!(with(list, Value::from(3), None).is_err());
+            assert!(with(list, Value::from(""), Some("rad:0OIl")).is_err());
+        }
+        let mut d = data.clone();
+        d["repos"][0]["rid"] = Value::from("z6do9WDBhuSnvopDkgFdFr1yWA62");
+        assert_eq!(validate_snapshot(&d), Err("Invalid Radicle ID".into()));
     }
 
     #[test]
