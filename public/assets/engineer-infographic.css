@@ -1,8 +1,8 @@
 /* The ChatGPT vs AIEN infographic (/engineer/works/chatgpt-vs-aien/infographic/),
    scoped under .engineer-infographic; its dark palette always applies. */
-.engineer-infographic{color-scheme: light dark; --paper:#f3f5f3; --ink:#101816; --muted:#4d5c58; --line:#bcc7c2; --panel:#ffffff; --soft:#e7ece9; --llm:#5d6b67; --chat:#b9612e; --aien:#087864; --aien-soft:#d6eee8; --dark:#101816; --cream:#fff7e8; --shadow:0 18px 45px rgba(18,31,27,.09);}
+.engineer-infographic{color-scheme: light dark; --paper:var(--eng-grey-96); --ink:var(--eng-grey-8); --muted:var(--eng-grey-33); --line:var(--eng-grey-76); --panel:var(--turing-white); --soft:var(--eng-grey-92-2); --llm:var(--eng-grey-39); --chat:var(--eng-orange-45); --aien:var(--eng-teal-25); --aien-soft:var(--eng-teal-89); --dark:var(--eng-grey-8); --cream:var(--eng-orange-95); --shadow:0 18px 45px color-mix(in srgb, var(--eng-teal-10) 9%, transparent);}
 @media all{
-.engineer-infographic{--paper:#0d1412; --ink:#edf4f1; --muted:#aebbb6; --line:#34423d; --panel:#151f1c; --soft:#1c2925; --llm:#aab7b2; --chat:#ed9158; --aien:#4dd0b4; --aien-soft:#153c34; --dark:#e8f1ee; --cream:#2a2119; --shadow:0 18px 45px rgba(0,0,0,.22);}
+.engineer-infographic{--paper:var(--eng-grey-6); --ink:var(--eng-grey-94); --muted:var(--eng-grey-71); --line:var(--eng-grey-23); --panel:var(--eng-grey-10-2); --soft:var(--eng-teal-14); --llm:var(--eng-grey-69); --chat:var(--eng-orange-64); --aien:var(--eng-teal-56); --aien-soft:var(--eng-teal-16); --dark:var(--eng-grey-93); --cream:var(--eng-orange-13); --shadow:0 18px 45px color-mix(in srgb, var(--turing-black) 22%, transparent);}
 }
 .engineer-infographic *{box-sizing:border-box}
 .engineer-infographic{scroll-behavior:smooth}
@@ -48,7 +48,7 @@
 .engineer-infographic .flow.aien-row .track{flex-wrap:wrap}
 .engineer-infographic .flow.aien-row .arrow{color:var(--aien)}
 /* The page is dark in every colour scheme (L501): the light band left its heading near-white on
-   #e8f1ee (1.05:1) and the Aien cell white on #4dd0b4 (1.9:1). */
+   --eng-grey-93 (1.05:1) and the Aien cell white on --eng-teal-56 (1.9:1). */
 .engineer-infographic .truth{background:var(--panel);color:var(--ink);position:relative;overflow:hidden}
 .engineer-infographic .truth .truth-cell.aien-cell{background:var(--aien-soft);color:var(--ink)}
 .engineer-infographic .truth .section-intro{color:inherit;opacity:.72}
@@ -58,7 +58,7 @@
 .engineer-infographic .truth-cell .label{opacity:.65}
 .engineer-infographic .truth-cell h3{font-size:1.4rem;line-height:1.2;margin:25px 0 12px}
 .engineer-infographic .truth-cell p{font-size:.93rem;margin:0;opacity:.76}
-.engineer-infographic .truth-cell.aien-cell{background:var(--aien);color:#fff}
+.engineer-infographic .truth-cell.aien-cell{background:var(--aien);color:var(--turing-white)}
 .engineer-infographic .matrix{display:grid;gap:0;border-top:1px solid var(--line)}
 .engineer-infographic .matrix-row{display:grid;grid-template-columns:1.1fr repeat(3,1fr);border-bottom:1px solid var(--line)}
 .engineer-infographic .matrix-row>div{padding:19px 18px;border-right:1px solid var(--line);font-size:.91rem}
@@ -122,7 +122,7 @@
 .engineer-infographic{scroll-behavior:auto}
 }
 @media print{
-.engineer-infographic{background:#fff;color:#111}
+.engineer-infographic{background:var(--turing-white);color:var(--eng-grey-7)}
 .engineer-infographic .mast, .engineer-infographic section{break-inside:avoid}
 .engineer-infographic .identity, .engineer-infographic .receipt{box-shadow:none}
 }
