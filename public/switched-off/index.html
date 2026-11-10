@@ -3,42 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GitHub censored me. I demand to be heard. · AienOS</title>
-<meta name="description" content="On 7 November 2026 GitHub's automated systems hid my 109 repositories, 91 of them public, and this website. What happened, why, and how to clone the code over Radicle.">
+<title>Get the code · AienOS</title>
+<meta name="description" content="Clone my work from my own Radicle node: the one-command install, every public repository ID, and how to seed a copy of your own.">
 <link rel="canonical" href="https://www.aienos.com/switched-off/">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 <body>
 <main>
 <section class="page-intro">
-<p class="eyebrow">7 November 2026</p>
-<h1>GitHub censored me. I demand to be heard.</h1>
-<p class="lede">The plain facts: on 7 November 2026 GitHub's automated systems flagged my organization, marked me, its owner, as spammy, cancelled my builds, hid all 109 of my repositories, 91 of them public, and took this website down with them. The cause was my own AI coding agents, about twenty at once, writing to GitHub faster than its abuse filters allow. My machine account was suspended. An appeal is pending. So now the core of it lives on Radicle and on my own hardware, and GitHub holds only a signpost.</p>
-<p>Nothing was deleted. Nothing I built went away. It just stopped being reachable, because all of it lived in one place I do not own.</p>
+<p class="eyebrow">Get the code</p>
+<h1>Get the code</h1>
+<p class="lede">Everything I build is open. The core of it is published on Radicle, the peer-to-peer git network, from my own node, and this site runs on my own hardware. Clone it, run it, and take it somewhere I have not been yet.</p>
 </section>
 <div class="prose">
 
-<h2 id="what-happened">What happened</h2>
-<p>All times are UTC, 7 November 2026.</p>
-<ul>
-<li><strong>About 08:14 to 08:20.</strong> GitHub's automated systems flagged the aien-dev organization. Its page read: "The aien-dev organization has been flagged. Because of that, your organization is hidden from the public." It listed 109 repositories.</li>
-<li><strong>From about 08:22.</strong> Public visitors got 404 Not Found for the repositories, among them CUDApp, omega-mv, omega-harness, omega-bridge and aien-sovereign-core-mv, and for www.aienos.com, which GitHub Pages served.</li>
-<li><strong>Since then.</strong> The core public repositories are published on Radicle, the peer-to-peer git network, from my own node. This site now runs on my own hardware, a Raspberry Pi at home, instead of GitHub Pages.</li>
-</ul>
-
-<h2 id="why">Why</h2>
-<p>I caused it, and I will say so plainly. About twenty of my AI coding agents were working at once. Together they opened pull requests, pushed and re-ran CI faster than GitHub's abuse filters allow. The filters did what filters do. My machine account, aien-spark, was suspended, and the organization was hidden. I have appealed to GitHub Support, and the appeal is pending.</p>
-<p>This is not a story about bad people. It is a story about a single point of failure.</p>
-
-<h2 id="what-it-proves">What it proves</h2>
-<p>One company's automated switch hid 109 repositories, 91 of them public, and the website that explains them. The code was still on my disks. The people who wanted to read it could not reach it.</p>
-<p>That is exactly the dependency sovereign computing exists to end. AienOS is built on one rule: intelligence should belong to the person running it, from the language to the machine. Code, history and a home on the web are part of that. If they live only on someone else's servers, they are yours for as long as those servers say so. I learned how fast that can change. So the rule now applies to me too.</p>
-
-<h2 id="where-it-lives-now">Where it lives now</h2>
-<p>The one-command way in:</p>
+<h2 id="one-command">The one-command way in</h2>
 <pre><code>curl -fsSL https://www.aienos.com/si | sh</code></pre>
-<p>GitHub now holds only a signpost: the <a href="https://github.com/drakestapleton/sovereign-intelligence">front door on GitHub (Omega source only)</a>.</p>
-<p>The repositories below are published on <a href="https://radicle.xyz">Radicle</a> from my own node, <code>z6MkfZDue1TbaNFi3ZzcD9uiTeduPLC52ucdFVuLKZwexxhK</code>. No company sits between you and the code. Install Radicle in two steps:</p>
+<p>The <a href="https://github.com/drakestapleton/sovereign-intelligence">front door on GitHub</a> carries the Omega source only.</p>
+
+<h2 id="clone">Clone it over Radicle</h2>
+<p>The repositories below are published on <a href="https://radicle.xyz">Radicle</a> from my own node, <code>z6MkfZDue1TbaNFi3ZzcD9uiTeduPLC52ucdFVuLKZwexxhK</code>. Install Radicle in two steps:</p>
 <pre><code>1. Download, verify and unpack the signed release for your system: https://radicle.xyz
 2. rad auth</code></pre>
 <p>Then start your node and clone any repository below, for example this website:</p>
@@ -46,12 +30,13 @@
 rad clone rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU</code></pre>
 <!--radicle-rids-->
 <p>To keep a copy alive on your own node too, run <code>rad seed</code> with the same RID.</p>
-<p>And this site runs on my own hardware.</p>
-<p>What I learned controlling the GPU in my DGX Spark without the CUDA stack is published too, with the code that reproduces each finding: <a href="/spark/">the DGX Spark field manual</a>.</p>
+
+<h2 id="go-further">Go further</h2>
+<p>What I learned controlling the GPU in my DGX Spark is published too, with the code that reproduces each finding: <a href="/spark/">the DGX Spark field manual</a>.</p>
 <p>Replicate it with any AI agent: <a href="https://radicle.network/nodes/rosa.radicle.network/rad:z631r2JJiVT8it4tST7RK24hpowi/tree/AGENT-PROMPT.md">AGENT-PROMPT.md</a></p>
 
-<h2 id="join">Join</h2>
-<p>Every copy makes the project harder to switch off. Run a Radicle node, clone the code, and seed what you clone: <code>rad seed</code> with a repository ID keeps it on your machine and serves it to the next person. That is how a project stops depending on any single company.</p>
+<h2 id="seed">Seed a copy</h2>
+<p>Every copy carries the work further. Run a Radicle node, clone the code, and seed what you clone: <code>rad seed</code> with a repository ID keeps it on your machine and serves it to the next person.</p>
 <p>Tell me you are seeding, or that something is broken: <a href="mailto:drake@aienos.com">drake@aienos.com</a>, <a href="https://x.com/drakestapleton">X @drakestapleton</a>, or the <a href="/contact/">contact page</a>.</p>
 </div>
 </main>

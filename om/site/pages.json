@@ -690,8 +690,8 @@
   },
   {
     "path": "/switched-off/",
-    "title": "GitHub censored me. I demand to be heard.",
-    "description": "On 7 November 2026 GitHub's automated systems hid my 109 repositories, 91 of them public, and this website. What happened, why, and how to clone the code over Radicle.",
+    "title": "Get the code",
+    "description": "Clone my work from my own Radicle node: the one-command install, every public repository ID, and how to seed a copy of your own.",
     "area": "SI",
     "mode": "html",
     "source": "public/switched-off/index.html",
