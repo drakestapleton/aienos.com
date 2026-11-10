@@ -10,10 +10,72 @@
   "claim": "Omega is Aien's language for all computing, GPU to CPU.",
   "claim_rest": [
     "You write a program once. Omega's own tools check it and compile it straight to the machine code of the processor that runs it, GPU or CPU. The goal is no vendor compiler, toolkit or runtime library anywhere. On the GPU today: Hardware scope: GB10 only. The NVIDIA open kernel module 580.173.02 and NVIDIA-signed firmware remain in the path.",
-    "Replacing CUDA on the GPU is not true yet. On the CPU, it replaces C and its toolchain. This page says how far each of those has got, and the checks that have to pass before I can claim each one."
+    "Replacing CUDA on the GPU is not true yet. On the CPU, it aims to replace C and its toolchain; the seed-born compiler below is where that began, and the C migration is unfinished. This page says how far each of those has got, and the checks that have to pass before I can claim each one."
   ],
   "true_today": "My own C GPU stack, built inside the Omega project, served a 35B model on the GB10 with zero CUDA libraries loaded: no libcuda, no cuBLAS, no nvcc (CHIP_TESTED, receipt of 2026-10-21, retired model). That model was retired on 2026-11-06 and no model is served on the Spark today. The Omega language does not reach the GPU on main yet (bar C1).",
   "not_true_yet": "Omega replaces CUDA.",
+  "seed_birth": {
+    "text": [
+      "I want to account for the language from its first instruction, rather than keep C or Rust underneath a new name. I directed this build with AI coding agents. The code, failed checks and commit history are how a reader can inspect what was made.",
+      "The steps are pinned to omega-mv commit 29b12760 (2026-10-22). That commit is an ancestor of main: the seeded compiler joined main on 2026-10-24 and has grown since. The legacy C implementation and Rust-built services are not yet retired."
+    ],
+    "steps": [
+      {
+        "name": "1. Instruction words",
+        "what": "I began with explicit AArch64 instruction words and an ELF executable header. The seed reads hexadecimal text and writes machine words. Its source names the Arm manual section beside each instruction. It is 408 bytes, not a C program.",
+        "box": "om@:29b12760f4c962606411d6bf25032aedef063301/seed/rung0/seed0.hex"
+      },
+      {
+        "name": "2. The first bytes",
+        "what": "Before the seed can run, a small loader writes its bytes to disk using the existing host shell, printf and tr. No C compiler, assembler or linker is invoked in that step. This host dependency is named, not hidden.",
+        "box": "om@:29b12760f4c962606411d6bf25032aedef063301/seed/rung0/load0.sh"
+      },
+      {
+        "name": "3. Self-rebuild",
+        "what": "The executable reads its own hex source and writes another executable. Both files must be byte-identical and match the recorded seed. This establishes the tested reconstruction, not an absolute claim about every tool that ever touched the files.",
+        "box": "om@:29b12760f4c962606411d6bf25032aedef063301/seed/rung0/gate0.sh"
+      },
+      {
+        "name": "4. Labels",
+        "what": "The next program, hex1, adds names for branch locations. That replaces manually counted jump distances. Seed0 builds it, then hex1 rebuilds itself to the same bytes. Missing and duplicate labels must be rejected.",
+        "box": "om@:29b12760f4c962606411d6bf25032aedef063301/seed/rung1/hex1.hex"
+      },
+      {
+        "name": "5. Instruction names",
+        "what": "Hex1 builds asm2, an assembler with a readable table of instruction names and operand fields. Asm2 assembles its own named-instruction source back to the same bytes. C encoders and GNU tools are used separately to check answers, not to build this compiler chain.",
+        "box": "om@:29b12760f4c962606411d6bf25032aedef063301/seed/rung2/asm2.s"
+      },
+      {
+        "name": "6. The systems language",
+        "what": "Om3 begins translating Omegese functions to instructions. Om4 grows that layer into whole programs with calls, fixed buffers, length-carrying arrays, checked arithmetic and input/output. Asm2 builds om4. Omegese was the low-level stepping stone, not the finished language announced in advance.",
+        "box": "om@:29b12760f4c962606411d6bf25032aedef063301/seed/rung4/om4.s"
+      },
+      {
+        "name": "7. The self-hosting compiler",
+        "what": "The next compiler, omc.om, is written in the source language that om4 understands. Om4 compiles stage 1; stage 1 compiles stage 2; stage 2 compiles stage 3. The actual compiler source is compiled each time, and the outputs must agree byte for byte. A fixed point is not a proof of correctness by itself.",
+        "box": "om@:29b12760f4c962606411d6bf25032aedef063301/seed/omc/omc.om"
+      },
+      {
+        "name": "8. Reproduce it",
+        "what": "The pinned bootstrap script reconstructs the chain and checks forward calls, mutual calls and rejected programs. A fresh AArch64 Linux replay finished with RC=0 and the expected compiler fingerprint. It still uses ordinary host file and text utilities; the host operating system did not come from the seed.",
+        "box": "om@:29b12760f4c962606411d6bf25032aedef063301/seed/omega-from-seed.sh"
+      }
+    ],
+    "limits": [
+      "The project-specific work is the explicit seed, the translator stages, the Omega-written compiler and their checks. I did not invent the Arm instruction set, ELF, bootstrapping or self-hosting. Published specifications and earlier compiler work are credited in the walkthrough. AI coding agents helped implement and test it; I do not claim to have personally typed every instruction.",
+      "Root seed: 408 bytes, SHA-256 aca00cf3677236809f0f223437398c6bb429e4c65f13d58762bcf96d13799474. Compiler at 29b12760: SHA-256 191b776ef98821597c3e30655da6d680a9b66edbc9ceaca3c39c61ea6df098e9. Optional C output connects Omega to other tools; it is not the bootstrap or runtime of the seeded language. None of this proves zero host dependencies, universal hardware support or absence of bugs."
+    ],
+    "links": [
+      [
+        "The full walkthrough, with reproduction commands",
+        "o:docs/SEED_BIRTH.md"
+      ],
+      [
+        "Root and full-chain replay evidence",
+        "o/:evidence/seed-birth-20261022"
+      ]
+    ]
+  },
   "parts": [
     {
       "name": "The language",

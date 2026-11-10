@@ -45,6 +45,7 @@ pub struct OmegaData {
     pub claim_rest: Vec<String>,
     pub true_today: String,
     pub not_true_yet: String,
+    pub seed_birth: SeedBirth,
     pub parts: Vec<Card>,
     pub below: Card,
     pub layers: Vec<Layer>,
@@ -53,6 +54,26 @@ pub struct OmegaData {
     pub bar: Vec<Bar>,
     pub beyond: Vec<Gap>,
     pub performance: Performance,
+}
+
+/// The seed-born compiler walkthrough: eight stages, each pinned to an
+/// omega-mv commit with its own source box.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SeedBirth {
+    pub text: Vec<String>,
+    pub steps: Vec<Step>,
+    pub limits: Vec<String>,
+    pub links: Vec<(String, String)>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Step {
+    pub name: String,
+    pub what: String,
+    #[serde(rename = "box")]
+    pub box_: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -136,13 +157,15 @@ pub struct Bar {
 
 /// Expands a short link from the data file into a full address.
 /// `o:` a file in omega, `o/:` a folder in omega, `ob:` an omega branch,
+/// `om@:` an omega file at a full commit,
 /// `p:` physics, `c:` aien-sovereign-core, `c@:` an aien-sovereign-core file at a
 /// full commit, `c/:` an aien-sovereign-core folder at a full commit,
 /// `a:` aien-architecture, `b:` omega-bridge. Issues have no forge page and
 /// stay plain text. A link starting with `/` or `#` stays on this site.
 pub fn expand(link: &str) -> Result<String, String> {
-    const MAP: [(&str, &str); 9] = [
+    const MAP: [(&str, &str); 10] = [
         ("o/:", OMEGA_TREE),
+        ("om@:", "https://interplane.io/drakestapleton/omega-mv/blob/"),
         ("ob:", "https://interplane.io/drakestapleton/omega-mv/tree/"),
         ("o:", OMEGA_BLOB),
         ("p:", "https://interplane.io/drakestapleton/physics-mv/blob/main/"),
@@ -184,7 +207,17 @@ pub fn validate(d: &OmegaData) -> Result<(), String> {
     if !d.source.issue.strip_prefix("issue:").is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())) {
         return Err(format!("source.issue must be issue:<number>, got {:?}", d.source.issue));
     }
-    let mut links: Vec<&str> = Vec::new();
+    if d.seed_birth.steps.len() != 8 {
+        return Err(format!("the seed walkthrough has {} steps, not 8", d.seed_birth.steps.len()));
+    }
+    for s in &d.seed_birth.steps {
+        let pin = s.box_.strip_prefix("om@:").ok_or_else(|| format!("seed step box must be pinned om@: {}", s.box_))?;
+        if pin.len() < 42 || !pin.as_bytes()[..40].iter().all(u8::is_ascii_hexdigit) || pin.as_bytes()[40] != b'/' {
+            return Err(format!("seed step box must name a full commit: {}", s.box_));
+        }
+        boxes.push(&s.box_);
+    }
+    let mut links: Vec<&str> = d.seed_birth.links.iter().map(|l| l.1.as_str()).collect();
     for c in &d.parts {
         boxes.push(&c.box_);
         links.extend(c.links.iter().map(|l| l.1.as_str()));
@@ -361,6 +394,7 @@ pub fn render_omega_page() -> Markup {
                         "."
                     }
                     nav class="om-toc" aria-label="On this page" {
+                        a href="#seed-birth" { "How I made the language" }
                         a href="#parts" { "The parts" }
                         a href="#cuda-map" { "CUDA, piece by piece" }
                         a href="#today" { "True today" }
@@ -379,6 +413,29 @@ pub fn render_omega_page() -> Markup {
                         a href="/omega/reference/" { "Omega language reference" }
                         " has every compiler error, every trap and every gated worked example."
                     }
+                }
+            }
+
+            section id="seed-birth" class="om-section" {
+                div class="container" {
+                    p class="om-kicker" { "How I made the language" }
+                    h2 class="om-h2" { "How I made the language, from instruction words to a compiler written in Omega" }
+                    @for p in &d.seed_birth.text {
+                        p class="om-sub" { (p) }
+                    }
+                    div class="om-parts" {
+                        @for s in &d.seed_birth.steps {
+                            article class="om-part" {
+                                h3 class="om-part-name" { (s.name) }
+                                p class="om-part-what" { (s.what) }
+                                (box_foot(&s.box_))
+                            }
+                        }
+                    }
+                    @for p in &d.seed_birth.limits {
+                        p class="om-sub" { (p) }
+                    }
+                    (inline_links(&d.seed_birth.links))
                 }
             }
 
@@ -627,10 +684,39 @@ mod tests {
         let s = render_omega_page().into_string();
         let n = check_boxes(&s).unwrap();
         let d = data();
-        assert_eq!(n, d.parts.len() + 1 + d.layers.len() + 1 + d.not_yet.len() + d.bar.len() + d.beyond.len() + 1 + d.performance.bar.len());
+        assert_eq!(n, d.seed_birth.steps.len() + d.parts.len() + 1 + d.layers.len() + 1 + d.not_yet.len() + d.bar.len() + d.beyond.len() + 1 + d.performance.bar.len());
         assert!(s.contains("https://interplane.io/drakestapleton/omega-mv/blob/main/evidence/WHAT-OMEGA-IS-20261021/live-serve-no-cuda.txt"));
         assert!(s.contains("https://interplane.io/drakestapleton/omega-mv/blob/main/docs/OMEGA.md"));
         assert!(!s.contains("https://github.com/aien-dev/omega/"));
+    }
+
+    #[test]
+    fn seed_walkthrough_has_eight_pinned_stages_and_honest_limits() {
+        let s = render_omega_page().into_string();
+        assert!(s.contains("id=\"seed-birth\"") && s.contains("href=\"#seed-birth\""));
+        let d = data();
+        assert_eq!(d.seed_birth.steps.len(), 8);
+        for st in &d.seed_birth.steps {
+            let pinned = st.box_.strip_prefix("om@:").unwrap();
+            assert!(s.contains(&format!("https://interplane.io/drakestapleton/omega-mv/blob/{pinned}")), "stage {} has no pinned source box", st.name);
+        }
+        for phrase in ["408 bytes", "AI coding agents", "host shell", "not yet retired", "not a proof of correctness", "29b12760", "191b776ef98821597c3e30655da6d680a9b66edbc9ceaca3c39c61ea6df098e9", "aca00cf3677236809f0f223437398c6bb429e4c65f13d58762bcf96d13799474"] {
+            assert!(s.contains(phrase), "missing provenance or limit {phrase}");
+        }
+        assert!(!s.contains("On the CPU, it replaces C and its toolchain."));
+    }
+
+    #[test]
+    fn seed_step_boxes_must_name_a_full_commit() {
+        let mut d = parse(RAW).unwrap();
+        d.seed_birth.steps[0].box_ = "o:seed/rung0/seed0.hex".into();
+        assert!(validate(&d).unwrap_err().contains("pinned"));
+        let mut d = parse(RAW).unwrap();
+        d.seed_birth.steps[0].box_ = "om@:29b12760/seed/rung0/seed0.hex".into();
+        assert!(validate(&d).unwrap_err().contains("full commit"));
+        let mut d = parse(RAW).unwrap();
+        d.seed_birth.steps.pop();
+        assert!(validate(&d).unwrap_err().contains("not 8"));
     }
 
     #[test]
