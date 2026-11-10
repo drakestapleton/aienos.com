@@ -165,6 +165,7 @@
 {"id": "V11-a", "mode": "dist", "rule": "V11", "expect": "V11", "ops": [["sub", "omega/index.html", "id=\"bar\"", "id=\"baz\""]], "oracle": "yes", "note": ""}
 {"id": "V11-b", "mode": "dist", "rule": "V11", "expect": "V11", "ops": [["suball", "omega/index.html", "Omega is AIEN&#39;s language for all computing, GPU to CPU.", "Omega is a language."], ["suball", "omega/index.html", "Omega is AIEN's language for all computing, GPU to CPU.", "Omega is a language."]], "oracle": "yes", "note": "either spelling satisfies; neither fails"}
 {"id": "V11-c", "mode": "dist", "rule": "V11", "expect": "V11", "ops": [["suball", "classic/index.html", "href=\"/omega/\"", "href=\"/omega\""]], "oracle": "yes", "note": ""}
+{"id": "V11-d", "mode": "dist", "rule": "V11", "expect": "V11", "ops": [["suball", "record/index.html", "href=\"/omega/#seed-birth\"", "href=\"/omega/\""]], "oracle": "n/a", "note": "The record (former homepage story) must link the seed walkthrough; the homepage is the factory floor since 2026-11-09"}
 {"id": "V12-a", "mode": "dist", "rule": "V12", "expect": "V12", "ops": [["sub", "cudaplusplus/index.html", "id=\"swap\"", "id=\"swop\""]], "oracle": "yes", "note": ""}
 {"id": "V12-b", "mode": "dist", "rule": "V12", "expect": "V12", "ops": [["suball", "omega/index.html", "href=\"/cudaplusplus/\"", "href=\"/cudaplusplus\""]], "oracle": "yes", "note": ""}
 {"id": "V12-c", "mode": "dist", "rule": "V12", "expect": "V12", "ops": [["suball", "classic/index.html", "href=\"/cudaplusplus/\"", "href=\"/cudaplusplus\""]], "oracle": "yes", "note": ""}
