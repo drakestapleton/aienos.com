@@ -369,3 +369,38 @@ h5.allen-md-h, h6.allen-md-h { font-size: 14px; color: var(--text-secondary); }
 @media (forced-colors: active) {
   .allen-pane, .allen-panes-dock { border-color: CanvasText; background: Canvas; }
 }
+
+/* Phone tap targets and reading size on /aien/ (release 5, bay 1 F3 residuals): every control
+   reaches 44px and every note is 16px. Sizes only; colours and motion are unchanged. */
+body[data-site-area="Aien"] .skip-link,
+body[data-site-area="Aien"] .site-utility > a,
+body[data-site-area="Aien"] details.site-index > summary,
+body[data-site-area="Aien"] .door-skip,
+body[data-site-area="Aien"] .aien-menu-tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+body[data-site-area="Aien"] #site-door-enter,
+body[data-site-area="Aien"] .allen-tool,
+body[data-site-area="Aien"] .aien-tool,
+body[data-site-area="Aien"] .allen-example {
+  min-height: 44px;
+}
+body[data-site-area="Aien"] .allen-send {
+  min-width: 44px;
+  min-height: 44px;
+}
+body[data-site-area="Aien"] #allen-volunteer {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  flex: none;
+}
+body[data-site-area="Aien"] .door-note,
+body[data-site-area="Aien"] .allen-where,
+body[data-site-area="Aien"] .allen-note,
+body[data-site-area="Aien"] .allen-privacy,
+body[data-site-area="Aien"] .allen-source {
+  font-size: 1rem;
+}
