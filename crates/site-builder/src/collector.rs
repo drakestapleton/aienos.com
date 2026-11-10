@@ -553,6 +553,12 @@ pub fn validate_snapshot(data: &Value) -> Result<(), String> {
                 return Err("Invalid Radicle ID".into());
             }
         }
+        // A recorded-only row has no Radicle copy, so it carries no link and no Radicle ID.
+        if let Some(day) = repo.get("recorded") {
+            if !day.as_str().is_some_and(is_day) || repo.get("url").is_some() || repo.get("rid").is_some() {
+                return Err("Invalid recorded repository".into());
+            }
+        }
     }
     // The page refuses a dataset with any other link; refuse it here first.
     for list in ["events", "activity"] {
@@ -929,6 +935,10 @@ struct PublicRepo {
     url: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     rid: Option<String>,
+    /// For a GitHub-era repository that is not on the public Radicle table: the last day of the
+    /// GitHub record its figures come from. Such a row is carried as recorded and not measured.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    recorded: Option<String>,
     head: String,
     branch: String,
     first: String,
@@ -1085,6 +1095,18 @@ fn collect_repo(target: &Target, storage: &Path, cutoff: i64) -> Result<Repo, St
     })
 }
 
+/// The row of a GitHub-era repository that is not on the public Radicle table: its recorded
+/// figures, archived flag and group exactly as collected, marked with the record's last day.
+/// It has no forge link or Radicle ID, since it has no Radicle copy.
+fn carried_row(row: &Value, last: &str) -> Result<PublicRepo, String> {
+    let mut carried: PublicRepo =
+        serde_json::from_value(row.clone()).map_err(|e| format!("Invalid GitHub-era repository {:?}: {e}", row.get("name")))?;
+    carried.url = None;
+    carried.rid = None;
+    carried.recorded = Some(last.to_string());
+    Ok(carried)
+}
+
 /// Where the rules of this file are stated for readers of the dataset.
 fn policies(era: &GithubEra) -> (String, String) {
     let last = &era.last;
@@ -1094,7 +1116,7 @@ fn policies(era: &GithubEra) -> (String, String) {
          Excludes evidence, receipts, data, results, fixture directories, generated/build/vendor trees and symlinks. \
          Exact matching blobs deduplicated across repositories at each snapshot; similar migrated copies may remain. \
          Test footprint uses file-path naming, not executed test count. \
-         Rows marked archived are GitHub-era repositories that are not on the public Radicle table: their figures are the last GitHub collection ({last}), carried unchanged, and they are not part of the daily series."
+         Rows with a recorded day are GitHub-era repositories that are not on the public Radicle table: their figures, archived flag and group are the last GitHub collection ({last}), carried unchanged; they are not measured now and not part of the daily series."
     );
     let commit = format!(
         "Unique commit SHAs reachable from each pinned default branch, including merge commits. \
@@ -1212,6 +1234,7 @@ pub fn collect(opts: &Options) -> Result<Report, String> {
             name: r.name.clone(),
             url: crate::forge::repo_url(&r.repo),
             rid: Some(format!("rad:{}", r.rid)),
+            recorded: None,
             head: r.head.clone(),
             branch: r.branch.clone(),
             first: r.first.clone(),
@@ -1226,18 +1249,12 @@ pub fn collect(opts: &Options) -> Result<Report, String> {
             ci_count: before("ciCount"),
         });
     }
-    // A GitHub-era repository that is not read any more keeps its recorded row, archived.
+    // A GitHub-era repository that is not read any more keeps its recorded row.
     for row in &era.repos {
         let name = s(row, "name").ok_or("A GitHub-era repository has no name")?;
-        if repos.iter().any(|r| r.name == name) {
-            continue;
+        if !repos.iter().any(|r| r.name == name) {
+            public_repos.push(carried_row(row, &era.last)?);
         }
-        let mut carried: PublicRepo = serde_json::from_value(row.clone()).map_err(|e| format!("Invalid GitHub-era repository {name}: {e}"))?;
-        carried.url = None;
-        carried.rid = None;
-        carried.archived = true;
-        carried.group = group_of(&name, true).to_string();
-        public_repos.push(carried);
     }
     public_repos.sort_by_key(|r| std::cmp::Reverse(r.size.source + r.size.test));
 
@@ -1606,6 +1623,37 @@ mod tests {
         let mut edited: Value = serde_json::from_str(GITHUB_ERA).unwrap();
         edited["ciConclusions"]["success"] = Value::from(0);
         assert!(github_era(&edited.to_string()).is_err());
+    }
+
+    #[test]
+    fn github_era_rows_are_carried_as_recorded() {
+        let era = github_era(GITHUB_ERA).unwrap();
+        let carried = |name: &str| carried_row(era.row(name).unwrap(), &era.last).unwrap();
+        // Not archived on GitHub, so not published as archived.
+        let site = carried("drakestapleton.com");
+        assert_eq!((site.archived, site.group.as_str(), site.recorded.as_deref()), (false, "Sites", Some("2026-10-01")));
+        assert_eq!((site.url.as_deref(), site.rid.as_deref(), site.pr_count, site.ci_count), (None, None, 44, 133));
+        assert_eq!((carried("atlas").archived, carried("atlas").group.as_str()), (false, "Core"));
+        assert_eq!((carried("spark-hive").archived, carried("spark-hive").group.as_str()), (true, "Archived"));
+        // Every recorded row keeps the recorded flag and group.
+        for row in &era.repos {
+            let c = carried_row(row, &era.last).unwrap();
+            assert_eq!(Some(c.archived), row["archived"].as_bool());
+            assert_eq!(Some(c.group.as_str()), row["group"].as_str());
+        }
+        // A recorded-only row with a link, a Radicle ID or a bad day is refused.
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../public/data/project-progress.json");
+        let data: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let i = data["repos"].as_array().unwrap().iter().position(|r| r.get("recorded").is_some()).expect("committed data carries recorded rows");
+        let with = |key: &str, v: Value| {
+            let mut d = data.clone();
+            d["repos"][i][key] = v;
+            validate_snapshot(&d)
+        };
+        assert!(with("recorded", Value::from("2026-10-01")).is_ok());
+        assert!(with("recorded", Value::from("Oct 1")).is_err());
+        assert!(with("url", Value::from("https://interplane.io/drakestapleton/atlas")).is_err());
+        assert!(with("rid", Value::from("rad:z6do9WDBhuSnvopDkgFdFr1yWA62")).is_err());
     }
 
     #[test]

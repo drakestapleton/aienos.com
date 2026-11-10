@@ -15,7 +15,7 @@ UNIT=$HOME/.config/systemd/user/aienos-progress.service
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 
 ino=$(stat -c %i "$POOL")
-echo "pool $POOL: $(grep -c -- "- .*:$ino " /proc/locks) waiting"
+echo "pool $POOL: $(grep -c -- "-> .*:$ino " /proc/locks) waiting"
 flock "$POOL" nice -n 19 taskset -c "$CORES" cargo build --release --manifest-path "$here/crates/site-builder/Cargo.toml" -j 2
 
 put() {  # put SRC DEST MODE

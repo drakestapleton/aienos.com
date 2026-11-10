@@ -60,31 +60,13 @@ jobs:
           fi
       - name: Refuse an unprojected public ledger (Rust oracle)
         run: cargo run --release -p site-builder -- ledger-check public/data/now.tsv
-      # The collector walks the public GitHub record; a slow or rate-limited
-      # API must not hold the whole deploy (it did twice on 2026-10-25). It is
-      # bounded, written to a temp file, and the committed file stays in place
-      # when it does not finish.
-      - name: Collect public project history
-        timeout-minutes: 6
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          tmp=$(mktemp)
-          if timeout 240 cargo run --release --manifest-path crates/site-builder/Cargo.toml -- progress "$tmp"; then
-            mv "$tmp" public/data/project-progress.json
-            echo "progress: collected"
-          else
-            rm -f "$tmp"
-            echo "progress: collector timed out or failed; keeping the committed project-progress.json"
-          fi
       - name: Refresh facts from the public GitHub record
         env:
           GH_TOKEN: ${{ github.token }}
         run: cargo run --release --manifest-path crates/site-builder/Cargo.toml -- facts facts.json
-      # /agents/ lists every public repository and its AGENTS.md. Same rule as
-      # the progress collector: bounded, and the committed list stays in place
-      # when GitHub does not answer.
+      # /agents/ lists every public repository and its AGENTS.md. A slow or
+      # rate-limited API must not hold the whole deploy: the refresh is bounded,
+      # and the committed list stays in place when GitHub does not answer.
       - name: Refresh the agent repository list
         timeout-minutes: 3
         env:

@@ -11,8 +11,7 @@ server/*.sqlite3*
 Cargo.lock
 dist-rust
 
-# Ephemeral RFC-0001 coordination and local measurement mirrors
+# Ephemeral RFC-0001 coordination
 .crumb.local
-.progress-cache/
 om/lab-page/out/
 __pycache__/

@@ -113,7 +113,7 @@ build/verify dist data/quotes.json public/data/engineer.json
 cargo run --release --manifest-path crates/site-builder/Cargo.toml -- verify dist
 ```
 
-`build/site` writes the site to `dist/`; `build/verify` and `verify dist` check it. There is no dev server or preview command. `.github/workflows/pages.yml` records the same steps (plus the progress collection described below) as the reference build recipe; deploys go to SiteHub on my own hardware, never GitHub Pages.
+`build/site` writes the site to `dist/`; `build/verify` and `verify dist` check it. There is no dev server or preview command. `.github/workflows/pages.yml` records the same steps as the reference build recipe (it uses the committed progress dataset); deploys go to SiteHub on my own hardware, never GitHub Pages.
 
 ## Agent surface
 
@@ -213,7 +213,7 @@ cargo test --manifest-path crates/site-builder/Cargo.toml
 build/site "$PWD" "$PWD/dist" "$(git log -1 --format=%cI)"
 ```
 
-Source boundaries, exclusions and the repository rules are in crates/site-builder/src/collector.rs (`site-builder progress [out.json] [--asof T]`; it reads the repositories of the public Radicle table, `data/radicle-rids.md`, from the local Radicle storage with `git` and `rad`, and keeps the curated events of the existing file). Daily boundaries are America/Chicago with US daylight saving rules written out in the same file. Project-named repositories of the public table are included automatically; private, withdrawn and local-only repositories are never read. Up to 2026-10-01 the PR and CI figures are the GitHub record exactly as collected then (`scripts/progress/github-era.json`); after it, PRs are Radicle patches, and no CI runs are counted because Radicle keeps no CI record. GitHub-era repositories that are not on the public table keep their recorded rows, marked archived. The JSON includes the collection timestamp and every measured default-branch head. Deleted CI records cannot be reconstructed. Historical milestones and experiment examples are curated and linked to evidence; recent PR and patch activity is collected automatically. D3 7.9.0 is self-hosted with its ISC license in public/vendor/.
+Source boundaries, exclusions and the repository rules are in crates/site-builder/src/collector.rs (`site-builder progress [out.json] [--asof T]`; it reads the repositories of the public Radicle table, `data/radicle-rids.md`, from the local Radicle storage with `git` and `rad`, and keeps the curated events of the existing file). Daily boundaries are America/Chicago with US daylight saving rules written out in the same file. Project-named repositories of the public table are included automatically; private, withdrawn and local-only repositories are never read. Up to 2026-10-01 the PR and CI figures are the GitHub record exactly as collected then (`scripts/progress/github-era.json`); after it, PRs are Radicle patches, and no CI runs are counted because Radicle keeps no CI record. GitHub-era repositories that are not on the public table keep their recorded rows unchanged, archived flag and group included, marked with the last day of that record (`recorded`); they are not measured now. The JSON includes the collection timestamp and every measured default-branch head. Deleted CI records cannot be reconstructed. Historical milestones and experiment examples are curated and linked to evidence; recent PR and patch activity is collected automatically. D3 7.9.0 is self-hosted with its ISC license in public/vendor/.
 
 ### Crumb coordination
 

@@ -214,6 +214,23 @@ fn facts_record(raw: &str) -> String {
     out
 }
 
+/// The strings the progress collector copied from Radicle and GitHub, one per line: the
+/// title of every activity row (a patch or pull request title) and of every event. Nothing
+/// else in the dataset is a record.
+fn progress_record(raw: &str) -> String {
+    let data: serde_json::Value = serde_json::from_str(raw).expect("project-progress.json parses");
+    let mut out = String::new();
+    for list in ["activity", "events"] {
+        for item in data.get(list).and_then(serde_json::Value::as_array).into_iter().flatten() {
+            if let Some(title) = item.get("title").and_then(serde_json::Value::as_str) {
+                out.push_str(&squash(title));
+                out.push('\n');
+            }
+        }
+    }
+    out
+}
+
 fn walk(dir: &Path, root: &Path, record: &str, out: &mut Vec<String>) {
     for entry in fs::read_dir(dir).expect("read dist dir") {
         let path = entry.expect("dist entry").path();
@@ -235,11 +252,15 @@ fn walk(dir: &Path, root: &Path, record: &str, out: &mut Vec<String>) {
 /// Every rendered page spells project, product and vendor names canonically.
 pub fn verify_canonical_names(dist: &Path) {
     // Records quoted on the pages: the work ledger (/now/), the research status
-    // table and the GitHub titles in facts.json.
+    // table, the GitHub titles in facts.json and the patch and PR titles in the
+    // progress dataset.
     let mut record = squash(&fs::read_to_string(dist.join("data/now.tsv")).unwrap_or_default().replace('\t', " "));
     record.push('\n');
     record.push_str(&status_record(super::research_status::RAW));
     record.push_str(&facts_record(&fs::read_to_string(dist.join("facts.json")).expect("read dist/facts.json")));
+    record.push_str(&progress_record(
+        &fs::read_to_string(dist.join("data/project-progress.json")).expect("read dist/data/project-progress.json"),
+    ));
     let mut out = Vec::new();
     walk(dist, dist, &record, &mut out);
     assert!(
@@ -320,5 +341,24 @@ mod tests {
         assert_eq!(page(&rec, "<td>Allen speaks the protocols.</td>").len(), 1);
         // New prose that only shares the bare name is still caught.
         assert_eq!(page(&rec, "<p>Say hello to Allen today.</p>").len(), 1);
+    }
+
+    #[test]
+    fn patch_titles_in_the_progress_dataset_are_a_record_but_page_copy_is_not() {
+        // aien-train patch 151366a, merged 2026-11-09: a Radicle patch title quoted as written.
+        let data = r#"{"activity":[{"repo":"aien-train","title":"ollm: kvdec decode reuse and gb10 decode forward","number":"151366a",
+              "url":"","state":"Merged","date":"2026-11-09","timestamp":"2026-11-09T20:00:00.000Z"}],
+            "events":[{"id":"x","title":"Earliest retained site history","detail":"The gb10 board arrived.","repo":"","date":"2026-08-13"}],
+            "sourcePolicy":"Measured on the gb10 host."}"#;
+        let rec = progress_record(data);
+        let page = |rec: &str, body: &str| violations(&copy_text(body), rec);
+        let row = "<dd>ollm: kvdec decode reuse and gb10 decode forward</dd>";
+        assert!(page(&rec, row).is_empty());
+        assert_eq!(page("", row).len(), 1);
+        // Only titles are records: an event's detail and the policy text stay checked.
+        assert_eq!(page(&rec, "<dd>The gb10 board arrived.</dd>").len(), 1);
+        assert_eq!(page(&rec, "<p>Measured on the gb10 host.</p>").len(), 1);
+        // Page copy that only shares the bare name is still caught.
+        assert_eq!(page(&rec, "<p>Our gb10 runs the decode forward pass.</p>").len(), 1);
     }
 }

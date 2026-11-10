@@ -73,7 +73,7 @@ run() {
   last_fp=$(fingerprint)
   [ -s "$OUT" ] || cp "$SEED" "$OUT"   # the curated events carry over from the reviewed dataset
   ino=$(stat -c %i "$POOL")
-  waiters=$(grep -c -- "- .*:$ino " /proc/locks)
+  waiters=$(grep -c -- "-> .*:$ino " /proc/locks)   # blocked waiters are the "->" lines
   flock "$POOL" nice -n 19 taskset -c "$CORES" "$BIN" progress "$OUT"
   rc=$?
   if [ "$rc" -eq 0 ]; then
