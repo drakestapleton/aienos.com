@@ -4,27 +4,37 @@
   --bg-card: #131822;
   --bg-card-hover: #18202d;
   --border-subtle: #1c2536;
-  --border-active: #2d7ff9;
+  --border-active: var(--accent-blue);
   --accent-blue: #2d7ff9;
-  --accent-blue-glow: rgba(45, 127, 249, 0.15);
+  --accent-blue-glow: color-mix(in srgb, var(--accent-blue) 15%, transparent);
   --accent-green: #00e599;
-  --accent-green-glow: rgba(0, 229, 153, 0.15);
+  --accent-green-glow: color-mix(in srgb, var(--accent-green) 15%, transparent);
   --accent-amber: #f59e0b;
   --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
+  --slate: #94a3b8;
+  --text-secondary: var(--slate);
   --text-muted: #8ea0b5;
   --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   /* Research status (generated /research/status/ page) */
-  --rs-pass: #00e599;
-  --rs-pass-bg: rgba(0, 229, 153, 0.12);
+  --rs-pass: var(--accent-green);
+  --rs-pass-bg: color-mix(in srgb, var(--accent-green) 12%, transparent);
   --rs-fail: #f87171;
-  --rs-fail-bg: rgba(248, 113, 113, 0.08);
+  --rs-fail-bg: color-mix(in srgb, var(--rs-fail) 8%, transparent);
   --rs-warn: #f5a623;
-  --rs-warn-bg: rgba(245, 166, 35, 0.1);
+  --rs-warn-bg: color-mix(in srgb, var(--rs-warn) 10%, transparent);
   --rs-blocked: #fca5a5;
-  --rs-open: #94a3b8;
+  --rs-open: var(--slate);
   --rs-stair: clamp(4px, 2vw, 28px);
+  --link-soft: #6aa7ff;
+  --on-green: #04120c;
+  --receipt-paper: #f4efe4;
+  --receipt-ink: #1a1a1a;
+  --receipt-rule: #8a8276;
+  --receipt-pass: #1d7a3f;
+  --receipt-fail: #a8231b;
+  --receipt-muted: #5a5a5a;
+  --receipt-shadow: rgba(0, 0, 0, 0.5);
 }
 
 * {
@@ -114,8 +124,8 @@ p {
 .bg-grid {
   background-size: 40px 40px;
   background-image: 
-    linear-gradient(to right, rgba(28, 37, 54, 0.35) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(28, 37, 54, 0.35) 1px, transparent 1px);
+    linear-gradient(to right, color-mix(in srgb, var(--border-subtle) 35%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border-subtle) 35%, transparent) 1px, transparent 1px);
 }
 
 /* Glow highlights */
@@ -145,26 +155,26 @@ p {
 }
 
 .badge-blue {
-  background: rgba(45, 127, 249, 0.12);
+  background: color-mix(in srgb, var(--accent-blue) 12%, transparent);
   /* lighter than the accent so 10px badge text clears 4.5:1 on the card ground */
-  color: #6aa7ff;
-  border: 1px solid rgba(45, 127, 249, 0.3);
+  color: var(--link-soft);
+  border: 1px solid color-mix(in srgb, var(--accent-blue) 30%, transparent);
 }
 
 .badge-green {
-  background: rgba(0, 229, 153, 0.12);
+  background: color-mix(in srgb, var(--accent-green) 12%, transparent);
   color: var(--accent-green);
-  border: 1px solid rgba(0, 229, 153, 0.3);
+  border: 1px solid color-mix(in srgb, var(--accent-green) 30%, transparent);
 }
 
 .badge-amber {
-  background: rgba(245, 158, 11, 0.12);
+  background: color-mix(in srgb, var(--accent-amber) 12%, transparent);
   color: var(--accent-amber);
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  border: 1px solid color-mix(in srgb, var(--accent-amber) 30%, transparent);
 }
 
 .badge-muted {
-  background: rgba(148, 163, 184, 0.08);
+  background: color-mix(in srgb, var(--slate) 8%, transparent);
   color: var(--text-secondary);
   border: 1px solid var(--border-subtle);
 }
@@ -204,7 +214,7 @@ p {
 .section-head a,
 .prose-link {
   color: var(--accent-blue);
-  border-bottom: 1px solid rgba(45, 127, 249, 0.35);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent-blue) 35%, transparent);
 }
 
 .section-head a:hover,
@@ -236,7 +246,7 @@ p {
 
 .data-table th {
   padding: 12px 20px;
-  background: rgba(14, 18, 25, 0.9);
+  background: color-mix(in srgb, var(--bg-surface) 90%, transparent);
   border-bottom: 1px solid var(--border-subtle);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -565,7 +575,7 @@ p {
   justify-content: space-between;
   gap: 20px;
   flex-wrap: wrap;
-  background: linear-gradient(135deg, rgba(45, 127, 249, 0.08) 0%, rgba(0, 229, 153, 0.06) 100%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-blue) 8%, transparent) 0%, color-mix(in srgb, var(--accent-green) 6%, transparent) 100%);
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
   padding: 24px;
@@ -589,7 +599,7 @@ p {
   font-family: var(--font-mono);
   font-size: 14px;
   font-weight: 700;
-  color: #04120c;
+  color: var(--on-green);
   background: var(--accent-green);
   border-radius: 8px;
   padding: 12px 20px;
@@ -616,7 +626,7 @@ p {
 /* Theory illustrations: one visual system for all hand-built SVG figures */
 .theory-fig {
   margin: 36px 0;
-  background: linear-gradient(160deg, rgba(45, 127, 249, 0.05), rgba(0, 229, 153, 0.03)), var(--bg-card);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent-blue) 5%, transparent), color-mix(in srgb, var(--accent-green) 3%, transparent)), var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
   padding: 26px 26px 22px;
@@ -759,7 +769,7 @@ p {
   white-space: nowrap;
 }
 
-.rs-badge--pass { color: var(--rs-pass); background: var(--rs-pass-bg); border-color: rgba(0, 229, 153, 0.4); }
+.rs-badge--pass { color: var(--rs-pass); background: var(--rs-pass-bg); border-color: color-mix(in srgb, var(--accent-green) 40%, transparent); }
 .rs-badge--fail { color: var(--bg-base); background: var(--rs-fail); border-color: var(--rs-fail); }
 .rs-badge--incomplete { color: var(--rs-warn); background: var(--rs-warn-bg); border-color: var(--rs-warn); }
 .rs-badge--partial { color: var(--rs-warn); background: var(--rs-warn-bg); border: 1px dashed var(--rs-warn); }
@@ -1039,7 +1049,7 @@ p {
 
 .rs-group--research-hypothesis {
   border: 1px dashed var(--rs-open);
-  background: repeating-linear-gradient(135deg, transparent 0 12px, rgba(148, 163, 184, 0.04) 12px 24px);
+  background: repeating-linear-gradient(135deg, transparent 0 12px, color-mix(in srgb, var(--slate) 4%, transparent) 12px 24px);
 }
 
 .rs-group--planned {
@@ -1153,7 +1163,7 @@ p {
    three questions. Pure CSS, no images, no JS. */
 :root {
   --loop-perimeter: var(--accent-amber);
-  --accent-amber-glow: rgba(245, 158, 11, 0.12);
+  --accent-amber-glow: color-mix(in srgb, var(--accent-amber) 12%, transparent);
   --loop-feedback: var(--accent-green);
   --loop-gen: var(--accent-blue);
 }
@@ -1657,7 +1667,7 @@ p {
 .hub-label-position {
   color: var(--accent-amber);
   border: 1px dashed var(--accent-amber);
-  background: rgba(245, 158, 11, 0.08);
+  background: color-mix(in srgb, var(--accent-amber) 8%, transparent);
 }
 
 .hub-title {
@@ -1728,14 +1738,14 @@ p {
   padding: 11px 20px;
   border-radius: 8px;
   border: 1px solid var(--accent-blue);
-  background: rgba(45, 127, 249, 0.12);
+  background: color-mix(in srgb, var(--accent-blue) 12%, transparent);
   color: var(--accent-blue);
   font-weight: 700;
   font-size: 14px;
 }
 
 .hub-button:hover {
-  background: rgba(45, 127, 249, 0.2);
+  background: color-mix(in srgb, var(--accent-blue) 20%, transparent);
 }
 
 .hub-ladder {
@@ -2051,7 +2061,7 @@ p {
   --narr-text: var(--text-primary);
   --narr-text-2: #b6c2d1;
   --narr-muted: var(--text-muted);
-  --narr-link: #6aa7ff;
+  --narr-link: var(--link-soft);
   --narr-green: var(--accent-green);
   background: var(--narr-bg);
   color: var(--narr-text);
@@ -2329,19 +2339,19 @@ p {
 .decisions .small a { color: var(--text-secondary); }
 
 /* The receipt: a real verification receipt, set like a till print. */
-.receipt { background: #f4efe4; color: #1a1a1a; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; padding: 24px 22px 28px; border-radius: 2px; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5); position: relative; transform: rotate(-0.6deg); }
-.receipt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px; background: linear-gradient(135deg, transparent 50%, #f4efe4 50%) 0 0 / 12px 8px, linear-gradient(225deg, transparent 50%, #f4efe4 50%) 6px 0 / 12px 8px; }
-.receipt h3 { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: #1a1a1a; letter-spacing: 0.04em; text-align: center; margin: 0 0 12px; }
-.receipt p { margin: 0; color: #1a1a1a; }
-.receipt .rule { border-top: 1px dashed #8a8276; margin: 12px 0; }
+.receipt { background: var(--receipt-paper); color: var(--receipt-ink); font-family: var(--font-mono); font-size: 13px; line-height: 1.5; padding: 24px 22px 28px; border-radius: 2px; box-shadow: 0 24px 50px var(--receipt-shadow); position: relative; transform: rotate(-0.6deg); }
+.receipt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px; background: linear-gradient(135deg, transparent 50%, var(--receipt-paper) 50%) 0 0 / 12px 8px, linear-gradient(225deg, transparent 50%, var(--receipt-paper) 50%) 6px 0 / 12px 8px; }
+.receipt h3 { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--receipt-ink); letter-spacing: 0.04em; text-align: center; margin: 0 0 12px; }
+.receipt p { margin: 0; color: var(--receipt-ink); }
+.receipt .rule { border-top: 1px dashed var(--receipt-rule); margin: 12px 0; }
 .receipt .row { display: flex; justify-content: space-between; gap: 12px; }
 .receipt .row span:last-child { text-align: right; word-break: break-all; }
 .receipt .verdict { font-weight: 700; font-size: 15px; margin-top: 6px; }
-.receipt .verdict.pass { color: #1d7a3f; }
-.receipt .verdict.fail { color: #a8231b; }
-.receipt .verdict.pending { color: #5a5a5a; }
-.receipt .receipt-note { color: #5a5a5a; font-size: 12.5px; margin-top: 4px; }
-.receipt .foot { margin-top: 14px; font-size: 12px; color: #5a5a5a; text-align: center; }
+.receipt .verdict.pass { color: var(--receipt-pass); }
+.receipt .verdict.fail { color: var(--receipt-fail); }
+.receipt .verdict.pending { color: var(--receipt-muted); }
+.receipt .receipt-note { color: var(--receipt-muted); font-size: 12.5px; margin-top: 4px; }
+.receipt .foot { margin-top: 14px; font-size: 12px; color: var(--receipt-muted); text-align: center; }
 .receipt a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
 @media (max-width: 900px) {
