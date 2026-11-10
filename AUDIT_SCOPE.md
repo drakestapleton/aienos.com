@@ -112,7 +112,6 @@ sh om/hive-render/check.sh
 - Python is used for test and helper scripts (`scripts/og-cards.py`, `scripts/test-hive-cosmic.py`,
   `om/hive-render/*.py`); these are not part of the deployed site.
 - The X Conversion API backend does not exist; `eventIds` are empty.
-- Root `index.html` is not the live site (AGENTS.md).
 
 ## Dependencies and provenance
 

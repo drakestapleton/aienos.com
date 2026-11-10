@@ -11,7 +11,7 @@ Drake explicitly removed the Aien consent popup on 2026-11-06. Do not emit its d
 ## Scope
 
 - Applies to the whole repository.
-- Source of truth is `om/site/` plus `public/`; the Rust `crates/site-builder` is the independent oracle and data tooling. The root `index.html` and `dist/` are not the live site.
+- Source of truth is `om/site/` plus `public/`; the Rust `crates/site-builder` is the independent oracle and data tooling. `dist/` is not the live site.
 - `dist/` is generated output. Never edit it by hand; rebuild it.
 - `crates/hive-feed` is opt-in Rust website telemetry tooling. It does not run during static builds. `scripts/hive/` holds its service and exact-route edge templates; README documents installation and the publication boundary.
 
