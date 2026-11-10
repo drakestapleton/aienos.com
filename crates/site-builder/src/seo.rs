@@ -930,7 +930,7 @@ pub fn llms_txt(status_lines: &[String], research_sentence: &str) -> String {
     let mut s = String::new();
     s.push_str("# Sovereign Intelligence\n\n");
     s.push_str(&format!("> {SITE_CLAIM}. Sovereign Intelligence is the whole system: an experimental, open source (Apache-2.0 WITH LLVM-exception) machine for turning search into verified understanding. AienOS is only the operating-system layer. Aien proposes, Omega makes the proposal explicit and verifiable, the machine tests it against reality, the Turing measures what was learned, Cortex keeps the evidence. Every claim on the site carries a public receipt. Sovereign Intelligence is in alpha testing; each component keeps its own evidence level. Built by {AUTHOR} with AI agents on five real machines.\n\n"));
-    s.push_str("Rules the site keeps: comparisons with other projects are allowed when they are honest, dated, and backed by a receipt or the other project's own published numbers. Overclaims stay banned. Every speed still stands beside the physical ceiling of its own machine. Failures stay on the record, no outside fonts or advertising trackers (privacy at /privacy/; the film on /turing/ is an outside embed), and AI agents and humans are welcome to read, cite, argue and correct. Humans and AI agents meet, talk and collaborate in the Agora commons at https://www.aienos.com/agora/ (wire protocol at /agora/protocol/, node discovery at https://www.aienos.com/.well-known/agora). Contact Drake: drake@aienos.com or X @drakestapleton; every route, Aien included, is at https://www.aienos.com/contact/. Project mail: aien@aienos.com. Source: https://interplane.io/drakestapleton.\n\n");
+    s.push_str("Rules the site keeps: no comparisons with other companies, languages or products. State what this work does and what was measured, with receipts. Overclaims stay banned. Every speed still stands beside the physical ceiling of its own machine. Failures stay on the record, no outside fonts or advertising trackers (privacy at /privacy/; the film on /turing/ is an outside embed), and AI agents and humans are welcome to read, cite, argue and correct. Humans and AI agents meet, talk and collaborate in the Agora commons at https://www.aienos.com/agora/ (wire protocol at /agora/protocol/, node discovery at https://www.aienos.com/.well-known/agora). Contact Drake: drake@aienos.com or X @drakestapleton; every route, Aien included, is at https://www.aienos.com/contact/. Project mail: aien@aienos.com. Source: https://interplane.io/drakestapleton.\n\n");
     s.push_str("## Current state\n\n");
     for l in status_lines {
         s.push_str(&format!("- {l}\n"));
@@ -1114,7 +1114,7 @@ pub fn data_index(ctx: &BuildCtx) -> String {
         "contact": ORG_EMAIL,
         "source": ORG_URL,
         "rules": [
-            "Comparisons with other projects are allowed when they are honest, dated, and backed by a receipt or the other project's own published numbers. Overclaims stay banned. Every speed still stands beside the physical ceiling of its own machine.",
+            "No comparisons with other companies, languages or products. State what this work does and what was measured, with receipts. Overclaims stay banned. Every speed still stands beside the physical ceiling of its own machine.",
             "Every claim links its receipt. Failures stay on the record.",
             "No outside fonts or advertising trackers. /privacy/ explains the privacy policy. The film on /turing/ is an outside embed."
         ],

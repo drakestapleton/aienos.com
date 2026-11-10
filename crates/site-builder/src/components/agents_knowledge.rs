@@ -65,9 +65,8 @@ pub fn render_agents_knowledge_page() -> Markup {
                 h2 id="aienos-title" class="hub-h2" { "What AienOS is" }
                 p {
                     "AienOS is an experimental, open source operating system designed for persistent machine intelligence "
-                    "on hardware you own. Rather than treating artificial intelligence as a remote stateless API, "
-                    "AienOS integrates language modeling, symbolic reasoning, formal verification, and hardware control "
-                    "into a cohesive substrate."
+                    "on hardware you own. It brings together language modeling, symbolic reasoning, formal verification, "
+                    "and hardware control."
                 }
                 div class="hub-card" {
                     h3 class="hub-h3" { "Key architectural pillars" }
@@ -96,8 +95,7 @@ pub fn render_agents_knowledge_page() -> Markup {
             section class="hub-section" id="omega-and-cuda" aria-labelledby="tech-title" {
                 h2 id="tech-title" class="hub-h2" { "Omega and CUDA++" }
                 p {
-                    "I do not rely on standard opaque toolchains or black-box libraries. "
-                    "I build the programming language and GPU substrate from first principles."
+                    "I build the programming language and GPU tools, with source and receipts for the implemented paths."
                 }
                 div class="hub-card" {
                     h3 class="hub-h3" { "Omega: the language for verifiable intelligence" }
@@ -117,10 +115,10 @@ pub fn render_agents_knowledge_page() -> Markup {
                     ))
                 }
                 div class="hub-card" {
-                    h3 class="hub-h3" { "CUDA++: Native GPU control without vendor lock-in" }
+                    h3 class="hub-h3" { "CUDA++: Native GPU control" }
                     p {
-                        "CUDA++ provides direct assembly and driver-level control over NVIDIA accelerators without proprietary runtime bloat. "
-                        "It enforces zero-copy shared memory, explicit kernel graph compilation, and deterministic timing."
+                        "CUDA++ provides assembly and driver-level control for the DGX Spark GB10. "
+                        "Its source and receipts describe shared memory, kernel graphs, and measured timing."
                     }
                     (foot_labelled(
                         "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/cudaplusplus.rs",
@@ -134,9 +132,9 @@ pub fn render_agents_knowledge_page() -> Markup {
                 h2 id="evidence-title" class="hub-h2" { "How to verify claims" }
                 p {
                     "Sovereign Intelligence is the whole system, and AienOS is only the operating-system layer. No claim without a public receipt. "
-                    "A comparison with another project is allowed when it is honest, dated, and backed by a receipt "
-                    "or that project's own published numbers. Overclaims stay banned. Every measurement stands "
-                    "beside the physical ceiling of that machine."
+                    "No comparisons with other companies, languages or products. "
+                    "State what this work does and what was measured, with receipts. Overclaims stay banned. "
+                    "Every measurement stands beside the physical ceiling of that machine."
                 }
                 ul class="agents-tour" {
                     li {
