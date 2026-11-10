@@ -16,8 +16,9 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 CANONICAL = "https://www.aienos.com"
-# Routes the hub edge serves outside dist/: the Hive board and the Omega forge (www.aienos.com/forge/).
-EDGE = {"/hive/board/", "/hive/live.json", "/forge/"}
+# Routes the hub edge serves outside dist/: the Hive board. www.aienos.com/forge/ is no longer one of
+# them: since 2026-11-10 it only redirects to interplane.io, so a page linking /forge/ is a broken link.
+EDGE = {"/hive/board/", "/hive/live.json"}
 
 
 class Document(HTMLParser):
