@@ -8,7 +8,9 @@ Type=simple
 ExecStart=%h/.local/lib/aienos-progress/aienos-progress-watch.sh
 Environment=PATH=%h/.local/bin:%h/.cargo/bin:/usr/local/bin:/usr/bin:/bin
 Nice=19
-Restart=on-failure
+# Always: a SIGTERM from outside systemd counts as a clean exit, and on 2026-11-10 one
+# left the watcher down for six minutes. Restarting is not a timer; the next run waits for a change.
+Restart=always
 RestartSec=60
 
 [Install]
