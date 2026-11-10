@@ -8,9 +8,9 @@ pub const POST_DATE: &str = "September 27, 2026";
 pub const POST_DESCRIPTION: &str = "The ratified V3 of the Aien research plan, the Substrate Edition: the whole-box continuity thesis and six falsifiable hypotheses, H5 to H10.";
 
 pub const CASE_SLUG: &str = "post-llm-case";
-pub const CASE_TITLE: &str = "The Post-LLM Case";
+pub const CASE_TITLE: &str = "The Case for Verified Learning";
 pub const CASE_DATE: &str = "September 27, 2026";
-pub const CASE_DESCRIPTION: &str = "Data centers are straining grids, water, and communities while billions of devices sit idle, and two of the field's founders say next-word prediction was never the road to real intelligence. The case for a different learning machine: a Synthesis Policy Model that proposes programs, verification that decides, and knowledge kept as inspectable programs instead of opaque weights.";
+pub const CASE_DESCRIPTION: &str = "A research proposal for a Synthesis Policy Model that proposes programs, verification that checks them, and knowledge kept as inspectable programs. The page separates the proposed architecture from the evidence still needed.";
 
 pub fn render_blog_index() -> Markup {
     html! {
@@ -77,14 +77,9 @@ fn render_post_body() -> Markup {
         p {
             "The lineage is deliberately small. A minimal seed (Atlas) awakens AienOS, the trusted substrate. Above it, OMEGA defines, synthesizes, verifies, and realizes programs, keeping the ones that work in a reusable library. Aien, the neural component, learns to guide the search from OMEGA's own verified search traces, never from human text pretraining. The architecture is explicit on this point: neural weights suggest where to search; they do not define meaning, truth, or authority. Verification does."
         }
-        h2 { "Why now" }
+        h2 { "The research scope" }
         p {
-            "This brief is landing in a week when the tension it describes is playing out in public. GitHub, the platform where most of the world's software is written, is straining under the load of the AI systems it helped create: coding assistants writing and revising code around the clock, autonomous agents opening pull requests without waiting for a human, crawlers harvesting repositories to train the next models. "
-            a href="https://www.youtube.com/watch?v=xrSDHyL2FT4" { "LowLevel's ongoing coverage" }
-            " tracks the situation as it develops; one 2026 analysis counted 257 incidents in a single year, and GitHub's own CTO has publicly acknowledged the platform must be designed for far greater scale than planned."
-        }
-        p {
-            "That is the pattern this research program is built to break. Today's AI runs as a guest on human infrastructure, and the guest is now bigger than the house. Aien's bet runs the other way: intelligence that owns its substrate, verified from the metal up, instead of renting space on systems that were never designed for machine-scale tenants."
+            "I am studying persistent intelligence on hardware I own. The plan makes its assumptions explicit: continuity of logical state, a shared object pool, checked authority boundaries, and experiments that can reject a hypothesis. The published plan carries the details and the evidence ledger."
         }
         h2 { "The Infinite Game" }
         p {

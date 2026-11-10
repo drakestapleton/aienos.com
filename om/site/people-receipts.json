@@ -19,7 +19,7 @@
   },
   {
     "title": "An operating system on a 2017 iMac",
-    "says": "The AienOS kernel, aienux, boots on an ordinary desktop computer, bare metal, with no Linux underneath.",
+    "says": "The AienOS kernel, aienux, boots on an ordinary desktop computer, bare metal.",
     "href": "https://interplane.io/drakestapleton/aienux/tree/main/evidence/imac_kernel1_2026-10-17",
     "on_branch": false
   },

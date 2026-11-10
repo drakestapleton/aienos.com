@@ -443,8 +443,8 @@
   },
   {
     "path": "/owned/",
-    "title": "Intelligence should be owned",
-    "description": "Drake Stapleton's manifesto: language models are a common inheritance, running one yourself is a right and a responsibility, and what Aien does about it with receipts.",
+    "title": "Intelligence on hardware I own",
+    "description": "Drake Stapleton on keeping the code, data and receipts on hardware he owns, with the recorded limits of the work.",
     "area": "Learn",
     "mode": "render",
     "source": "",

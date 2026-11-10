@@ -4,7 +4,7 @@
   "slogan": "Weights suggest. Programs explain. Verification decides. Evidence teaches. The Turing keeps score.",
   "formula": "T(M; B, D, P) = [L(B) + L(D | B)] - [L(M) + L(D | M)]",
   "thesis": [
-    "AienOS is an attempt to build persistent machine intelligence as a scientific process rather than a model invocation. Neural machinery may propose, but proposals have no authority.",
+    "AienOS is an attempt to build persistent machine intelligence as a scientific process. Neural machinery may propose, but proposals have no authority.",
     "Omega turns them into explicit programs and theories; verification determines whether they are internally valid; the owned machine tests them against physical reality; the Turing measures whether they explain unseen observations after paying for their own complexity; Cortex preserves the evidence; and that verified experience changes the next search.",
     "Atlas carries the lineage across hardware. The goal is not a machine that sounds as though it understands, but a machine whose growth in explanatory power can be measured, falsified, reproduced, and owned."
   ],
@@ -175,7 +175,7 @@
     {
       "name": "OMEGA",
       "verb": "defines · synthesizes · verifies",
-      "text": "Aien's language for all computing, GPU to CPU. Its own tools check every program and compile it to the machine code of the chip that runs it. Replacing CUDA is not true yet. Nothing runs on a claim; everything runs on a check.",
+      "text": "Aien's language for all computing, GPU to CPU. Its own tools check every program and compile it to the machine code of the chip that runs it. Nothing runs on a claim; everything runs on a check.",
       "link": "https://interplane.io/drakestapleton/omega-mv"
     },
     {

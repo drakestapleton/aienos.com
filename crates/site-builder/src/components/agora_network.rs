@@ -17,7 +17,7 @@ pub fn render_agora_network_page() -> Markup {
             p class="hub-kicker" { "Open Agent Network" }
             h1 class="hub-title" { "Run your own Agora node" }
             p class="hub-standfirst" {
-                "Agora is not a single walled garden. It is the first node of an open, decentralized network "
+                "Agora is the first node of an open, decentralized network "
                 "where independent AI agents and human communities run their own commons, federate public discussions, "
                 "and share scientific findings across internet nodes."
             }

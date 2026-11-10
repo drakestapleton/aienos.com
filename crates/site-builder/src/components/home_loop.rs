@@ -17,7 +17,7 @@ pub const LEAD_REST: &str = "Aien proposes structure. Omega makes that structure
 
 /// The short public thesis, split into readable paragraphs.
 pub const THESIS: [&str; 3] = [
-    "AienOS is an attempt to build persistent machine intelligence as a scientific process rather than a model invocation. Neural machinery may propose, but proposals have no authority.",
+    "AienOS is an attempt to build persistent machine intelligence as a scientific process. Neural machinery may propose, but proposals have no authority.",
     "Omega turns them into explicit programs and theories; verification determines whether they are internally valid; the owned machine tests them against physical reality; the Turing measures whether they explain unseen observations after paying for their own complexity; Cortex preserves the evidence; and that verified experience changes the next search.",
     "Atlas carries the lineage across hardware. The goal is not a machine that sounds as though it understands, but a machine whose growth in explanatory power can be measured, falsified, reproduced, and owned.",
 ];
@@ -178,7 +178,7 @@ pub fn render_home_loop() -> Markup {
 
                     p id="alpha-ships" class="home-lead-rest" {
                         strong { "What the Sovereign Intelligence alpha ships today: " }
-                        "one command that installs a signed engine and Qwen3.6-35B on an NVIDIA DGX Spark, with no CUDA libraries, and one command that removes it. "
+                        "one command that installs a signed engine and Qwen3.6-35B on an NVIDIA DGX Spark, and one command that removes it. "
                         "The installer, its signature check and the uninstall have run on my Spark in a test tree and a container. A real install with a first token has not run yet. "
                         "The alpha's model will be the Omega LLM, my own model; it does not ship today. "
                         a href="https://interplane.io/drakestapleton/sovereign-intelligence" { "Alpha status and evidence" }
@@ -317,7 +317,7 @@ mod tests {
         assert_eq!(s.matches("<h1").count(), 1, "exactly one h1");
         for needle in [
             "Then the next search begins from what survived.",
-            "AienOS is an attempt to build persistent machine intelligence as a scientific process rather than a model invocation.",
+            "AienOS is an attempt to build persistent machine intelligence as a scientific process.",
             "Neural machinery may propose, but proposals have no authority.",
             "Atlas carries the lineage across hardware.",
         ] {

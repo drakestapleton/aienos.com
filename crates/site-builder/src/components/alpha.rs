@@ -9,7 +9,7 @@ pub fn render_alpha_entry() -> Markup {
     html! {
         a href="/alpha/" style="display:block;padding:24px;text-align:center;background:var(--bg-surface);border-bottom:1px solid var(--accent-green);color:var(--text-primary);" {
             strong style="color:var(--accent-green);font-family:var(--font-mono);" { "SOVEREIGN INTELLIGENCE · ALPHA TESTING IS OPEN" }
-            " · Built on AienOS. Keep the GPU. Lose the stack. "
+            " · Built on AienOS. Read the release scope and receipts. "
             span style="text-decoration:underline;text-underline-offset:4px;" { "Get the installer →" }
         }
     }
