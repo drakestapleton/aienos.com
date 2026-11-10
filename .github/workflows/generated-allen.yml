@@ -118,7 +118,7 @@ jobs:
       - name: Old-sitemap crawl and browser checks
         run: |
           set -euo pipefail
-          python3 -m http.server 18977 --bind 127.0.0.1 --directory dist > /tmp/http.log 2>&1 &
+          python3 scripts/serve-like-hub.py --dir dist --port 18977 > /tmp/http.log 2>&1 &
           for i in $(seq 50); do curl -fsS -o /dev/null http://127.0.0.1:18977/ 2>/dev/null && break; sleep 0.2; done
           mkdir -p reports
           python3 scripts/test-site-routes.py --base http://127.0.0.1:18977 --dist dist --old-sitemap om/site/old-sitemap.xml --edge-base https://www.aienos.com --report reports/crawl.json

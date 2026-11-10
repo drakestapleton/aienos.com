@@ -7,6 +7,8 @@
 // answered locally, so this tests consent gating, not ingestion by X.
 //
 // node scripts/test-site-browser.mjs --base http://127.0.0.1:8000 [--chrome PATH] [--report FILE]
+// Serve dist with scripts/serve-like-hub.py so HTML travels gzip-compressed as on the hub;
+// the throttled perf pass measures transfer sizes.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -18,8 +20,11 @@ const BASE = new URL(args.base).origin;
 const CHROME = args.chrome || 'google-chrome';
 const LOADER = 'https://static.ads-twitter.com/uwt.js';
 // Served by the live backend behind the edge, never by the static build; the
-// pages must survive their absence without an exception.
-const LIVE_ONLY = ['/aien/api/', '/hive/board/'];
+// pages must survive their absence without an exception. /now/ is the live factory
+// floor (Drake 2026-11-08): the hub proxies all of /now/ to aien-floor.service
+// (nginx snippets/aienos-now.conf, `location ^~ /now/`), so the floor stylesheets the
+// homepage loads (/now/tokens.css, components.css, ...) exist only behind the edge.
+const LIVE_ONLY = ['/aien/api/', '/hive/board/', '/now/'];
 const liveOnly = u => { const x = new URL(u); return x.origin === BASE && LIVE_ONLY.some(p => x.pathname.startsWith(p)); };
 // A site navigation bar, as opposed to in-page jump lists or chat controls.
 const TOPNAV = '.navbar, .aien-nav, nav[aria-label="Primary navigation"], body > header nav';

@@ -83,8 +83,9 @@ build/verify dist data/quotes.json public/data/engineer.json
 # Re-check an existing dist/ without rebuilding
 cargo run --release --manifest-path crates/site-builder/Cargo.toml -- verify dist
 
-# Preview the generated output locally
-python3 -m http.server 8080 --directory dist
+# Preview the generated output locally (HTML gzip-compressed, other files plain, as the hub's nginx serves them;
+# scripts/test-site-browser.mjs measures against this server)
+python3 scripts/serve-like-hub.py --dir dist --port 8080
 ```
 
 Open `http://127.0.0.1:8080/` after the preview server starts. The live server serves directories through `index.html`, so local previews match the live routes.
