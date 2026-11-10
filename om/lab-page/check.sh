@@ -11,12 +11,9 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 "$omc" < lab.om > "$work/page"
 "$omc" < client.om > "$work/client"
 chmod +x "$work/page" "$work/client"
-cat captures/nvcc.txt > "$work/sass.txt"
-printf '\n' >> "$work/sass.txt"
-cat captures/gb10.txt >> "$work/sass.txt"
 page() {
-    "$work/page" 3< axpy.om 4< axpy.cu 5< captures/headline.txt 6< captures/aarch64.txt \
-        7< captures/spirv.txt 8< "$work/sass.txt" 9< "$1" > "$2"
+    "$work/page" 3< axpy.om 6< captures/aarch64.txt \
+        7< captures/spirv.txt 9< "$1" > "$2"
 }
 page captures/home.txt "$work/first.html"
 page captures/home.txt "$work/second.html"

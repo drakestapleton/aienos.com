@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   /* /lab/: compile Omega on the shared gateway, run the wasm in a worker in this
-     tab, check it against plain JavaScript. Every number here is measured in this
+     tab, check its checksum against an independent reference. Every number here is measured in this
      tab or read from /lab/record.tsv, which record.sh wrote on the Spark. */
   const $ = (id) => document.getElementById(id);
   const src = $('lab-src');
@@ -85,9 +85,7 @@
     if (reply.type !== 'ran') { status(reply.message, 'fail'); return; }
     const match = reply.sum === reply.ref;
     $('lab-r-sum').textContent = fmt(reply.sum);
-    $('lab-r-ref').textContent = fmt(reply.ref);
     $('lab-r-wasm').textContent = `${ms(reply.wasm)} (${reply.wasmMs.map(ms).join(', ')})`;
-    $('lab-r-js').textContent = `${ms(reply.js)} (${reply.jsMs.map(ms).join(', ')})`;
     $('lab-r-rate').textContent = `${fmt(Math.round(n / reply.wasm / 1000))} million elements per second`;
     $('lab-verdict').textContent = match
       ? `MATCH. ${fmt(n)} elements, a = ${a}, ${state.label}.`
@@ -97,7 +95,7 @@
       const key = cell.dataset.live;
       cell.textContent = key === 'n' ? fmt(n) : key === 'time' ? ms(reply.wasm) : match ? 'MATCH' : 'MISMATCH';
     }
-    status(match ? 'Checked against JavaScript: every element went into the checksum.' : 'The check caught a wrong kernel.', match ? 'pass' : 'fail');
+    status(match ? 'Checked: every element went into the checksum.' : 'The check caught a wrong kernel.', match ? 'pass' : 'fail');
   }
   async function compile(label) {
     const source = src.value;
