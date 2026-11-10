@@ -404,3 +404,21 @@ body[data-site-area="Aien"] .allen-privacy,
 body[data-site-area="Aien"] .allen-source {
   font-size: 1rem;
 }
+
+/* Release 6 (2026-11-10): the site index and reach links on /aien/ reach 44px like its summary, the
+   speed labels reach 11px, and every control eases colour and opacity over 150ms where nothing else sets
+   a transition (zero specificity, off under reduced motion). Sizes and transitions only. */
+body[data-site-area="Aien"] details.site-index .site-index-links > a,
+body[data-site-area="Aien"] details.site-index .aien-reach-foot > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+body[data-site-area="Aien"] dl.allen-speed .allen-stat > dt { font-size: 11px; }
+:where(body[data-site-area="Aien"]) :where(a[href], button, summary, input, select, textarea, [role=button]) {
+  transition: color 150ms, background-color 150ms, border-color 150ms, opacity 150ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(body[data-site-area="Aien"]) :where(a[href], button, summary, input, select, textarea, [role=button]) { transition: none; }
+}
