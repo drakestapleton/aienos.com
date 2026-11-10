@@ -6,7 +6,7 @@
    glass pane. Nothing scrolls but the menu. Motion is opacity and transform
    only, and stops for reduced-motion. Nothing loads from outside. */
 
-body:has(.allen) { overflow: hidden; background: rgb(0, 0, 0); }
+body:has(.allen) { overflow: hidden; background: var(--turing-black); }
 body:has(.allen) .aien-footer { display: none; }
 /* Over a 60 fps canvas a backdrop blur costs every frame, so the header here
    is a plain translucent band. */
@@ -16,8 +16,8 @@ body:has(.allen) .aien-header {
   left: 0;
   right: 0;
   z-index: 60;
-  --an-bg: rgba(0, 0, 0, 0.42);
-  --an-border: rgba(110, 130, 255, 0.10);
+  --an-bg: color-mix(in srgb, var(--turing-black) 42%, transparent);
+  --an-border: color-mix(in srgb, var(--allen-blue-72) 10%, transparent);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -29,8 +29,8 @@ body:has(.allen) .aien-header {
   color: var(--text-primary);
   --aien-oval-y: 86vh;
   --aien-oval-y: 86dvh;
-  --aien-glass: linear-gradient(180deg, rgba(36, 40, 62, 0.62), rgba(10, 12, 22, 0.78));
-  --aien-edge: rgba(150, 170, 255, 0.22);
+  --aien-glass: linear-gradient(180deg, color-mix(in srgb, var(--allen-blue-19) 62%, transparent), color-mix(in srgb, var(--allen-blue-6) 78%, transparent));
+  --aien-edge: color-mix(in srgb, var(--allen-blue-79) 22%, transparent);
 }
 .aien-sky {
   position: absolute;
@@ -39,7 +39,7 @@ body:has(.allen) .aien-header {
   height: 100%;
   display: block;
   z-index: 0;
-  background: rgb(0, 0, 0);
+  background: var(--turing-black);
 }
 /* The native scene is drawn for a landscape screen (the iMac); on a portrait
    screen it would sit in a band, so the canvas keeps a landscape width and the
@@ -55,7 +55,7 @@ body:has(.allen) .aien-header {
 }
 /* No WebAssembly: a quiet still of the night instead of the scene. */
 .allen[data-sky="off"] .aien-sky {
-  background: radial-gradient(circle at 50% 40%, rgb(0, 0, 0) 0 34px, rgba(255, 190, 120, 0.55) 36px, rgba(90, 110, 255, 0.18) 60px, rgb(2, 3, 10) 62%);
+  background: radial-gradient(circle at 50% 40%, var(--turing-black) 0 34px, color-mix(in srgb, var(--allen-orange-74) 55%, transparent) 36px, color-mix(in srgb, var(--allen-blue-68) 18%, transparent) 60px, var(--allen-grey-2) 62%);
 }
 
 /* The panes overlay the whole sky; panes themselves take the pointer. */
@@ -81,11 +81,11 @@ body:has(.allen) .aien-header {
   width: max-content;
   max-width: min(600px, calc(100vw - 32px));
   padding: 14px 22px 15px;
-  color: rgb(238, 241, 255);
+  color: var(--allen-blue-97);
   background: var(--aien-glass);
   border: 1px solid var(--aien-edge);
   border-radius: 22px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45), 0 0 26px rgba(110, 130, 255, 0.10);
+  box-shadow: 0 10px 40px color-mix(in srgb, var(--turing-black) 45%, transparent), 0 0 26px color-mix(in srgb, var(--allen-blue-72) 10%, transparent);
   opacity: 1;
   transform: none;
   transform-origin: 50% 100%;
@@ -107,8 +107,8 @@ body:has(.allen) .aien-header {
   height: 7px;
   margin-left: -3.5px;
   border-radius: 50%;
-  background: rgba(150, 170, 255, 0.55);
-  box-shadow: 0 0 8px rgba(150, 170, 255, 0.6), 2px 16px 0 -1px rgba(150, 170, 255, 0.45);
+  background: color-mix(in srgb, var(--allen-blue-79) 55%, transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--allen-blue-79) 60%, transparent), 2px 16px 0 -1px color-mix(in srgb, var(--allen-blue-79) 45%, transparent);
 }
 .aien-bubble-who {
   font-family: var(--font-mono);
@@ -144,7 +144,7 @@ body:has(.allen) .aien-header {
   width: max-content;
   font-size: 13px;
   padding: 6px 14px;
-  color: rgb(223, 228, 255);
+  color: var(--allen-blue-94);
   background: var(--aien-glass);
   border: 1px solid var(--aien-edge);
   border-radius: 999px;
@@ -159,7 +159,7 @@ body:has(.allen) .aien-header {
   flex-direction: column;
   gap: 10px;
   padding: 14px;
-  background: rgba(10, 12, 22, 0.92);
+  background: color-mix(in srgb, var(--allen-blue-6) 92%, transparent);
   border: 1px solid var(--aien-edge);
   border-radius: 18px;
   font-size: 14px;
@@ -536,9 +536,9 @@ body:has(.allen) .aien-header {
   transition: opacity 0.6s ease;
 }
 .allen-examples .allen-example {
-  color: rgb(207, 214, 255);
-  background: rgba(20, 24, 40, 0.55);
-  border-color: rgba(150, 170, 255, 0.16);
+  color: var(--allen-blue-91);
+  background: color-mix(in srgb, var(--allen-blue-12) 55%, transparent);
+  border-color: color-mix(in srgb, var(--allen-blue-79) 16%, transparent);
   border-radius: 999px;
   padding: 4px 12px;
 }
@@ -563,12 +563,12 @@ body:has(.allen) .aien-header {
   background: var(--aien-glass);
   border: 1px solid var(--aien-edge);
   border-radius: 999px;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 12px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--turing-black) 40%, transparent), 0 12px 40px color-mix(in srgb, var(--turing-black) 50%, transparent), inset 0 1px 0 color-mix(in srgb, var(--turing-white) 8%, transparent);
   transition: border-color 0.3s ease;
 }
 .allen-form:focus-within {
-  border-color: rgba(150, 170, 255, 0.45);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 28px rgba(110, 130, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  border-color: color-mix(in srgb, var(--allen-blue-79) 45%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--turing-black) 40%, transparent), 0 12px 40px color-mix(in srgb, var(--turing-black) 50%, transparent), 0 0 28px color-mix(in srgb, var(--allen-blue-72) 22%, transparent), inset 0 1px 0 color-mix(in srgb, var(--turing-white) 8%, transparent);
 }
 .allen-form textarea {
   flex: 1;
@@ -580,13 +580,13 @@ body:has(.allen) .aien-header {
   font: inherit;
   font-size: 16px;
   line-height: 22px;
-  color: rgb(242, 244, 255);
+  color: var(--allen-blue-97-2);
   background: transparent;
   border: 0;
   outline: none;
   caret-color: var(--accent-green);
 }
-.allen-form textarea::placeholder { color: rgba(200, 210, 255, 0.45); }
+.allen-form textarea::placeholder { color: color-mix(in srgb, var(--allen-blue-89) 45%, transparent); }
 .allen .allen-form textarea:focus-visible { outline: none; }
 .allen-send,
 .allen-stop {
@@ -594,14 +594,14 @@ body:has(.allen) .aien-header {
   width: 38px;
   height: 38px;
   border-radius: 999px;
-  border: 1px solid rgba(150, 170, 255, 0.3);
-  background: rgba(110, 130, 255, 0.22);
-  color: rgb(255, 255, 255);
+  border: 1px solid color-mix(in srgb, var(--allen-blue-79) 30%, transparent);
+  background: color-mix(in srgb, var(--allen-blue-72) 22%, transparent);
+  color: var(--turing-white);
   font-size: 16px;
   cursor: pointer;
 }
 .allen-send:hover,
-.allen-stop:hover { background: rgba(110, 130, 255, 0.36); }
+.allen-stop:hover { background: color-mix(in srgb, var(--allen-blue-72) 36%, transparent); }
 .allen[data-busy="true"] .allen-send { display: none; }
 .allen[data-busy="false"] .allen-stop { display: none; }
 .allen-status {
@@ -609,7 +609,7 @@ body:has(.allen) .aien-header {
   margin-top: 6px;
   text-align: center;
   font-size: 13px;
-  color: rgba(200, 210, 255, 0.7);
+  color: color-mix(in srgb, var(--allen-blue-89) 70%, transparent);
 }
 .aien-tools {
   display: flex;
@@ -619,13 +619,13 @@ body:has(.allen) .aien-header {
 }
 .aien-tools .aien-tool {
   font-size: 12px;
-  color: rgba(210, 218, 255, 0.8);
+  color: color-mix(in srgb, var(--allen-blue-91-2) 80%, transparent);
   background: transparent;
-  border: 1px solid rgba(150, 170, 255, 0.18);
+  border: 1px solid color-mix(in srgb, var(--allen-blue-79) 18%, transparent);
   border-radius: 999px;
   padding: 3px 12px;
 }
-.aien-tools .aien-tool:hover { color: rgb(255, 255, 255); border-color: rgba(150, 170, 255, 0.4); }
+.aien-tools .aien-tool:hover { color: var(--turing-white); border-color: color-mix(in srgb, var(--allen-blue-79) 40%, transparent); }
 
 /* Pane bodies built by aien-universe.js. */
 .aien-mathform, .aien-speedpane { display: flex; flex-direction: column; gap: 10px; }

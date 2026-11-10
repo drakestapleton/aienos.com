@@ -6,8 +6,8 @@
 .allen-panes {
   --allen-pane-glass: color-mix(in srgb, var(--bg-surface) 78%, transparent);
   --allen-pane-glass-solid: var(--bg-surface);
-  --allen-pane-edge: rgb(110 130 255 / .15);
-  --allen-pane-edge-lit: rgb(110 130 255 / .34);
+  --allen-pane-edge: color-mix(in srgb, var(--allen-blue-72) 15%, transparent);
+  --allen-pane-edge-lit: color-mix(in srgb, var(--allen-blue-72) 34%, transparent);
   --allen-pane-radius: 22px;
   --allen-pane-row: 14px;
   position: absolute;
@@ -81,7 +81,7 @@
   border-radius: var(--allen-pane-radius);
   border: 1px solid var(--allen-pane-edge);
   background: var(--allen-pane-glass);
-  box-shadow: 0 30px 80px rgb(0 0 0 / .45);
+  box-shadow: 0 30px 80px color-mix(in srgb, var(--turing-black) 45%, transparent);
   pointer-events: auto;
   overflow: hidden;
   contain: layout paint;
@@ -236,7 +236,7 @@ h5.allen-md-h, h6.allen-md-h { font-size: 14px; color: var(--text-secondary); }
 /* Apps */
 .allen-pane-bar { display: flex; flex-wrap: wrap; gap: 6px; }
 .allen-pane-stage { display: flex; min-height: 0; }
-.allen-pane-frame { flex: 1 1 auto; width: 100%; min-height: 320px; border: 1px solid var(--border-subtle); border-radius: var(--allen-pane-row); background: #fff; }
+.allen-pane-frame { flex: 1 1 auto; width: 100%; min-height: 320px; border: 1px solid var(--border-subtle); border-radius: var(--allen-pane-row); background: var(--turing-white); }
 
 /* Source, provenance and actions */
 .allen-pane-source { margin: 0 20px 8px; font-size: 13px; }
@@ -265,7 +265,7 @@ h5.allen-md-h, h6.allen-md-h { font-size: 14px; color: var(--text-secondary); }
 .allen-pane-act:hover { border-color: var(--allen-pane-edge-lit); background: var(--bg-card-hover); }
 .allen-pane-act:disabled { opacity: .55; cursor: default; }
 .allen-pane-act[hidden] { display: none; }
-.allen-pane-run { border-color: var(--allen-pane-edge-lit); background: linear-gradient(rgb(150 170 255 / .34), rgb(84 104 224 / .30)); }
+.allen-pane-run { border-color: var(--allen-pane-edge-lit); background: linear-gradient(color-mix(in srgb, var(--allen-blue-79) 34%, transparent), color-mix(in srgb, var(--allen-blue-60) 30%, transparent)); }
 .allen-pane-danger[data-armed="yes"] { color: var(--accent-amber); border-color: color-mix(in srgb, var(--accent-amber) 55%, transparent); }
 .allen-pane-size {
   position: absolute;
