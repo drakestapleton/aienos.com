@@ -15,7 +15,12 @@ install; regenerate with `emit` when it fails.
 
 Preview changes: <base href="/now/"> after the charset, relative asset paths
 made /now/ absolute, the preview style after the stylesheets, and em dashes
-written as hyphens (site copy rule).
+written as hyphens (site copy rule). The preview style (r6, 2026-11-10) also
+gives phones (600 px and below) one head row: the Live/Still/More controls sit
+on the line's eyebrow row with the live text kept for screen readers, the zoom
+group sits on the frame's top right, the line draws at its design size (100%)
+with native horizontal pan, and the station list is one aligned column; every
+width gets 150 ms colour/opacity states, a pressed state and a 2px focus ring.
 """
 import hashlib
 import html
@@ -32,6 +37,11 @@ PREVIEW_STYLE = """<style>
 .fx-floorcol{min-width:0}.fx-floorcard{min-height:0}
 .fx-floorhead{padding:12px 16px}.fx-stagewrap{min-height:200px}
 @media(max-width:600px){.fx-clock,.fx-floormeta{display:none}.fx-header{justify-content:center}.fx-controls{justify-content:center}.fx-floorhead{padding:8px}.fx-floorhead h1{font-size:16px;line-height:24px}.fx-stagewrap{min-height:200px}.fx-main{height:calc(100% - 88px)}}
+@media(max-width:600px){.fx-header{position:absolute;top:16px;right:16px;height:auto;min-height:0;padding:0;border:0;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}.fx-controls{position:relative;flex-wrap:nowrap;gap:8px}#liveText{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.fx-controls__more{position:absolute;top:calc(100% + 8px);right:0;z-index:40;flex-direction:column;align-items:stretch;width:min(260px,calc(100vw - 32px));padding:var(--space-3);border:1px solid var(--border);border-radius:var(--radius-2xl);background:var(--bg-primary)}.fx-main{height:auto}.fx-floorcard{overflow-x:auto;overscroll-behavior-x:contain}.fx-floorhead{position:sticky;left:0;z-index:5}.fx-floorhead .si-eyebrow{flex:0 0 100%;display:flex;align-items:center;min-height:44px}.fx-stagewrap{flex:none;width:1120px;height:600px;max-height:none;aspect-ratio:auto}#verdict{display:flex;align-items:center;min-height:44px;max-width:calc(100% - 196px)}.fx-view{position:absolute;right:8px;bottom:8px;z-index:6;gap:0;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--bg-primary)}.fx-view .si-btn{border-color:transparent}#mobileStations{grid-template-columns:minmax(0,1fr)}#mobileStations button{display:block;min-height:44px;padding:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}
+.si-btn,.si-seg__opt,#mobileStations button,.fx-select,summary{transition:color 150ms,background-color 150ms,border-color 150ms,opacity 150ms}
+.si-btn:active{background:var(--accent-fill-hover)}.si-btn--outline:active,#mobileStations button:active{border-color:var(--accent);background:var(--bg-secondary);color:var(--accent)}.si-seg__opt:not([aria-pressed=true]):active{background:var(--bg-secondary);color:var(--text-primary)}
+.si-btn:focus-visible,.si-seg__opt:focus-visible,.fx-select:focus-visible,#mobileStations button:focus-visible,.fx-floorhead button:focus-visible,summary:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.si-btn,.si-seg__opt,#mobileStations button,.fx-select,summary{transition:none}}
 </style>
 """
 
