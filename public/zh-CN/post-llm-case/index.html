@@ -11,37 +11,37 @@
 <style>
     :root {
       color-scheme: light dark;
-      --paper: #f3f6f4;
-      --ink: #10211f;
-      --muted: #52625e;
-      --line: #bac7c2;
-      --line-strong: #7f918b;
-      --surface: #ffffff;
-      --surface-2: #e7eeeb;
-      --deep: #0d2925;
-      --deep-ink: #f0f7f3;
-      --green: #087f62;
-      --green-2: #32bd8a;
-      --coral: #ed5d48;
-      --gold: #c58212;
-      --shadow: 0 22px 60px rgba(13, 41, 37, .10);
+      --paper: var(--plc-grey-96);
+      --ink: var(--plc-teal-10);
+      --muted: var(--plc-grey-35);
+      --line: var(--plc-grey-75);
+      --line-strong: var(--plc-grey-53);
+      --surface: var(--turing-white);
+      --surface-2: var(--plc-grey-92);
+      --deep: var(--plc-teal-11);
+      --deep-ink: var(--plc-grey-95);
+      --green: var(--plc-teal-26);
+      --green-2: var(--plc-teal-47);
+      --coral: var(--plc-red-61);
+      --gold: var(--plc-orange-42);
+      --shadow: 0 22px 60px color-mix(in srgb, var(--plc-teal-11) 10%, transparent);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --paper: #0c1211;
-        --ink: #e8f0ed;
-        --muted: #a9b8b3;
-        --line: #34433f;
-        --line-strong: #697a74;
-        --surface: #121c1a;
-        --surface-2: #172421;
-        --deep: #071d19;
-        --deep-ink: #eef8f3;
-        --green: #4bd3a1;
-        --green-2: #70e1b8;
-        --coral: #ff7864;
-        --gold: #e3ae50;
-        --shadow: 0 22px 60px rgba(0, 0, 0, .32);
+        --paper: var(--plc-grey-6);
+        --ink: var(--plc-grey-93);
+        --muted: var(--plc-grey-69);
+        --line: var(--plc-teal-23);
+        --line-strong: var(--plc-grey-45);
+        --surface: var(--plc-grey-9);
+        --surface-2: var(--plc-teal-12);
+        --deep: var(--plc-teal-7);
+        --deep-ink: var(--plc-grey-95-2);
+        --green: var(--plc-teal-56);
+        --green-2: var(--plc-teal-66);
+        --coral: var(--plc-red-70);
+        --gold: var(--plc-orange-60);
+        --shadow: 0 22px 60px color-mix(in srgb, var(--turing-black) 32%, transparent);
       }
     }
 
@@ -51,7 +51,7 @@
       margin: 0;
       background: var(--paper);
       color: var(--ink);
-      font-family: "Public Sans", sans-serif;
+      font-family: var(--font-sans);
       line-height: 1.55;
       text-rendering: optimizeLegibility;
     }
@@ -59,7 +59,7 @@
     a:hover { color: var(--green); }
     button, a { -webkit-tap-highlight-color: transparent; }
     .mono, .kicker, .stat .label, .source-tag, .pipeline-label, .eyebrow, .chart-note {
-      font-family: "IBM Plex Mono", monospace;
+      font-family: var(--font-mono);
     }
     .wrap { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
     .rule { border-top: 1px solid var(--line); }
@@ -100,16 +100,16 @@
       height: 720px;
       right: -210px;
       top: -280px;
-      border: 1px solid rgba(112, 225, 184, .28);
+      border: 1px solid color-mix(in srgb, var(--plc-teal-66) 28%, transparent);
       border-radius: 50%;
-      box-shadow: 0 0 0 70px rgba(112, 225, 184, .035), 0 0 0 150px rgba(112, 225, 184, .025);
+      box-shadow: 0 0 0 70px color-mix(in srgb, var(--plc-teal-66) 3.5%, transparent), 0 0 0 150px color-mix(in srgb, var(--plc-teal-66) 2.5%, transparent);
     }
     .hero::after {
       content: "";
       position: absolute;
       inset: 0;
       opacity: .13;
-      background-image: linear-gradient(rgba(255,255,255,.3) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.3) 1px, transparent 1px);
+      background-image: linear-gradient(color-mix(in srgb, var(--turing-white) 30%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--turing-white) 30%, transparent) 1px, transparent 1px);
       background-size: 52px 52px;
       mask-image: linear-gradient(to bottom, black, transparent 78%);
       pointer-events: none;
@@ -131,9 +131,9 @@
       letter-spacing: -.072em;
       font-weight: 800;
     }
-    .hero-copy { max-width: 680px; margin: 34px 0 0; font-size: clamp(18px, 2vw, 25px); line-height: 1.35; color: #c9d9d3; }
-    .hero-side { border-left: 1px solid rgba(255,255,255,.25); padding-left: 24px; }
-    .hero-side p { margin: 0 0 22px; color: #c9d9d3; font-size: 15px; }
+    .hero-copy { max-width: 680px; margin: 34px 0 0; font-size: clamp(18px, 2vw, 25px); line-height: 1.35; color: var(--plc-teal-82); }
+    .hero-side { border-left: 1px solid color-mix(in srgb, var(--turing-white) 25%, transparent); padding-left: 24px; }
+    .hero-side p { margin: 0 0 22px; color: var(--plc-teal-82); font-size: 15px; }
     .hero-side strong { display: block; color: white; font-size: 16px; margin-bottom: 4px; }
     .hero-side .date { font: 500 12px/1.5 "IBM Plex Mono", monospace; color: var(--green-2); }
 
@@ -176,18 +176,18 @@
     .signal-band { background: var(--deep); color: var(--deep-ink); }
     .signal-band .kicker { color: var(--green-2); }
     .signal-band .section-head { margin-bottom: 66px; }
-    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(255,255,255,.28); }
+    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid color-mix(in srgb, var(--turing-white) 28%, transparent); }
     .stat { padding: 32px 24px 24px 0; min-height: 230px; }
-    .stat + .stat { border-left: 1px solid rgba(255,255,255,.18); padding-left: 24px; }
-    .stat .label { color: #86d9ba; font-size: 11px; letter-spacing: .08em; }
+    .stat + .stat { border-left: 1px solid color-mix(in srgb, var(--turing-white) 18%, transparent); padding-left: 24px; }
+    .stat .label { color: var(--plc-teal-69); font-size: 11px; letter-spacing: .08em; }
     .stat .value { font-size: clamp(42px, 5.2vw, 72px); line-height: 1; letter-spacing: -.06em; font-weight: 800; margin: 24px 0 12px; white-space: nowrap; }
-    .stat p { margin: 0; color: #bed0c9; font-size: 14px; }
-    .source-tag { font-size: 10px; color: #86d9ba; text-decoration: none; display: inline-block; margin-top: 16px; }
+    .stat p { margin: 0; color: var(--plc-teal-78); font-size: 14px; }
+    .source-tag { font-size: 10px; color: var(--plc-teal-69); text-decoration: none; display: inline-block; margin-top: 16px; }
 
     .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 56px; }
-    .chart-card { border-top: 1px solid rgba(255,255,255,.28); padding-top: 24px; }
+    .chart-card { border-top: 1px solid color-mix(in srgb, var(--turing-white) 28%, transparent); padding-top: 24px; }
     .chart-card h3 { margin: 0 0 6px; font-size: 21px; }
-    .chart-note { margin: 0 0 20px; color: #9eb5ad; font-size: 11px; }
+    .chart-note { margin: 0 0 20px; color: var(--plc-teal-66-2); font-size: 11px; }
     .chart { width: 100%; min-height: 270px; }
     .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
 
@@ -216,7 +216,7 @@
     .proof-main p { color: var(--muted); max-width: 640px; }
     .proof-stack { display: grid; gap: 18px; }
     .proof-mini { padding: 28px; background: var(--deep); color: var(--deep-ink); }
-    .proof-mini.alt { background: var(--coral); color: #1e100c; }
+    .proof-mini.alt { background: var(--coral); color: var(--plc-red-8); }
     .proof-mini .n { font-size: 42px; line-height: 1; letter-spacing: -.055em; font-weight: 800; }
     .proof-mini h3 { margin: 18px 0 8px; font-size: 19px; }
     .proof-mini p { margin: 0; opacity: .82; font-size: 14px; }
@@ -245,23 +245,23 @@
 
     .definition { background: var(--deep); color: var(--deep-ink); }
     .definition .kicker { color: var(--green-2); }
-    .nameplate { border-top: 1px solid rgba(255,255,255,.28); border-bottom: 1px solid rgba(255,255,255,.28); padding: 34px 0 38px; margin-bottom: 62px; }
+    .nameplate { border-top: 1px solid color-mix(in srgb, var(--turing-white) 28%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--turing-white) 28%, transparent); padding: 34px 0 38px; margin-bottom: 62px; }
     .nameplate .label { font: 500 11px/1.4 "IBM Plex Mono", monospace; color: var(--green-2); letter-spacing: .1em; }
     .nameplate h3 { margin: 14px 0 10px; font-size: clamp(36px, 6vw, 76px); line-height: .98; letter-spacing: -.055em; }
-    .nameplate p { color: #bed0c9; max-width: 760px; font-size: 18px; margin: 0; }
+    .nameplate p { color: var(--plc-teal-78); max-width: 760px; font-size: 18px; margin: 0; }
     .model-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 48px; }
-    .model-card { background: #123830; padding: 34px; }
+    .model-card { background: var(--plc-teal-15); padding: 34px; }
     .model-card .model-class { font: 600 12px/1.4 "IBM Plex Mono", monospace; color: var(--green-2); }
     .model-card h3 { margin: 18px 0 14px; font-size: 34px; letter-spacing: -.04em; }
-    .model-card p { margin: 0; color: #c8d9d3; }
-    .two-learnings { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: rgba(255,255,255,.2); }
+    .model-card p { margin: 0; color: var(--plc-teal-82-2); }
+    .two-learnings { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: color-mix(in srgb, var(--turing-white) 20%, transparent); }
     .learning { background: var(--deep); padding: 8px 26px 28px; }
     .learning .num { font-size: 48px; font-weight: 800; color: var(--coral); }
     .learning h3 { margin: 4px 0 10px; font-size: 22px; }
-    .learning p { margin: 0; color: #b9ccc5; font-size: 14px; }
-    .not-rl { margin-top: 36px; padding: 24px 28px; border: 1px solid rgba(255,255,255,.24); display: grid; grid-template-columns: 150px 1fr; gap: 24px; }
+    .learning p { margin: 0; color: var(--plc-teal-76); font-size: 14px; }
+    .not-rl { margin-top: 36px; padding: 24px 28px; border: 1px solid color-mix(in srgb, var(--turing-white) 24%, transparent); display: grid; grid-template-columns: 150px 1fr; gap: 24px; }
     .not-rl strong { font: 600 12px/1.5 "IBM Plex Mono", monospace; color: var(--coral); }
-    .not-rl p { margin: 0; color: #ccdad5; }
+    .not-rl p { margin: 0; color: var(--plc-teal-83); }
 
     .machine { background: var(--surface); }
     .machine .section-head { margin-bottom: 34px; }
@@ -365,7 +365,7 @@
       align-items: center;
     }
     .succession strong { font: 600 12px/1.5 "IBM Plex Mono", monospace; color: var(--gold); }
-    .succession p { margin: 0; color: #ccdad5; font-size: 17px; }
+    .succession p { margin: 0; color: var(--plc-teal-83); font-size: 17px; }
 
     .pipelines { background: var(--paper); }
     .pipeline-compare { display: grid; gap: 34px; }
@@ -418,8 +418,8 @@
       .era-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .era { min-height: 150px; }
       .stat-grid { grid-template-columns: 1fr 1fr; }
-      .stat:nth-child(3) { border-left: 0; padding-left: 0; border-top: 1px solid rgba(255,255,255,.18); }
-      .stat:nth-child(4) { border-top: 1px solid rgba(255,255,255,.18); }
+      .stat:nth-child(3) { border-left: 0; padding-left: 0; border-top: 1px solid color-mix(in srgb, var(--turing-white) 18%, transparent); }
+      .stat:nth-child(4) { border-top: 1px solid color-mix(in srgb, var(--turing-white) 18%, transparent); }
       .impact-callout { position: static; }
       .memory-grid { grid-template-columns: 1fr 1fr; }
       .memory-item:nth-child(3), .memory-item:nth-child(5) { border-left: 0; padding-left: 0; }
@@ -453,7 +453,7 @@
       .thesis-item { padding: 27px 0; }
       .thesis-item + .thesis-item { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; }
       .stat { min-height: 0; padding: 25px 0; }
-      .stat + .stat, .stat:nth-child(4) { border-left: 0; border-top: 1px solid rgba(255,255,255,.18); padding-left: 0; }
+      .stat + .stat, .stat:nth-child(4) { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--turing-white) 18%, transparent); padding-left: 0; }
       .chart-row { gap: 40px; }
       .case { grid-template-columns: 1fr; gap: 8px; }
       .proof-main { padding: 28px; }
@@ -462,7 +462,7 @@
       blockquote + blockquote { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; }
       .model-card { padding: 26px; }
       .learning { padding: 22px 0; }
-      .learning + .learning { border-top: 1px solid rgba(255,255,255,.2); }
+      .learning + .learning { border-top: 1px solid color-mix(in srgb, var(--turing-white) 20%, transparent); }
       .flow { display: grid; grid-template-columns: 1fr 1fr; }
       .step { min-height: 64px; }
       .memory-item, .memory-item + .memory-item, .memory-item:nth-child(3), .memory-item:nth-child(5) { border-left: 0; border-top: 1px solid var(--line); padding: 24px 0; }
