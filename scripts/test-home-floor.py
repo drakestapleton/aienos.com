@@ -14,6 +14,7 @@ from pathlib import Path
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -94,12 +95,13 @@ PASS2_RETIRED = ['Follow me on X', 'Follow the work.',
 SIZES = [(1440, 900), (1280, 800), (1024, 768), (390, 844)]
 MIN_SHARE = 0.80
 PROBE = '/__home-floor-probe__.html'
+DONE = '/__home-floor-probe-done__'
 # Each size is a same-origin iframe, so the homepage sees exactly that viewport
 # and its own media queries. The probe waits for the deferred client to show
 # the live floor, then records the part of its border box inside the first
 # screen, the whole viewport (scrollbar included) being the denominator.
 PROBE_SCRIPT = """
-const out = document.getElementById('probe'), seen = {};
+const seen = {};
 function look(f) {
   const d = f.contentDocument, w = f.contentWindow;
   const e = d && d.getElementById('factory-floor-frame');
@@ -126,7 +128,7 @@ function look(f) {
 const frames = [...document.querySelectorAll('iframe')];
 (function tick() {
   if (frames.filter(f => !(f.dataset.size in seen) && !look(f)).length) setTimeout(tick, 50);
-  else out.textContent = JSON.stringify(seen);
+  else fetch(DONE, { method: 'POST', body: JSON.stringify(seen) });
 })();
 """
 # The released 152e3b0 geometry: a boxed floor inside the page container,
@@ -142,10 +144,15 @@ OLD_LAYOUT = ('<style data-old-floor>.home-floor{margin-inline:0!important;paddi
 
 
 def measure(out, mutate=None):
-    """Return {"WxH": box} for SIZES, as computed by headless Chrome."""
+    """Return {"WxH": box} for SIZES, as computed by headless Chrome.
+    Chrome runs in real time, not virtual time: under a virtual-time budget
+    the client's requestAnimationFrame callbacks sometimes never ran, so the
+    probe timed out with frames still waiting (2026-11-09, 3 of 5 runs). The
+    probe posts its measurement back and Chrome is stopped once it arrives."""
     probe = ('<!doctype html><meta charset="utf-8"><body style="margin:0">'
              + ''.join(f'<iframe data-size="{w}x{h}" src="/" style="display:block;border:0;width:{w}px;height:{h}px"></iframe>' for w, h in SIZES)
-             + '<pre id="probe"></pre><script>' + PROBE_SCRIPT + '</script>').encode()
+             + f'<script>const DONE = {json.dumps(DONE)};' + PROBE_SCRIPT + '</script>').encode()
+    posted, arrived = [], threading.Event()
 
     class Handler(SimpleHTTPRequestHandler):
         def log_message(self, *_):
@@ -166,22 +173,33 @@ def measure(out, mutate=None):
                 return self.send_body(mutate((out / 'index.html').read_text()).encode())
             return super().do_GET()
 
+        def do_POST(self):
+            if self.path != DONE:
+                return self.send_error(404)
+            posted.append(self.rfile.read(int(self.headers['Content-Length'])).decode())
+            self.send_body(b'')
+            arrived.set()
+
     server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=str(out)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
-        with tempfile.TemporaryDirectory() as profile:
-            result = subprocess.run([os.environ.get('CHROME', 'google-chrome'), '--headless=new', '--disable-gpu',
-                                     '--disable-software-rasterizer', '--no-first-run', '--no-default-browser-check',
-                                     '--disable-extensions', '--disable-background-networking', '--disable-component-update',
-                                     '--disable-sync', '--metrics-recording-only', f'--user-data-dir={profile}',
-                                     '--window-size=1600,1000', '--virtual-time-budget=15000', '--dump-dom',
-                                     f'http://127.0.0.1:{server.server_address[1]}{PROBE}'],
-                                    capture_output=True, text=True, timeout=120)
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+            chrome = subprocess.Popen([os.environ.get('CHROME', 'google-chrome'), '--headless=new', '--disable-gpu',
+                                       '--disable-software-rasterizer', '--no-first-run', '--no-default-browser-check',
+                                       '--disable-extensions', '--disable-background-networking', '--disable-component-update',
+                                       '--disable-sync', '--metrics-recording-only', f'--user-data-dir={profile}',
+                                       '--window-size=1600,1000', '--remote-debugging-port=0',
+                                       f'http://127.0.0.1:{server.server_address[1]}{PROBE}'],
+                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            try:
+                arrived.wait(120)
+            finally:
+                os.killpg(chrome.pid, signal.SIGTERM)
+                chrome.wait(30)
     finally:
         server.shutdown()
-    found = re.search(r'<pre id="probe">(.*?)</pre>', result.stdout, re.S)
-    assert found and found.group(1), f'probe produced no measurement: {result.stderr[-400:]}'
-    boxes = json.loads(found.group(1).replace('&quot;', '"').replace('&amp;', '&'))
+    assert posted, 'probe produced no measurement within 120 s'
+    boxes = json.loads(posted[0])
     assert sorted(boxes) == sorted(f'{w}x{h}' for w, h in SIZES), 'every size measured'
     return boxes
 
