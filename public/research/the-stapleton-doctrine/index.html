@@ -26,7 +26,7 @@
 .badge{font-family:var(--font-mono);font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid var(--border-subtle);color:var(--text-secondary)}
 .badge.preprint{border-color:var(--accent-amber);color:var(--accent-amber)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 40px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:8px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--accent-blue);background:rgba(45,127,249,.12);color:var(--accent-blue);font-family:var(--font-sans)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:8px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--accent-blue);background:color-mix(in srgb, var(--kicker-blue) 12%, transparent);color:var(--accent-blue);font-family:var(--font-sans)}
 .btn.secondary{border-color:var(--border-subtle);background:transparent;color:var(--text-primary)}
 .btn.forthcoming{opacity:.55;cursor:default}
 .section{margin:44px 0}
@@ -98,47 +98,47 @@ pre.cite{background:var(--bg-surface);border:1px solid var(--border-subtle);bord
   <div class="fig-kicker"><span>Figure · The verification loop</span><span class="fig-kind">Conceptual schematic</span></div>
   <svg viewBox="0 0 960 520" role="img" aria-label="Cycle diagram: weights suggest, programs explain, Omega verifies, physics authorizes, evidence teaches, and back to weights">
     <defs>
-      <marker id="d1-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+      <marker id="d1-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--turing-slate-deep)"/></marker>
     </defs>
-    <g stroke="#475569" stroke-width="2" fill="none">
+    <g stroke-width="2" fill="none" style="stroke:var(--turing-slate-deep)">
       <path d="M 540 134 L 600 176" marker-end="url(#d1-ah)"/>
       <path d="M 650 272 L 612 394" marker-end="url(#d1-ah)"/>
       <path d="M 488 443 L 472 443" marker-end="url(#d1-ah)"/>
       <path d="M 350 394 L 312 274" marker-end="url(#d1-ah)"/>
       <path d="M 356 178 L 418 138" marker-end="url(#d1-ah)"/>
     </g>
-    <text x="480" y="264" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="3" fill="#64748b">THE VERIFICATION LOOP</text>
-    <text x="480" y="294" text-anchor="middle" font-size="17" font-weight="700" fill="#f1f5f9">No step can be skipped.</text>
-    <text x="480" y="318" text-anchor="middle" font-size="12.5" fill="#94a3b8">Every claim travels the full circle.</text>
+    <text x="480" y="264" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="3" style="fill:var(--turing-slate-dim)">THE VERIFICATION LOOP</text>
+    <text x="480" y="294" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--turing-ink)">No step can be skipped.</text>
+    <text x="480" y="318" text-anchor="middle" font-size="12.5" style="fill:var(--turing-slate)">Every claim travels the full circle.</text>
     <g>
-      <rect x="378" y="48" width="204" height="84" rx="14" fill="#0e1219" stroke="#a78bfa" stroke-width="1.5"/>
-      <text x="480" y="73" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" fill="#a78bfa">STEP 1</text>
-      <text x="480" y="97" text-anchor="middle" font-size="16" font-weight="700" fill="#f1f5f9">WEIGHTS SUGGEST</text>
-      <text x="480" y="117" text-anchor="middle" font-size="11.5" fill="#94a3b8">the model proposes candidates</text>
+      <rect x="378" y="48" width="204" height="84" rx="14" stroke-width="1.5" style="fill:var(--bg-surface);stroke:var(--accent-violet)"/>
+      <text x="480" y="73" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" style="fill:var(--accent-violet)">STEP 1</text>
+      <text x="480" y="97" text-anchor="middle" font-size="16" font-weight="700" style="fill:var(--turing-ink)">WEIGHTS SUGGEST</text>
+      <text x="480" y="117" text-anchor="middle" font-size="11.5" style="fill:var(--turing-slate)">the model proposes candidates</text>
     </g>
     <g>
-      <rect x="563" y="183" width="204" height="84" rx="14" fill="#0e1219" stroke="#2d7ff9" stroke-width="1.5"/>
-      <text x="665" y="208" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" fill="#2d7ff9">STEP 2</text>
-      <text x="665" y="232" text-anchor="middle" font-size="16" font-weight="700" fill="#f1f5f9">PROGRAMS EXPLAIN</text>
-      <text x="665" y="252" text-anchor="middle" font-size="11.5" fill="#94a3b8">crumbs carry the meaning</text>
+      <rect x="563" y="183" width="204" height="84" rx="14" stroke-width="1.5" style="fill:var(--bg-surface);stroke:var(--kicker-blue)"/>
+      <text x="665" y="208" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" style="fill:var(--kicker-blue)">STEP 2</text>
+      <text x="665" y="232" text-anchor="middle" font-size="16" font-weight="700" style="fill:var(--turing-ink)">PROGRAMS EXPLAIN</text>
+      <text x="665" y="252" text-anchor="middle" font-size="11.5" style="fill:var(--turing-slate)">crumbs carry the meaning</text>
     </g>
     <g>
-      <rect x="493" y="401" width="204" height="84" rx="14" fill="#0e1219" stroke="#00e599" stroke-width="1.5"/>
-      <text x="595" y="426" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" fill="#00e599">STEP 3</text>
-      <text x="595" y="450" text-anchor="middle" font-size="16" font-weight="700" fill="#f1f5f9">OMEGA VERIFIES</text>
-      <text x="595" y="470" text-anchor="middle" font-size="11.5" fill="#94a3b8">receipts, or it did not happen</text>
+      <rect x="493" y="401" width="204" height="84" rx="14" stroke-width="1.5" style="fill:var(--bg-surface);stroke:var(--accent-green)"/>
+      <text x="595" y="426" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" style="fill:var(--accent-green)">STEP 3</text>
+      <text x="595" y="450" text-anchor="middle" font-size="16" font-weight="700" style="fill:var(--turing-ink)">OMEGA VERIFIES</text>
+      <text x="595" y="470" text-anchor="middle" font-size="11.5" style="fill:var(--turing-slate)">receipts, or it did not happen</text>
     </g>
     <g>
-      <rect x="263" y="401" width="204" height="84" rx="14" fill="#0e1219" stroke="#f59e0b" stroke-width="1.5"/>
-      <text x="365" y="426" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" fill="#f59e0b">STEP 4</text>
-      <text x="365" y="450" text-anchor="middle" font-size="16" font-weight="700" fill="#f1f5f9">PHYSICS AUTHORIZES</text>
-      <text x="365" y="470" text-anchor="middle" font-size="11.5" fill="#94a3b8">real hardware, real cost</text>
+      <rect x="263" y="401" width="204" height="84" rx="14" stroke-width="1.5" style="fill:var(--bg-surface);stroke:var(--accent-amber)"/>
+      <text x="365" y="426" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" style="fill:var(--accent-amber)">STEP 4</text>
+      <text x="365" y="450" text-anchor="middle" font-size="16" font-weight="700" style="fill:var(--turing-ink)">PHYSICS AUTHORIZES</text>
+      <text x="365" y="470" text-anchor="middle" font-size="11.5" style="fill:var(--turing-slate)">real hardware, real cost</text>
     </g>
     <g>
-      <rect x="193" y="183" width="204" height="84" rx="14" fill="#0e1219" stroke="#7db4ff" stroke-width="1.5"/>
-      <text x="295" y="208" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" fill="#7db4ff">STEP 5</text>
-      <text x="295" y="232" text-anchor="middle" font-size="16" font-weight="700" fill="#f1f5f9">EVIDENCE TEACHES</text>
-      <text x="295" y="252" text-anchor="middle" font-size="11.5" fill="#94a3b8">receipts become the lessons</text>
+      <rect x="193" y="183" width="204" height="84" rx="14" stroke-width="1.5" style="fill:var(--bg-surface);stroke:var(--turing-blue-soft)"/>
+      <text x="295" y="208" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" style="fill:var(--turing-blue-soft)">STEP 5</text>
+      <text x="295" y="232" text-anchor="middle" font-size="16" font-weight="700" style="fill:var(--turing-ink)">EVIDENCE TEACHES</text>
+      <text x="295" y="252" text-anchor="middle" font-size="11.5" style="fill:var(--turing-slate)">receipts become the lessons</text>
     </g>
   </svg>
   <figcaption><strong>The verification loop.</strong> Weights suggest, programs explain, Omega verifies, physics authorizes, and evidence teaches, feeding back into the weights so the next pass can begin with a better suggestion. In the working machine the verifying seat is held by AEGIS, which verifies what the agents generate, changes nothing, and decides no policy. Conceptual schematic, after Figure 1 of the paper.</figcaption>

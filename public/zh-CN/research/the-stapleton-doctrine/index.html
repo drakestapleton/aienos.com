@@ -27,7 +27,7 @@
 .badge{font-family:var(--font-mono);font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid var(--border-subtle);color:var(--text-secondary)}
 .badge.preprint{border-color:var(--accent-amber);color:var(--accent-amber)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 40px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:8px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--accent-blue);background:rgba(45,127,249,.12);color:var(--accent-blue);font-family:var(--font-sans)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:8px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--accent-blue);background:color-mix(in srgb, var(--kicker-blue) 12%, transparent);color:var(--accent-blue);font-family:var(--font-sans)}
 .btn.secondary{border-color:var(--border-subtle);background:transparent;color:var(--text-primary)}
 .btn.forthcoming{opacity:.55;cursor:default}
 .section{margin:44px 0}
@@ -87,47 +87,47 @@ pre.cite{background:var(--bg-surface);border:1px solid var(--border-subtle);bord
 <div class="fig-kicker"><span>图 · 验证循环</span><span class="fig-kind">概念示意图</span></div>
 <svg aria-label="Cycle diagram: weights suggest, programs explain, Omega verifies, physics authorizes, evidence teaches, and back to weights" role="img" viewbox="0 0 960 520">
 <defs>
-<marker id="d1-ah" markerheight="6.5" markerwidth="6.5" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#475569"></path></marker>
+<marker id="d1-ah" markerheight="6.5" markerwidth="6.5" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--turing-slate-deep)"></path></marker>
 </defs>
-<g fill="none" stroke="#475569" stroke-width="2">
+<g fill="none" stroke-width="2" style="stroke:var(--turing-slate-deep)">
 <path d="M 540 134 L 600 176" marker-end="url(#d1-ah)"></path>
 <path d="M 650 272 L 612 394" marker-end="url(#d1-ah)"></path>
 <path d="M 488 443 L 472 443" marker-end="url(#d1-ah)"></path>
 <path d="M 350 394 L 312 274" marker-end="url(#d1-ah)"></path>
 <path d="M 356 178 L 418 138" marker-end="url(#d1-ah)"></path>
 </g>
-<text fill="#64748b" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="3" text-anchor="middle" x="480" y="264">THE VERIFICATION LOOP</text>
-<text fill="#f1f5f9" font-size="17" font-weight="700" text-anchor="middle" x="480" y="294">No step can be skipped.</text>
-<text fill="#94a3b8" font-size="12.5" text-anchor="middle" x="480" y="318">Every claim travels the full circle.</text>
+<text font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="3" text-anchor="middle" x="480" y="264" style="fill:var(--turing-slate-dim)">THE VERIFICATION LOOP</text>
+<text font-size="17" font-weight="700" text-anchor="middle" x="480" y="294" style="fill:var(--turing-ink)">No step can be skipped.</text>
+<text font-size="12.5" text-anchor="middle" x="480" y="318" style="fill:var(--turing-slate)">Every claim travels the full circle.</text>
 <g>
-<rect fill="#0e1219" height="84" rx="14" stroke="#a78bfa" stroke-width="1.5" width="204" x="378" y="48"></rect>
-<text fill="#a78bfa" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" text-anchor="middle" x="480" y="73">STEP 1</text>
-<text fill="#f1f5f9" font-size="16" font-weight="700" text-anchor="middle" x="480" y="97">WEIGHTS SUGGEST</text>
-<text fill="#94a3b8" font-size="11.5" text-anchor="middle" x="480" y="117">the model proposes candidates</text>
+<rect height="84" rx="14" stroke-width="1.5" width="204" x="378" y="48" style="fill:var(--bg-surface);stroke:var(--accent-violet)"></rect>
+<text font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" text-anchor="middle" x="480" y="73" style="fill:var(--accent-violet)">STEP 1</text>
+<text font-size="16" font-weight="700" text-anchor="middle" x="480" y="97" style="fill:var(--turing-ink)">WEIGHTS SUGGEST</text>
+<text font-size="11.5" text-anchor="middle" x="480" y="117" style="fill:var(--turing-slate)">the model proposes candidates</text>
 </g>
 <g>
-<rect fill="#0e1219" height="84" rx="14" stroke="#2d7ff9" stroke-width="1.5" width="204" x="563" y="183"></rect>
-<text fill="#2d7ff9" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" text-anchor="middle" x="665" y="208">STEP 2</text>
-<text fill="#f1f5f9" font-size="16" font-weight="700" text-anchor="middle" x="665" y="232">PROGRAMS EXPLAIN</text>
-<text fill="#94a3b8" font-size="11.5" text-anchor="middle" x="665" y="252">crumbs carry the meaning</text>
+<rect height="84" rx="14" stroke-width="1.5" width="204" x="563" y="183" style="fill:var(--bg-surface);stroke:var(--kicker-blue)"></rect>
+<text font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" text-anchor="middle" x="665" y="208" style="fill:var(--kicker-blue)">STEP 2</text>
+<text font-size="16" font-weight="700" text-anchor="middle" x="665" y="232" style="fill:var(--turing-ink)">PROGRAMS EXPLAIN</text>
+<text font-size="11.5" text-anchor="middle" x="665" y="252" style="fill:var(--turing-slate)">crumbs carry the meaning</text>
 </g>
 <g>
-<rect fill="#0e1219" height="84" rx="14" stroke="#00e599" stroke-width="1.5" width="204" x="493" y="401"></rect>
-<text fill="#00e599" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" text-anchor="middle" x="595" y="426">STEP 3</text>
-<text fill="#f1f5f9" font-size="16" font-weight="700" text-anchor="middle" x="595" y="450">OMEGA VERIFIES</text>
-<text fill="#94a3b8" font-size="11.5" text-anchor="middle" x="595" y="470">receipts, or it did not happen</text>
+<rect height="84" rx="14" stroke-width="1.5" width="204" x="493" y="401" style="fill:var(--bg-surface);stroke:var(--accent-green)"></rect>
+<text font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" text-anchor="middle" x="595" y="426" style="fill:var(--accent-green)">STEP 3</text>
+<text font-size="16" font-weight="700" text-anchor="middle" x="595" y="450" style="fill:var(--turing-ink)">OMEGA VERIFIES</text>
+<text font-size="11.5" text-anchor="middle" x="595" y="470" style="fill:var(--turing-slate)">receipts, or it did not happen</text>
 </g>
 <g>
-<rect fill="#0e1219" height="84" rx="14" stroke="#f59e0b" stroke-width="1.5" width="204" x="263" y="401"></rect>
-<text fill="#f59e0b" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" text-anchor="middle" x="365" y="426">STEP 4</text>
-<text fill="#f1f5f9" font-size="16" font-weight="700" text-anchor="middle" x="365" y="450">PHYSICS AUTHORIZES</text>
-<text fill="#94a3b8" font-size="11.5" text-anchor="middle" x="365" y="470">real hardware, real cost</text>
+<rect height="84" rx="14" stroke-width="1.5" width="204" x="263" y="401" style="fill:var(--bg-surface);stroke:var(--accent-amber)"></rect>
+<text font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" text-anchor="middle" x="365" y="426" style="fill:var(--accent-amber)">STEP 4</text>
+<text font-size="16" font-weight="700" text-anchor="middle" x="365" y="450" style="fill:var(--turing-ink)">PHYSICS AUTHORIZES</text>
+<text font-size="11.5" text-anchor="middle" x="365" y="470" style="fill:var(--turing-slate)">real hardware, real cost</text>
 </g>
 <g>
-<rect fill="#0e1219" height="84" rx="14" stroke="#7db4ff" stroke-width="1.5" width="204" x="193" y="183"></rect>
-<text fill="#7db4ff" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" text-anchor="middle" x="295" y="208">STEP 5</text>
-<text fill="#f1f5f9" font-size="16" font-weight="700" text-anchor="middle" x="295" y="232">EVIDENCE TEACHES</text>
-<text fill="#94a3b8" font-size="11.5" text-anchor="middle" x="295" y="252">receipts become the lessons</text>
+<rect height="84" rx="14" stroke-width="1.5" width="204" x="193" y="183" style="fill:var(--bg-surface);stroke:var(--turing-blue-soft)"></rect>
+<text font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" text-anchor="middle" x="295" y="208" style="fill:var(--turing-blue-soft)">STEP 5</text>
+<text font-size="16" font-weight="700" text-anchor="middle" x="295" y="232" style="fill:var(--turing-ink)">EVIDENCE TEACHES</text>
+<text font-size="11.5" text-anchor="middle" x="295" y="252" style="fill:var(--turing-slate)">receipts become the lessons</text>
 </g>
 </svg>
 <figcaption><strong>验证循环。</strong> 权重提出建议，程序加以解释，Omega进行验证，物理现实予以授权，证据则反馈回权重，使下一轮能够基于更优的建议启动。在实际运行的系统中，验证职责由 AEGIS 承担，它验证代理生成的内容，不作任何更改，也不制定任何策略。概念示意图，源自论文中的图1。</figcaption>

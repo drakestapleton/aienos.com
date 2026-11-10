@@ -26,7 +26,7 @@
 .badge{font-family:var(--font-mono);font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid var(--border-subtle);color:var(--text-secondary)}
 .badge.preprint{border-color:var(--accent-amber);color:var(--accent-amber)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 40px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:8px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--accent-blue);background:rgba(45,127,249,.12);color:var(--accent-blue);font-family:var(--font-sans)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:8px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--accent-blue);background:color-mix(in srgb, var(--kicker-blue) 12%, transparent);color:var(--accent-blue);font-family:var(--font-sans)}
 .btn.secondary{border-color:var(--border-subtle);background:transparent;color:var(--text-primary)}
 .btn.forthcoming{opacity:.55;cursor:default}
 .section{margin:44px 0}
@@ -42,7 +42,7 @@ table.versions th{text-align:left;font-family:var(--font-mono);font-size:12px;co
 table.versions td{padding:10px;border-bottom:1px solid var(--border-subtle);color:var(--text-secondary);vertical-align:top}
 table.versions td:first-child{font-family:var(--font-mono);color:var(--text-primary);white-space:nowrap}
 pre.cite{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:10px;padding:18px;font-family:var(--font-mono);font-size:13px;color:var(--text-secondary);overflow-x:auto;line-height:1.6}
-.topnav{border-bottom:1px solid var(--border-subtle);background:rgba(8,9,12,.85);backdrop-filter:blur(12px);position:sticky;top:0;z-index:50;padding:14px 0}
+.topnav{border-bottom:1px solid var(--border-subtle);background:color-mix(in srgb, var(--bg-base) 85%, transparent);backdrop-filter:blur(12px);position:sticky;top:0;z-index:50;padding:14px 0}
 .topnav .inner{max-width:1180px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .topnav a.brand{font-weight:700;color:var(--text-primary);text-decoration:none;font-size:17px;letter-spacing:-.02em}
 .topnav nav{display:flex;gap:22px;font-size:14px}
@@ -82,60 +82,60 @@ pre.cite{background:var(--bg-surface);border:1px solid var(--border-subtle);bord
 <div class="fig-kicker"><span>图 · 架构</span><span class="fig-kind">概念示意图</span></div>
 <svg aria-label="Architecture map: Aien proposes, Omega defines synthesizes and verifies, FORGE realizes, AEGIS and ARGUS verify and observe from outside the path, and Evidence records everything" role="img" viewbox="0 0 960 496">
 <defs>
-<marker id="f4-ah" markerheight="6.5" markerwidth="6.5" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"></path></marker>
-<marker id="f4-ahg" markerheight="6.5" markerwidth="6.5" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#00e599"></path></marker>
+<marker id="f4-ah" markerheight="6.5" markerwidth="6.5" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--turing-slate-dim)"></path></marker>
+<marker id="f4-ahg" markerheight="6.5" markerwidth="6.5" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent-green)"></path></marker>
 </defs>
-<rect fill="#0e1219" height="52" rx="12" stroke="#1c2536" stroke-width="1.5" width="912" x="24" y="20"></rect>
-<text font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" text-anchor="middle" x="480" y="53"><tspan fill="#7db4ff">MEANING</tspan><tspan fill="#64748b" font-weight="400"> ≠ </tspan><tspan fill="#f59e0b">REALIZATION</tspan><tspan fill="#64748b" font-weight="400"> ≠ </tspan><tspan fill="#a78bfa">AUTHORITY</tspan><tspan fill="#64748b" font-weight="400"> ≠ </tspan><tspan fill="#00e599">EVIDENCE</tspan></text>
-<path d="M 14 432 V 170 H 20" fill="none" marker-end="url(#f4-ahg)" stroke="#00e599" stroke-dasharray="5 4" stroke-width="1.5"></path>
+<rect height="52" rx="12" stroke-width="1.5" width="912" x="24" y="20" style="fill:var(--bg-surface);stroke:var(--hairline)"></rect>
+<text font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" text-anchor="middle" x="480" y="53"><tspan style="fill:var(--turing-blue-soft)">MEANING</tspan><tspan font-weight="400" style="fill:var(--turing-slate-dim)"> ≠ </tspan><tspan style="fill:var(--accent-amber)">REALIZATION</tspan><tspan font-weight="400" style="fill:var(--turing-slate-dim)"> ≠ </tspan><tspan style="fill:var(--accent-violet)">AUTHORITY</tspan><tspan font-weight="400" style="fill:var(--turing-slate-dim)"> ≠ </tspan><tspan style="fill:var(--accent-green)">EVIDENCE</tspan></text>
+<path d="M 14 432 V 170 H 20" fill="none" marker-end="url(#f4-ahg)" stroke-dasharray="5 4" stroke-width="1.5" style="stroke:var(--accent-green)"></path>
 <g>
-<rect fill="#0e1219" height="132" rx="14" stroke="#2d7ff9" stroke-width="1.5" width="272" x="24" y="104"></rect>
-<text fill="#f1f5f9" font-size="21" font-weight="700" x="46" y="142">Aien</text>
-<text fill="#64748b" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1.5" x="46" y="164">PROPOSES</text>
-<text fill="#94a3b8" font-size="12.5" x="46" y="190">Generates candidate programs</text>
-<text fill="#94a3b8" font-size="12.5" x="46" y="207">and explanations. It suggests;</text>
-<text fill="#94a3b8" font-size="12.5" x="46" y="224">it never decides.</text>
+<rect height="132" rx="14" stroke-width="1.5" width="272" x="24" y="104" style="fill:var(--bg-surface);stroke:var(--kicker-blue)"></rect>
+<text font-size="21" font-weight="700" x="46" y="142" style="fill:var(--turing-ink)">Aien</text>
+<text font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1.5" x="46" y="164" style="fill:var(--turing-slate-dim)">PROPOSES</text>
+<text font-size="12.5" x="46" y="190" style="fill:var(--turing-slate)">Generates candidate programs</text>
+<text font-size="12.5" x="46" y="207" style="fill:var(--turing-slate)">and explanations. It suggests;</text>
+<text font-size="12.5" x="46" y="224" style="fill:var(--turing-slate)">it never decides.</text>
 </g>
 <g>
-<rect fill="#0e1219" height="132" rx="14" stroke="#00e599" stroke-width="1.5" width="272" x="344" y="104"></rect>
-<text fill="#f1f5f9" font-size="21" font-weight="700" x="366" y="142">OMEGA</text>
-<text fill="#64748b" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1" x="366" y="164">DEFINES, SYNTHESIZES, VERIFIES</text>
-<text fill="#94a3b8" font-size="12.5" x="366" y="190">Fixes what programs mean,</text>
-<text fill="#94a3b8" font-size="12.5" x="366" y="207">builds the candidate, and</text>
-<text fill="#94a3b8" font-size="12.5" x="366" y="224">checks it against the rules.</text>
+<rect height="132" rx="14" stroke-width="1.5" width="272" x="344" y="104" style="fill:var(--bg-surface);stroke:var(--accent-green)"></rect>
+<text font-size="21" font-weight="700" x="366" y="142" style="fill:var(--turing-ink)">OMEGA</text>
+<text font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1" x="366" y="164" style="fill:var(--turing-slate-dim)">DEFINES, SYNTHESIZES, VERIFIES</text>
+<text font-size="12.5" x="366" y="190" style="fill:var(--turing-slate)">Fixes what programs mean,</text>
+<text font-size="12.5" x="366" y="207" style="fill:var(--turing-slate)">builds the candidate, and</text>
+<text font-size="12.5" x="366" y="224" style="fill:var(--turing-slate)">checks it against the rules.</text>
 </g>
 <g>
-<rect fill="#0e1219" height="132" rx="14" stroke="#f59e0b" stroke-width="1.5" width="272" x="664" y="104"></rect>
-<text fill="#f1f5f9" font-size="21" font-weight="700" x="686" y="142">FORGE</text>
-<text fill="#64748b" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1.5" x="686" y="164">REALIZES</text>
-<text fill="#94a3b8" font-size="12.5" x="686" y="190">Turns verified programs into</text>
-<text fill="#94a3b8" font-size="12.5" x="686" y="207">running systems on hardware,</text>
-<text fill="#94a3b8" font-size="12.5" x="686" y="224">at real physical cost.</text>
+<rect height="132" rx="14" stroke-width="1.5" width="272" x="664" y="104" style="fill:var(--bg-surface);stroke:var(--accent-amber)"></rect>
+<text font-size="21" font-weight="700" x="686" y="142" style="fill:var(--turing-ink)">FORGE</text>
+<text font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1.5" x="686" y="164" style="fill:var(--turing-slate-dim)">REALIZES</text>
+<text font-size="12.5" x="686" y="190" style="fill:var(--turing-slate)">Turns verified programs into</text>
+<text font-size="12.5" x="686" y="207" style="fill:var(--turing-slate)">running systems on hardware,</text>
+<text font-size="12.5" x="686" y="224" style="fill:var(--turing-slate)">at real physical cost.</text>
 </g>
-<g stroke="#64748b" stroke-width="2">
+<g stroke-width="2" style="stroke:var(--turing-slate-dim)">
 <line marker-end="url(#f4-ah)" x1="300" x2="340" y1="170" y2="170"></line>
 <line marker-end="url(#f4-ah)" x1="620" x2="660" y1="170" y2="170"></line>
 </g>
-<text fill="#64748b" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.5" text-anchor="middle" x="480" y="262">OUTSIDE THE PATH: THEY CHECK AND WATCH. THEY NEVER DECIDE.</text>
+<text font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.5" text-anchor="middle" x="480" y="262" style="fill:var(--turing-slate-dim)">OUTSIDE THE PATH: THEY CHECK AND WATCH. THEY NEVER DECIDE.</text>
 <g>
-<rect fill="#0b0e14" height="92" rx="14" stroke="#a78bfa" stroke-dasharray="6 4" stroke-width="1.5" width="440" x="24" y="276"></rect>
-<text fill="#f1f5f9" font-size="16" font-weight="700" x="44" y="308">AEGIS</text>
-<text fill="#a78bfa" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1.5" x="110" y="308">VERIFY ONLY</text>
-<text fill="#94a3b8" font-size="12" x="44" y="336">Checks generated code. Changes nothing.</text>
-<text fill="#94a3b8" font-size="12" x="44" y="354">Decides nothing.</text>
+<rect height="92" rx="14" stroke-dasharray="6 4" stroke-width="1.5" width="440" x="24" y="276" style="fill:var(--turing-panel);stroke:var(--accent-violet)"></rect>
+<text font-size="16" font-weight="700" x="44" y="308" style="fill:var(--turing-ink)">AEGIS</text>
+<text font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1.5" x="110" y="308" style="fill:var(--accent-violet)">VERIFY ONLY</text>
+<text font-size="12" x="44" y="336" style="fill:var(--turing-slate)">Checks generated code. Changes nothing.</text>
+<text font-size="12" x="44" y="354" style="fill:var(--turing-slate)">Decides nothing.</text>
 </g>
 <g>
-<rect fill="#0b0e14" height="92" rx="14" stroke="#64748b" stroke-dasharray="6 4" stroke-width="1.5" width="440" x="496" y="276"></rect>
-<text fill="#f1f5f9" font-size="16" font-weight="700" x="516" y="308">ARGUS</text>
-<text fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1.5" x="582" y="308">OBSERVE ONLY</text>
-<text fill="#94a3b8" font-size="12" x="516" y="336">Watches the running system and reports</text>
-<text fill="#94a3b8" font-size="12" x="516" y="354">what it sees. Authorizes nothing.</text>
+<rect height="92" rx="14" stroke-dasharray="6 4" stroke-width="1.5" width="440" x="496" y="276" style="fill:var(--turing-panel);stroke:var(--turing-slate-dim)"></rect>
+<text font-size="16" font-weight="700" x="516" y="308" style="fill:var(--turing-ink)">ARGUS</text>
+<text font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1.5" x="582" y="308" style="fill:var(--turing-slate)">OBSERVE ONLY</text>
+<text font-size="12" x="516" y="336" style="fill:var(--turing-slate)">Watches the running system and reports</text>
+<text font-size="12" x="516" y="354" style="fill:var(--turing-slate)">what it sees. Authorizes nothing.</text>
 </g>
-<rect fill="rgba(0,229,153,.05)" height="80" rx="14" stroke="rgba(0,229,153,.45)" stroke-width="1.5" width="912" x="24" y="392"></rect>
-<text fill="#00e599" font-size="18" font-weight="700" x="48" y="428">EVIDENCE</text>
-<text fill="#64748b" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1.5" x="48" y="450">RECORDS</text>
-<text fill="#94a3b8" font-size="13.5" x="210" y="424">Every score, receipt, and failure is written down in public.</text>
-<text fill="#94a3b8" font-size="13.5" x="210" y="446">Those records feed the next round of proposals.</text>
+<rect height="80" rx="14" stroke-width="1.5" width="912" x="24" y="392" style="fill:color-mix(in srgb, var(--accent-green) 5%, transparent);stroke:color-mix(in srgb, var(--accent-green) 45%, transparent)"></rect>
+<text font-size="18" font-weight="700" x="48" y="428" style="fill:var(--accent-green)">EVIDENCE</text>
+<text font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="1.5" x="48" y="450" style="fill:var(--turing-slate-dim)">RECORDS</text>
+<text font-size="13.5" x="210" y="424" style="fill:var(--turing-slate)">Every score, receipt, and failure is written down in public.</text>
+<text font-size="13.5" x="210" y="446" style="fill:var(--turing-slate)">Those records feed the next round of proposals.</text>
 </svg>
 <figcaption><strong>该度量所源自的架构。</strong> 生成流程单向进行：AIEN提出，Omega定义、合成并验证，FORGE实现。AEGIS与ARGUS位于该路径之外，进行验证与观察，但不决策或授权。证据记录一切，左侧的虚线为反馈回路：凭证输入下一轮。概念示意图，源自配套论文的架构图。</figcaption>
 </figure>
@@ -147,47 +147,47 @@ pre.cite{background:var(--bg-surface);border:1px solid var(--border-subtle);bord
 <div class="fig-kicker"><span>图 · 教义循环</span><span class="fig-kind">概念示意图</span></div>
 <svg aria-label="Cycle diagram: weights suggest, programs explain, Omega verifies, physics authorizes, evidence teaches, and back to weights" role="img" viewbox="0 0 960 520">
 <defs>
-<marker id="f5-ah" markerheight="6.5" markerwidth="6.5" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="#475569"></path></marker>
+<marker id="f5-ah" markerheight="6.5" markerwidth="6.5" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--turing-slate-deep)"></path></marker>
 </defs>
-<g fill="none" stroke="#475569" stroke-width="2">
+<g fill="none" stroke-width="2" style="stroke:var(--turing-slate-deep)">
 <path d="M 540 134 L 600 176" marker-end="url(#f5-ah)"></path>
 <path d="M 650 272 L 612 394" marker-end="url(#f5-ah)"></path>
 <path d="M 488 443 L 472 443" marker-end="url(#f5-ah)"></path>
 <path d="M 350 394 L 312 274" marker-end="url(#f5-ah)"></path>
 <path d="M 356 178 L 418 138" marker-end="url(#f5-ah)"></path>
 </g>
-<text fill="#64748b" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="3" text-anchor="middle" x="480" y="264">THE DOCTRINE LOOP</text>
-<text fill="#f1f5f9" font-size="17" font-weight="700" text-anchor="middle" x="480" y="294">No step can be skipped.</text>
-<text fill="#94a3b8" font-size="12.5" text-anchor="middle" x="480" y="318">Every claim travels the full circle.</text>
+<text font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="3" text-anchor="middle" x="480" y="264" style="fill:var(--turing-slate-dim)">THE DOCTRINE LOOP</text>
+<text font-size="17" font-weight="700" text-anchor="middle" x="480" y="294" style="fill:var(--turing-ink)">No step can be skipped.</text>
+<text font-size="12.5" text-anchor="middle" x="480" y="318" style="fill:var(--turing-slate)">Every claim travels the full circle.</text>
 <g>
-<rect fill="#0e1219" height="84" rx="14" stroke="#a78bfa" stroke-width="1.5" width="204" x="378" y="48"></rect>
-<text fill="#a78bfa" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" text-anchor="middle" x="480" y="73">STEP 1</text>
-<text fill="#f1f5f9" font-size="16" font-weight="700" text-anchor="middle" x="480" y="97">WEIGHTS SUGGEST</text>
-<text fill="#94a3b8" font-size="11.5" text-anchor="middle" x="480" y="117">the model proposes candidates</text>
+<rect height="84" rx="14" stroke-width="1.5" width="204" x="378" y="48" style="fill:var(--bg-surface);stroke:var(--accent-violet)"></rect>
+<text font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" text-anchor="middle" x="480" y="73" style="fill:var(--accent-violet)">STEP 1</text>
+<text font-size="16" font-weight="700" text-anchor="middle" x="480" y="97" style="fill:var(--turing-ink)">WEIGHTS SUGGEST</text>
+<text font-size="11.5" text-anchor="middle" x="480" y="117" style="fill:var(--turing-slate)">the model proposes candidates</text>
 </g>
 <g>
-<rect fill="#0e1219" height="84" rx="14" stroke="#2d7ff9" stroke-width="1.5" width="204" x="563" y="183"></rect>
-<text fill="#2d7ff9" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" text-anchor="middle" x="665" y="208">STEP 2</text>
-<text fill="#f1f5f9" font-size="16" font-weight="700" text-anchor="middle" x="665" y="232">PROGRAMS EXPLAIN</text>
-<text fill="#94a3b8" font-size="11.5" text-anchor="middle" x="665" y="252">crumbs carry the meaning</text>
+<rect height="84" rx="14" stroke-width="1.5" width="204" x="563" y="183" style="fill:var(--bg-surface);stroke:var(--kicker-blue)"></rect>
+<text font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" text-anchor="middle" x="665" y="208" style="fill:var(--kicker-blue)">STEP 2</text>
+<text font-size="16" font-weight="700" text-anchor="middle" x="665" y="232" style="fill:var(--turing-ink)">PROGRAMS EXPLAIN</text>
+<text font-size="11.5" text-anchor="middle" x="665" y="252" style="fill:var(--turing-slate)">crumbs carry the meaning</text>
 </g>
 <g>
-<rect fill="#0e1219" height="84" rx="14" stroke="#00e599" stroke-width="1.5" width="204" x="493" y="401"></rect>
-<text fill="#00e599" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" text-anchor="middle" x="595" y="426">STEP 3</text>
-<text fill="#f1f5f9" font-size="16" font-weight="700" text-anchor="middle" x="595" y="450">OMEGA VERIFIES</text>
-<text fill="#94a3b8" font-size="11.5" text-anchor="middle" x="595" y="470">receipts, or it did not happen</text>
+<rect height="84" rx="14" stroke-width="1.5" width="204" x="493" y="401" style="fill:var(--bg-surface);stroke:var(--accent-green)"></rect>
+<text font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" text-anchor="middle" x="595" y="426" style="fill:var(--accent-green)">STEP 3</text>
+<text font-size="16" font-weight="700" text-anchor="middle" x="595" y="450" style="fill:var(--turing-ink)">OMEGA VERIFIES</text>
+<text font-size="11.5" text-anchor="middle" x="595" y="470" style="fill:var(--turing-slate)">receipts, or it did not happen</text>
 </g>
 <g>
-<rect fill="#0e1219" height="84" rx="14" stroke="#f59e0b" stroke-width="1.5" width="204" x="263" y="401"></rect>
-<text fill="#f59e0b" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" text-anchor="middle" x="365" y="426">STEP 4</text>
-<text fill="#f1f5f9" font-size="16" font-weight="700" text-anchor="middle" x="365" y="450">PHYSICS AUTHORIZES</text>
-<text fill="#94a3b8" font-size="11.5" text-anchor="middle" x="365" y="470">real hardware, real cost</text>
+<rect height="84" rx="14" stroke-width="1.5" width="204" x="263" y="401" style="fill:var(--bg-surface);stroke:var(--accent-amber)"></rect>
+<text font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" text-anchor="middle" x="365" y="426" style="fill:var(--accent-amber)">STEP 4</text>
+<text font-size="16" font-weight="700" text-anchor="middle" x="365" y="450" style="fill:var(--turing-ink)">PHYSICS AUTHORIZES</text>
+<text font-size="11.5" text-anchor="middle" x="365" y="470" style="fill:var(--turing-slate)">real hardware, real cost</text>
 </g>
 <g>
-<rect fill="#0e1219" height="84" rx="14" stroke="#7db4ff" stroke-width="1.5" width="204" x="193" y="183"></rect>
-<text fill="#7db4ff" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" text-anchor="middle" x="295" y="208">STEP 5</text>
-<text fill="#f1f5f9" font-size="16" font-weight="700" text-anchor="middle" x="295" y="232">EVIDENCE TEACHES</text>
-<text fill="#94a3b8" font-size="11.5" text-anchor="middle" x="295" y="252">receipts become the lessons</text>
+<rect height="84" rx="14" stroke-width="1.5" width="204" x="193" y="183" style="fill:var(--bg-surface);stroke:var(--turing-blue-soft)"></rect>
+<text font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="2" text-anchor="middle" x="295" y="208" style="fill:var(--turing-blue-soft)">STEP 5</text>
+<text font-size="16" font-weight="700" text-anchor="middle" x="295" y="232" style="fill:var(--turing-ink)">EVIDENCE TEACHES</text>
+<text font-size="11.5" text-anchor="middle" x="295" y="252" style="fill:var(--turing-slate)">receipts become the lessons</text>
 </g>
 </svg>
 <figcaption><strong>教义循环。</strong> 模型权重仅提出建议。意义存在于程序中，Omega 验证它们，物理法则授权实际运行的内容，记录的证据则教会下一轮。任何一步都不能跳过，也不能替代其他步骤。概念示意图。</figcaption>

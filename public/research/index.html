@@ -31,7 +31,7 @@ a.entry:hover{border-color:var(--accent-blue)}
 .entry .desc{font-size:14px;color:var(--text-muted);line-height:1.65;margin:14px 0 0}
 .entry .readmore{font-family:var(--font-mono);font-size:13px;color:var(--accent-blue);margin-top:14px}
 div.entry.future{cursor:default}
-.topnav{border-bottom:1px solid var(--border-subtle);background:rgba(8,9,12,.85);backdrop-filter:blur(12px);position:sticky;top:0;z-index:50;padding:14px 0}
+.topnav{border-bottom:1px solid var(--border-subtle);background:color-mix(in srgb, var(--bg-base) 85%, transparent);backdrop-filter:blur(12px);position:sticky;top:0;z-index:50;padding:14px 0}
 .topnav .inner{max-width:1180px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .topnav a.brand{font-weight:700;color:var(--text-primary);text-decoration:none;font-size:17px;letter-spacing:-.02em}
 .topnav nav{display:flex;gap:22px;font-size:14px}
@@ -185,25 +185,25 @@ div.entry.future{cursor:default}
   <svg viewBox="0 0 880 284" role="img" aria-label="Diagram: a gradient bar from rigidity to instability, with a bracket over the middle band marking the candidate integration zone">
     <defs>
       <linearGradient id="f6-grad" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#2d7ff9"/><stop offset=".5" stop-color="#00e599"/><stop offset="1" stop-color="#f59e0b"/>
+        <stop offset="0" style="stop-color:var(--kicker-blue)"/><stop offset=".5" style="stop-color:var(--accent-green)"/><stop offset="1" style="stop-color:var(--accent-amber)"/>
       </linearGradient>
     </defs>
-    <text x="348" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" letter-spacing="1.5" fill="#00e599">CANDIDATE INTEGRATION ZONE (CIZ)</text>
-    <path d="M 348 38 V 50 H 532 V 38" fill="none" stroke="#00e599" stroke-width="2"/>
+    <text x="348" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" letter-spacing="1.5" style="fill:var(--accent-green)">CANDIDATE INTEGRATION ZONE (CIZ)</text>
+    <path d="M 348 38 V 50 H 532 V 38" fill="none" stroke-width="2" style="stroke:var(--accent-green)"/>
     <rect x="40" y="56" width="800" height="44" rx="10" fill="url(#f6-grad)" opacity=".85"/>
-    <rect x="40" y="56" width="293" height="44" fill="#08090c" opacity=".45"/>
-    <rect x="547" y="56" width="293" height="44" fill="#08090c" opacity=".45"/>
-    <rect x="333" y="56" width="214" height="44" fill="none" stroke="#00e599" stroke-width="2"/>
-    <text x="186" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="#dbe5f5">TOO ORDERED</text>
-    <text x="440" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="#06110b">INTEGRATION ZONE</text>
-    <text x="693" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="#dbe5f5">TOO UNSTABLE</text>
-    <text x="40" y="132" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="2" fill="#7db4ff">RIGIDITY</text>
-    <text x="840" y="132" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="2" fill="#f59e0b">INSTABILITY</text>
-    <text x="440" y="152" text-anchor="middle" font-size="12.5" fill="#94a3b8">Too ordered to integrate on the left; too unstable to hold on the right.</text>
-    <text x="440" y="172" text-anchor="middle" font-size="12.5" fill="#94a3b8">Between them, a candidate zone where integration may live.</text>
-    <line x1="40" y1="196" x2="840" y2="196" stroke="#1c2536" stroke-width="1.5"/>
-    <text x="40" y="226" font-size="12" fill="#64748b">A hypothesis with defined measures and named experiments, not a result.</text>
-    <text x="40" y="246" font-size="12" fill="#64748b">The paper refuses easy shortcuts: incompleteness theorems say nothing about consciousness.</text>
+    <rect x="40" y="56" width="293" height="44" opacity=".45" style="fill:var(--bg-base)"/>
+    <rect x="547" y="56" width="293" height="44" opacity=".45" style="fill:var(--bg-base)"/>
+    <rect x="333" y="56" width="214" height="44" fill="none" stroke-width="2" style="stroke:var(--accent-green)"/>
+    <text x="186" y="82" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--turing-blue-91-2)">TOO ORDERED</text>
+    <text x="440" y="82" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--turing-green-5)">INTEGRATION ZONE</text>
+    <text x="693" y="82" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--turing-blue-91-2)">TOO UNSTABLE</text>
+    <text x="40" y="132" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="2" style="fill:var(--turing-blue-soft)">RIGIDITY</text>
+    <text x="840" y="132" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="2" style="fill:var(--accent-amber)">INSTABILITY</text>
+    <text x="440" y="152" text-anchor="middle" font-size="12.5" style="fill:var(--turing-slate)">Too ordered to integrate on the left; too unstable to hold on the right.</text>
+    <text x="440" y="172" text-anchor="middle" font-size="12.5" style="fill:var(--turing-slate)">Between them, a candidate zone where integration may live.</text>
+    <line x1="40" y1="196" x2="840" y2="196" stroke-width="1.5" style="stroke:var(--hairline)"/>
+    <text x="40" y="226" font-size="12" style="fill:var(--turing-slate-dim)">A hypothesis with defined measures and named experiments, not a result.</text>
+    <text x="40" y="246" font-size="12" style="fill:var(--turing-slate-dim)">The paper refuses easy shortcuts: incompleteness theorems say nothing about consciousness.</text>
   </svg>
   <figcaption><strong>The Causal Integration Zone.</strong> Between rigidity and instability, the concept paper locates a candidate band where integration is hypothesized to rise. Conceptual schematic. The CIZ paper is a hypothesis document, not a measurement, and it is not yet published on this site.</figcaption>
 </figure>
