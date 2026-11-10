@@ -178,7 +178,7 @@
 {"id": "H-e", "mode": "dist", "rule": "V14", "expect": "H", "ops": [["move_before_footer_into_footer", "evidence/index.html", "href=\"/research-status.json\""]], "oracle": "yes", "note": "a required link that only the footer carries does not count"}
 {"id": "V15-a", "mode": "dist", "rule": "V15", "expect": "V15", "ops": [["suball", "machine/index.html", "rs-badge", "rs-bdge"]], "oracle": "yes", "note": ""}
 {"id": "V15-b", "mode": "dist", "rule": "V15", "expect": "V15", "ops": [["ins", "discovery/index.html", "</main>", "<span class=\"status-badge\">x</span>"]], "oracle": "yes", "note": ""}
-{"id": "V16-a", "mode": "dist", "rule": "V16", "expect": "V16", "ops": [["sub", "owned/index.html", "Intelligence should be owned by the people who made it.", "Intelligence should be owned."]], "oracle": "yes", "note": ""}
+{"id": "V16-a", "mode": "dist", "rule": "V16", "expect": "V16", "ops": [["sub", "owned/index.html", "I build Sovereign Intelligence so I can keep the code, the data, and the record of what the machine has done. AienOS is its operating-system layer.", "I keep a record."]], "oracle": "yes", "note": ""}
 {"id": "V16-b", "mode": "dist", "rule": "V16", "expect": "V16", "ops": [["ins", "owned/index.html", "</main>", "<span class=\"rs-badge\">x</span>"]], "oracle": "yes", "note": ""}
 {"id": "V17-a", "mode": "dist", "rule": "V17", "expect": "V17", "ops": [["suball", "machine/index.html", "id=\"loop\"", "id=\"lop\""]], "oracle": "yes", "note": ""}
 {"id": "V17-b", "mode": "dist", "rule": "V17", "expect": "V17", "ops": [["swap_ids", "machine/index.html", "id=\"real-machines\"", "id=\"loop\""]], "oracle": "yes", "note": "real machines after the loop"}
