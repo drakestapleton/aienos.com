@@ -22,7 +22,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if not (accepts and os.path.isfile(path) and self.guess_type(path).startswith("text/html")):
             return super().send_head()
         with open(path, "rb") as fh:
-            body = gzip.compress(fh.read(), compresslevel=6)
+            # Hub nginx leaves gzip_comp_level commented, so it uses the default, 1.
+            # Measured 2026-11-10: live /classic/ gzip size equals Python gzip level 1, not level 6.
+            body = gzip.compress(fh.read(), compresslevel=1)
         self.send_response(200)
         self.send_header("Content-type", "text/html; charset=utf-8")
         self.send_header("Content-Encoding", "gzip")
