@@ -355,7 +355,9 @@ async function restoredInteractions(cdp) {
   await withContext(cdp, async ctx => {
     const p = await page(cdp, ctx, {width:1365,height:1000});
     await p.s('Page.addScriptToEvaluateOnNewDocument', {source:"localStorage.setItem('aien-allen-intro-seen','1')"});
-    await p.go('/');
+    // The Turing game and terminal moved, unchanged, from / to /record/ (Drake, 2026-11-09);
+    // the homepage is the live factory floor.
+    await p.go('/record/');
     const state = await p.evaluate("({round:document.getElementById('tg-round').textContent,closed:!!document.getElementById('tg-zero').closest('details:not([open])')})");
     if (state.closed) throw new Error('The restored Turing game is hidden inside a closed panel');
     await p.click('#tg-zero');

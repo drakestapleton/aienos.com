@@ -16,7 +16,8 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 CANONICAL = "https://www.aienos.com"
-EDGE = {"/hive/board/", "/hive/live.json"}
+# Routes the hub edge serves outside dist/: the Hive board and the Omega forge (www.aienos.com/forge/).
+EDGE = {"/hive/board/", "/hive/live.json", "/forge/"}
 
 
 class Document(HTMLParser):
