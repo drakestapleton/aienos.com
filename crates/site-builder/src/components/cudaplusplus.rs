@@ -121,13 +121,13 @@ pub struct Row {
 /// on this site. Files on branches are always pinned to a full commit.
 pub fn expand(link: &str) -> Result<String, String> {
     const MAP: [(&str, &str, bool); 7] = [
-        ("cp/:", "https://github.com/aien-dev/CUDApp/tree/main/", false),
-        ("cp@:", "https://github.com/aien-dev/CUDApp/blob/", true),
-        ("cp:", "https://github.com/aien-dev/CUDApp/blob/main/", false),
-        ("om@:", "https://github.com/aien-dev/omega-mv/blob/", true),
-        ("ax@:", "https://github.com/aien-dev/aienux/blob/", true),
-        ("sc@/:", "https://github.com/aien-dev/aien-sovereign-core-mv/tree/", true),
-        ("s:", "https://github.com/aien-dev/aienos.com/blob/main/", false),
+        ("cp/:", "https://interplane.io/drakestapleton/CUDApp/tree/main/", false),
+        ("cp@:", "https://interplane.io/drakestapleton/CUDApp/blob/", true),
+        ("cp:", "https://interplane.io/drakestapleton/CUDApp/blob/main/", false),
+        ("om@:", "https://interplane.io/drakestapleton/omega-mv/blob/", true),
+        ("ax@:", "https://interplane.io/drakestapleton/aienux/blob/", true),
+        ("sc@/:", "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/", true),
+        ("s:", "https://interplane.io/drakestapleton/aienos.com/blob/main/", false),
     ];
     if link.starts_with('/') || link.starts_with('#') {
         return Ok(link.to_string());
@@ -151,7 +151,7 @@ pub fn expand(link: &str) -> Result<String, String> {
 
 fn gh(link: &str) -> String {
     let h = expand(link).unwrap_or_else(|e| panic!("data/cudaplusplus.json: {e}"));
-    assert!(h.starts_with("https://github.com/"), "data/cudaplusplus.json: box link must be on GitHub: {link}");
+    assert!(h.starts_with(super::boxlink::FORGE), "data/cudaplusplus.json: box link must be on the forge: {link}");
     h
 }
 
@@ -212,8 +212,8 @@ pub fn validate(d: &Data) -> Result<(), String> {
     }
     for b in boxes {
         let h = expand(b)?;
-        if !h.starts_with("https://github.com/") {
-            return Err(format!("box link off GitHub: {b}"));
+        if !h.starts_with(super::boxlink::FORGE) {
+            return Err(format!("box link off the forge: {b}"));
         }
     }
     for l in links {
@@ -275,9 +275,9 @@ fn inline_links(links: &[(String, String)]) -> Markup {
 fn box_foot(link: &str) -> Markup {
     let h = gh(link);
     if link.contains("evidence/") {
-        foot_labelled(&h, "Receipt on GitHub", Target::Evidence)
+        foot_labelled(&h, "Receipt on the forge", Target::Evidence)
     } else {
-        foot_labelled(&h, "Source on GitHub", Target::Source)
+        foot_labelled(&h, "Source on the forge", Target::Source)
     }
 }
 
@@ -491,16 +491,16 @@ mod tests {
     fn repository_is_public() {
         let d = data();
         assert_eq!(d.source.visibility, "public");
-        assert_eq!(d.source.repo, "https://github.com/aien-dev/CUDApp");
+        assert_eq!(d.source.repo, "https://interplane.io/drakestapleton/CUDApp");
         let note = d.source_note.to_ascii_lowercase();
         assert!(!note.contains("private"), "{}", d.source_note);
         assert!(!note.contains("safety audit"), "{}", d.source_note);
-        assert!(d.source_note.contains("https://github.com/aien-dev/CUDApp"));
-        assert!(d.source_note.contains("https://github.com/aien-dev/CUDApp/blob/main/docs/AUDIT.md"));
+        assert!(d.source_note.contains("https://interplane.io/drakestapleton/CUDApp"));
+        assert!(d.source_note.contains("https://interplane.io/drakestapleton/CUDApp/blob/main/docs/AUDIT.md"));
         assert!(!RAW.contains("private_note"));
         let s = render_cudaplusplus_page().into_string();
-        assert!(s.contains("<a href=\"https://github.com/aien-dev/CUDApp\" target=\"_blank\" rel=\"noopener noreferrer\">https://github.com/aien-dev/CUDApp</a>."));
-        assert!(s.contains("<a href=\"https://github.com/aien-dev/CUDApp/blob/main/docs/AUDIT.md\" target=\"_blank\" rel=\"noopener noreferrer\">https://github.com/aien-dev/CUDApp/blob/main/docs/AUDIT.md</a>"));
+        assert!(s.contains("<a href=\"https://interplane.io/drakestapleton/CUDApp\" target=\"_blank\" rel=\"noopener noreferrer\">https://interplane.io/drakestapleton/CUDApp</a>."));
+        assert!(s.contains("<a href=\"https://interplane.io/drakestapleton/CUDApp/blob/main/docs/AUDIT.md\" target=\"_blank\" rel=\"noopener noreferrer\">https://interplane.io/drakestapleton/CUDApp/blob/main/docs/AUDIT.md</a>"));
         assert!(s.contains("Apache-2.0 with the LLVM exception"));
         assert!(!s.contains("with LLVM exception"));
         assert!(!s.contains("private until"));
@@ -520,12 +520,13 @@ mod tests {
     }
 
     #[test]
-    fn every_box_links_to_github() {
+    fn every_box_links_to_the_forge() {
         let s = render_cudaplusplus_page().into_string();
         let n = check_boxes(&s).unwrap();
         let d = data();
         assert_eq!(n, d.hops.len() + d.steps.len() + 1 + d.pains.len() + d.swaps.len());
-        assert!(s.contains("https://github.com/aien-dev/CUDApp/blob/62ea5a214d46f36e88cb7b892cecebf1f3e8a172/docs/HOW_WE_DID_IT.md"));
+        assert!(s.contains("https://interplane.io/drakestapleton/CUDApp/blob/62ea5a214d46f36e88cb7b892cecebf1f3e8a172/docs/HOW_WE_DID_IT.md"));
+        assert!(!s.contains("github.com"));
     }
 
     #[test]
@@ -694,7 +695,7 @@ N005\t2026-11-07T16:00Z\tdesk\topen\tAgent: plain row\tdone\tnothing to withdraw
         assert_eq!(txt("- L401swap: drop-in libcuda.so.1\n\n- L402next row").len(), 1, "a markdown row without the note is refused");
         assert!(txt(&format!("- L401swap: drop-in libcuda.so.1{note}agent x\n\n- L402next row")).is_empty());
         assert_eq!(txt(&format!("- L401swap: drop-in libcuda\n\n- L402next{note}")).len(), 1, "the next row's note does not cover this one");
-        assert_eq!(txt(&format!("L212Drake\n\n### A first ever run\n\n[Ledger line 213 on GitHub](x){note}")).len(), 1, "a card note must come before its ledger link");
+        assert_eq!(txt(&format!("L212Drake\n\n### A first ever run\n\n[Ledger line 213 on the forge](x){note}")).len(), 1, "a card note must come before its ledger link");
         let full = format!("# Sovereign Intelligence\n\n---\n\n# Now\n\nSource: https://www.aienos.com/now/\nPublished: x.\n\n- L401drop-in{note}\n\n---\n\n# Paper\n\nSource: https://www.aienos.com/research/cuda-paper/\n\nIt is not a drop-in implementation.\n");
         let now = crate::components::now::llms_now_section(&full).expect("llms-full has a /now/ section");
         assert!(txt(now).is_empty() && !now.contains("Paper"), "the DOI negation is outside the /now/ section");

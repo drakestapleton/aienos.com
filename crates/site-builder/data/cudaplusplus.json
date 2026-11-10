@@ -1,6 +1,6 @@
 {
   "source": {
-    "repo": "https://github.com/aien-dev/CUDApp",
+    "repo": "https://interplane.io/drakestapleton/CUDApp",
     "readme": "cp:README.md",
     "how": "cp@:62ea5a214d46f36e88cb7b892cecebf1f3e8a172/docs/HOW_WE_DID_IT.md",
     "how_branch": "docs/how-we-did-it",
@@ -22,7 +22,7 @@
   "purpose_title": "Less computation, out of the big data centers.",
   "purpose": "The goal is not a faster way to rent a data center. It is to need less of one: the same work with fewer bytes moved, fewer operations and fewer joules per answer, so it runs on a machine a person owns (a DGX Spark, a PC with one graphics card, a laptop). Every result is reported as work per answer, against the machine's own ceiling.",
   "purpose_link": "om@:89aad7c99b4fced80f92b656d2a3f350699456f0/docs/OMEGA.md",
-  "source_note": "The repository is public: https://github.com/aien-dev/CUDApp. Its audit is https://github.com/aien-dev/CUDApp/blob/main/docs/AUDIT.md (Status CLEAN).",
+  "source_note": "The repository is public: https://interplane.io/drakestapleton/CUDApp. Its audit is https://interplane.io/drakestapleton/CUDApp/blob/main/docs/AUDIT.md (Status CLEAN).",
   "audit_link": "cp:docs/AUDIT.md",
   "hops": [
     {
@@ -75,7 +75,7 @@
       "cuda": "nothing: left to you",
       "ours": "The motor, the ++ in CUDA++: one schedule built before anything runs, movement engines that check every weight part, and the stroke, many conversations on one read of the weights.",
       "status": "PASS",
-      "note": "CHIP_TESTED 2026-10-21, retired model: live on port 18091 with the 35B (retired 2026-11-06); a factor of 1.80 to 1.98 over the same conversations taken in turn (https://github.com/aien-dev/aien-sovereign-core-mv/tree/9c62690a252ab1c0b75eb8933c550316b5c50d52/evidence/q36-batch-20261021); on branches, not on omega main yet",
+      "note": "CHIP_TESTED 2026-10-21, retired model: live on port 18091 with the 35B (retired 2026-11-06); a factor of 1.80 to 1.98 over the same conversations taken in turn (https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/9c62690a252ab1c0b75eb8933c550316b5c50d52/evidence/q36-batch-20261021); on branches, not on omega main yet",
       "links": [["design", "om@:89aad7c99b4fced80f92b656d2a3f350699456f0/docs/OMEGA.md#6-cuda-the-motor"]],
       "box": "sc@/:9c62690a252ab1c0b75eb8933c550316b5c50d52/evidence/q36-batch-20261021"
     },

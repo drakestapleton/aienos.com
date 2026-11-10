@@ -1,6 +1,7 @@
 mod collector;
 mod components;
 mod facts;
+mod forge;
 mod ledger_public;
 mod oracle;
 mod layouts;
@@ -559,7 +560,7 @@ fn build_pure_rust_site(dist: &Path, facts_path: &Path) {
     fs::create_dir_all(dist.join("privacy")).expect("Create privacy directory");
     fs::write(dist.join("privacy/index.html"), privacy.into_string()).expect("Write privacy page");
 
-    // Where I am and how to reach me: X, email, Allen and GitHub.
+    // Where I am and how to reach me: X, email, Allen and the forge.
     let contact = render_page_layout(
         components::contact::TITLE,
         components::contact::DESCRIPTION,
@@ -597,7 +598,7 @@ fn build_pure_rust_site(dist: &Path, facts_path: &Path) {
     // Section hubs: /experiments/, /evidence/, /philosophy/ (NARR-NAV)
     components::hubs::emit_hub_pages(dist);
 
-    // The 404 page, served by GitHub Pages for any address that has no file.
+    // The 404 page, served by SiteHub on my own hardware for any address that has no file.
     let not_found = render_page_layout(
         "Page not found | AienOS",
         "There is nothing at this address. Every page of AienOS is listed in llms.txt and the sitemap; the front page, the machine and the research are one link away.",
@@ -925,7 +926,7 @@ fn verify_site(dist: &Path) {
         assert!(start.contains(needle), "/start/ is missing {needle}");
     }
 
-    // Every box on every generated page links to its evidence on GitHub
+    // Every box on every generated page links to its evidence on the forge
     // (components::boxlink). A page listed here with a floor below it must
     // carry at least that many boxes, so a component that stops rendering
     // its cards is caught as well as one that renders them without a link.
@@ -958,7 +959,7 @@ fn verify_site(dist: &Path) {
 
     println!("------------------------------------------------------------");
     println!("  Verified index.html ({} bytes) and classic/index.html ({} bytes)", root.len(), content.len());
-    println!("  Every box links to GitHub: {boxes_total} boxes across {} pages", GENERATED_PAGES.len());
+    println!("  Every box links to the forge: {boxes_total} boxes across {} pages", GENERATED_PAGES.len());
     println!("  Integrity & Unslop Invariants: PASS");
 }
 

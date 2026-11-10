@@ -28,11 +28,11 @@ pub const NAV_SECONDARY: [(&str, &str); 11] = [
     ("Progress", "/progress/"),
     ("Blog", "/blog"),
     ("Follow", "/#follow"),
-    ("GitHub", "https://github.com/aien-dev"),
+    ("Forge", "https://interplane.io/drakestapleton"),
 ];
 
 /// Translated copies of the site, written into public/<code>/ by
-/// aien-translate's scripts/translate_site.py (https://github.com/aien-dev/aien-translate).
+/// aien-translate's scripts/translate_site.py (https://radicle.network/nodes/rosa.radicle.network/rad:z49FTK9M33MFjenns3vqDqqN66zj7).
 /// (code, the language's own name). Each needs public/<code>/index.html.
 pub const LANGUAGES: [(&str, &str); 1] = [("zh-CN", "简体中文")];
 

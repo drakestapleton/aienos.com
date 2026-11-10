@@ -5,7 +5,7 @@ use super::research_status as rs;
 
 /// One receipt card. Every field is written from the site inventory of
 /// 2026-10-19 (Spark ~/handoffs/2026-10-19-site-inventory.md, ledger L057),
-/// which checked each link on GitHub. Each card states what the receipt
+/// which checked each link on the forge. Each card states what the receipt
 /// proves and what it does not prove, so it can be quoted without being
 /// misquoted. The failure cards stay: a meter you cannot fail is not a meter.
 struct Card {
@@ -36,7 +36,7 @@ fn cards() -> Vec<Card> {
             gate: "Live-server decode receipt",
             proves: "The 27B answered through my own server and kernels on 2026-10-19, with the chip time per token published beside the ceiling it sits under.",
             not_proves: "The speed a client sees end to end (this is chip time only), that the number is on main yet (it is on a branch), or anything about any other machine.",
-            url: "https://github.com/aien-dev/aien-sovereign-core-mv/tree/qwen38/serve-fast/evidence/qwen38-serve-fast-20261019",
+            url: "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/qwen38/serve-fast/evidence/qwen38-serve-fast-20261019",
             source: "aien-sovereign-core-mv · qwen38/serve-fast",
         },
         Card {
@@ -50,7 +50,7 @@ fn cards() -> Vec<Card> {
             gate: "Fresh-account alpha test",
             proves: "The guide is almost there, and exactly where it breaks is on the record with the fix named.",
             not_proves: "That anyone can install from the guide today. The verdict is FAIL until the script is fixed and the test is run again.",
-            url: "https://github.com/aien-dev/aien-sovereign-core-mv/tree/alpha/fresh-account-evidence/evidence/alpha-fresh-account-20261019",
+            url: "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/alpha/fresh-account-evidence/evidence/alpha-fresh-account-20261019",
             source: "aien-sovereign-core-mv · alpha/fresh-account-evidence",
         },
         Card {
@@ -64,7 +64,7 @@ fn cards() -> Vec<Card> {
             gate: "ck_gates.sh, 24 gates",
             proves: "The kernel reaches every gated stage under emulation at the recorded commit.",
             not_proves: "Anything physical. QEMU qualifies nothing physical, by the repository's own words.",
-            url: "https://github.com/aien-dev/aienux/blob/main/evidence/ck_gates_29ed03c97454354a18676f768273dd7f7a8e15462c4be1939d9994d277d0d639.json",
+            url: "https://interplane.io/drakestapleton/aienux/blob/main/evidence/ck_gates_29ed03c97454354a18676f768273dd7f7a8e15462c4be1939d9994d277d0d639.json",
             source: "aienux · evidence on main",
         },
         Card {
@@ -78,7 +78,7 @@ fn cards() -> Vec<Card> {
             gate: "Pi 5 hardware bring-up runs",
             proves: "The kernel's core services run on physical hardware, not only in the emulator.",
             not_proves: "A resident kernel. Each run writes a fresh SD image; release qualification (PI5-8) is still open.",
-            url: "https://github.com/aien-dev/aienux/blob/main/evidence/pi5_hardware_runs_2026-10-13",
+            url: "https://interplane.io/drakestapleton/aienux/tree/main/evidence/pi5_hardware_runs_2026-10-13",
             source: "aienux · evidence on main",
         },
         Card {
@@ -92,7 +92,7 @@ fn cards() -> Vec<Card> {
             gate: "iMac batch run, evidence/imac_kernel1_2026-10-17",
             proves: "The port runs on the physical machine with its cores, disks and network found.",
             not_proves: "That today's iMac kernel is on main. The evidence is; the newest kernel is in open pull requests.",
-            url: "https://github.com/aien-dev/aienux/blob/main/evidence/imac_kernel1_2026-10-17",
+            url: "https://interplane.io/drakestapleton/aienux/tree/main/evidence/imac_kernel1_2026-10-17",
             source: "aienux · evidence on main",
         },
         Card {
@@ -106,8 +106,9 @@ fn cards() -> Vec<Card> {
             gate: rs::ty2_receipt(),
             proves: rs::ty2_scope(),
             not_proves: rs::ty2_limitations(),
-            url: "https://github.com/aien-dev/omega/pull/88",
-            source: "aien-dev/omega · PR #88",
+            // The old omega repository has no Radicle copy: the pull request stays plain text.
+            url: "",
+            source: "omega PR #88",
         },
     ]
 }
@@ -168,7 +169,11 @@ pub fn render_evidence() -> Markup {
                                     span { "RECEIPT " (c.source) }
                                 }
                             }
-                            (foot(c.url, Target::Evidence))
+                            @if c.url.is_empty() {
+                                (foot(&super::boxlink::source_href("crates/site-builder/src/components/evidence.rs"), Target::Source))
+                            } @else {
+                                (foot(c.url, Target::Evidence))
+                            }
                         }
                     }
                 }
@@ -186,7 +191,8 @@ mod tests {
         let cs = cards();
         assert_eq!(cs.len(), 6);
         for c in &cs {
-            assert!(c.url.starts_with("https://github.com/aien-dev/"), "{}: {}", c.title, c.url);
+            assert!(c.url.is_empty() || c.url.starts_with("https://interplane.io/drakestapleton/"), "{}: {}", c.title, c.url);
+            assert!(!c.url.contains("github.com"), "{}: {}", c.title, c.url);
             for s in [c.figure, c.title, c.desc, c.proves, c.not_proves, c.environment, c.gate] {
                 assert!(!s.contains('\u{2014}') && !s.contains('\u{2013}'), "dash in {s:?}");
             }

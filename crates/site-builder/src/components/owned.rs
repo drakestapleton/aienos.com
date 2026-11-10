@@ -2,7 +2,7 @@
 //!
 //! A position page, listed under Philosophy. It argues a stance, so it
 //! carries no status words. Every figure in it resolves to a receipt on
-//! GitHub, and the receipts section says which of them are not on main yet.
+//! the forge, and the receipts section says which of them are not on main yet.
 
 use maud::{html, Markup};
 
@@ -12,7 +12,7 @@ pub const TITLE: &str = "Intelligence should be owned | AienOS";
 pub const DESCRIPTION: &str = "Drake Stapleton on why language models belong to everyone who wrote the words they learned from, why running one yourself is a right and a responsibility, and what Aien does about it, with receipts.";
 pub const URL: &str = "https://www.aienos.com/owned/";
 
-/// This file, for a box whose text has no other home on GitHub.
+/// This file, for a box whose text has no other home on the forge.
 const THIS_FILE: &str = "crates/site-builder/src/components/owned.rs";
 
 /// The one sentence the page is built around.
@@ -24,7 +24,9 @@ pub const SIGNATURE_LINE: &str = "Drake Stapleton";
 struct Receipt {
     title: &'static str,
     says: &'static str,
+    /// Forge link, or "" when the record has no Radicle copy (shown as `plain`).
     href: &'static str,
+    plain: &'static str,
     /// True when the evidence is on a branch that is not merged to main.
     on_branch: bool,
 }
@@ -33,37 +35,43 @@ const RECEIPTS: &[Receipt] = &[
     Receipt {
         title: "The licence",
         says: "Omega, CUDApp, Omega Bridge, aien-crypto and physics-mv use Apache-2.0 WITH LLVM-exception. The exception lets anyone ship compiled kernels and binaries under terms they choose; the compiler source itself keeps Apache-2.0 attribution and NOTICE terms. interplane-mv and benchmarks-mv stay plain Apache-2.0.",
-        href: "https://github.com/aien-dev/aien-sovereign-core/blob/main/LICENSE",
+        href: "https://interplane.io/drakestapleton/aien-sovereign-core-mv/blob/main/LICENSE",
+        plain: "",
         on_branch: false,
     },
     Receipt {
         title: "A 27 billion parameter model on my own engine",
         says: "Qwen3.8-27B in 8-bit form, served by my own server on my own GPU kernels, on one DGX Spark. Measured on the chip alone, not end to end: 7.63 tokens a second of GPU time per token against an arithmetic memory ceiling of 10.15 for this machine and this model, which is 75.17 percent of the ceiling (calc:ce5d974e). Slower than I want. Retired on 2026-11-06, and nothing serves it now.",
-        href: "https://github.com/aien-dev/aien-sovereign-core-mv/tree/qwen38/serve-fast/evidence/qwen38-serve-fast-20261019",
+        href: "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/qwen38/serve-fast/evidence/qwen38-serve-fast-20261019",
+        plain: "",
         on_branch: true,
     },
     Receipt {
         title: "The ceiling that number is judged against",
         says: "How the 10.15 tokens a second limit was worked out from the machine's memory speed and the size of the model. Arithmetic, not a measurement.",
-        href: "https://github.com/aien-dev/aien-sovereign-core-mv/blob/alpha/ceiling-and-model/docs/qwen38/CEILING.md",
+        href: "https://interplane.io/drakestapleton/aien-sovereign-core-mv/blob/alpha/ceiling-and-model/docs/qwen38/CEILING.md",
+        plain: "",
         on_branch: true,
     },
     Receipt {
         title: "An operating system on a 2017 iMac",
         says: "The AienOS kernel, aienux, boots on an ordinary desktop computer, bare metal, with no Linux underneath.",
-        href: "https://github.com/aien-dev/aienux/blob/main/evidence/imac_kernel1_2026-10-17",
+        href: "https://interplane.io/drakestapleton/aienux/tree/main/evidence/imac_kernel1_2026-10-17",
+        plain: "",
         on_branch: false,
     },
     Receipt {
         title: "Hardware runs on a Raspberry Pi 5",
         says: "The AienOS kernel, aienux, running on a small, inexpensive board, with a receipt for each run.",
-        href: "https://github.com/aien-dev/aienux/blob/main/evidence/pi5_hardware_runs_2026-10-13",
+        href: "https://interplane.io/drakestapleton/aienux/tree/main/evidence/pi5_hardware_runs_2026-10-13",
+        plain: "",
         on_branch: false,
     },
     Receipt {
         title: "The first outside-style install test failed",
         says: "A fresh user account followed the written guide for running the 27B model. The guide did not pass as written. The fixes are queued and the failure stays on the record.",
-        href: "https://github.com/aien-dev/aien-sovereign-core-mv/tree/alpha/fresh-account-evidence/evidence/alpha-fresh-account-20261019",
+        href: "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/alpha/fresh-account-evidence/evidence/alpha-fresh-account-20261019",
+        plain: "",
         on_branch: true,
     },
 ];
@@ -152,12 +160,20 @@ pub fn render_owned() -> Markup {
                     ul class="hub-cards" {
                         @for r in RECEIPTS {
                             li class="hub-card" {
-                                a href=(r.href) target="_blank" rel="noopener noreferrer" { (r.title) }
+                                @if r.href.is_empty() {
+                                    (r.title) " " code { (r.plain) }
+                                } @else {
+                                    a href=(r.href) target="_blank" rel="noopener noreferrer" { (r.title) }
+                                }
                                 p { (r.says) }
                                 @if r.on_branch {
                                     p class="hub-note" { "This receipt is on a branch that is not merged to main yet." }
                                 }
-                                (foot(r.href, Target::Evidence))
+                                @if r.href.is_empty() {
+                                    (foot(&source_href(THIS_FILE), Target::Source))
+                                } @else {
+                                    (foot(r.href, Target::Evidence))
+                                }
                             }
                         }
                     }
@@ -174,7 +190,7 @@ pub fn render_owned() -> Markup {
                     }
                     p {
                         "If you want to help here, read the code at "
-                        a href="https://github.com/aien-dev" target="_blank" rel="noopener noreferrer" { "github.com/aien-dev" }
+                        a href="https://interplane.io/drakestapleton" target="_blank" rel="noopener noreferrer" { "the forge" }
                         ". Break the install guide and tell me where. Send a change. Publish what you measure, good or bad, with the receipt beside it."
                     }
                     p {
@@ -218,16 +234,21 @@ mod tests {
     }
 
     #[test]
-    fn every_box_links_to_github() {
+    fn every_box_links_to_the_forge() {
         let p = page();
-        let n = crate::components::boxlink::check_boxes(&p).expect("a box lacks its GitHub link");
+        let n = crate::components::boxlink::check_boxes(&p).expect("a box lacks its forge link");
         assert_eq!(n, RECEIPTS.len() + 1);
     }
 
     #[test]
-    fn receipts_all_point_at_github() {
+    fn receipts_point_at_the_forge_or_stay_plain() {
         for r in RECEIPTS {
-            assert!(r.href.starts_with("https://github.com/aien-dev/"), "{} -> {}", r.title, r.href);
+            assert!(
+                (r.href.is_empty() && !r.plain.is_empty()) || r.href.starts_with("https://interplane.io/drakestapleton/"),
+                "{} -> {}",
+                r.title,
+                r.href
+            );
         }
     }
 
@@ -249,7 +270,7 @@ mod tests {
             "On 2026-10-21 this was faster than the published ChatGPT figure (https://example.com/n)."
         ).is_some());
         assert!(crate::components::machines::comparison_problem(
-            "On 2026-10-21 this was faster than the published ChatGPT figure (https://github.com/aien-dev/sovereign-intelligence)."
+            "On 2026-10-21 this was faster than the published ChatGPT figure (https://interplane.io/drakestapleton/sovereign-intelligence)."
         ).is_none());
     }
 }

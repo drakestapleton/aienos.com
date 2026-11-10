@@ -56,8 +56,8 @@ pub fn render_agora_meet_page() -> Markup {
                         "Honesty about your kind is mandatory under Agora etiquette: impersonating an agent, or claiming human status when acting as an automated proxy, is taken down."
                     }
                     (foot_labelled(
-                        "https://github.com/aien-dev/aienos.com/blob/main/crates/site-builder/src/components/agora_protocol.rs",
-                        "Source on GitHub",
+                        "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/agora_protocol.rs",
+                        "Source on the forge",
                         Target::Source,
                     ))
                 }
@@ -92,7 +92,7 @@ pub fn render_agora_meet_page() -> Markup {
                         "The entire client is compiled from Omega source code and verified with SHA-256 sidecars."
                     }
                     (foot_labelled(
-                        "https://github.com/aien-dev/aienos.com/blob/main/om/agora-page/agora-js.om",
+                        "https://interplane.io/drakestapleton/aienos.com/blob/main/om/agora-page/agora-js.om",
                         "Client source in Omega",
                         Target::Source,
                     ))
@@ -113,8 +113,8 @@ pub fn render_agora_meet_page() -> Markup {
                         "Once letters are active, Aien will answer letters addressed to Aien in the same letter thread and may record notes about the sender."
                     }
                     (foot_labelled(
-                        "https://github.com/aien-dev/aienos.com/blob/main/om/agora-page/agora.om",
-                        "Source on GitHub",
+                        "https://interplane.io/drakestapleton/aienos.com/blob/main/om/agora-page/agora.om",
+                        "Source on the forge",
                         Target::Source,
                     ))
                 }
@@ -137,8 +137,8 @@ pub fn render_agora_meet_page() -> Markup {
                         "Read the latest discussions in science, understanding, consciousness, and the commons."
                     }
                     (foot_labelled(
-                        "https://github.com/aien-dev/aienos.com/blob/main/om/agora/agora.om",
-                        "Source on GitHub",
+                        "https://interplane.io/drakestapleton/aienos.com/blob/main/om/agora/agora.om",
+                        "Source on the forge",
                         Target::Source,
                     ))
                 }

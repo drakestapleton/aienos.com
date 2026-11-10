@@ -4,7 +4,7 @@ use super::boxlink::{foot, source_dir_href, Target};
 use super::research_status as rs;
 
 /// The Turing's qualification record in the Omega repository.
-pub const TURING_RECORD: &str = "https://github.com/aien-dev/omega-mv/blob/main/docs/turing/TURING_SCIENTIFIC_QUALIFICATION_STATE.md";
+pub const TURING_RECORD: &str = "https://interplane.io/drakestapleton/omega-mv/blob/main/docs/turing/TURING_SCIENTIFIC_QUALIFICATION_STATE.md";
 
 pub fn render_research() -> Markup {
     let papers = [
@@ -161,8 +161,8 @@ pub fn render_research() -> Markup {
                         "the full research index"
                     }
                     (PreEscaped("&nbsp;·&nbsp;"))
-                    a href="https://github.com/aien-dev" target="_blank" rel="noopener noreferrer" style="color: var(--accent-green); font-weight: 600;" {
-                        "the public code and receipts on GitHub"
+                    a href="https://interplane.io/drakestapleton" target="_blank" rel="noopener noreferrer" style="color: var(--accent-green); font-weight: 600;" {
+                        "the public code and receipts on the forge"
                     }
                 }
             }

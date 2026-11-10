@@ -31,7 +31,7 @@ done
 tlsv="tls/sha2.om tls/hkdf.om tls/x25519.om tls/chacha.om tls/aesgcm.om tls/ec.om tls/rsa.om tls/x509.om tls/tls.om tls/NOTICE.bearssl"
 tlscommit=dfda5ea77e2c04db7b760866b8f867c5b534bb23
 for f in $tlsv; do
-    if ! grep -Fxq 'repository https://github.com/aien-dev/omega-mv' "$f.provenance" ||
+    if ! grep -Fxq 'repository https://interplane.io/drakestapleton/omega-mv' "$f.provenance" ||
        ! grep -Fxq "source_commit $tlscommit" "$f.provenance" ||
        ! grep -Fxq "source_path om/$f" "$f.provenance"; then
         printf '%s: TLS provenance repository, source commit or source path mismatch\n' "$f" >&2

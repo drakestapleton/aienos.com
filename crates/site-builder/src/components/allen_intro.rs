@@ -15,7 +15,7 @@ pub fn render_privacy() -> Markup {
             p { "With that consent, Aien also keeps short notes about you (who you are, what you build, your open asks) in a private store on my own computer, keyed to a random key kept in your browser under allen.key. Aien recognizes you only by that key, never by a name or email you give, so anyone without your key is a stranger to Aien. That key is the only thing Aien's chat stores in your browser, and only after you consent or paste your own key. Forget me, in the Your Aien key panel on /aien/, deletes the notes and your introduction and removes the key from your browser." }
             p { "A message you ask Aien to pass to me is emailed only to me, and only when you press Send to Drake; your conversation goes with it only if you tick the box. If you choose Talk to Drake live while I am online, your conversation so far and what you type until I hand you back go to my private console." }
             p { "An issue or project proposal is filed on GitHub only after you confirm its exact text, and email addresses and phone numbers are removed before filing. I review every project before it goes live." }
-            p { "Questions? " a href="mailto:aien@aienos.com" { "aien@aienos.com" } ". " a href="https://github.com/aien-dev/aienos.com" { "Read the website source" } "." }
+            p { "Questions? " a href="mailto:aien@aienos.com" { "aien@aienos.com" } ". " a href="https://interplane.io/drakestapleton/aienos.com" { "Read the website source" } "." }
         }
     }
 }

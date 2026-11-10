@@ -2,21 +2,21 @@ use maud::{html, Markup, PreEscaped};
 
 use super::boxlink::{foot, Target};
 
-/// Where each role lives on GitHub: the repository or the file that is
+/// Where each role lives on the forge: the repository or the file that is
 /// the role, from the site inventory of 2026-10-19.
 const ROLE_LINKS: [(&str, &str); 8] = [
-    ("ATLAS", "https://github.com/aien-dev/atlas"),
-    ("AienOS", "https://github.com/aien-dev/AienOS-nv"),
-    ("OMEGA", "https://github.com/aien-dev/omega-mv"),
-    ("Aien", "https://github.com/aien-dev/aien-sovereign-core-mv"),
-    ("AEGIS", "https://github.com/aien-dev/omega-mv/blob/main/spec/r8-aegis-resident.md"),
-    ("FORGE", "https://github.com/aien-dev/physics-mv"),
-    ("ARGUS", "https://github.com/aien-dev/aienux/tree/main/native/argus"),
-    ("CORTEX", "https://github.com/aien-dev/omega-mv/blob/main/src/runtime/rx_cortex.h"),
+    ("ATLAS", "https://radicle.network/nodes/rosa.radicle.network/rad:zy7ezZe718HN95wLKGzp4acD5zSX"),
+    ("AienOS", "https://radicle.network/nodes/rosa.radicle.network/rad:z2NwiYftdgkDqkFLMgZTLU3SvZZNw"),
+    ("OMEGA", "https://interplane.io/drakestapleton/omega-mv"),
+    ("Aien", "https://interplane.io/drakestapleton/aien-sovereign-core-mv"),
+    ("AEGIS", "https://interplane.io/drakestapleton/omega-mv/blob/main/spec/r8-aegis-resident.md"),
+    ("FORGE", "https://interplane.io/drakestapleton/physics-mv"),
+    ("ARGUS", "https://interplane.io/drakestapleton/aienux/tree/main/native/argus"),
+    ("CORTEX", "https://interplane.io/drakestapleton/omega-mv/blob/main/src/runtime/rx_cortex.h"),
 ];
 
 fn role_link(name: &str) -> &'static str {
-    ROLE_LINKS.iter().find(|(n, _)| *n == name).map(|(_, l)| *l).unwrap_or_else(|| panic!("no GitHub link for role {name}"))
+    ROLE_LINKS.iter().find(|(n, _)| *n == name).map(|(_, l)| *l).unwrap_or_else(|| panic!("no forge link for role {name}"))
 }
 
 pub fn render_matrix() -> Markup {

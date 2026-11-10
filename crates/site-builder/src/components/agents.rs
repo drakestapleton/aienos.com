@@ -103,6 +103,9 @@ pub struct Repo {
 impl Repo {
     /// The brief on Interplane, or None when the repository has none yet.
     pub fn brief_url(&self) -> Option<String> {
+        if self.url.is_empty() {
+            return None;
+        }
         self.brief.as_ref().map(|f| format!("{}/blob/{}/{f}", self.url, self.default_branch))
     }
 }
@@ -198,7 +201,9 @@ fn gather_from_pages(
         let description = if name == "aienix" { AIENIX_NOTE.to_string() } else { s(v, "description") };
         repos.push(Repo {
             description,
-            url: s(v, "html_url"),
+            // GitHub's html_url is never published: the forge page, or "" when
+            // the repository has no Radicle copy.
+            url: crate::forge::repo_url(&name).unwrap_or_default(),
             fork: v.get("fork").and_then(|x| x.as_bool()).unwrap_or(false),
             archived: v.get("archived").and_then(|x| x.as_bool()).unwrap_or(false),
             pushed_at: s(v, "pushed_at"),
@@ -235,7 +240,7 @@ pub const AIENIX_NOTE: &str = "Retired. It is not the core tree or the entry poi
 fn repo_card(r: &Repo) -> Markup {
     html! {
         li class="hub-card agents-card" id=(format!("repo-{}", r.name)) {
-            a href=(crate::components::boxlink::project_href(&r.url)) target="_blank" rel="noopener noreferrer" {
+            @let label = html! {
                 @match r.name.as_str() {
                     "sovereign-intelligence" => { "Sovereign Intelligence (whole system)" }
                     "aienix" => { "aienix (retired)" }
@@ -243,6 +248,11 @@ fn repo_card(r: &Repo) -> Markup {
                     "AienOS-nv" => { "AienOS (operating system)" }
                     _ => { span data-verbatim { (r.name) } }
                 }
+            };
+            @if r.url.is_empty() {
+                code { (label) }
+            } @else {
+                a href=(crate::components::boxlink::project_href(&r.url)) target="_blank" rel="noopener noreferrer" { (label) }
             }
             @if r.archived {
                 p class="agents-tag" { "Archived: read-only reference" }
@@ -330,7 +340,7 @@ pub fn render_agents_page(repos: &Repos) -> Markup {
                     li { "Pick an active repository below and open its linked instructions: they say what the repository is, how to build and test it, and what needs approval." }
                     li { "Paste this into your agent, with the repository's address in place of the example:" }
                 }
-                pre class="agents-prompt" { code { (prompt("https://github.com/aien-dev/omega-mv")) } }
+                pre class="agents-prompt" { code { (prompt("https://interplane.io/drakestapleton/omega-mv")) } }
                 p class="hub-note" {
                     "Your agent works through ordinary pull requests. It needs no access to the project's machines, and only reviewed, merged work reaches the record on "
                     a href="/now/" { "Now" }
@@ -342,7 +352,7 @@ pub fn render_agents_page(repos: &Repos) -> Markup {
                 h2 id="agents-omega-operator" class="hub-h2" { "Operate agents with Omega Harness" }
                 p {
                     "Omega Harness is a collection of Agent Skills for an existing coding agent, not a separate agent runtime or an automatic verification system. It teaches that agent how to find the right aien-dev repository, write supported .om, compile and exercise the result, challenge it with a negative control, and report evidence accurately. "
-                    a href="https://github.com/aien-dev/omega-harness" { "Read the harness source" }
+                    a href="https://interplane.io/drakestapleton/omega-harness" { "Read the harness source" }
                     "."
                 }
                 ol class="agents-steps" {
@@ -351,10 +361,10 @@ pub fn render_agents_page(repos: &Repos) -> Markup {
                         " Clone the harness and copy its skill directories into the location your agent reads. For Codex and other Agent Skills readers:"
                     }
                 }
-                pre class="agents-prompt" { code { "git clone https://github.com/aien-dev/omega-harness.git\nmkdir -p ~/.agents/skills\ncp -R omega-harness/skills/* ~/.agents/skills/" } }
+                pre class="agents-prompt" { code { "rad clone rad:z39gvwWsnkRZsAConQLjaKiNVLHfW\nmkdir -p ~/.agents/skills\ncp -R omega-harness/skills/* ~/.agents/skills/" } }
                 p class="hub-note" {
                     "For Claude Code use ~/.claude/skills/; for oh-my-pi (omp) use ~/.omp/agent/skills/ or a project's .omp/skills/. Omp can also load the clone from skills.customDirectories. See the "
-                    a href="https://github.com/aien-dev/omega-harness#install" { "current installation guide" }
+                    a href="https://interplane.io/drakestapleton/omega-harness" { "current installation guide" }
                     " for details. Start a fresh agent session after installation."
                 }
                 ol class="agents-steps" start="2" {
@@ -376,15 +386,15 @@ pub fn render_agents_page(repos: &Repos) -> Markup {
                 pre class="agents-prompt" { code { (OMEGA_OPERATOR_PROMPT) } }
                 p class="hub-note" {
                     "The "
-                    a href="https://github.com/aien-dev/omega-harness/blob/main/skills/omega-encoding/SKILL.md" { "Omega encoding skill" }
+                    a href="https://interplane.io/drakestapleton/omega-harness/blob/main/skills/omega-encoding/SKILL.md" { "Omega encoding skill" }
                     " is the checked language guide; "
-                    a href="https://github.com/aien-dev/omega-harness/blob/main/skills/omega-communication/SKILL.md" { "communication" }
+                    a href="https://interplane.io/drakestapleton/omega-harness/blob/main/skills/omega-communication/SKILL.md" { "communication" }
                     " defines honest status labels; "
-                    a href="https://github.com/aien-dev/omega-harness/blob/main/skills/aien-repositories/SKILL.md" { "repository routing" }
+                    a href="https://interplane.io/drakestapleton/omega-harness/blob/main/skills/aien-repositories/SKILL.md" { "repository routing" }
                     " identifies ownership; and "
-                    a href="https://github.com/aien-dev/omega-harness/blob/main/skills/crumb-protocol/SKILL.md" { "crumb protocol" }
+                    a href="https://interplane.io/drakestapleton/omega-harness/blob/main/skills/crumb-protocol/SKILL.md" { "crumb protocol" }
                     " covers coordination. Conversion across languages belongs to "
-                    a href="https://github.com/aien-dev/omega-bridge" { "Omega Bridge" }
+                    a href="https://interplane.io/drakestapleton/omega-bridge" { "Omega Bridge" }
                     ", not the harness."
                 }
             }
@@ -432,7 +442,7 @@ mod tests {
         Repo {
             name: name.into(),
             description: format!("{name} does a thing"),
-            url: format!("https://github.com/aien-dev/{name}"),
+            url: crate::forge::repo_url(name).unwrap_or_default(),
             default_branch: "main".into(),
             fork: false,
             archived: false,
@@ -447,8 +457,8 @@ mod tests {
             org: ORG.into(),
             repos: vec![
                 repo("omega-mv", Some("AGENTS.md"), "2026-10-25T18:00:00Z"),
-                repo("translate", Some("CLAUDE.md"), "2026-10-24T18:00:00Z"),
-                repo("aien-edge", None, "2026-10-22T18:00:00Z"),
+                repo("synapse", Some("CLAUDE.md"), "2026-10-24T18:00:00Z"),
+                repo("aien-train", None, "2026-10-22T18:00:00Z"),
                 repo("sovereign-intelligence", Some("AGENTS.md"), "2026-10-26T18:00:00Z"),
                 repo("aienix", Some("AGENTS.md"), "2026-10-23T18:00:00Z"),
             ],
@@ -459,11 +469,11 @@ mod tests {
     fn every_repository_links_its_own_brief_or_says_it_has_none() {
         let page = render_agents_page(&sample()).into_string();
         assert!(page.contains("href=\"https://interplane.io/drakestapleton/omega-mv/blob/main/AGENTS.md\""));
-        assert!(page.contains("href=\"https://interplane.io/drakestapleton/translate/blob/main/CLAUDE.md\""), "a CLAUDE.md is linked under its own name");
+        assert!(page.contains("href=\"https://interplane.io/drakestapleton/synapse/blob/main/CLAUDE.md\""), "a CLAUDE.md is linked under its own name");
         assert!(page.contains(">CLAUDE.md on Interplane"));
         assert!(!page.contains("aien-edge/blob/main/AGENTS.md"), "a brief that does not exist is never linked");
         assert!(page.contains("No AGENTS.md or CLAUDE.md yet"));
-        assert_eq!(crate::components::boxlink::check_boxes(&page), Ok(6), "the rules box and every listed repository have a GitHub link");
+        assert_eq!(crate::components::boxlink::check_boxes(&page), Ok(6), "the rules box and every listed repository have a forge link");
     }
 
     #[test]
@@ -504,7 +514,7 @@ mod tests {
         let pages = serde_json::json!([[{
             "name": "aienix",
             "description": "AienOS front door: pinned repositories",
-            "html_url": "https://github.com/aien-dev/aienix",
+            "html_url": "https://interplane.io/drakestapleton/aienix",
             "default_branch": "main"
         }]]);
         let repos = gather_from_pages(&pages, |_, _, _| Ok(false)).unwrap();
@@ -536,7 +546,7 @@ mod tests {
         let page = render_agents_page(&sample()).into_string();
         for expected in [
             "id=\"omega-operator\"",
-            "https://github.com/aien-dev/omega-harness",
+            "https://interplane.io/drakestapleton/omega-harness",
             "omega-harness/skills/*",
             "omega-encoding",
             "writing-omega",
@@ -544,7 +554,7 @@ mod tests {
             "crumb-protocol",
             "negative control",
             "operator approval",
-            "https://github.com/aien-dev/omega-bridge",
+            "https://interplane.io/drakestapleton/omega-bridge",
         ] {
             assert!(page.contains(expected), "operator instructions missing {expected}");
         }
@@ -555,8 +565,8 @@ mod tests {
 
     #[test]
     fn prompt_names_both_files() {
-        let p = prompt("https://github.com/aien-dev/x");
-        assert!(p.contains(RULES_URL) && p.contains("AGENTS.md") && p.contains("CLAUDE.md") && p.contains("https://github.com/aien-dev/x"));
+        let p = prompt("https://interplane.io/drakestapleton/x");
+        assert!(p.contains(RULES_URL) && p.contains("AGENTS.md") && p.contains("CLAUDE.md") && p.contains("https://interplane.io/drakestapleton/x"));
     }
 
     #[test]
@@ -574,7 +584,9 @@ mod tests {
         let archived = repos.repos.iter().find(|r| r.name == "archive").unwrap();
         assert!(archived.archived);
         assert_eq!(archived.brief.as_deref(), Some("CLAUDE.md"));
-        assert!(render_agents_page(&repos).into_string().contains("Archived: read-only reference"));
+        let page = render_agents_page(&repos).into_string();
+        assert!(page.contains("Archived: read-only reference"));
+        assert!(!page.contains("github.com"), "GitHub html_url is never published");
         assert!(gather_from_pages(&pages, |_, _, _| Err("network failure".into())).is_err());
     }
 }

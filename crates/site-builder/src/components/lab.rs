@@ -39,7 +39,7 @@ mod tests {
     }
     #[test]
     fn lab_keeps_its_evidence_boundaries() {
-        for text in ["NOT_RUN", "git clone --depth 1 https://github.com/aien-dev/aienos.com", "sh om/lab-page/run.sh", "id=\"lab-src\"", "ret add mul a x y", "__global__", "PASS"] {
+        for text in ["NOT_RUN", "git clone --depth 1 https://www.aienos.com/rad/z3iwnx2pktbGhnfBpJSsaFcTmKgHU.git aienos.com", "sh om/lab-page/run.sh", "id=\"lab-src\"", "ret add mul a x y", "__global__", "PASS"] {
             assert!(PAGE.contains(text), "missing {text}");
         }
         assert!(!PAGE.contains("<script"), "no inline script");

@@ -86,7 +86,7 @@ pub fn render_agents_knowledge_page() -> Markup {
                         }
                     }
                     (foot_labelled(
-                        "https://github.com/aien-dev/aienos.com/blob/main/crates/site-builder/src/components/machine.rs",
+                        "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/machine.rs",
                         "System architecture",
                         Target::Source,
                     ))
@@ -111,7 +111,7 @@ pub fn render_agents_knowledge_page() -> Markup {
                         a href="/omega/reference/" { "Omega language reference" } " containing syntax, built-ins, and verified examples."
                     }
                     (foot_labelled(
-                        "https://github.com/aien-dev/aienos.com/blob/main/om/omega-reference/page.om",
+                        "https://interplane.io/drakestapleton/aienos.com/blob/main/om/omega-reference/page.om",
                         "Omega language reference",
                         Target::Source,
                     ))
@@ -123,7 +123,7 @@ pub fn render_agents_knowledge_page() -> Markup {
                         "It enforces zero-copy shared memory, explicit kernel graph compilation, and deterministic timing."
                     }
                     (foot_labelled(
-                        "https://github.com/aien-dev/aienos.com/blob/main/crates/site-builder/src/components/cudaplusplus.rs",
+                        "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/cudaplusplus.rs",
                         "CUDA++ deep dive",
                         Target::Source,
                     ))
@@ -163,7 +163,7 @@ pub fn render_agents_knowledge_page() -> Markup {
                         "Anyone can audit the entire build from source using public verification scripts."
                     }
                     (foot_labelled(
-                        "https://github.com/aien-dev/aienos.com/blob/main/crates/site-builder/src/components/evidence.rs",
+                        "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/evidence.rs",
                         "Inspect evidence",
                         Target::Source,
                     ))
@@ -183,7 +183,7 @@ pub fn render_agents_knowledge_page() -> Markup {
                         "uncheatable metric for intelligence and scientific understanding (DOI 10.5281/zenodo.23437498)."
                     }
                     (foot_labelled(
-                        "https://github.com/aien-dev/aienos.com/tree/main/public/research",
+                        "https://interplane.io/drakestapleton/aienos.com/tree/main/public/research",
                         "Read preprints at /research/",
                         Target::Source,
                     ))
@@ -229,7 +229,7 @@ pub fn render_agents_knowledge_page() -> Markup {
                         a href="/llms-full.txt" { "llms-full.txt" } "."
                     }
                     (foot_labelled(
-                        "https://github.com/aien-dev/aienos.com/blob/main/crates/site-builder/src/seo.rs",
+                        "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/seo.rs",
                         "llms.txt source",
                         Target::Source,
                     ))

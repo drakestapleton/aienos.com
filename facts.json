@@ -6,14 +6,14 @@
       "name": "aienux",
       "repo": "aien-dev/aienux",
       "role": "The AienOS kernel: boot, scheduling, IPC and capability boundaries. Agent-first; the model is never the kernel.",
-      "url": "https://github.com/aien-dev/aienux",
+      "url": "https://interplane.io/drakestapleton/aienux",
       "pushed_at": "2026-10-16T11:20:41Z",
       "open_prs": 4,
       "last_merge": {
         "number": 401,
         "title": "docs: native KV ownership status and one resolved GB10 unknown (PERF-DOC P1)",
         "merged_at": "2026-10-16T11:20:40Z",
-        "url": "https://github.com/aien-dev/aienux/pull/401"
+        "url": "https://interplane.io/drakestapleton/aienux/commit/4bd49ca16476"
       }
     },
     {
@@ -21,14 +21,14 @@
       "name": "Omega",
       "repo": "aien-dev/omega",
       "role": "The language and GPU engine the stack is being rewritten into.",
-      "url": "https://github.com/aien-dev/omega",
+      "url": "",
       "pushed_at": "2026-10-16T15:25:49Z",
       "open_prs": 18,
       "last_merge": {
         "number": 504,
         "title": "docs: record the required checks after the Spark flip",
         "merged_at": "2026-10-16T09:13:26Z",
-        "url": "https://github.com/aien-dev/omega-mv/pull/504"
+        "url": "https://interplane.io/drakestapleton/omega-mv/commit/278b6c3c5840"
       }
     },
     {
@@ -36,14 +36,14 @@
       "name": "Sovereign core",
       "repo": "aien-dev/aien-sovereign-core",
       "role": "Host runtime, inference ABI, and the pipeline that judges every change.",
-      "url": "https://github.com/aien-dev/aien-sovereign-core",
+      "url": "",
       "pushed_at": "2026-10-16T15:26:33Z",
       "open_prs": 22,
       "last_merge": {
         "number": 588,
         "title": "aien-kv-cache: document KV memory ownership and concurrency at the source (PERF-DOC P1)",
         "merged_at": "2026-10-16T11:23:08Z",
-        "url": "https://github.com/aien-dev/aien-sovereign-core-mv/pull/588"
+        "url": "https://interplane.io/drakestapleton/aien-sovereign-core-mv/commit/bdd58a2b8fc8"
       }
     },
     {
@@ -51,14 +51,14 @@
       "name": "Architecture",
       "repo": "aien-dev/aien-architecture",
       "role": "Flows, boundaries, decision records, execution plan.",
-      "url": "https://github.com/aien-dev/aien-architecture",
+      "url": "",
       "pushed_at": "2026-10-16T15:46:45Z",
       "open_prs": 1,
       "last_merge": {
         "number": 238,
         "title": "docs/research: repository topology (Unix-style, monorepo, hybrid)",
         "merged_at": "2026-10-16T15:46:42Z",
-        "url": "https://github.com/aien-dev/aien-architecture-mv/pull/238"
+        "url": "https://interplane.io/drakestapleton/aien-architecture-mv/commit/6142a352d3e6"
       }
     },
     {
@@ -66,14 +66,14 @@
       "name": "Protocols",
       "repo": "aien-dev/aien-protocols",
       "role": "Specifications, wire protocols, schemas.",
-      "url": "https://github.com/aien-dev/aien-protocols",
+      "url": "",
       "pushed_at": "2026-10-16T09:14:36Z",
       "open_prs": 0,
       "last_merge": {
         "number": 26,
         "title": "docs: record the required checks after the Spark flip",
         "merged_at": "2026-10-16T09:14:34Z",
-        "url": "https://github.com/aien-dev/aien-protocols-mv/pull/26"
+        "url": "https://interplane.io/drakestapleton/aien-protocols-mv/commit/4b76f7f1f4c2"
       }
     },
     {
@@ -81,14 +81,14 @@
       "name": "Physics",
       "repo": "aien-dev/physics",
       "role": "The FORGE realization layer and the boot artefacts for the GB10.",
-      "url": "https://github.com/aien-dev/physics",
+      "url": "",
       "pushed_at": "2026-10-16T09:07:46Z",
       "open_prs": 1,
       "last_merge": {
         "number": 62,
         "title": "docs: record the required checks after the Spark flip",
         "merged_at": "2026-10-16T09:07:43Z",
-        "url": "https://github.com/aien-dev/physics-mv/pull/62"
+        "url": "https://interplane.io/drakestapleton/physics-mv/commit/6207d51c1035"
       }
     }
   ],
@@ -96,27 +96,27 @@
     {
       "id": "0037",
       "title": "Who signs native slot images: Owner Root directly, or a Release Signer...",
-      "url": "https://github.com/aien-dev/aien-architecture-mv/blob/main/docs/adr/0037-native-image-slot-signing-roles.md"
+      "url": "https://interplane.io/drakestapleton/aien-architecture-mv/blob/main/docs/adr/0037-native-image-slot-signing-roles.md"
     },
     {
       "id": "0036",
       "title": "Release v1 memory owner (lane L3 of the release-readiness program)",
-      "url": "https://github.com/aien-dev/aien-architecture-mv/blob/main/docs/adr/0036-release-v1-memory-owner.md"
+      "url": "https://interplane.io/drakestapleton/aien-architecture-mv/blob/main/docs/adr/0036-release-v1-memory-owner.md"
     },
     {
       "id": "0035",
       "title": "Persistent Cognitive Entity Boundary (ALLEN)",
-      "url": "https://github.com/aien-dev/aien-architecture-mv/blob/main/docs/adr/0035-persistent-cognitive-entity-boundary-allen.md"
+      "url": ""
     },
     {
       "id": "0034",
       "title": "Physical-Form Realization IR",
-      "url": "https://github.com/aien-dev/aien-architecture-mv/blob/main/docs/adr/0034-physical-form-realization-ir.md"
+      "url": "https://interplane.io/drakestapleton/aien-architecture-mv/blob/main/docs/adr/0034-physical-form-realization-ir.md"
     },
     {
       "id": "0033",
       "title": "AIEN Verification: Check IR (manifest v2), exactness classes, Spark...",
-      "url": "https://github.com/aien-dev/aien-architecture-mv/blob/main/docs/adr/0033-aien-verification-pipeline.md"
+      "url": "https://interplane.io/drakestapleton/aien-architecture-mv/blob/main/docs/adr/0033-aien-verification-pipeline.md"
     }
   ],
   "receipt": {
@@ -126,7 +126,7 @@
     "committed_at": "2026-10-16T11:23:08Z",
     "state": "failure",
     "description": "BLOCKED FAIL PREFILL-E2E-2:rc_nonzero",
-    "target_url": "https://github.com/aien-dev/aien-sovereign-core/commit/bdd58a2b8fc873deecc06871809817801ac8b1e2",
+    "target_url": "",
     "updated_at": "2026-10-16T12:49:38Z"
   }
 }

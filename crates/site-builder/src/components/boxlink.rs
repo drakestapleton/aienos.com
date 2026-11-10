@@ -1,17 +1,17 @@
-//! Every box on the site is a link to its evidence on GitHub.
+//! Every box on the site is a link to its evidence on the forge.
 //!
 //! A box is any card-like element: a machine card, a speed row, a receipt
 //! card, a status row, a research card, a ladder step, a hub card, a /now/
 //! card, queue row or timeline entry. Each one carries exactly one
-//! `a.box-link` in its footer, reading "Evidence on GitHub" with an arrow.
+//! `a.box-link` in its footer, reading "Evidence on the forge" with an arrow.
 //! The CSS stretches that anchor over the whole box (`.box-link::after`
 //! with `inset: 0`), so the whole box is the click target while inline
 //! links inside the box stay above it and keep working. There are no
 //! nested anchors anywhere.
 //!
-//! When a box has no evidence of its own on GitHub, it links to the source
-//! file in aien-dev/aienos.com that holds its text and says "Source on
-//! GitHub" instead, so the footer never claims evidence it does not have.
+//! When a box has no evidence of its own on the forge, it links to the source
+//! file in aienos.com that holds its text and says "Source on the forge"
+//! instead, so the footer never claims evidence it does not have.
 //!
 //! `BOX_CLASSES` is the list of classes the build treats as boxes. A new
 //! component must add its card class here to be checked; `check_boxes`
@@ -20,7 +20,7 @@
 use maud::{html, Markup};
 
 /// The classes that make an element a box. Every element carrying one of
-/// these on a generated page must contain an `a.box-link` to GitHub.
+/// these on a generated page must contain an `a.box-link` to the forge.
 pub const BOX_CLASSES: &[&str] = &[
     "mx-card",
     "mx-row",
@@ -58,12 +58,11 @@ pub enum Target {
     /// A receipt, run, pull request, commit or file that is the evidence.
     Evidence,
     /// The source file of this site that holds the box's text. Honest when
-    /// no evidence exists on GitHub yet.
+    /// no evidence exists on the forge yet.
     Source,
 }
 
-pub const GITHUB: &str = "https://github.com/";
-pub const SITE_REPO_BLOB: &str = "https://github.com/aien-dev/aienos.com/blob/main/";
+pub const SITE_REPO_BLOB: &str = "https://interplane.io/drakestapleton/aienos.com/blob/main/";
 
 /// The blob URL of a file in this repository, for boxes that have no
 /// evidence of their own.
@@ -73,14 +72,14 @@ pub fn source_href(path: &str) -> String {
 
 /// The tree URL of a folder in this repository (a paper's folder).
 pub fn source_dir_href(path: &str) -> String {
-    format!("https://github.com/aien-dev/aienos.com/tree/main/{path}")
+    format!("{FORGE}aienos.com/tree/main/{path}")
 }
 
 /// The footer affordance, which the CSS stretches over the whole box.
 pub fn foot(href: &str, target: Target) -> Markup {
     let label = match target {
-        Target::Evidence => "Evidence on GitHub",
-        Target::Source => "Source on GitHub",
+        Target::Evidence => "Evidence on the forge",
+        Target::Source => "Source on the forge",
     };
     foot_labelled(href, label, target)
 }
@@ -136,6 +135,7 @@ pub fn foot_labelled(href: &str, label: &str, target: Target) -> Markup {
         a class=(class) href=(href) target="_blank" rel="noopener noreferrer" {
             (label) " " span class="box-arrow" aria-hidden="true" { "\u{2197}" }
         }
+        (crate::forge::receipt_code(&href))
     }
 }
 
@@ -155,10 +155,10 @@ fn href_value(tag: &str) -> Option<&str> {
 }
 
 /// Counts the boxes on a rendered page and checks that every one of them
-/// contains an `a.box-link` whose href is on GitHub. A box's region runs
+/// contains an `a.box-link` whose href is on the forge. A box's region runs
 /// from its opening tag to the next box's opening tag (boxes do not nest),
 /// so a box whose link is missing, or whose link points anywhere but
-/// GitHub, is reported with the first words of its tag.
+/// the forge, is reported with the first words of its tag.
 pub fn check_boxes(page: &str) -> Result<usize, String> {
     // Every opening tag, with its position.
     let mut tags: Vec<(usize, &str)> = Vec::new();
@@ -181,15 +181,17 @@ pub fn check_boxes(page: &str) -> Result<usize, String> {
     let mut problems = Vec::new();
     for (n, &k) in box_starts.iter().enumerate() {
         let end = box_starts.get(n + 1).copied().unwrap_or(tags.len());
-        let link = tags[k + 1..end].iter().find(|(_, tag)| {
-            tag.starts_with("<a ")
-                && class_value(tag)
-                    .map(|c| c.split_whitespace().any(|t| t == "box-link"))
-                    .unwrap_or(false)
-        });
+        let has = |tag: &str, want: &str| class_value(tag).map(|c| c.split_whitespace().any(|t| t == want)).unwrap_or(false);
+        // A box naming a repository with no Radicle copy says so (class box-none) instead of linking.
+        let link = tags[k + 1..end]
+            .iter()
+            .find(|(_, tag)| (tag.starts_with("<a ") && has(tag, "box-link")) || has(tag, "box-none"));
+        if link.is_some_and(|(_, tag)| !tag.starts_with("<a ")) {
+            continue;
+        }
         match link.map(|(_, tag)| href_value(tag)) {
-            Some(Some(h)) if h.starts_with(FORGE) => {}
-            Some(other) => problems.push(format!("box {} has a box-link off Interplane: {other:?}", short(tags[k].1))),
+            Some(Some(h)) if h.starts_with(FORGE) || radicle_tree(h) => {}
+            Some(other) => problems.push(format!("box {} has a box-link off the forge: {other:?}", short(tags[k].1))),
             None => problems.push(format!("box without an Interplane link: {}", short(tags[k].1))),
         }
     }
@@ -198,6 +200,16 @@ pub fn check_boxes(page: &str) -> Result<usize, String> {
     } else {
         Err(problems.join("\n"))
     }
+}
+
+/// A rosa radicle.network repository page, bare or at a `/tree/` path: the
+/// home of a public repository that the forge does not serve.
+fn radicle_tree(h: &str) -> bool {
+    let Some(rest) = h.strip_prefix(crate::forge::RADNET).and_then(|r| r.strip_prefix("/rad:z")) else { return false };
+    let (id, path) = rest.split_once('/').map_or((rest, None), |(id, p)| (id, Some(p)));
+    !id.is_empty()
+        && id.bytes().all(|b| b.is_ascii_alphanumeric())
+        && path.is_none_or(|p| p.strip_prefix("tree/").is_some_and(|t| !t.is_empty()))
 }
 
 fn short(tag: &str) -> &str {
@@ -213,11 +225,14 @@ mod tests {
     fn foot_projects_source_reference_to_interplane() {
         let s = foot("https://github.com/aien-dev/omega-mv/pull/88", Target::Evidence).into_string();
         assert!(s.starts_with("<a class=\"box-link\" href=\"https://interplane.io/drakestapleton/omega-mv/patches\""));
-        assert!(s.contains("Evidence on Interplane"));
+        assert!(s.contains("Evidence on the forge"));
         assert!(s.contains('\u{2197}'));
         assert_eq!(s.matches("<a ").count(), 1);
+        assert!(s.ends_with("</a>"), "a patch page names no commit, so no receipt code: {s}");
+        let c = foot("https://interplane.io/drakestapleton/omega-mv/commit/1b75aa81bd6f", Target::Evidence).into_string();
+        assert!(c.ends_with("</a> <code>rad:z6do9WDBhuSnvopDkgFdFr1yWA62 1b75aa81bd6f</code>"), "{c}");
         let src = foot(&source_href("crates/site-builder/src/components/status.rs"), Target::Source).into_string();
-        assert!(src.contains("box-link-source") && src.contains("Source on Interplane"));
+        assert!(src.contains("box-link-source") && src.contains("Source on the forge"));
         assert!(src.contains("https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/status.rs"));
     }
 
@@ -238,12 +253,24 @@ mod tests {
     }
 
     #[test]
-    fn check_rejects_a_link_off_github() {
+    fn check_rejects_a_link_off_the_forge() {
         let page = r#"<li class="now-tl"><a class="box-link" href="/now/">here</a></li>"#;
         let err = check_boxes(page).unwrap_err();
-        assert!(err.contains("off Interplane"), "{err}");
+        assert!(err.contains("off the forge"), "{err}");
         let page = r#"<li class="now-tl"><a class="box-link">no href</a></li>"#;
         assert!(check_boxes(page).is_err());
+    }
+
+    #[test]
+    fn check_accepts_only_tree_paths_after_a_radicle_id() {
+        let ok = r#"<li class="now-tl"><a class="box-link" href="https://radicle.network/nodes/rosa.radicle.network/rad:z6do9WDBhuSnvopDkgFdFr1yWA62/tree/main/src">t</a></li>"#;
+        assert_eq!(check_boxes(ok), Ok(1));
+        let bare = r#"<li class="now-tl"><a class="box-link" href="https://radicle.network/nodes/rosa.radicle.network/rad:z6do9WDBhuSnvopDkgFdFr1yWA62">r</a></li>"#;
+        assert_eq!(check_boxes(bare), Ok(1));
+        for bad in ["/blob/main/src", "/", "/commits"] {
+            let page = format!(r#"<li class="now-tl"><a class="box-link" href="https://radicle.network/nodes/rosa.radicle.network/rad:z6do9WDBhuSnvopDkgFdFr1yWA62{bad}">b</a></li>"#);
+            assert!(check_boxes(&page).unwrap_err().contains("off the forge"), "{bad} is not a tree path");
+        }
     }
 
     #[test]

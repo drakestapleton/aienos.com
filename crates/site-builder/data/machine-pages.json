@@ -164,49 +164,49 @@
       "name": "ATLAS",
       "verb": "awakens",
       "text": "The seed that wakes AienOS on a machine. Atlas carries the lineage to new hardware and brings the sovereign stack to life on it.",
-      "link": "https://github.com/aien-dev/atlas"
+      "link": "https://radicle.network/nodes/rosa.radicle.network/rad:zy7ezZe718HN95wLKGzp4acD5zSX"
     },
     {
       "name": "AienOS",
       "verb": "persists",
       "text": "The operating-system layer of Sovereign Intelligence. It owns the hardware, keeps the agent alive and continuous, and holds memory, keys, and receipts on the owner's side of the line.",
-      "link": "https://github.com/aien-dev/AienOS-nv"
+      "link": "https://radicle.network/nodes/rosa.radicle.network/rad:z2NwiYftdgkDqkFLMgZTLU3SvZZNw"
     },
     {
       "name": "OMEGA",
       "verb": "defines · synthesizes · verifies",
       "text": "Aien's language for all computing, GPU to CPU. Its own tools check every program and compile it to the machine code of the chip that runs it. Replacing CUDA is not true yet. Nothing runs on a claim; everything runs on a check.",
-      "link": "https://github.com/aien-dev/omega-mv"
+      "link": "https://interplane.io/drakestapleton/omega-mv"
     },
     {
       "name": "Aien",
       "verb": "learns",
       "text": "The persistent intelligence itself. It learns from verified experience: what survived Omega's checks and contact with reality becomes knowledge. Weights suggest, programs explain, evidence teaches.",
-      "link": "https://github.com/aien-dev/aien-sovereign-core-mv"
+      "link": "https://interplane.io/drakestapleton/aien-sovereign-core-mv"
     },
     {
       "name": "AEGIS",
       "verb": "verifies",
       "text": "Checks generated code. Changes nothing, decides no policy, belongs to no generation system.",
-      "link": "https://github.com/aien-dev/omega-mv/blob/main/spec/r8-aegis-resident.md"
+      "link": "https://interplane.io/drakestapleton/omega-mv/blob/main/spec/r8-aegis-resident.md"
     },
     {
       "name": "FORGE",
       "verb": "realizes",
       "text": "Builds what Omega verified into running form.",
-      "link": "https://github.com/aien-dev/physics-mv"
+      "link": "https://interplane.io/drakestapleton/physics-mv"
     },
     {
       "name": "ARGUS",
       "verb": "observes",
       "text": "The watcher. Capability enforcement inside the native kernel, on the record.",
-      "link": "https://github.com/aien-dev/aienux/tree/main/native/argus"
+      "link": "https://interplane.io/drakestapleton/aienux/tree/main/native/argus"
     },
     {
       "name": "CORTEX",
       "verb": "remembers",
       "text": "Canonical memory: the machine's long-term record of verified experience.",
-      "link": "https://github.com/aien-dev/omega-mv/blob/main/src/runtime/rx_cortex.h"
+      "link": "https://interplane.io/drakestapleton/omega-mv/blob/main/src/runtime/rx_cortex.h"
     }
   ],
   "loop": [

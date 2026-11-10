@@ -19,12 +19,12 @@ use crate::layouts::base::render_page_layout;
 const PAPER_SOURCE: &str = "public/research/computing-machinery-and-understanding";
 /// The data file behind the research status record.
 const STATUS_DATA_FILE: &str = "crates/site-builder/data/research_status.json";
-/// This file, for a card whose text has no other home on GitHub.
+/// This file, for a card whose text has no other home on the forge.
 const THIS_FILE: &str = "crates/site-builder/src/components/hubs.rs";
 
 const PAPER: &str = "/research/computing-machinery-and-understanding/";
 const QUALIFICATION_RECORD: &str =
-    "https://github.com/aien-dev/omega/blob/main/docs/turing/TURING_SCIENTIFIC_QUALIFICATION_STATE.md";
+    "https://interplane.io/drakestapleton/omega-mv/blob/main/docs/turing/TURING_SCIENTIFIC_QUALIFICATION_STATE.md";
 const STATUS_PAGE: &str = "/research/status/";
 const STATUS_JSON: &str = "/research-status.json";
 
@@ -181,7 +181,7 @@ pub fn render_evidence_hub() -> Markup {
                     }
                     li class="hub-card" {
                         a href=(QUALIFICATION_RECORD) target="_blank" rel="noopener noreferrer" { "Omega qualification record" }
-                        p { "The canonical record of what has qualified and in what scope, kept in the Omega repository on GitHub." }
+                        p { "The canonical record of what has qualified and in what scope, kept in the Omega repository on the forge." }
                         (foot(QUALIFICATION_RECORD, Target::Evidence))
                     }
                 }
@@ -198,7 +198,7 @@ pub fn render_evidence_hub() -> Markup {
 
 pub fn render_philosophy_hub() -> Markup {
     // Position papers have no evidence; each card links to the source of
-    // its text on GitHub and says so.
+    // its text on the forge and says so.
     let cards: [(&str, &str, &str, bool, String); 4] = [
         (
             "Intelligence should be owned",
@@ -444,7 +444,7 @@ mod tests {
     }
 
     #[test]
-    fn every_hub_card_links_to_github() {
+    fn every_hub_card_links_to_the_forge() {
         assert_eq!(crate::components::boxlink::check_boxes(&doc("evidence")), Ok(8), "two record cards, five artifacts, the qualification record");
         assert_eq!(crate::components::boxlink::check_boxes(&doc("philosophy")), Ok(4));
         let d = rs::data();

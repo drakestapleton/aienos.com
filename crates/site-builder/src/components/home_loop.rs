@@ -181,7 +181,7 @@ pub fn render_home_loop() -> Markup {
                         "one command that installs a signed engine and Qwen3.6-35B on an NVIDIA DGX Spark, with no CUDA libraries, and one command that removes it. "
                         "The installer, its signature check and the uninstall have run on my Spark in a test tree and a container. A real install with a first token has not run yet. "
                         "The alpha's model will be the Omega LLM, my own model; it does not ship today. "
-                        a href="https://github.com/aien-dev/sovereign-intelligence#readme" { "Alpha status and evidence" }
+                        a href="https://interplane.io/drakestapleton/sovereign-intelligence" { "Alpha status and evidence" }
                         "."
                     }
 
@@ -278,7 +278,7 @@ pub fn render_home_loop() -> Markup {
                     a class="home-cta home-cta-primary" href="/start/" { "Start here" }
                     a class="home-cta" href="#evidence" { "See the evidence" }
                     a class="home-cta" href="#architecture" { "Explore the architecture" }
-                    a class="home-cta home-cta-ghost" href="https://github.com/aien-dev" target="_blank" rel="noopener noreferrer" { "GitHub" }
+                    a class="home-cta home-cta-ghost" href="https://interplane.io/drakestapleton" target="_blank" rel="noopener noreferrer" { "GitHub" }
                 }
                 ul class="home-checks" {
                     li { "C kernel boots via UEFI \u{2713}" }

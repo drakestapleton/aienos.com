@@ -1,5 +1,5 @@
 # Citation metadata for the AIEN Turing preprints.
-# https://citation-file-format.github.io/
+# Citation File Format (CFF) 1.2.0.
 cff-version: 1.2.0
 title: "Computing Machinery and Understanding: From the Imitation Game to the Turing"
 message: "If you use the Turing measure, please cite the formal preprint. The companion engineering paper is cited separately below."
@@ -11,7 +11,6 @@ authors:
 version: "1.14"
 date-released: 2026-10-02
 url: "https://aienos.com/research/computing-machinery-and-understanding"
-repository-code: "https://github.com/aien-dev/omega"
 license: "Apache-2.0 WITH LLVM-exception"
 keywords:
   - turing-gain

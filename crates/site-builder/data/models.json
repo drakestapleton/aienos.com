@@ -1,7 +1,7 @@
 {
   "plan": {
     "label": "ADR 0040: three tracks to Aien",
-    "url": "https://github.com/aien-dev/aien-architecture-mv/blob/439da479/docs/adr/0040-three-tracks-to-allen.md"
+    "url": "https://interplane.io/drakestapleton/aien-architecture-mv/blob/439da479/docs/adr/0040-three-tracks-to-allen.md"
   },
   "models": [
     {
@@ -13,10 +13,10 @@
       "role": "Retired on 2026-11-06, and nothing serves it now. Until then it was the borrowed brain that answered Aien and the agents: Qwen3.6-35B-A3B, a mixture-of-experts with about 3B parameters active per token, served by my own C GPU stack, built inside the Omega project with zero CUDA libraries loaded (receipt of 2026-10-21; GB10 only, on NVIDIA's open kernel module 580.173.02 and signed firmware). The Omega language does not reach the GPU yet. Its figures below are dated history.",
       "plan_ledger": "L310",
       "figures": [
-        { "label": "One conversation, end to end through a test server running a branch build", "value": "21.95 to 22.46 tokens a second, prompt reading included (2026-10-21, retired model)", "receipt": "https://github.com/aien-dev/aien-sovereign-core-mv/tree/9c62690a252ab1c0b75eb8933c550316b5c50d52/evidence/q36-batch-20261021" },
-        { "label": "Eight conversations at once, end to end through a test server running a branch build", "value": "57.10 tokens a second in total (2026-10-21, retired model)", "receipt": "https://github.com/aien-dev/aien-sovereign-core-mv/tree/9c62690a252ab1c0b75eb8933c550316b5c50d52/evidence/q36-batch-20261021" },
-        { "label": "One conversation, chip time only (decode only, prompt reading excluded)", "value": "48.31 tokens a second (2026-10-21, retired model), 52.6 % of the memory-bus ceiling of 91.85. The gap to the end-to-end figure comes from prompt reading.", "receipt": "https://github.com/aien-dev/aien-sovereign-core-mv/blob/35a64c22/docs/speed/Q36_CEILING.md#3-ceiling-table" },
-        { "label": "Eight conversations at once, chip time only (decode only, prompt reading excluded)", "value": "135.1 tokens a second in total (2026-10-21, retired model), 56.9 % of the ceiling", "receipt": "https://github.com/aien-dev/aien-sovereign-core-mv/blob/35a64c22/docs/speed/Q36_CEILING.md#3-ceiling-table" }
+        { "label": "One conversation, end to end through a test server running a branch build", "value": "21.95 to 22.46 tokens a second, prompt reading included (2026-10-21, retired model)", "receipt": "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/9c62690a252ab1c0b75eb8933c550316b5c50d52/evidence/q36-batch-20261021" },
+        { "label": "Eight conversations at once, end to end through a test server running a branch build", "value": "57.10 tokens a second in total (2026-10-21, retired model)", "receipt": "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/9c62690a252ab1c0b75eb8933c550316b5c50d52/evidence/q36-batch-20261021" },
+        { "label": "One conversation, chip time only (decode only, prompt reading excluded)", "value": "48.31 tokens a second (2026-10-21, retired model), 52.6 % of the memory-bus ceiling of 91.85. The gap to the end-to-end figure comes from prompt reading.", "receipt": "https://interplane.io/drakestapleton/aien-sovereign-core-mv/blob/35a64c22/docs/speed/Q36_CEILING.md" },
+        { "label": "Eight conversations at once, chip time only (decode only, prompt reading excluded)", "value": "135.1 tokens a second in total (2026-10-21, retired model), 56.9 % of the ceiling", "receipt": "https://interplane.io/drakestapleton/aien-sovereign-core-mv/blob/35a64c22/docs/speed/Q36_CEILING.md" }
       ]
     },
     {
@@ -37,7 +37,7 @@
       "track": "Track C, own model",
       "role": "The Omega LLM, my own model written in Omega, is meant to answer Aien and the agents. It has been trained on the Spark's CPU and GB10. Its server, ollm serve, has run on the CPU only and is not deployed, so it does not answer here yet. Nothing about it is qualified.",
       "plan_ledger": null,
-      "source": { "label": "ollm serve host receipt, CPU only: aien-train 0518c915", "url": "https://github.com/aien-dev/aien-train/tree/0518c915dea370b3bffbb90d579b1daa5ba8b8f5/evidence/OMEGALLM/serve" },
+      "source": { "label": "ollm serve host receipt, CPU only: aien-train 0518c915", "url": "https://interplane.io/drakestapleton/aien-train/tree/0518c915dea370b3bffbb90d579b1daa5ba8b8f5/evidence/OMEGALLM/serve" },
       "figures": []
     }
   ]

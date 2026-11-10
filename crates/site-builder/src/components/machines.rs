@@ -184,15 +184,6 @@ fn has_real_iso_date(s: &str) -> bool {
     false
 }
 
-/// GitHub orgs whose repositories are the other project's own published record.
-pub const PROJECT_GITHUB_ORGS: &[&str] = &[
-    "ggml-org",
-    "ggerganov",
-    "vllm-project",
-    "NVIDIA",
-    "triton-lang",
-];
-
 /// Domains that publish the other project's own numbers.
 pub const PROJECT_SOURCE_DOMAINS: &[&str] = &[
     "docs.vllm.ai",
@@ -233,18 +224,11 @@ fn url_is_allowed(url: &str) -> bool {
     };
     let host = host.split('@').next_back().unwrap_or(host);
     let host = host.split(':').next().unwrap_or(host);
-    if (host == "github.com" || host == "raw.githubusercontent.com")
-        && (path.starts_with("/aien-dev/") || path == "/aien-dev")
+    // My own record lives on the forge; GitHub is never a source link.
+    if (host == "interplane.io" && path.starts_with("/drakestapleton/"))
+        || (host == "aienos.com" && path.starts_with("/forge/drakestapleton/"))
     {
         return true;
-    }
-    if host == "github.com" {
-        for org in PROJECT_GITHUB_ORGS {
-            let prefix = format!("/{}/", org.to_ascii_lowercase());
-            if path.starts_with(&prefix) || path == format!("/{org}").to_ascii_lowercase() {
-                return true;
-            }
-        }
     }
     PROJECT_SOURCE_DOMAINS.iter().any(|d| host == *d || host.ends_with(&format!(".{d}")))
 }
@@ -1062,21 +1046,21 @@ struct FixedSentence {
 const FIXED_SENTENCES: &[FixedSentence] = &[
     FixedSentence {
         sentence: "Omega's best format beats the best measured CUDA number at one conversation, with golden tokens identical to my host reference.",
-        source: "https://github.com/aien-dev/aienos.com/blob/main/crates/site-builder/data/omega.json",
+        source: "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/data/omega.json",
         reason: "Omega performance bar from omega.json. A different wording does not pass, so a tie does not pass.",
         done_when_prefix: true,
         pages: &["omega/index.html"],
     },
     FixedSentence {
         sentence: "Omega prefill beats the best measured CUDA number at 512 and 8k.",
-        source: "https://github.com/aien-dev/aienos.com/blob/main/crates/site-builder/data/omega.json",
+        source: "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/data/omega.json",
         reason: "Omega performance bar from omega.json. A different wording does not pass, so a tie does not pass.",
         done_when_prefix: true,
         pages: &["omega/index.html"],
     },
     FixedSentence {
         sentence: "Omega total words per second beats the best measured CUDA number at 8 and 32 conversations.",
-        source: "https://github.com/aien-dev/aienos.com/blob/main/crates/site-builder/data/omega.json",
+        source: "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/data/omega.json",
         reason: "Omega performance bar from omega.json. A different wording does not pass, so a tie does not pass.",
         done_when_prefix: true,
         pages: &["omega/index.html"],
@@ -1097,28 +1081,28 @@ const FIXED_SENTENCES: &[FixedSentence] = &[
     },
     FixedSentence {
         sentence: "Same-Spark end-to-end head-to-head: aien-serve-http vs vLLM vs llama.cpp, Qwen3.6-35B-A3B (bar P0).",
-        source: "https://github.com/aien-dev/aienos.com/blob/main/crates/site-builder/data/omega.json",
+        source: "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/data/omega.json",
         reason: "planned same-Spark benchmark; no result claimed until a receipt exists. omega.json bar P0, status MISSING, receipt null.",
         done_when_prefix: false,
         pages: &["agents/index.html"],
     },
     FixedSentence {
         sentence: "An open letter on breaking the CUDA stranglehold on the hardware market: a clean-room replacement for the CUDA user stack, built in the open, with public receipts.",
-        source: "https://github.com/aien-dev/aienos.com/blob/main/crates/site-builder/src/seo.rs",
+        source: "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/seo.rs",
         reason: "Drake's decision 2026-10-30 (relayed by Aien): keep these three call-to-humanity sentences as written.",
         done_when_prefix: false,
         pages: &["call-to-humanity/index.html"],
     },
     FixedSentence {
         sentence: "I intend to break it, and this letter is how I am starting: a working replacement for the CUDA user software layer, built in the open, with receipts anyone on Earth can check.",
-        source: "https://github.com/aien-dev/aienos.com/blob/main/public/call-to-humanity/index.html",
+        source: "https://interplane.io/drakestapleton/aienos.com/blob/main/public/call-to-humanity/index.html",
         reason: "Drake's decision 2026-10-30 (relayed by Aien): keep these three call-to-humanity sentences as written.",
         done_when_prefix: false,
         pages: &["call-to-humanity/index.html"],
     },
     FixedSentence {
         sentence: "What exists today is a clean-room replacement for the CUDA user stack on the GB10, with no nvcc, no libcuda, and no cuBLAS at run time.",
-        source: "https://github.com/aien-dev/aienos.com/blob/main/public/call-to-humanity/index.html",
+        source: "https://interplane.io/drakestapleton/aienos.com/blob/main/public/call-to-humanity/index.html",
         reason: "Drake's decision 2026-10-30 (relayed by Aien): keep these three call-to-humanity sentences as written.",
         done_when_prefix: false,
         pages: &["call-to-humanity/index.html"],
@@ -2052,8 +2036,8 @@ fn check_text(what: &str, s: &str, errors: &mut Vec<String>) {
 }
 
 fn check_link(what: &str, link: &str, errors: &mut Vec<String>) {
-    if !link.starts_with("https://") {
-        errors.push(format!("{what}: link must be a public https URL, got {link:?}"));
+    if !link.starts_with(super::boxlink::FORGE) && !crate::forge::valid_repo_link(link) {
+        errors.push(format!("{what}: link must be a public https URL on the forge, got {link:?}"));
     }
 }
 
@@ -2090,7 +2074,10 @@ pub fn parse(raw: &str) -> Result<Data, String> {
             errors.push(format!("{what}: evidence_date must be YYYY-MM-DD"));
         }
         for l in &m.more {
-            check_link(&what, &l.link, &mut errors);
+            // An extra with no forge copy is a plain label, never an outside link.
+            if !l.link.is_empty() {
+                check_link(&what, &l.link, &mut errors);
+            }
             check_text(&what, &l.label, &mut errors);
         }
     }
@@ -2187,7 +2174,12 @@ fn machine_card(m: &Machine) -> Markup {
                     span class="mx-more" {
                         @for (i, l) in m.more.iter().enumerate() {
                             @if i > 0 { " · " }
-                            a href=(l.link) target="_blank" rel="noopener noreferrer" { (l.label) }
+                            @if l.link.is_empty() {
+                                code { (l.label) }
+                            } @else {
+                                a href=(l.link) target="_blank" rel="noopener noreferrer" { (l.label) }
+                                (crate::forge::receipt_code(&l.link))
+                            }
                         }
                     }
                 }
@@ -2457,16 +2449,16 @@ mod tests {
     fn every_row_has_a_public_link() {
         let d = data();
         for m in &d.machines {
-            assert!(m.link.starts_with("https://github.com/aien-dev/"), "{}: {}", m.id, m.link);
+            assert!(m.link.starts_with("https://interplane.io/drakestapleton/") || crate::forge::valid_repo_link(&m.link), "{}: {}", m.id, m.link);
             for l in &m.more {
-                assert!(l.link.starts_with("https://github.com/aien-dev/"), "{}: {}", m.id, l.link);
+                assert!(l.link.is_empty() || l.link.starts_with("https://interplane.io/drakestapleton/") || crate::forge::valid_repo_link(&l.link), "{}: {}", m.id, l.link);
             }
         }
         for s in &d.speeds {
-            assert!(s.link.starts_with("https://github.com/aien-dev/"), "{}: {}", s.id, s.link);
+            assert!(s.link.starts_with("https://interplane.io/drakestapleton/") || crate::forge::valid_repo_link(&s.link), "{}: {}", s.id, s.link);
         }
         for c in &d.ceilings {
-            assert!(c.link.starts_with("https://github.com/aien-dev/"), "{}: {}", c.id, c.link);
+            assert!(c.link.starts_with("https://interplane.io/drakestapleton/") || crate::forge::valid_repo_link(&c.link), "{}: {}", c.id, c.link);
         }
     }
 
@@ -2478,12 +2470,10 @@ mod tests {
 
     #[test]
     fn rejects_missing_link_dashes_and_comparisons() {
-        let no_link = RAW.replacen(
-            "\"link\": \"https://github.com/aien-dev/aien-sovereign-core-mv/tree/qwen38/serve-fast/evidence/qwen38-serve-fast-20261019\"",
-            "\"link\": \"\"",
-            1,
-        );
+        let no_link = RAW.replacen("\"link\": \"https://interplane.io/", "\"link\": \"", 1);
         assert!(parse(&no_link).unwrap_err().contains("public https URL"));
+        let github = RAW.replacen("\"link\": \"https://interplane.io/drakestapleton/", "\"link\": \"https://github.com/aien-dev/", 1);
+        assert!(parse(&github).unwrap_err().contains("on the forge"), "github.com is rejected");
         let dashed = RAW.replacen("\"what\": \"Live server", "\"what\": \"Live \u{2014} server", 1);
         assert!(parse(&dashed).unwrap_err().contains("em or en dash"));
         let compared = RAW.replacen("\"note\": \"Nothing has run on the 5070 yet.\"", "\"note\": \"2x faster than llama.cpp\"", 1);
@@ -2491,7 +2481,7 @@ mod tests {
         assert!(err.contains("unsourced comparison"), "{err}");
         let honest = RAW.replacen(
             "\"note\": \"Nothing has run on the 5070 yet.\"",
-            "\"note\": \"On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (https://github.com/aien-dev/sovereign-intelligence).\"",
+            "\"note\": \"On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (https://interplane.io/drakestapleton/sovereign-intelligence).\"",
             1,
         );
         assert!(parse(&honest).is_ok(), "an honest dated sourced comparison is allowed");
@@ -2559,10 +2549,10 @@ mod tests {
 
     #[test]
     fn honest_example_passes_the_page_check() {
-        let page = "Lead 21.95 tok/s from https://example.com/bench.v2/time.jsonl stayed put. On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (https://github.com/aien-dev/sovereign-intelligence).";
+        let page = "Lead 21.95 tok/s from https://example.com/bench.v2/time.jsonl stayed put. On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (https://interplane.io/drakestapleton/sovereign-intelligence).";
         let problems = comparison_errors(page);
         assert!(problems.is_empty(), "{problems:?}");
-        let html = "<p>On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (<a href=\"https://github.com/aien-dev/sovereign-intelligence\">bench</a>).</p>";
+        let html = "<p>On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (<a href=\"https://interplane.io/drakestapleton/sovereign-intelligence\">bench</a>).</p>";
         let problems = comparison_errors(html);
         assert!(problems.is_empty(), "{problems:?}");
         let unrelated = comparison_errors("On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (https://example.com/bench).");
@@ -2604,9 +2594,10 @@ mod tests {
         assert!(comparison_problem(
             "On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (https://example.com/bench)."
         ).is_some());
+        // GitHub is never a source link, not even the other project's own repository.
         assert!(comparison_problem(
             "On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (https://github.com/ggml-org/llama.cpp)."
-        ).is_none());
+        ).is_some());
         assert!(comparison_problem(
             "On 2026-10-21 this was faster than vLLM (https://docs.vllm.ai/en/latest/)."
         ).is_none());
@@ -2715,9 +2706,9 @@ mod tests {
                 "{term} must fail: {problems:?}"
             );
             let honest = if term.contains(['.', '!', '?']) {
-                format!("On 2026-10-21 (https://github.com/aien-dev/sovereign-intelligence) this was {term}")
+                format!("On 2026-10-21 (https://interplane.io/drakestapleton/sovereign-intelligence) this was {term}")
             } else {
-                format!("On 2026-10-21 this was {term} (https://github.com/aien-dev/sovereign-intelligence).")
+                format!("On 2026-10-21 this was {term} (https://interplane.io/drakestapleton/sovereign-intelligence).")
             };
             let problems = comparison_errors(&honest);
             assert!(problems.is_empty(), "{term} with a real date and a link must pass: {problems:?}");
@@ -2837,7 +2828,7 @@ mod tests {
         let variant = "Platinum deposited this way outperformed organic-solvent compounds in photocatalytic dye degradation.";
         assert_eq!(comparison_problem(variant), Some("unsourced comparison"));
         let sourced = format!(
-            "{variant} Recorded 2019-04-02 (https://github.com/aien-dev/sovereign-intelligence)."
+            "{variant} Recorded 2019-04-02 (https://interplane.io/drakestapleton/sovereign-intelligence)."
         );
         assert!(comparison_problem(&sourced).is_none(), "a dated allowlisted link still covers a real comparison");
         let unrelated = format!("{variant} See https://doi.org/10.3762/bjnano.10.71.");

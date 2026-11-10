@@ -11,15 +11,22 @@ fn short_sha(sha: &str) -> &str {
     if sha.len() >= 12 { &sha[..12] } else { sha }
 }
 
-/// The receipt on GitHub: the check run itself when GitHub hosts it, else
-/// the commit it judged.
-fn receipt_link(r: &crate::facts::Receipt) -> String {
-    if r.target_url.starts_with("https://github.com/") {
-        r.target_url.clone()
-    } else if !r.sha.is_empty() {
-        format!("https://github.com/{}/commit/{}", r.repo, r.sha)
-    } else {
-        format!("https://github.com/{}/commits/main", r.repo)
+/// The receipt on the forge: the published receipt when it is on the forge, else the
+/// commit it judged when that repository has a Radicle copy, else None (shown as plain
+/// text, with the data file as the box link).
+fn receipt_link(r: &crate::facts::Receipt) -> Option<String> {
+    if r.target_url.starts_with(crate::forge::FORGE) {
+        return Some(r.target_url.clone());
+    }
+    let repo = crate::forge::repo_url(r.repo.rsplit('/').next().unwrap_or(&r.repo))?;
+    Some(if r.sha.is_empty() { repo } else { format!("{repo}/commit/{}", r.sha) })
+}
+
+/// The box link for a row: its forge page, else the data file behind this block.
+fn foot_or_source(url: Option<&str>) -> Markup {
+    match url.filter(|u| !u.is_empty()) {
+        Some(u) => foot(u, Target::Evidence),
+        None => foot(&super::boxlink::source_href("facts.json"), Target::Source),
     }
 }
 
@@ -57,13 +64,18 @@ pub fn render_receipt(facts: &Facts) -> Markup {
             div class="foot" {
                 @if !r.target_url.is_empty() {
                     @if !r.updated_at.is_empty() { "Published " (short_date(&r.updated_at)) ". " }
-                    @if !r.target_url.starts_with("https://github.com/") {
-                        a href=(r.target_url) rel="noopener" { "Open the receipt" } " "
+                    @if r.target_url.starts_with(crate::forge::FORGE) {
+                        a href=(r.target_url) rel="noopener" { "Open the receipt" } (crate::forge::receipt_code(&r.target_url)) " "
+                    } @else {
+                        "Receipt: " code { (r.target_url) } " "
                     }
                 } @else {
                     "No verification has been published for this commit. "
                 }
-                (foot(&receipt_link(r), Target::Evidence))
+                @if receipt_link(r).is_none() {
+                    "Commit " code { (r.repo.rsplit('/').next().unwrap_or(&r.repo)) " " (r.sha) } " has no copy on the forge. "
+                }
+                (foot_or_source(receipt_link(r).as_deref()))
             }
         }
     }
@@ -97,9 +109,13 @@ pub fn render_live(facts: &Facts) -> Markup {
                         @for c in &facts.components {
                             tr class="live-row" {
                                 td class="name" {
-                                    a href=(c.url) rel="noopener" { (c.name) }
+                                    @if c.url.is_empty() {
+                                        (c.name)
+                                    } @else {
+                                        a href=(c.url) rel="noopener" { (c.name) }
+                                    }
                                     small { (c.repo.rsplit('/').next().unwrap_or(&c.repo)) }
-                                    (foot(&c.url, Target::Evidence))
+                                    (foot_or_source(Some(&c.url)))
                                 }
                                 td {
                                     (c.role)
@@ -109,7 +125,12 @@ pub fn render_live(facts: &Facts) -> Markup {
                                 }
                                 td {
                                     @if let Some(m) = &c.last_merge {
-                                        a class="merge" href=(m.url) rel="noopener" { (m.title) }
+                                        @if m.url.is_empty() {
+                                            span class="merge" { (m.title) }
+                                        } @else {
+                                            a class="merge" href=(m.url) rel="noopener" { (m.title) }
+                                            (crate::forge::receipt_code(&m.url))
+                                        }
                                         span class="when" { (short_date(&m.merged_at)) }
                                     } @else {
                                         span class="merge" { "No merged changes on record" }
@@ -128,15 +149,20 @@ pub fn render_live(facts: &Facts) -> Markup {
                     ul {
                         @for d in &facts.decisions {
                             li {
-                                a href=(d.url) rel="noopener" {
+                                @if d.url.is_empty() {
                                     span class="mono" { "ADR " (d.id) }
                                     " " (d.title)
+                                } @else {
+                                    a href=(d.url) rel="noopener" {
+                                        span class="mono" { "ADR " (d.id) }
+                                        " " (d.title)
+                                    }
                                 }
                             }
                         }
                     }
                     p class="small" {
-                        a href="https://github.com/aien-dev/aien-architecture/tree/main/docs/adr" rel="noopener" { "All decision records" }
+                        a href="https://interplane.io/drakestapleton/aien-architecture-mv/tree/main/docs/adr" rel="noopener" { "All decision records" }
                         " · "
                         a href="/facts.json" { "facts.json" }
                         ", the data behind this block."
@@ -152,18 +178,24 @@ mod tests {
     use super::*;
 
     #[test]
-    fn receipt_and_component_rows_link_to_github() {
+    fn receipt_and_component_rows_link_to_the_forge() {
         let facts: Facts = serde_json::from_str(include_str!("../../../../facts.json")).expect("facts.json parses");
         let page = render_live(&facts).into_string();
         let rows = facts.components.len();
         assert!(rows >= 1);
-        assert_eq!(crate::components::boxlink::check_boxes(&page), Ok(rows + 1), "every component row and the receipt link to GitHub");
+        assert_eq!(crate::components::boxlink::check_boxes(&page), Ok(rows + 1), "every component row and the receipt link to the forge");
+        assert!(!page.contains("github.com"));
         let mut r = facts.receipt.clone();
         r.target_url = "https://spark.example/receipt".into();
         r.sha = "abc123".into();
-        assert_eq!(receipt_link(&r), format!("https://github.com/{}/commit/abc123", r.repo));
-        r.target_url.clear();
+        r.repo = "aien-dev/aienux".into();
+        assert_eq!(receipt_link(&r).as_deref(), Some("https://interplane.io/drakestapleton/aienux/commit/abc123"));
         r.sha.clear();
-        assert!(receipt_link(&r).ends_with("/commits/main"));
+        assert_eq!(receipt_link(&r).as_deref(), Some("https://interplane.io/drakestapleton/aienux"));
+        // A repository with no Radicle copy has no receipt link; the data file stands in.
+        r.repo = "aien-dev/aien-sovereign-core".into();
+        assert_eq!(receipt_link(&r), None);
+        r.target_url = "https://github.com/aien-dev/aien-sovereign-core/runs/1".into();
+        assert_eq!(receipt_link(&r), None, "a GitHub receipt is never linked");
     }
 }

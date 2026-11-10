@@ -1,6 +1,6 @@
 #!/bin/sh
-# The /lab/ kernel on your own machine, from a git clone of aien-dev/aienos.com:
-#   git clone --depth 1 https://github.com/aien-dev/aienos.com && cd aienos.com && sh om/lab-page/run.sh
+# The /lab/ kernel on your own machine, from a git clone of the Radicle mirror of aienos.com:
+#   git clone --depth 1 https://www.aienos.com/rad/z3iwnx2pktbGhnfBpJSsaFcTmKgHU.git aienos.com && cd aienos.com && sh om/lab-page/run.sh
 # Optional: sh om/lab-page/run.sh A N   (1 <= A <= 1000, 1 <= N <= 4194304; defaults 3 1048576)
 # It checks the pinned compiler's sha256, builds axpy.om + harness.om into a Linux program,
 # runs it, checks the checksum against awk, proves the check can fail (add turned into sub),

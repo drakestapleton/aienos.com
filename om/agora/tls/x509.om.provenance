@@ -1,4 +1,4 @@
-repository https://github.com/aien-dev/omega-mv
+repository https://interplane.io/drakestapleton/omega-mv
 source_commit dfda5ea77e2c04db7b760866b8f867c5b534bb23
 source_path om/tls/x509.om
 source_sha256 193a8cd93638d85e4256d4d298ea00bb1c60d9e154efe81dd2f88827f093f8be

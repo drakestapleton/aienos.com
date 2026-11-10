@@ -150,15 +150,15 @@ printf 'stamp\t%s\nkernel_sha256\t%s\nomc_kernel_us\t%s\nomc_program_us\t%s\nnat
 mkdir -p ../../public/lab
 cp captures/record.tsv ../../public/lab/record.tsv
 
-# 7. The take-home, exactly as a visitor types it, from a clean directory and a fresh GitHub clone.
+# 7. The take-home, exactly as a visitor types it, from a clean directory and a fresh clone of the Radicle mirror.
 #    LAB_CLONE_REF names the branch to clone (default main); LAB_SKIP_HOME=1 keeps the last transcript.
 if [ "${LAB_SKIP_HOME:-0}" != 1 ]; then
     home=$(mktemp -d)
     ref=${LAB_CLONE_REF:-main}
     {
-        printf '$ git clone --depth 1 https://github.com/aien-dev/aienos.com\n'
+        printf '$ git clone --depth 1 https://www.aienos.com/rad/z3iwnx2pktbGhnfBpJSsaFcTmKgHU.git aienos.com\n'
         [ "$ref" = main ] || printf '(recorded from branch %s before merge)\n' "$ref"
-        git -C "$home" clone -q --depth 1 --branch "$ref" https://github.com/aien-dev/aienos.com 2>&1
+        git -C "$home" clone -q --depth 1 --branch "$ref" https://www.aienos.com/rad/z3iwnx2pktbGhnfBpJSsaFcTmKgHU.git aienos.com 2>&1
         printf '$ cd aienos.com\n$ sh om/lab-page/run.sh\n'
         (cd "$home/aienos.com" && sh om/lab-page/run.sh 2>&1)
         printf '(recorded %s in an empty directory, Linux aarch64, load1 %s)\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(cut -d' ' -f1 /proc/loadavg)"

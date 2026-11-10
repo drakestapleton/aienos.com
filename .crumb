@@ -99,12 +99,12 @@
       "scope": "public aien-dev project repositories, retained history"
     },
     "protocol": {
-      "spec": "https://github.com/aien-dev/crumb-spec/blob/10b8251/SPEC.md",
+      "spec": "crumb-spec 10b8251 SPEC.md",
       "version": "1.0.0"
     }
   },
   "invariants": [
-    "Build the existing website with Rust and deploy through GitHub Pages.",
+    "Build the existing website with Rust and deploy to SiteHub on Drake's own hardware, never GitHub Pages.",
     "Public measurement collection must validate completely before deployment; failed refreshes preserve the last live site.",
     "RFC-0001 directory coordination: sniff, claim, execute, close; .crumb.local stays ephemeral."
   ],

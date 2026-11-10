@@ -30,57 +30,57 @@ pub fn layer_states() -> Vec<LayerState> {
             name: "Omega foundation gates",
             status: "QUALIFIED",
             note: "Gates 1 through 14 closed with one combined admission receipt: 230 checks, 0 failures.",
-            receipt_label: Some("aien-dev/omega · PR #111"),
-            receipt_url: Some("https://github.com/aien-dev/omega/pull/111"),
+            receipt_label: Some("omega PR #111"),
+            receipt_url: None,
         },
         LayerState {
             name: "Turing instrument",
             status: rs::turing_instrument_status(),
             note: rs::turing_instrument_note(),
-            receipt_label: Some("aien-dev/omega · PR #88"),
-            receipt_url: Some("https://github.com/aien-dev/omega/pull/88"),
+            receipt_label: Some("omega PR #88"),
+            receipt_url: None,
         },
         LayerState {
             name: "Native C kernel",
             status: "IMPLEMENTED",
             note: "Freestanding C kernel on main. Boots via UEFI in emulation, with NVMe, ARGUS capability checks, and the sealed Store in the boot path.",
             receipt_label: Some("aien-dev/aienux · PR #194"),
-            receipt_url: Some("https://github.com/aien-dev/aienux/pull/194"),
+            receipt_url: Some("https://interplane.io/drakestapleton/aienux/commit/34c60536da7a"),
         },
         LayerState {
             name: "Native machine qualification (M5)",
             status: "BLOCKED",
             note: "First qualification receipt: NOT QUALIFIED, 10 blocked, 6 missing. Published, and being worked down in public.",
             receipt_label: Some("aien-dev/aienux · PR #187"),
-            receipt_url: Some("https://github.com/aien-dev/aienux/pull/187"),
+            receipt_url: Some("https://interplane.io/drakestapleton/aienux/commit/929a720b6f89"),
         },
         LayerState {
             name: "Turing experiments (EXP-001 / 002 / 003)",
             status: "EXPERIMENTAL",
             note: rs::experiments_note(),
-            receipt_label: Some("aien-dev/omega · PR #119"),
-            receipt_url: Some("https://github.com/aien-dev/omega/pull/119"),
+            receipt_label: Some("omega PR #119"),
+            receipt_url: None,
         },
         LayerState {
             name: "Aien, the persistent agent",
             status: "EXPERIMENTAL",
             note: "Runs in the lab on the DGX Spark. The learning loop, learning from verified experience, is the active build.",
             receipt_label: Some("aien-dev/aienux"),
-            receipt_url: Some("https://github.com/aien-dev/aienux"),
+            receipt_url: Some("https://interplane.io/drakestapleton/aienux"),
         },
         LayerState {
             name: "Atlas, the awakening layer",
             status: "PLANNED",
             note: "The seed that wakes AienOS on new hardware. Doctrine published in the architecture repository; implementation ahead.",
-            receipt_label: Some("aien-dev/aien-architecture"),
-            receipt_url: Some("https://github.com/aien-dev/aien-architecture"),
+            receipt_label: Some("aien-architecture"),
+            receipt_url: None,
         },
         LayerState {
             name: "Public release",
             status: "EXPERIMENTAL",
             note: "Alpha testing for Linux arm64 and NVIDIA GB10. The side-by-side Omega installer is experimental. Its engine is byte for byte the 35B build my Spark served until that model was retired on 2026-11-06; nothing serves it now. A real install from this installer through first token and three-pass physical qualification are NOT_RUN. Inspect versions, hashes, signatures and limits before running.",
             receipt_label: Some("Alpha release and evidence"),
-            receipt_url: Some("https://github.com/aien-dev/sovereign-intelligence/releases/tag/alpha-20261026.2"),
+            receipt_url: Some("https://interplane.io/drakestapleton/sovereign-intelligence/tree/alpha-20261026.2"),
         },
     ]
 }
@@ -130,16 +130,26 @@ pub fn render_status(facts: &Facts) -> Markup {
                                 p style="color: var(--text-secondary); font-size: 14.5px; line-height: 1.6; margin: 4px 0 0 0;" {
                                     (layer.note)
                                 }
-                                @if let (Some(label), Some(url)) = (layer.receipt_label, layer.receipt_url) {
-                                    div style="margin-top: 6px; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);" {
-                                        "RECEIPT " (label)
+                                @match (layer.receipt_label, layer.receipt_url) {
+                                    (Some(label), Some(url)) => {
+                                        div style="margin-top: 6px; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);" {
+                                            "RECEIPT " (label) (crate::forge::receipt_code(url))
+                                        }
+                                        (foot(url, Target::Evidence))
                                     }
-                                    (foot(url, Target::Evidence))
-                                } @else {
-                                    div style="margin-top: 6px; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);" {
-                                        "No receipt yet: there is nothing to show until a release exists."
+                                    (Some(label), None) => {
+                                        // A receipt with no Radicle copy: named, never linked.
+                                        div style="margin-top: 6px; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);" {
+                                            "RECEIPT " code { (label) }
+                                        }
+                                        (foot(&source_href(THIS_FILE), Target::Source))
                                     }
-                                    (foot(&source_href(THIS_FILE), Target::Source))
+                                    _ => {
+                                        div style="margin-top: 6px; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);" {
+                                            "No receipt yet: there is nothing to show until a release exists."
+                                        }
+                                        (foot(&source_href(THIS_FILE), Target::Source))
+                                    }
                                 }
                             }
                         }
@@ -153,8 +163,8 @@ pub fn render_status(facts: &Facts) -> Markup {
                 }
 
                 div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px;" {
-                    a href="https://github.com/aien-dev" target="_blank" rel="noopener noreferrer" style="background: var(--accent-green); color: var(--bg-base); border-radius: 4px; padding: 10px 20px; font-family: var(--font-mono); font-size: 13px; font-weight: 700;" {
-                        "Follow the work on GitHub"
+                    a href="https://interplane.io/drakestapleton" target="_blank" rel="noopener noreferrer" style="background: var(--accent-green); color: var(--bg-base); border-radius: 4px; padding: 10px 20px; font-family: var(--font-mono); font-size: 13px; font-weight: 700;" {
+                        "Follow the work on the forge"
                     }
                     a href="#research" style="background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: 4px; padding: 10px 20px; font-family: var(--font-mono); font-size: 13px; font-weight: 600;" {
                         "Read the research"
@@ -186,9 +196,10 @@ pub fn status_json() -> String {
     out.push_str("  \"statuses\": [\"IMPLEMENTED\", \"QUALIFIED\", \"EXPERIMENTAL\", \"BLOCKED\", \"PLANNED\"],\n");
     out.push_str("  \"layers\": [\n");
     for (i, layer) in layers.iter().enumerate() {
-        let receipt = match layer.receipt_url {
-            Some(url) => format!("\"{}\"", json_escape(url)),
-            None => "null".to_string(),
+        let receipt = match (layer.receipt_url, layer.receipt_label) {
+            (Some(url), _) => format!("\"{}\"", json_escape(url)),
+            (None, Some(label)) => format!("\"{}\"", json_escape(label)),
+            (None, None) => "null".to_string(),
         };
         let comma = if i + 1 < layers.len() { "," } else { "" };
         out.push_str(&format!(
@@ -254,8 +265,9 @@ mod wording_tests {
         assert_eq!(rows, layer_states().len());
         // The receipt aside and the live rows render too; count only up to the live block.
         let before_live = page.split("id=\"live\"").next().unwrap();
-        assert_eq!(crate::components::boxlink::check_boxes(before_live), Ok(rows), "every layer row links to GitHub");
-        assert_eq!(before_live.matches("box-link-source").count(), 0, "every layer now carries an evidence or release link");
+        assert_eq!(crate::components::boxlink::check_boxes(before_live), Ok(rows), "every layer row links to the forge");
+        assert_eq!(before_live.matches("box-link-source").count(), 4, "the four receipts with no Radicle copy link this file");
+        assert!(before_live.contains("RECEIPT <code>omega PR #111</code>") && !before_live.contains("github.com"));
     }
 
     #[test]

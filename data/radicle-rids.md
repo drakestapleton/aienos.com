@@ -32,3 +32,5 @@ The repo, RID and default branch columns of the public table in RadPublish's RID
 | omega-gpu-driver | rad:z2xjD5kxUTTBNCryJ6rg9QXpemzei | main |
 | cuda-crack | rad:z631r2JJiVT8it4tST7RK24hpowi | main |
 | omega-mcp | rad:z3e8UBQVfwEcESJrcTWEbyMAHWFBZ | main |
+| omega-mission | rad:z6HYc7ot5JZD8FSfvU77pWdMUdru | main |
+| interplane-forge | rad:z3KFmLGeYdvDAgwpCgdBd1ENW7nU5 | main |
