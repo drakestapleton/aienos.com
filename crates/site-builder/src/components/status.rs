@@ -394,7 +394,7 @@ mod wording_tests {
         if scanned.is_empty() {
             return Err("scan read zero files".into());
         }
-        for must in ["index.html", "public/turing/index.html", "public/research/index.html"] {
+        for must in ["AGENTS.md", "public/turing/index.html", "public/research/index.html"] {
             let want = root.join(must).canonicalize().ok();
             if !scanned.iter().any(|p| p.canonicalize().ok() == want) {
                 return Err(format!("required page not scanned: {must}"));
