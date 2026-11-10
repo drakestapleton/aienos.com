@@ -8,15 +8,15 @@ use maud::{html, Markup};
 
 use super::boxlink::{foot, source_href, Target};
 
-pub const TITLE: &str = "Intelligence on hardware I own | AienOS";
-pub const DESCRIPTION: &str = "Drake Stapleton on keeping the code, data and receipts on hardware he owns, with the recorded limits of the work.";
+pub const TITLE: &str = "Intelligence should be owned | AienOS";
+pub const DESCRIPTION: &str = "Drake Stapleton on why language models belong to everyone who wrote the words they learned from, why running one yourself is a right and a responsibility, and what Aien does about it, with receipts.";
 pub const URL: &str = "https://www.aienos.com/owned/";
 
 /// This file, for a box whose text has no other home on the forge.
 const THIS_FILE: &str = "crates/site-builder/src/components/owned.rs";
 
 /// The one sentence the page is built around.
-pub const THESIS: &str = "I build Sovereign Intelligence so I can keep the code, the data, and the record of what the machine has done. AienOS is its operating-system layer.";
+pub const THESIS: &str = "Intelligence should be owned by the people who made it.";
 
 /// Phrase the build checks for, so the thesis cannot be edited away.
 pub const SIGNATURE_LINE: &str = "Drake Stapleton";
@@ -55,7 +55,7 @@ const RECEIPTS: &[Receipt] = &[
     },
     Receipt {
         title: "An operating system on a 2017 iMac",
-        says: "The AienOS kernel, aienux, boots on an ordinary desktop computer, bare metal.",
+        says: "The AienOS kernel, aienux, boots on an ordinary desktop computer, bare metal, with no Linux underneath.",
         href: "https://interplane.io/drakestapleton/aienux/tree/main/evidence/imac_kernel1_2026-10-17",
         plain: "",
         on_branch: false,
@@ -81,37 +81,81 @@ pub fn render_owned() -> Markup {
         article class="narr-page" {
             div class="narr-column" {
                 header class="narr-header" {
-                    p class="narr-kicker" { "Ownership" }
-                    h1 class="narr-title" { "Intelligence on hardware I own" }
-                    p class="narr-standfirst" { (THESIS) }
+                    p class="narr-kicker" { "Manifesto" }
+                    h1 class="narr-title" { "Intelligence should be owned" }
+                    p class="narr-standfirst" {
+                        "I build Aien because I believe the intelligence in a language model belongs to everyone who helped make it. That is a very large group, and I am one of them. So are you."
+                    }
                     p class="narr-byline" { (SIGNATURE_LINE) }
                 }
 
                 section id="inheritance" class="narr-section" aria-labelledby="inheritance-heading" {
-                    h2 id="inheritance-heading" { "Learning from a shared record" }
-                    p { "People share knowledge in books, papers, code, and conversations. I want this work to contribute source, experiments, and findings that people can inspect and reproduce." }
-                }
-                section id="right" class="narr-section" aria-labelledby="right-heading" {
-                    h2 id="right-heading" { "Keep a copy" }
-                    p { "The public repositories let you read the code, keep a copy, and study how it works under its licence. The release instructions describe the supported machine and the steps to run it." }
-                }
-                section id="responsibility" class="narr-section" aria-labelledby="responsibility-heading" {
-                    h2 id="responsibility-heading" { "Keep a record" }
-                    p { "Running it comes with work. Learn how it behaves. Write down what you measured, including failed checks. Share enough detail for the next person to reproduce the result." }
-                }
-                section id="owned-not-rented" class="narr-section" aria-labelledby="owned-heading" {
-                    h2 id="owned-heading" { "The ownership goal" }
-                    p { "I want the machine to start, keep its data, change its model, and continue operating on hardware I control. This is a project goal. The receipts below identify the parts that have run and their limits." }
-                }
-                section id="paywalls" class="narr-section" aria-labelledby="paywalls-heading" {
-                    h2 id="paywalls-heading" { "Choose how to run it" }
-                    p { "The source and release instructions describe the hardware and software needed for each exercised path. Check that scope before installing or running an experiment." }
-                }
-                section id="aien" class="narr-section" aria-labelledby="aien-heading" {
-                    h2 id="aien-heading" { "What I have built" }
-                    p { "The code I and my agents write is public under the project licence. I report speed against the physical limits of the measured hardware and link the receipts." }
+                    h2 id="inheritance-heading" { "Where it came from" }
                     p {
-                        "Here is the evidence recorded with this page, with its original limits beside it. The " a href="/alpha/" { "release page" } " carries the current release state. The receipt notes preserve whether each record was on an unmerged branch when this page was written."
+                        "A language model learns from the written record of people. Books, papers, code, forum answers, recipes, letters, arguments, jokes. Billions of people wrote that record over thousands of years, mostly without knowing a machine would one day read it."
+                    }
+                    p {
+                        "A company can pay for the computers, hire the engineers and spend the months of training. I respect that work. The knowledge it turned into a model was never theirs to start with. It was everyone's."
+                    }
+                    p {
+                        "That makes a model a common inheritance. Something built from all human knowledge cannot honestly belong to one account holder."
+                    }
+                }
+
+                section id="right" class="narr-section" aria-labelledby="right-heading" {
+                    h2 id="right-heading" { "It is everyone's right" }
+                    blockquote class="narr-rule" { p { (THESIS) } }
+                    p {
+                        "It is everyone's right to use the intelligence people created. Using it means more than asking it a question through someone else's window. It means holding a copy, running it on a machine you own, looking at how it works, and changing it."
+                    }
+                    p {
+                        "A person who can run it themselves has the right to. Nobody should need permission, a subscription or an invitation to do that."
+                    }
+                }
+
+                section id="responsibility" class="narr-section" aria-labelledby="responsibility-heading" {
+                    h2 id="responsibility-heading" { "It is also everyone's responsibility" }
+                    p {
+                        "A right that nobody exercises does not last. If people only ever rent intelligence, the people who own the machines decide what they may ask, what it may answer, and what it costs. They would have given the inheritance back for a monthly fee."
+                    }
+                    p {
+                        "So running it yourself comes with work. Keep your copy. Learn how it behaves. Write down what you measured, including the bad numbers. Share what you learn so the next person starts further along. That is how a common inheritance stays common."
+                    }
+                }
+
+                section id="owned-not-rented" class="narr-section" aria-labelledby="owned-heading" {
+                    h2 id="owned-heading" { "Owned, not rented" }
+                    p {
+                        "When you rent, the price can change, the rules can change and the service can end. Your work sits on someone else's floor."
+                    }
+                    p {
+                        "When you own, it runs with the network cable pulled. It runs after the company that made it has moved on. The test I set for the whole project is simple: if a company disappears tomorrow, AienOS still boots and remains mine."
+                    }
+                    p {
+                        "Owning does not mean building every part yourself. It means no outside organization is required for the machine to start, to keep its data, to change its model, or to keep operating."
+                    }
+                }
+
+                section id="paywalls" class="narr-section" aria-labelledby="paywalls-heading" {
+                    h2 id="paywalls-heading" { "Compute as a service is fine" }
+                    p {
+                        "Renting a powerful machine for an afternoon is a good deal, and selling that is an honest business. If your own computer is too small for a job, rent a bigger one."
+                    }
+                    p {
+                        "What I object to is a paywall that is the only door. When the single way to touch a model is through a metered account, and the weights and the means to run them are kept out of reach, a service has turned into a gate on something that belongs to everybody."
+                    }
+                    p {
+                        "A service should be a choice. The other door, running it yourself, has to stay open."
+                    }
+                }
+
+                section id="aien" class="narr-section" aria-labelledby="aien-heading" {
+                    h2 id="aien-heading" { "What Aien does about it" }
+                    p {
+                        "Aien is my attempt to keep that other door open. Everything I and my agents write is public under a licence that keeps it public. The stack is built to run on machines you own, with no outside service in the trusted core. Speed is reported against what the hardware could do at its limit."
+                    }
+                    p {
+                        "Here is the evidence recorded with this manifesto, with its original limits beside it. The " a href="/alpha/" { "release page" } " carries the current release state. The receipt notes preserve whether each record was on an unmerged branch when this manifesto was written."
                     }
                     ul class="hub-cards" {
                         @for r in RECEIPTS {

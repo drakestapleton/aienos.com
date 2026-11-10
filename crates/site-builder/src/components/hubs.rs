@@ -201,9 +201,9 @@ pub fn render_philosophy_hub() -> Markup {
     // its text on the forge and says so.
     let cards: [(&str, &str, &str, bool, String); 4] = [
         (
-            "Intelligence on hardware I own",
+            "Intelligence should be owned",
             "/owned/",
-            "Drake Stapleton on keeping the code, data and receipts on hardware he owns, with the recorded limits of the work.",
+            "Why a language model is a common inheritance, why running one yourself is a right and a responsibility, and what Aien does about it.",
             false,
             source_href("crates/site-builder/src/components/owned.rs"),
         ),
