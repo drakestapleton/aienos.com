@@ -52,7 +52,9 @@ def check(source):
     clients = [a.get('src') for t, a in doc.tags if t == 'script' and a.get('src', '').startswith('/js/site.js')]
     assert len(clients) == 1 and clients[0].startswith('/js/site.js?v=') and not clients[0].endswith('='), 'root must bypass the cached pre-floor client'
     assert "<style data-home-floor>" in source, "styles available before first paint"
-    assert "/assets/home-floor.css" not in source and "/assets/home-floor-tokens.css" not in source, "no extra blocking stylesheets"
+    sheets = [a.get('href', '') for t, a in doc.tags if t == 'link' and 'stylesheet' in a.get('rel', '').split()]
+    assert not [h for h in sheets if 'floor' in h], f"no extra blocking stylesheets for the floor: {[h for h in sheets if 'floor' in h]}"
+    assert sheets == HOME_SHEETS, f"render-blocking stylesheets on / must be exactly {HOME_SHEETS}, got {sheets}"
     assert doc.ids.index('factory-floor') < doc.ids.index('home-allen') < doc.ids.index('go-deeper') < doc.ids.index('follow'), 'section order'
     assert 'loop-title' not in doc.ids and 'machines' not in doc.ids, 'the record lives on /record/, not the homepage'
     frame, = [a for t, a in doc.tags if t == 'iframe' and a.get('id') == 'factory-floor-frame']
@@ -90,6 +92,11 @@ PASS2_RETIRED = ['Follow me on X', 'Follow the work.',
                  'GitHub: aien-dev', 'Aien core tree', 'Now: what is being done today', 'Project progress', 'Want to reach me?',
                  'Follow me on X, @drakestapleton', ', email', ', or read', 'where I am and how to reach me']
 
+
+# Render-blocking stylesheets on / (bay 7 F2, 2026-11-10): the same count as a reading page; the floor's
+# tokens ride in home-tokens.css in place of site-tokens.css. Adding a stylesheet to / must change this list.
+HOME_SHEETS = ['/assets/home-tokens.css', '/assets/site.css', '/assets/style.css', '/assets/turing-look.css',
+               '/assets/support.css', '/assets/site-nav.css', '/assets/home-restored.css']
 
 # Drake 2026-11-09: the factory is the main attraction, at least 80% of the screen.
 SIZES = [(1440, 900), (1280, 800), (1024, 768), (390, 844)]
