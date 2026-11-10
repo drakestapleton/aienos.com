@@ -499,7 +499,7 @@ fn strip_head(head: &str) -> (String, HeadFacts) {
 }
 
 fn unescape(s: &str) -> String {
-    s.replace("&quot;", "\"").replace("&#39;", "'").replace("&#x27;", "'").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+    s.replace("&quot;", "\"").replace("&#39;", "'").replace("&#x27;", "'").replace("&lt;", "<").replace("&gt;", ">").replace("&#35;", "#").replace("&amp;", "&")
 }
 
 fn escape(s: &str) -> String {
