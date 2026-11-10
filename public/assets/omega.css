@@ -1,16 +1,16 @@
 /*
  * /omega/: what Omega is. Built inside the Turing look (turing-look.css):
  * near-black field, blue and green glow, mono kickers, heavy headings,
- * 18px cards. The one idea of this page is the CUDA stack drawn as a
+ * 18px cards. The one idea of this page is the Omega layer map drawn as a
  * column of layers, top of the stack to the chip, each lit by its status:
  * green PASS, blue PARTIAL, a hollow amber MISSING, grey for the firmware
  * that stays. A meter above the map shows the whole stack at a glance.
  */
 :root {
-  --om-pass: #00e599;
-  --om-partial: #7db4ff;
-  --om-missing: #f59e0b;
-  --om-fixed: #5b6b85;
+  --om-pass: var(--accent-green);
+  --om-partial: var(--turing-blue-soft);
+  --om-missing: var(--accent-amber);
+  --om-fixed: var(--turing-blue-44);
 }
 
 .om-page .container { max-width: 1120px; }
@@ -53,8 +53,8 @@
   padding: 22px 24px;
   background: var(--tl-card);
 }
-.om-verdict-true { border-color: rgba(0, 229, 153, 0.35); box-shadow: 0 0 40px rgba(0, 229, 153, 0.06); }
-.om-verdict-not { border-color: rgba(245, 158, 11, 0.35); }
+.om-verdict-true { border-color: color-mix(in srgb, var(--accent-green) 35%, transparent); box-shadow: 0 0 40px color-mix(in srgb, var(--accent-green) 6%, transparent); }
+.om-verdict-not { border-color: color-mix(in srgb, var(--accent-amber) 35%, transparent); }
 .om-verdict-k {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -119,8 +119,8 @@
 /* ---------- the CUDA map ---------- */
 .om-meter { display: flex; gap: 4px; height: 14px; margin: 6px 0 12px; }
 .om-seg { flex: 1; border-radius: 4px; background: var(--om-fixed); }
-.om-seg.om-pass { background: var(--om-pass); box-shadow: 0 0 14px rgba(0, 229, 153, 0.45); }
-.om-seg.om-partial { background: var(--om-partial); box-shadow: 0 0 10px rgba(125, 180, 255, 0.3); }
+.om-seg.om-pass { background: var(--om-pass); box-shadow: 0 0 14px color-mix(in srgb, var(--accent-green) 45%, transparent); }
+.om-seg.om-partial { background: var(--om-partial); box-shadow: 0 0 10px color-mix(in srgb, var(--turing-blue-soft) 30%, transparent); }
 .om-seg.om-missing { background: transparent; border: 1.5px solid var(--om-missing); }
 .om-seg.om-fixed { background: var(--om-fixed); }
 .om-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 18px; padding: 0; margin: 0 0 26px; font-family: var(--font-mono); font-size: 12px; color: var(--tl-ink-2); }
@@ -156,7 +156,7 @@
 .om-layer:hover { transform: translateX(3px); border-color: var(--tl-line-2); }
 .om-layer.om-pass { border-left-color: var(--om-pass); }
 .om-layer.om-partial { border-left-color: var(--om-partial); }
-.om-layer.om-missing { border-left-color: var(--om-missing); background: rgba(245, 158, 11, 0.03); }
+.om-layer.om-missing { border-left-color: var(--om-missing); background: color-mix(in srgb, var(--accent-amber) 3%, transparent); }
 .om-cuda { font-weight: 700; font-size: 15.5px; color: var(--tl-ink); }
 .om-job { font-size: 14px; color: var(--tl-ink-3); }
 .om-repl { font-size: 14.5px; line-height: 1.55; color: var(--tl-ink); }
@@ -174,9 +174,9 @@
   color: var(--tl-ink-2);
   white-space: nowrap;
 }
-.om-pass .om-pill, .om-pill.om-pass { color: var(--om-pass); border-color: rgba(0, 229, 153, 0.5); }
-.om-partial .om-pill, .om-pill.om-partial { color: var(--om-partial); border-color: rgba(125, 180, 255, 0.5); }
-.om-missing .om-pill, .om-pill.om-missing { color: var(--om-missing); border-color: rgba(245, 158, 11, 0.55); }
+.om-pass .om-pill, .om-pill.om-pass { color: var(--om-pass); border-color: color-mix(in srgb, var(--accent-green) 50%, transparent); }
+.om-partial .om-pill, .om-pill.om-partial { color: var(--om-partial); border-color: color-mix(in srgb, var(--turing-blue-soft) 50%, transparent); }
+.om-missing .om-pill, .om-pill.om-missing { color: var(--om-missing); border-color: color-mix(in srgb, var(--accent-amber) 55%, transparent); }
 .om-layer a.box-link { grid-column: 1 / -1; font-size: 10px; opacity: 0.7; }
 .om-layer:hover a.box-link { opacity: 1; }
 
@@ -186,17 +186,17 @@
   flex-direction: column;
   gap: 14px;
   padding: 28px;
-  border: 1px solid rgba(0, 229, 153, 0.35);
+  border: 1px solid color-mix(in srgb, var(--accent-green) 35%, transparent);
   border-radius: var(--tl-radius);
-  background: linear-gradient(180deg, rgba(0, 229, 153, 0.05), var(--tl-card) 60%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent-green) 5%, transparent), var(--tl-card) 60%);
 }
 .om-receipt-what { font-size: 16px; line-height: 1.65; color: var(--tl-ink-2); margin: 0; max-width: 860px; }
 .om-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin: 6px 0; }
-.om-fact { border: 1px solid var(--tl-line); border-radius: 12px; padding: 12px 14px; background: rgba(8, 9, 12, 0.5); }
+.om-fact { border: 1px solid var(--tl-line); border-radius: 12px; padding: 12px 14px; background: color-mix(in srgb, var(--bg-base) 50%, transparent); }
 .om-fact dt { font-size: 12px; color: var(--tl-ink-3); margin-bottom: 4px; }
 .om-fact dd { margin: 0; font-size: 13px; color: var(--tl-ink); overflow-wrap: anywhere; }
-.om-fact-zero { border-color: rgba(0, 229, 153, 0.45); }
-.om-fact-zero dd { font-size: 34px; font-weight: 700; line-height: 1; color: var(--om-pass); text-shadow: 0 0 24px rgba(0, 229, 153, 0.35); }
+.om-fact-zero { border-color: color-mix(in srgb, var(--accent-green) 45%, transparent); }
+.om-fact-zero dd { font-size: 34px; font-weight: 700; line-height: 1; color: var(--om-pass); text-shadow: 0 0 24px color-mix(in srgb, var(--accent-green) 35%, transparent); }
 .om-taken { font-size: 13px; color: var(--tl-ink-3); margin: 0; }
 .om-true { font-size: 17px; margin: 0; color: var(--tl-ink-2); }
 .om-true strong { color: var(--om-pass); font-weight: 700; }
@@ -239,10 +239,10 @@
   align-items: center;
   justify-content: center;
   font-size: 18px;
-  color: #08090c;
+  color: var(--bg-base);
   margin-top: 2px;
 }
-.om-done .om-check { background: var(--om-pass); border-color: var(--om-pass); box-shadow: 0 0 18px rgba(0, 229, 153, 0.45); }
+.om-done .om-check { background: var(--om-pass); border-color: var(--om-pass); box-shadow: 0 0 18px color-mix(in srgb, var(--accent-green) 45%, transparent); }
 .om-bar-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; max-width: 860px; }
 .om-bar-title { font-size: 19px; font-weight: 700; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .om-bar-id { color: var(--tl-blue-soft); font-size: 15px; }

@@ -2,15 +2,15 @@
  * /cudaplusplus/: CUDA++. Loaded after omega.css and built inside the
  * Turing look (turing-look.css). The one idea of this page is the path a
  * GPU program takes from the program to the chip, drawn as a wire down the
- * left: each step's node and segment is lit by whose code runs there.
- * Green: ours, with a receipt. Blue: ours in part. Amber, dashed: ours,
- * being built. Grey: NVIDIA's, for a physical reason.
+ * left: each step's node and segment is lit by its recorded state.
+ * Green: complete, with a receipt. Blue: partial. Amber, dashed:
+ * being built. Grey: firmware as shipped.
  */
 :root {
-  --cp-pass: #00e599;
-  --cp-partial: #7db4ff;
-  --cp-building: #f59e0b;
-  --cp-nvidia: #5b6b85;
+  --cp-pass: var(--accent-green);
+  --cp-partial: var(--turing-blue-soft);
+  --cp-building: var(--accent-amber);
+  --cp-nvidia: var(--turing-blue-44);
 }
 
 .cp-purpose {
@@ -39,7 +39,7 @@
   border-radius: var(--tl-radius, 18px);
   transition: background 0.35s cubic-bezier(.22,.61,.36,1);
 }
-.cp-hop:hover { background: var(--tl-card, #0e1219); }
+.cp-hop:hover { background: var(--tl-card, var(--bg-surface)); }
 .cp-hop.cp-pass { --c: var(--cp-pass); }
 .cp-hop.cp-partial { --c: var(--cp-partial); }
 .cp-hop.cp-building { --c: var(--cp-building); }
@@ -70,10 +70,10 @@
   height: 14px;
   border-radius: 50%;
   background: var(--c);
-  box-shadow: 0 0 0 4px var(--tl-bg, #08090c), 0 0 18px var(--c);
+  box-shadow: 0 0 0 4px var(--tl-bg, var(--bg-base)), 0 0 18px var(--c);
 }
-.cp-hop.cp-building .cp-node { background: var(--tl-bg, #08090c); border: 2px solid var(--c); }
-.cp-hop.cp-nvidia .cp-node { box-shadow: 0 0 0 4px var(--tl-bg, #08090c); }
+.cp-hop.cp-building .cp-node { background: var(--tl-bg, var(--bg-base)); border: 2px solid var(--c); }
+.cp-hop.cp-nvidia .cp-node { box-shadow: 0 0 0 4px var(--tl-bg, var(--bg-base)); }
 .cp-hop-body { grid-column: 2; min-width: 0; }
 .cp-step {
   font-size: 18px;
@@ -82,15 +82,15 @@
   line-height: 1.3;
 }
 .cp-cuda, .cp-ours { margin: 0 0 4px; font-size: 14.5px; line-height: 1.55; }
-.cp-cuda { color: var(--tl-ink-3, #8ea0b5); }
-.cp-ours { color: var(--tl-ink, #f1f5f9); }
+.cp-cuda { color: var(--tl-ink-3, var(--text-muted)); }
+.cp-ours { color: var(--tl-ink, var(--turing-ink)); }
 .cp-lane {
   display: inline-block;
   min-width: 58px;
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 11px;
   letter-spacing: 0.14em;
-  color: var(--tl-ink-3, #8ea0b5);
+  color: var(--tl-ink-3, var(--text-muted));
 }
 .cp-lane-ours { color: var(--c); }
 .cp-hop-status {
@@ -135,12 +135,12 @@
   flex-direction: column;
   gap: 10px;
   padding: 24px;
-  background: var(--tl-card, #0e1219);
-  border: 1px solid var(--tl-line, #1c2536);
+  background: var(--tl-card, var(--bg-surface));
+  border: 1px solid var(--tl-line, var(--hairline));
   border-radius: var(--tl-radius, 18px);
   transition: border-color 0.35s cubic-bezier(.22,.61,.36,1), transform 0.35s cubic-bezier(.22,.61,.36,1);
 }
-.cp-card:hover, .cp-row:hover { border-color: var(--tl-blue, #2d7ff9); transform: translateY(-2px); }
+.cp-card:hover, .cp-row:hover { border-color: var(--tl-blue, var(--kicker-blue)); transform: translateY(-2px); }
 .cp-card p, .cp-row p { font-size: 14.5px; line-height: 1.6; color: var(--tl-ink-2); margin: 0; }
 .cp-didnot { margin-top: 16px; }
 .cp-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
@@ -170,12 +170,12 @@
   margin: 0;
   padding: 10px 14px;
   border-radius: 10px;
-  background: var(--tl-bg, #08090c);
-  border: 1px solid var(--tl-line, #1c2536);
+  background: var(--tl-bg, var(--bg-base));
+  border: 1px solid var(--tl-line, var(--hairline));
   font-size: 13px;
   overflow-x: auto;
 }
-.cp-page .om-links li + li::before { content: "\00B7"; color: var(--tl-ink-3, #8ea0b5); margin-right: 14px; }
+.cp-page .om-links li + li::before { content: "\00B7"; color: var(--tl-ink-3, var(--text-muted)); margin-right: 14px; }
 .cp-page .om-links { gap: 4px 14px; }
 .cp-card a:not(.box-link), .cp-row a:not(.box-link), .cp-hop a:not(.box-link) { position: relative; z-index: 2; }
 

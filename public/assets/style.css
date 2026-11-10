@@ -1,40 +1,40 @@
 :root {
-  --bg-base: #08090c;
-  --bg-surface: #0e1219;
-  --bg-card: #131822;
-  --bg-card-hover: #18202d;
-  --border-subtle: #1c2536;
+  --bg-base: var(--turing-night);
+  --bg-surface: var(--turing-surface);
+  --bg-card: var(--turing-card);
+  --bg-card-hover: var(--turing-card-hover);
+  --border-subtle: var(--hairline);
   --border-active: var(--accent-blue);
-  --accent-blue: #2d7ff9;
+  --accent-blue: var(--kicker-blue);
   --accent-blue-glow: color-mix(in srgb, var(--accent-blue) 15%, transparent);
-  --accent-green: #00e599;
+  --accent-green: var(--turing-green);
   --accent-green-glow: color-mix(in srgb, var(--accent-green) 15%, transparent);
-  --accent-amber: #f59e0b;
-  --text-primary: #f1f5f9;
-  --slate: #94a3b8;
+  --accent-amber: var(--turing-amber);
+  --text-primary: var(--turing-ink);
+  --slate: var(--turing-slate);
   --text-secondary: var(--slate);
-  --text-muted: #8ea0b5;
+  --text-muted: var(--turing-muted);
   --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   /* Research status (generated /research/status/ page) */
   --rs-pass: var(--accent-green);
   --rs-pass-bg: color-mix(in srgb, var(--accent-green) 12%, transparent);
-  --rs-fail: #f87171;
+  --rs-fail: var(--turing-red-soft);
   --rs-fail-bg: color-mix(in srgb, var(--rs-fail) 8%, transparent);
-  --rs-warn: #f5a623;
+  --rs-warn: var(--turing-orange-55);
   --rs-warn-bg: color-mix(in srgb, var(--rs-warn) 10%, transparent);
-  --rs-blocked: #fca5a5;
+  --rs-blocked: var(--turing-red-82);
   --rs-open: var(--slate);
   --rs-stair: clamp(4px, 2vw, 28px);
-  --link-soft: #6aa7ff;
-  --on-green: #04120c;
-  --receipt-paper: #f4efe4;
-  --receipt-ink: #1a1a1a;
-  --receipt-rule: #8a8276;
-  --receipt-pass: #1d7a3f;
-  --receipt-fail: #a8231b;
-  --receipt-muted: #5a5a5a;
-  --receipt-shadow: rgba(0, 0, 0, 0.5);
+  --link-soft: var(--turing-blue-71);
+  --on-green: var(--turing-teal-4);
+  --receipt-paper: var(--turing-amber-93);
+  --receipt-ink: var(--turing-grey-10);
+  --receipt-rule: var(--turing-grey-50);
+  --receipt-pass: var(--turing-green-30);
+  --receipt-fail: var(--turing-red-38);
+  --receipt-muted: var(--turing-grey-35);
+  --receipt-shadow: color-mix(in srgb, var(--turing-black) 50%, transparent);
 }
 
 * {
@@ -2059,7 +2059,7 @@ p {
   --narr-card: var(--bg-card);
   --narr-border: var(--border-subtle);
   --narr-text: var(--text-primary);
-  --narr-text-2: #b6c2d1;
+  --narr-text-2: var(--turing-blue-77);
   --narr-muted: var(--text-muted);
   --narr-link: var(--link-soft);
   --narr-green: var(--accent-green);

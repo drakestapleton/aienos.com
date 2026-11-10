@@ -50,8 +50,8 @@
   /* Match the existing AIEN website while keeping analytical styles scoped. */
 #aien-growth-observatory {
   --foreground: var(--text-primary); --muted-foreground: var(--text-secondary);
-  --border: var(--border-subtle); --viz-series-1: #63a9ff; --viz-series-2: #00e599;
-  --viz-series-3: #f5b75e; --viz-series-4: #bda0ff; --viz-series-5: #56cdd6;
+  --border: var(--border-subtle); --viz-series-1: var(--progress-blue-69); --viz-series-2: var(--accent-green);
+  --viz-series-3: var(--progress-orange-66); --viz-series-4: var(--progress-indigo-81); --viz-series-5: var(--progress-cyan-59);
   width: min(1200px,100%); margin: 0 auto; padding: 52px 24px 72px; font-size:16px; font-weight:400;
 }
 #aien-growth-observatory h1 {font-size:clamp(30px,4vw,42px);font-weight:600;letter-spacing:-.035em;line-height:1.2;}
@@ -81,14 +81,14 @@
 #aien-growth-observatory .ag-section {margin-top:48px;}
 #aien-growth-observatory .ag-section-head {margin-bottom:16px;}
 #aien-growth-observatory .ag-chart text {font-family:var(--font-sans);fill:var(--muted-foreground);}
-#aien-growth-observatory .ag-tooltip {padding:12px 16px;border:1px solid #3d506b;border-radius:6px;background:#131c2b;box-shadow:0 12px 28px #0006;}
+#aien-growth-observatory .ag-tooltip {padding:12px 16px;border:1px solid var(--progress-blue-33);border-radius:6px;background:var(--progress-blue-12);box-shadow:0 12px 28px color-mix(in srgb, var(--turing-black) 40%, transparent);}
 #aien-growth-observatory .ag-evidence {padding:22px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
 #aien-growth-observatory .ag-evidence h3 {font-size:19px;color:var(--foreground);}
 #aien-growth-observatory .ag-event-title {font-size:15px;line-height:1.5;}
 #aien-growth-observatory .ag-event-meta {font-family:var(--font-mono);font-size:12px;}
 #aien-growth-observatory .table-responsive {overflow-x:auto;margin-top:16px;}
 #aien-growth-observatory .table {width:100%;border-collapse:collapse;min-width:630px;font-size:14px;}
-#aien-growth-observatory .table th {text-transform:uppercase;letter-spacing:.05em;font-size:11px;font-weight:500;color:var(--muted-foreground);padding:12px 8px;border-bottom:1px solid #354156;white-space:nowrap;}
+#aien-growth-observatory .table th {text-transform:uppercase;letter-spacing:.05em;font-size:11px;font-weight:500;color:var(--muted-foreground);padding:12px 8px;border-bottom:1px solid var(--progress-blue-27);white-space:nowrap;}
 #aien-growth-observatory .table td {padding:12px 8px;border-bottom:1px solid var(--border);}
 #aien-growth-observatory .table th:first-child,#aien-growth-observatory .table td:first-child {padding-left:0;}
 #aien-growth-observatory .table tbody tr:hover {background:var(--bg-surface);}

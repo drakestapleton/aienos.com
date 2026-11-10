@@ -9,19 +9,19 @@
  * The /turing/ page itself does not load this file.
  */
 :root {
-  --tl-bg: #08090c;
-  --tl-card: #0e1219;
-  --tl-card-2: #131822;
-  --tl-line: #1c2536;
-  --tl-line-2: #2a3648;
-  --tl-ink: #f1f5f9;
-  --tl-ink-2: #94a3b8;
-  --tl-ink-3: #8ea0b5;
-  --tl-blue: #2d7ff9;
-  --tl-blue-soft: #7db4ff;
-  --tl-green: #00e599;
-  --tl-amber: #f59e0b;
-  --tl-violet: #a78bfa;
+  --tl-bg: var(--bg-base);
+  --tl-card: var(--bg-surface);
+  --tl-card-2: var(--turing-card);
+  --tl-line: var(--hairline);
+  --tl-line-2: var(--turing-line);
+  --tl-ink: var(--turing-ink);
+  --tl-ink-2: var(--turing-slate);
+  --tl-ink-3: var(--text-muted);
+  --tl-blue: var(--kicker-blue);
+  --tl-blue-soft: var(--turing-blue-soft);
+  --tl-green: var(--accent-green);
+  --tl-amber: var(--accent-amber);
+  --tl-violet: var(--accent-violet);
   --tl-radius: 18px;
 }
 
@@ -36,8 +36,8 @@ html, body {
 
 body {
   background-image:
-    radial-gradient(ellipse 70% 42rem at 50% -8rem, rgba(45, 127, 249, 0.13), transparent 70%),
-    radial-gradient(ellipse 40% 30rem at 88% 10rem, rgba(0, 229, 153, 0.05), transparent 70%);
+    radial-gradient(ellipse 70% 42rem at 50% -8rem, color-mix(in srgb, var(--kicker-blue) 13%, transparent), transparent 70%),
+    radial-gradient(ellipse 40% 30rem at 88% 10rem, color-mix(in srgb, var(--accent-green) 5%, transparent), transparent 70%);
   background-repeat: no-repeat;
 }
 
@@ -71,7 +71,7 @@ body {
 
 /* ---------- header ---------- */
 .aien-header {
-  background: rgba(8, 9, 12, 0.72);
+  background: color-mix(in srgb, var(--bg-base) 72%, transparent);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }
@@ -223,17 +223,17 @@ p.lead,
 .card:hover {
   border-color: var(--tl-blue);
   transform: translateY(-4px);
-  box-shadow: 0 18px 50px rgba(45, 127, 249, 0.14);
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--kicker-blue) 14%, transparent);
 }
 
 /* Status cards keep their verdict colour on the border. */
-.rs-card--fail:hover { border-color: var(--rs-fail, #f87171); }
+.rs-card--fail:hover { border-color: var(--rs-fail, var(--turing-red-soft)); }
 
 /* Feature panels: the Turing "big stat" gradient. */
 .pdf-callout,
 .hub-callout,
 .receipt {
-  background: linear-gradient(135deg, rgba(45, 127, 249, 0.1), rgba(0, 229, 153, 0.06)), var(--tl-card);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--kicker-blue) 10%, transparent), color-mix(in srgb, var(--accent-green) 6%, transparent)), var(--tl-card);
 }
 
 /* Code and formula blocks sit on the page colour, as on /turing/. */
@@ -283,7 +283,7 @@ pre,
 .pdf-button,
 .btn:not(.ghost):not(.secondary) {
   border-color: var(--tl-blue);
-  background: rgba(45, 127, 249, 0.14);
+  background: color-mix(in srgb, var(--kicker-blue) 14%, transparent);
   color: var(--tl-blue-soft);
 }
 
@@ -300,9 +300,9 @@ pre,
 .hub-button:hover,
 .pdf-button:hover,
 .btn:not(.ghost):not(.secondary):hover {
-  background: rgba(45, 127, 249, 0.28);
+  background: color-mix(in srgb, var(--kicker-blue) 28%, transparent);
   color: var(--tl-blue-soft);
-  box-shadow: 0 12px 40px rgba(45, 127, 249, 0.25);
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--kicker-blue) 25%, transparent);
 }
 
 /* Inline "read more" links in the Turing blue. */
@@ -512,7 +512,7 @@ a.box-link-source {
 
 .mx-row:hover td,
 .live-row:hover td {
-  background: rgba(45, 127, 249, 0.05);
+  background: color-mix(in srgb, var(--kicker-blue) 5%, transparent);
 }
 
 .mx-card:hover .box-link,
@@ -622,7 +622,7 @@ a.box-link-source {
 a.omega-link {
   color: var(--tl-blue-soft);
   text-decoration: underline;
-  text-decoration-color: rgba(125, 180, 255, 0.4);
+  text-decoration-color: color-mix(in srgb, var(--turing-blue-soft) 40%, transparent);
   text-underline-offset: 3px;
 }
 a.omega-link:hover { text-decoration-color: var(--tl-blue-soft); }

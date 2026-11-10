@@ -62,7 +62,7 @@
 .mx-hero-l a {
   color: var(--tl-blue-soft);
   text-decoration: none;
-  border-bottom: 1px solid rgba(125, 180, 255, 0.35);
+  border-bottom: 1px solid color-mix(in srgb, var(--turing-blue-soft) 35%, transparent);
 }
 
 /* ---------- machine cards ---------- */
@@ -86,7 +86,7 @@
 .mx-card:hover {
   border-color: var(--tl-blue);
   transform: translateY(-4px);
-  box-shadow: 0 18px 50px rgba(45, 127, 249, 0.14);
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--kicker-blue) 14%, transparent);
 }
 
 .mx-name {
@@ -185,12 +185,12 @@
 
 .mx-where-main {
   color: var(--tl-green);
-  border: 1px solid rgba(0, 229, 153, 0.4);
+  border: 1px solid color-mix(in srgb, var(--accent-green) 40%, transparent);
 }
 
 .mx-where-branch {
   color: var(--tl-blue-soft);
-  border: 1px solid rgba(125, 180, 255, 0.4);
+  border: 1px solid color-mix(in srgb, var(--turing-blue-soft) 40%, transparent);
   text-transform: none;
   letter-spacing: 0.03em;
 }
@@ -226,7 +226,7 @@
 /* ---------- speed hero ---------- */
 .mx-speed {
   background:
-    radial-gradient(ellipse 50% 28rem at 15% 20%, rgba(0, 229, 153, 0.06), transparent 70%);
+    radial-gradient(ellipse 50% 28rem at 15% 20%, color-mix(in srgb, var(--accent-green) 6%, transparent), transparent 70%);
 }
 
 .mx-hero {
@@ -237,7 +237,7 @@
   margin-bottom: 28px;
   border: 1px solid var(--tl-line);
   border-radius: var(--tl-radius);
-  background: linear-gradient(135deg, rgba(45, 127, 249, 0.1), rgba(0, 229, 153, 0.06)), var(--tl-card);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--kicker-blue) 10%, transparent), color-mix(in srgb, var(--accent-green) 6%, transparent)), var(--tl-card);
 }
 
 .mx-hero-n,
@@ -256,12 +256,12 @@
   letter-spacing: -0.03em;
   line-height: 1;
   color: var(--tl-green);
-  text-shadow: 0 0 28px rgba(0, 229, 153, 0.35);
+  text-shadow: 0 0 28px color-mix(in srgb, var(--accent-green) 35%, transparent);
 }
 
 .mx-hero-frac {
   color: var(--tl-blue-soft);
-  text-shadow: 0 0 28px rgba(45, 127, 249, 0.35);
+  text-shadow: 0 0 28px color-mix(in srgb, var(--kicker-blue) 35%, transparent);
 }
 
 .mx-hero-prev .mx-hero-value {
@@ -340,7 +340,7 @@
   text-transform: uppercase;
   color: var(--tl-ink-3);
   border-bottom: 1px solid var(--tl-line);
-  background: rgba(8, 9, 12, 0.5);
+  background: color-mix(in srgb, var(--bg-base) 50%, transparent);
 }
 
 .mx-table td {
@@ -354,11 +354,11 @@
 }
 
 .mx-table tbody tr:hover td {
-  background: rgba(45, 127, 249, 0.05);
+  background: color-mix(in srgb, var(--kicker-blue) 5%, transparent);
 }
 
 .mx-row:first-child td {
-  background: rgba(0, 229, 153, 0.04);
+  background: color-mix(in srgb, var(--accent-green) 4%, transparent);
 }
 
 .mx-what {
