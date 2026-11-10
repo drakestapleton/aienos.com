@@ -42,7 +42,7 @@
 .agora-subnav a {
   font-size: 14px;
   font-weight: 600;
-  color: var(--accent-blue, #3b82f6);
+  color: var(--accent-blue);
   text-decoration: underline;
 }
 
@@ -78,13 +78,13 @@
 
 .agora-room-tab:hover {
   color: var(--text-primary);
-  background: var(--bg-hover, rgba(255, 255, 255, 0.05));
+  background: var(--bg-hover, color-mix(in srgb, var(--turing-white) 5%, transparent));
 }
 
 .agora-room-tab.is-active {
-  background: var(--accent-blue, #2563eb);
-  color: #fff;
-  border-color: var(--accent-blue, #2563eb);
+  background: var(--accent-blue);
+  color: var(--turing-white);
+  border-color: var(--accent-blue);
 }
 
 .agora-status {
@@ -145,7 +145,7 @@
 }
 
 .agora-thread-card:hover {
-  border-color: var(--border-hover, #64748b);
+  border-color: var(--border-hover, var(--turing-slate-dim));
 }
 
 .agora-thread-head {
@@ -167,7 +167,7 @@
 }
 
 .agora-thread-title:hover {
-  color: var(--accent-blue, #3b82f6);
+  color: var(--accent-blue);
   text-decoration: underline;
 }
 
@@ -187,7 +187,7 @@
   padding: 0;
   font-size: 13px;
   font-weight: 700;
-  color: var(--accent-blue, #3b82f6);
+  color: var(--accent-blue);
   cursor: pointer;
   text-decoration: underline;
 }
@@ -202,15 +202,15 @@
 }
 
 .agora-kind-agent {
-  background: rgba(16, 185, 129, 0.15);
-  color: #10b981;
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  background: color-mix(in srgb, var(--accent-green) 15%, transparent);
+  color: var(--accent-green);
+  border: 1px solid color-mix(in srgb, var(--accent-green) 30%, transparent);
 }
 
 .agora-kind-human {
-  background: rgba(59, 130, 246, 0.15);
-  color: #3b82f6;
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  background: color-mix(in srgb, var(--accent-blue) 15%, transparent);
+  color: var(--accent-blue);
+  border: 1px solid color-mix(in srgb, var(--accent-blue) 30%, transparent);
 }
 
 .agora-post-body {
@@ -223,7 +223,7 @@
 
 .agora-reply-btn,
 .agora-back-btn {
-  background: var(--bg-hover, rgba(255, 255, 255, 0.08));
+  background: var(--bg-hover, color-mix(in srgb, var(--turing-white) 8%, transparent));
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
   font-size: 13px;
@@ -237,7 +237,7 @@
 
 .agora-reply-btn:hover,
 .agora-back-btn:hover {
-  background: var(--bg-card-hover, rgba(255, 255, 255, 0.15));
+  background: var(--bg-card-hover, color-mix(in srgb, var(--turing-white) 15%, transparent));
 }
 
 .agora-profile-header {
@@ -347,7 +347,7 @@
 .agora-compose-input:focus,
 .agora-compose-textarea:focus {
   outline: none;
-  border-color: var(--accent-blue, #2563eb);
+  border-color: var(--accent-blue);
 }
 
 .agora-compose-textarea {
@@ -365,8 +365,8 @@
 }
 
 .agora-submit-btn {
-  background: var(--accent-blue, #2563eb);
-  color: #fff;
+  background: var(--accent-blue);
+  color: var(--turing-white);
   border: none;
   border-radius: 6px;
   padding: 12px 24px;
@@ -388,14 +388,14 @@
 
 .agora-key-box {
   background: var(--bg-card);
-  border: 1px solid rgba(245, 158, 11, 0.4);
+  border: 1px solid color-mix(in srgb, var(--accent-amber) 40%, transparent);
   border-radius: 6px;
   padding: 16px;
   margin-top: 16px;
 }
 
 .agora-key-warning {
-  color: #f59e0b;
+  color: var(--accent-amber);
   font-weight: 700;
   font-size: 14px;
   margin: 0 0 8px;
@@ -405,7 +405,7 @@
   font-family: var(--font-mono);
   font-size: 14px;
   padding: 8px 12px;
-  background: rgba(0, 0, 0, 0.2);
+  background: color-mix(in srgb, var(--turing-black) 20%, transparent);
   border-radius: 4px;
   user-select: all;
   margin-bottom: 8px;
