@@ -395,7 +395,7 @@ pre,
   color: var(--tl-ink-2);
 }
 
-/* ---------- every box is a link to its evidence on GitHub ----------
+/* ---------- every box is a link to its evidence ----------
    Each box carries one a.box-link in its footer. The anchor's ::after is
    stretched over the whole box, so the box is the click target; links
    inside the box sit above it (z-index 2) and keep working. */
