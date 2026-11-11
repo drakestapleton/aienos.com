@@ -1,5 +1,7 @@
 # AienOS Web Platform (aienos.com)
 
+**English** · [简体中文](README.zh-CN.md)
+
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/License-Apache--2.0%20WITH%20LLVM--exception-blue.svg)](LICENSE)
 Source: [aienos.com on the forge](https://interplane.io/drakestapleton/aienos.com) `rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU`. Clone with `rad clone rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU`; report issues through Radicle (`rad issue open`), not GitHub issues.
 

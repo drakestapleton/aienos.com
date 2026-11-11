@@ -24,10 +24,10 @@
 <pre><code>rad clone rad:z4RxD8vXigmWg61nM8miQ8DVPAXEP   # CUDApp
 rad clone rad:z49She8eifZpLd2aiSvk2pph3DMUo   # physics-mv
 rad clone rad:z6do9WDBhuSnvopDkgFdFr1yWA62    # omega-mv</code></pre>
-<p>引用的提交：CUDApp <code>b774723f</code>，physics-mv <code>56d02ae5</code>，omega-mv <code>943d9555</code>。完整的仓库列表见<a href="/switched-off/">“获取代码”页面</a>。</p>
+<p>引用的提交：CUDApp <code>b774723f</code>，physics-mv <code>56d02ae5</code>，omega-mv <code>943d9555</code>。完整的仓库列表见<a href="/zh-CN/switched-off/">“获取代码”页面</a>。</p>
 <p><code>cuda-crack</code> 仓库：<!--cuda-crack-rid-->。</p>
 <p>用任意 AI 智能体复现：<a href="https://radicle.network/nodes/rosa.radicle.network/rad:z631r2JJiVT8it4tST7RK24hpowi/tree/AGENT-PROMPT.md">AGENT-PROMPT.md</a></p>
-<p>这项工作背后的论文：<a href="/research/cuda-paper/">逆向工程 CUDA 软件栈，第 2 版</a>，DOI <a href="https://doi.org/10.5281/zenodo.23677465">10.5281/zenodo.23677465</a>。它是预印本，未经同行评审。</p>
+<p>这项工作背后的论文：<a href="/zh-CN/research/cuda-paper/">逆向工程 CUDA 软件栈，第 2 版</a>，DOI <a href="https://doi.org/10.5281/zenodo.23677465">10.5281/zenodo.23677465</a>。它是预印本，未经同行评审。</p>
 
 <h2 id="completion-flags">1. CPU 轮询的标志必须对 GPU 设为非缓存</h2>
 <p><strong>症状。</strong>GPU 已经完成，但主机看不到结果。或者主机重写了一个缓冲区，下一次启动读到的仍是旧字节。</p>
@@ -101,7 +101,7 @@ rad clone rad:z6do9WDBhuSnvopDkgFdFr1yWA62    # omega-mv</code></pre>
 <tr><td>我的运行时会直接拒绝带缓存的、由主机轮询的缓冲区（<code>OMEGA_GPU_PLAT_REFUSED_CACHE_POLICY</code>）。</td><td>HOST_TESTED</td><td>CUDApp <code>docs/runtime/PORTABILITY.md</code> 第 125 至 126 行</td></tr>
 <tr><td>出现一次不确定的完成之后，会话按设计会拒绝后续所有提交。先修复第一次停顿；不要重试。</td><td>IMPLEMENTED</td><td>CUDApp <code>src/omega_gpu_session.c</code></td></tr>
 <tr><td>我用三种方式核对机器码编码：用我自己离线编译的探针核函数，一次读回一个细节；参考 MIT 许可的 Mesa NAK 源码，不复制任何代码；只有当芯片正确运行该编码时才予以接受。</td><td>CHIP_TESTED</td><td>CUDApp <code>docs/HOW_I_DID_IT.md</code> 第 31 至 41 行；<code>THIRD_PARTY.md</code></td></tr>
-<tr><td>每条指令 128 位。向量加法共 32 条指令，512 字节。Omega 编码器支持编号不超过 63 的 IR 操作，并拒绝超过 1024 条指令的程序。</td><td>CHIP_TESTED</td><td>CUDApp <code>om/encoder/bw_enc_sm121.om</code> 第 8、17 和 471 行；<a href="/research/cuda-paper/">论文</a></td></tr>
+<tr><td>每条指令 128 位。向量加法共 32 条指令，512 字节。Omega 编码器支持编号不超过 63 的 IR 操作，并拒绝超过 1024 条指令的程序。</td><td>CHIP_TESTED</td><td>CUDApp <code>om/encoder/bw_enc_sm121.om</code> 第 8、17 和 471 行；<a href="/zh-CN/research/cuda-paper/">论文</a></td></tr>
 <tr><td>九个 FP32 超越函数在全部 4,294,967,296 个输入上都与一个固定的 CPU 序列结果一致，不匹配数为零。这说明结果一致，而不是正确舍入；而且正弦和余弦的定义域有限制。</td><td>CHIP_TESTED</td><td>omega-mv <code>evidence/E1-TRANSC-GB10/</code>，位于 <code>3364a1df</code></td></tr>
 <tr><td>我的 Omega 编码器和 C 编码器，在芯片运行过的 70 个核函数以及主机上的 243 个核函数上逐字节相同。</td><td>CHIP_TESTED, HOST_TESTED</td><td>CUDApp <code>evidence/CUDAPP-OM-ENCODER/chip-20261027T080240Z/</code></td></tr>
 <tr><td>芯片在启动 NVIDIA 的 GSP 固件之前会检查其签名。</td><td>DOCUMENTED</td><td>CUDApp <code>docs/HOW_I_DID_IT.md</code> 第 60 行</td></tr>
@@ -112,7 +112,7 @@ rad clone rad:z6do9WDBhuSnvopDkgFdFr1yWA62    # omega-mv</code></pre>
 
 <h2 id="what-is-not-here">本页不包含的内容</h2>
 <p>软件依赖是版本为 580.173.02 的开源内核模块，以及 NVIDIA 签名的 GSP 固件；GPU 会检查固件签名，不会启动其他任何东西。我离线使用 NVIDIA 的编译器和反汇编器，处理我自己的探针核函数和指令字节，以核对编码。这一切都是我通过指挥 AI 编程智能体构建的。所有结果都来自同一个机器系列：GB10。</p>
-<p>本页不发布任何 NVIDIA 二进制文件、固件、密钥或文档副本；厂商资料只给出链接并作简短引用。本页内容不会改变任何散热、功耗或安全保护。如果某项发现有误，请告诉我：<a href="mailto:drake@aienos.com">drake@aienos.com</a> 或<a href="/contact/">联系页面</a>。</p>
+<p>本页不发布任何 NVIDIA 二进制文件、固件、密钥或文档副本；厂商资料只给出链接并作简短引用。本页内容不会改变任何散热、功耗或安全保护。如果某项发现有误，请告诉我：<a href="mailto:drake@aienos.com">drake@aienos.com</a> 或<a href="/zh-CN/contact/">联系页面</a>。</p>
 </div>
 </main>
 </body>

@@ -1,5 +1,7 @@
 # AienOS 网站平台（aienos.com）
 
+[English](README.md) · **简体中文**
+
 [![许可证：Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/License-Apache--2.0%20WITH%20LLVM--exception-blue.svg)](LICENSE)
 源码：[Forge 上的 aienos.com](https://interplane.io/drakestapleton/aienos.com) `rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU`。使用 `rad clone rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU` 克隆；请通过 Radicle（`rad issue open`）报告问题，不要使用 GitHub issues。
 
