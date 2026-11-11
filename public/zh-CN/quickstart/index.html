@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>快速入门：从一台空白电脑到你的第一个答案 · AienOS</title>
+<meta name="description" content="只需复制粘贴的几个步骤，让一台全新的 Linux 电脑得到它的第一个答案，答案来自你亲手从 408 个手写字节培育出来的 Omega 编译器。每一步之后应该看到什么，以及每种常见错误的解决方法。">
+<link rel="canonical" href="https://www.aienos.com/quickstart/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+<main>
+<section class="page-intro">
+<p class="eyebrow">快速入门</p>
+<h1>从一台空白电脑到你的第一个答案</h1>
+<p class="lede">一共五个步骤，每一步都是一个复制粘贴的框。完成后，一个由你亲手从我手写的 408 个字节培育出来的编译器，会在你自己的电脑上回答一个问题。整个过程只需几分钟。在一个全新的系统上，最多需要约 440 MB 磁盘空间，其中大部分用于第 1 步的工具；代码本身不到 70 MB。</p>
+<p>在把这些步骤放到这里之前，我的智能体以全新用户的身份，分别在两种处理器的全新 Ubuntu 24.04 机器上，严格按照下面所写的内容逐一运行了每一步。如果你看到的结果对不上，请查看页面底部的<a href="#if-something-goes-wrong">出了问题怎么办</a>。</p>
+</section>
+<div class="prose">
+
+<h2 id="before-you-start">开始之前</h2>
+<ul>
+<li><strong>一台 Linux 电脑</strong>，装有 Ubuntu（这些步骤在 Ubuntu 24.04 上测试过），两种处理器都可以：Intel 或 AMD（大多数笔记本和台式机），或者 ARM（例如 Raspberry Pi 5、DGX Spark）。如果你用的是 Mac 或 Windows PC，请参阅<a href="#mac-or-windows">Mac 或 Windows</a>。</li>
+<li><strong>一个终端。</strong>也就是你输入命令的那个窗口。在 Ubuntu 上，按 Ctrl+Alt+T 即可打开。</li>
+<li><strong>网络连接。</strong></li>
+</ul>
+<p>每一步的做法：复制灰色框里的全部内容，粘贴到终端中（Ctrl+Shift+V），然后按 Enter。再与它下面的框对照。屏幕上可能会先滚过许多其他行；关键是第二个框里的那几行要出现。</p>
+
+<h2 id="step-1">第 1 步：安装三个工具</h2>
+<p>这一步会安装 git，用来下载代码；curl，用来从网上获取文件；以及 qemu，它让普通 PC 能够运行最初几个阶段所用的 ARM 机器码。它会要求你输入密码，因为安装程序需要密码。</p>
+<pre class="qs-cmd" data-step="1"><code>sudo apt-get update &amp;&amp; sudo apt-get install -y git curl qemu-user-static &amp;&amp; git --version</code></pre>
+<p>你应该看到最后一行是（你的数字可能不同）：</p>
+<pre class="qs-out" data-expect="1"><samp>git version 2</samp></pre>
+
+<h2 id="step-2">第 2 步：下载代码</h2>
+<p>这一步会创建一个文件夹 <code>si</code>（Sovereign Intelligence 的缩写），并从我自己的服务器把代码下载到里面。</p>
+<pre class="qs-cmd" data-step="2"><code>cd ~ &amp;&amp; git clone https://www.aienos.com/rad/z2JJz4RDfZZxKGBLn6UhmW5p9VJQj.git si</code></pre>
+<p>你应该看到：</p>
+<pre class="qs-out" data-expect="2"><samp>Cloning into 'si'...</samp></pre>
+
+<h2 id="step-3">第 3 步：培育编译器</h2>
+<p>编译器把你能读懂的程序转换成计算机运行的机器码。这一步会从我亲手输入的 408 个字节培育出一个编译器，也就是 Omega 的编译器，并把每个阶段与预期的指纹逐一核对。在 ARM 电脑上只需几秒钟。在普通 PC 上要久一些，因为 qemu 要翻译每一条指令。</p>
+<pre class="qs-cmd" data-step="3"><code>cd ~/si &amp;&amp; sh build.sh</code></pre>
+<p>以 PASS 和 NOTE 开头的行会滚过屏幕。写着 NOT_RUN 的 NOTE 只表示该项检查需要这台电脑没有的硬件，比如另一种处理器或图形芯片，这没有关系。最后一行应该是：</p>
+<pre class="qs-out" data-expect="3"><samp>RC=0</samp></pre>
+
+<h2 id="step-4">第 4 步：提出你的第一个问题</h2>
+<p>这一步用 Omega 写一个很小的程序来计算 6 乘以 7，用你刚刚培育出的编译器把它转换成机器码，然后运行它。请一次复制整个框，共 21 行。</p>
+<pre class="qs-cmd" data-step="4"><code>cd ~/si &amp;&amp; cat &gt; answer.om &lt;&lt;'EOF'
+note answer: work out 6 times 7 and print the result
+text msg "6 times 7 is "
+global buf uchar 24
+fn main to int
+k = write 1 msg 0 len msg
+a = ulong 6
+n = mul a 7
+i = ulong 23
+put buf i uchar 10
+while gt n 0 bound 20
+i = sub i 1
+put buf i uchar add 48 rem n 10
+n = div n 10
+end
+k = write 1 buf i sub 24 i
+ret 0
+end
+EOF
+if [ "$(uname -m)" = x86_64 ]; then { echo 'target x86linux'; cat answer.om; } | out/omc-x86 &gt; answer; else out/omc &lt; answer.om &gt; answer; fi
+chmod +x answer &amp;&amp; ./answer</code></pre>
+<p>你应该看到：</p>
+<pre class="qs-out" data-expect="4"><samp>6 times 7 is 42</samp></pre>
+<p>这就是你的第一个答案。这项工作没有用到任何别人的程序：生成它的编译器，来自第 3 步中的那 408 个字节。</p>
+
+<h2 id="step-5">第 5 步：换一个问题</h2>
+<p>为了确认它真的是自己算出答案的，这一步把 7 换成 8，重新构建程序并运行。</p>
+<pre class="qs-cmd" data-step="5"><code>cd ~/si &amp;&amp; sed -i 's/7/8/' answer.om
+if [ "$(uname -m)" = x86_64 ]; then { echo 'target x86linux'; cat answer.om; } | out/omc-x86 &gt; answer; else out/omc &lt; answer.om &gt; answer; fi
+./answer</code></pre>
+<p>你应该看到：</p>
+<pre class="qs-out" data-expect="5"><samp>6 times 8 is 48</samp></pre>
+
+<h2 id="more">想要更多？获取我的其他项目</h2>
+<p>位于 <code>www.aienos.com/si</code> 的安装程序会把我的七个核心项目下载到一个新文件夹 <code>sovereign-intelligence</code> 中，并检查每个项目与我发布的版本是否完全一致。请以你自己的身份运行它，不要以管理员身份运行。</p>
+<pre class="qs-cmd" data-step="6"><code>cd ~ &amp;&amp; curl -fsSL https://www.aienos.com/si | SI_ONLY=core sh</code></pre>
+<p>这需要一两分钟，占用约 1.1 GB 磁盘空间。最后一行的结尾应该是：</p>
+<pre class="qs-out" data-expect="6"><samp>7 OK, 0 MISMATCH, 0 MISSING.</samp></pre>
+<p>去掉 <code>SI_ONLY=core</code> 即可获取全部 27 个公开项目。它们也存放在 <a href="/switched-off/">Radicle</a> 上，这是一个任何人都可以保存副本的网络。</p>
+
+<h2 id="if-something-goes-wrong">出了问题怎么办</h2>
+<p>我的智能体在全新的机器上故意犯了下面的每一个错误，看到了下面的提示信息，并在那台机器上检验了解决方法。</p>
+
+<h3 id="no-sudo"><code data-symptom="no-sudo">sudo: command not found</code></h3>
+<p>你已经是管理员了（你输入命令的那一行以 <code>#</code> 结尾），这通常发生在容器里。先安装一次 sudo，然后回到第 1 步：</p>
+<pre class="qs-fix" data-fix="no-sudo"><code>apt-get update &amp;&amp; apt-get install -y sudo</code></pre>
+
+<h3 id="no-qemu"><code data-symptom="no-qemu">x86-64 host without qemu-aarch64</code></h3>
+<p>在普通 PC 上，第 3 步因为缺少 qemu 而停下并显示这条信息，通常是因为第 1 步没有执行完。安装它，然后重新运行第 3 步：</p>
+<pre class="qs-fix" data-fix="no-qemu"><code>sudo apt-get install -y qemu-user-static</code></pre>
+
+<h3 id="no-folder"><code data-symptom="no-folder">si: No such file or directory</code></h3>
+<p>第 3 步找不到 <code>si</code> 文件夹，因为第 2 步没有完成或被跳过了。先运行第 2 步，再重新运行第 3 步：</p>
+<pre class="qs-fix" data-fix="no-folder"><code>cd ~ &amp;&amp; git clone https://www.aienos.com/rad/z2JJz4RDfZZxKGBLn6UhmW5p9VJQj.git si</code></pre>
+
+<h3 id="already-there"><code data-symptom="already-there">destination path 'si' already exists</code></h3>
+<p>第 2 步之前已经运行过，所以代码已经在那里了。没有任何东西出错。获取最新版本，然后继续第 3 步：</p>
+<pre class="qs-fix" data-fix="already-there"><code>cd ~/si &amp;&amp; git pull</code></pre>
+
+<h3 id="server-down"><code data-symptom="server-down">unable to access 'https://www.aienos.com/</code></h3>
+<p>无法连接到我的服务器。先确认其他网站能否打开。如果能打开，就改从公开的 Radicle 网络下载同样的代码。下面的命令会依次尝试三个公开的 Radicle 服务器，在第一个有响应的服务器处停下。如果三个都失败，请等几分钟再粘贴一次。然后继续第 3 步：</p>
+<pre class="qs-fix" data-fix="server-down"><code>cd ~ &amp;&amp; for s in iris.radicle.network seed.radicle.garden rosa.radicle.network; do git clone https://$s/z2JJz4RDfZZxKGBLn6UhmW5p9VJQj.git si &amp;&amp; break; done</code></pre>
+
+<h3 id="as-root"><code data-symptom="as-root">refusing to run as root</code></h3>
+<p>我的其他项目的安装程序不会以管理员身份运行，这样它就无法改动自己文件夹以外的任何东西。创建一个普通账户并切换过去（在容器里通常就是这种情况），然后重新运行那一步：</p>
+<pre class="qs-fix" data-fix="as-root"><code>useradd -m -s /bin/bash me &amp;&amp; su - me</code></pre>
+
+<h3 id="missing"><code data-symptom="missing">could not fetch it</code></h3>
+<p>安装程序无法下载我的某个项目，它的最后一行会把该项目计为 MISSING。当我的服务器和平时的备用服务器都很慢或宕机时，就会出现这种情况。换一个公开的 Radicle 服务器作为备用，重新运行。已经下载的项目只会被检查，不会重新下载：</p>
+<pre class="qs-fix" data-fix="missing"><code>cd ~ &amp;&amp; curl -fsSL https://www.aienos.com/si | SI_ONLY=core SI_HTTP2=https://iris.radicle.network sh</code></pre>
+
+<h3 id="mac-or-windows">Mac 或 Windows</h3>
+<p>这些步骤需要 Linux。在 Mac 或 Windows PC 上，最简单的办法是使用容器，也就是在你的电脑里运行的一台小型 Linux 电脑。安装 <a href="https://docs.docker.com/get-started/get-docker/">Docker Desktop</a>，打开一个终端（在 Windows 上是 PowerShell），然后启动一个容器：</p>
+<pre class="qs-fix" data-fix="container"><code>docker run -it --rm ubuntu:24.04</code></pre>
+<p>在容器里你就是管理员，所以先按照<a href="#no-sudo">sudo 的解决方法</a>操作，之后第 1 至 5 步就能按原样运行。如需额外的项目，还要按照<a href="#as-root">普通账户的解决方法</a>操作。输入 <code>exit</code> 之后，容器里的一切都会消失。</p>
+
+<h2 id="what-you-did">你刚刚做了什么</h2>
+<p>你电脑上的每个程序都是由某个编译器生成的，而那个编译器又是由更早的编译器生成的，可以一直追溯到几十年前。你不得不信任它们全部。而在这里，这条链很短，而且你能读懂它：一个手写的 408 字节程序，四个小阶段，然后是 Omega 的编译器，每个阶段都与指纹核对过，最后是你自己的程序。种子如何逐个阶段运作，写在 <code>README.md</code> 里，这个文件就在你的 <code>si</code> 文件夹中。</p>
+<p>遇到了这里没有列出的问题？请告诉我：<a href="mailto:drake@aienos.com">drake@aienos.com</a> 或 <a href="https://x.com/drakestapleton">X @drakestapleton</a>。</p>
+</div>
+</main>
+</body>
+</html>
