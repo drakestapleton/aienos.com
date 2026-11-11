@@ -2,7 +2,7 @@
 //! every header, and the contact line in every footer.
 //!
 //! Generated pages get the header and footer pieces from the navbar and the
-//! footer components. Hand-written and translated pages under public/ carry
+//! footer components. Hand-written pages under public/ carry
 //! their own copy of the header, so [`enrich`] adds the same markup to them
 //! in the shared document pass, and [`verify`] fails the build if any page
 //! in dist lacks either piece. The X button is a plain link: no widget, no
@@ -29,44 +29,11 @@ pub const SI: &str = "https://interplane.io/drakestapleton/sovereign-intelligenc
 /// The X mark (Simple Icons, CC0), drawn in the link's text colour.
 const X_MARK: &str = r#"<svg class="aien-x-mark" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>"#;
 
-/// The words of the header and footer pieces, in English or the
-/// Simplified Chinese of the /zh-CN/ mirror.
-struct Words {
-    follow: &'static str,
-    button: &'static str,
-    nav_label: &'static str,
-    reach: &'static str,
-    email: &'static str,
-    allen: &'static str,
-}
-
-const EN: Words = Words {
-    follow: "Follow me on X",
-    button: "Contact me on X",
-    nav_label: "Reach me",
-    reach: "Where I am and how to reach me",
-    email: "Email",
-    allen: "Talk to Aien",
-};
-
-const ZH: Words = Words {
-    follow: "在 X 上关注我",
-    button: "在 X 上联系我",
-    nav_label: "联系我",
-    reach: "我在哪里，如何联系我",
-    email: "邮箱",
-    allen: "和 Aien 聊聊",
-};
-
-fn words(zh: bool) -> &'static Words {
-    if zh { &ZH } else { &EN }
-}
-
-fn x_link(w: &Words) -> Markup {
+fn x_link() -> Markup {
     html! {
         a class="aien-x-link" href=(X_URL) target="_blank" rel="me noopener noreferrer" {
             (PreEscaped(X_MARK))
-            span class="aien-x-label" { (w.follow) }
+            span class="aien-x-label" { "Follow me on X" }
             " "
             span class="aien-x-handle" translate="no" { (X_HANDLE) }
         }
@@ -76,11 +43,10 @@ fn x_link(w: &Words) -> Markup {
 /// The last group of the header nav: one pressable X button, the header's
 /// contact entry. Its name is text a reader meets (visually hidden, so the
 /// mark is the only thing drawn), which is what [`check_page`] counts.
-pub fn nav_reach(zh: bool) -> Markup {
-    let w = words(zh);
-    let name = format!("{} ({X_HANDLE})", w.button);
+pub fn nav_reach() -> Markup {
+    let name = format!("Contact me on X ({X_HANDLE})");
     html! {
-        ul class="aien-nav-secondary aien-nav-reach" aria-label=(w.nav_label) {
+        ul class="aien-nav-secondary aien-nav-reach" aria-label="Reach me" {
             li {
                 a class="aien-x-link aien-x-button" href=(X_URL) target="_blank" rel="me noopener noreferrer" aria-label=(name) title=(name) {
                     (PreEscaped(X_MARK))
@@ -92,17 +58,16 @@ pub fn nav_reach(zh: bool) -> Markup {
 }
 
 /// The contact line in the footer: the contact page, then every route.
-pub fn footer_reach(zh: bool) -> Markup {
-    let w = words(zh);
+pub fn footer_reach() -> Markup {
     html! {
         div class="aien-reach-foot" {
-            p class="aien-reach-title" { a href=(PATH) { (w.reach) } }
+            p class="aien-reach-title" { a href=(PATH) { "Where I am and how to reach me" } }
             p class="aien-reach-routes" {
-                (x_link(w))
+                (x_link())
                 " · "
-                (w.email) ": " a href=(format!("mailto:{EMAIL}")) { (EMAIL) }
+                "Email: " a href=(format!("mailto:{EMAIL}")) { (EMAIL) }
                 " · "
-                a href=(ALLEN) { (w.allen) }
+                a href=(ALLEN) { "Talk to Aien" }
                 " · "
                 a href=(FORGE) target="_blank" rel="noopener noreferrer" { "Forge: drakestapleton" }
             }
@@ -111,16 +76,16 @@ pub fn footer_reach(zh: bool) -> Markup {
 }
 
 /// Adds the header and footer pieces to a page that does not carry them
-/// yet (hand-written and translated pages). Idempotent. Panics on a page
+/// yet (hand-written pages). Idempotent. Panics on a page
 /// without the shared header nav: every page must show the X link.
-pub fn enrich(mut page: String, zh: bool) -> String {
+pub fn enrich(mut page: String) -> String {
     if !page.contains("aien-nav-reach") {
         let nav = page.find("class=\"aien-nav").expect("page carries the shared header nav");
         let end = nav + page[nav..].find("</nav>").expect("shared header nav closes");
-        page.insert_str(end, &nav_reach(zh).into_string());
+        page.insert_str(end, &nav_reach().into_string());
     }
     if !page.contains("aien-reach-foot") {
-        let strip = html! { div class="aien-reach-strip" { (footer_reach(zh)) } }.into_string();
+        let strip = html! { div class="aien-reach-strip" { (footer_reach()) } }.into_string();
         let end = if page.contains("class=\"aien-footer\"") { page.rfind("</footer>") } else { None }
             .or_else(|| page.rfind("</body>"))
             .expect("page has a body");
@@ -157,7 +122,7 @@ pub fn verify(dist: &Path) {
 /// - an X link (href exactly [`X_URL`], text naming X) placed before that
 ///   `<main>`, so it is met before the content;
 /// - a link to [`PATH`] (/contact/) and to `mailto:` [`EMAIL`];
-/// - a way home (`/`, or `/zh-CN/` on a translation) on every page but the root;
+/// - a way home (`/`) on every page but the root;
 /// - after the last `aien-reach-foot` element, the X link and the email again.
 ///
 /// The full-screen /allen/ page gets no exception: it carries the same
@@ -186,7 +151,7 @@ pub fn check_page(rel: &str, html: &str) -> Result<(), String> {
         return Err("no email link".into());
     }
     let root = rel == "index.html" || rel == "404.html";
-    if !root && !has(&links, "/") && !(rel.starts_with("zh-CN/") && has(&links, "/zh-CN/")) {
+    if !root && !has(&links, "/") {
         return Err("no link home".into());
     }
     let mut foot = None;
@@ -264,7 +229,6 @@ pub fn render_contact() -> Markup {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::components::navbar::fold_legacy;
 
     const HAND_WRITTEN: &str = "<html><head></head><body><header class=\"aien-header\"><div class=\"aien-header-inner\"><a class=\"aien-brand\" href=\"/\">AienOS</a><nav aria-label=\"x\" class=\"aien-nav\"><ul class=\"aien-nav-primary\"></ul></nav></div></header><main>text</main><footer>own footer</footer></body></html>";
 
@@ -274,20 +238,19 @@ mod tests {
 
     #[test]
     fn enrich_adds_the_header_link_and_footer_line_once() {
-        let once = enrich(fold_legacy(HAND_WRITTEN.to_string(), false), false);
+        let once = enrich(HAND_WRITTEN.to_string());
         check_page("turing/index.html", &once).expect("enriched page passes the check");
-        assert_eq!(enrich(once.clone(), false), once, "enrich must be idempotent");
+        assert_eq!(enrich(once.clone()), once, "enrich must be idempotent");
         assert!(once.find("aien-nav-reach").unwrap() < once.find("</nav>").unwrap(), "reach group sits inside the nav");
         assert!(once.find("aien-reach-strip").unwrap() > once.find("own footer").unwrap(), "footer line follows the page");
         assert!(once.contains("Follow me on X"));
     }
 
     #[test]
-    fn translated_pages_get_chinese_words_and_the_same_links() {
-        let zh = enrich(fold_legacy(HAND_WRITTEN.replace("<footer>own footer</footer>", "<footer class=\"aien-footer\"><div>x</div></footer>"), true), true);
-        check_page("zh-CN/turing/index.html", &zh).expect("zh page passes the check");
-        assert!(zh.contains("在 X 上关注我"));
-        assert!(zh.find("aien-reach-strip").unwrap() < zh.rfind("</footer>").unwrap(), "inside the translated footer");
+    fn enrich_puts_the_footer_line_inside_a_shared_footer() {
+        let page = enrich(HAND_WRITTEN.replace("<footer>own footer</footer>", "<footer class=\"aien-footer\"><div>x</div></footer>"));
+        check_page("turing/index.html", &page).expect("enriched page passes the check");
+        assert!(page.find("aien-reach-strip").unwrap() < page.rfind("</footer>").unwrap(), "inside the shared footer");
     }
 
     #[test]
@@ -295,7 +258,6 @@ mod tests {
         check_page("omega/index.html", REDESIGN).expect("semantic reach without a header");
         check_page("allen/index.html", REDESIGN).expect("/allen/ meets the same rule, no exception");
         check_page("index.html", &REDESIGN.replace("<a href=\"/\">SI</a>", "")).expect("the root needs no way home");
-        check_page("zh-CN/machine/index.html", &REDESIGN.replace("href=\"/\"", "href=\"/zh-CN/\"")).expect("a translation may go home to /zh-CN/");
     }
 
     #[test]

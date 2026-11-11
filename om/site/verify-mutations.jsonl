@@ -115,11 +115,15 @@
 {"id": "O2-b", "mode": "dist", "rule": "B6", "expect": "O2", "ops": [["ins", "start/index.html", "</head>", "<link rel=\"canonical\" href=\"https://www.aienos.com/x/\">"]], "oracle": "yes", "note": ""}
 {"id": "O2-c", "mode": "dist", "rule": "B6", "expect": "O2", "ops": [["sub", "start/index.html", "property=\"og:url\" content=\"https://www.aienos.com", "property=\"og:url\" content=\"https://aienos.com"]], "oracle": "yes", "note": ""}
 {"id": "O2-d", "mode": "dist", "rule": "B6", "expect": "O2", "ops": [["sub", "start/index.html", "<html lang=\"en\"", "<html lang=\"fr\""]], "oracle": "yes", "note": ""}
-{"id": "O2-e", "mode": "dist", "rule": "B6", "expect": "O2", "ops": [["ins", "hive/index.html", "</head>", "<link rel=\"alternate\" hreflang=\"zh-CN\" href=\"https://www.aienos.com/zh-CN/nowhere/\">"]], "oracle": "yes", "note": "a page with no translation (/hive/ is live and stays English)"}
+{"id": "O2-e", "mode": "dist", "rule": "B6", "expect": "O2", "ops": [["ins", "hive/index.html", "</head>", "<link rel=\"alternate\" hreflang=\"zh-CN\" href=\"https://www.aienos.com/zh-CN/nowhere/\">"]], "oracle": "yes", "note": "no page carries an hreflang alternate (the site has no translations)"}
 {"id": "O2-f", "mode": "dist", "rule": "B6", "expect": "O2", "ops": [["suball", "start/index.html", "description\"", "descriptioz\""]], "oracle": "yes", "note": ""}
 {"id": "O2-g", "mode": "dist", "rule": "B6", "expect": "O2", "ops": [["suball", "start/index.html", "og:title", "og:titlx"]], "oracle": "yes", "note": ""}
 {"id": "O2-h", "mode": "dist", "rule": "B6", "expect": "O2", "ops": [["ins", "start/index.html", "</head>", "<title>second</title>"]], "oracle": "yes", "note": ""}
-{"id": "O2-i", "mode": "dist", "rule": "B6", "expect": "O2", "ops": [["ins", "index.html", "</head>", "<link rel=\"alternate\" hreflang=\"zh-CN\" href=\"https://www.aienos.com/zh-CN/\">"]], "oracle": "yes", "note": "the root has no translation of its own"}
+{"id": "O2-i", "mode": "dist", "rule": "B6", "expect": "O2", "ops": [["ins", "index.html", "</head>", "<link rel=\"alternate\" hreflang=\"zh-CN\" href=\"https://www.aienos.com/zh-CN/\">"]], "oracle": "yes", "note": "the root carries no hreflang alternate either"}
+{"id": "O8-a", "mode": "dist", "rule": "O8", "expect": "O8", "ops": [["put", "zh-CN/index.html", "<!doctype html><html lang=\"en\"><head><title>x</title></head><body><main>x</main></body></html>"]], "oracle": "yes", "note": "a copy under zh-CN/ is refused even when it calls itself English"}
+{"id": "O8-b", "mode": "dist", "rule": "O8", "expect": "O8", "ops": [["ins", "machine/index.html", "</head>", "<link rel=\"alternate\" hreflang=\"zh-CN\" href=\"https://www.aienos.com/zh-CN/\">"]], "oracle": "yes", "note": "a zh hreflang alternate"}
+{"id": "O8-c", "mode": "dist", "rule": "O8", "expect": "O8", "ops": [["ins", "machine/index.html", "</main>", "<p><a href=\"/zh-CN/\">x</a></p>"]], "oracle": "yes", "note": "a link to a /zh-CN/ route"}
+{"id": "O8-pos", "mode": "dist", "rule": "O8", "expect": "PASS", "ops": [["ins", "machine/index.html", "</main>", "<p>zh-CN</p>"]], "oracle": "yes", "note": "allowed: a bare mention of zh-CN is not a translated copy"}
 {"id": "O3-a", "mode": "dist", "rule": "H/V14", "expect": "O3", "ops": [["suball", "omega/index.html", "href=\"/discoveries/\"", "href=\"/discoverie/\""]], "oracle": "yes", "note": ""}
 {"id": "O3-b", "mode": "dist", "rule": "H/V14", "expect": "O3", "ops": [["hide_destinations", "learn/index.html"]], "oracle": "yes", "note": "destinations present only inside aria-hidden"}
 {"id": "O4-a", "mode": "dist", "rule": "R0", "expect": "O4", "ops": [["suball", "aien/index.html", "id=\"site-door\"", "id=\"site-dorr\""]], "oracle": "yes", "note": ""}
@@ -132,7 +136,6 @@
 {"id": "O5-d", "mode": "dist", "rule": "O5", "expect": "O5", "ops": [["symlink", "js/allen-intro.js", "js/linked.js"], ["ins", "start/index.html", "</head>", "<script defer src=\"/js/linked.js\"></script>"]], "oracle": "yes", "note": ""}
 {"id": "O6-a", "mode": "dist", "rule": "O6", "expect": "O6", "ops": [["sub", "sitemap.xml", "<loc>https://www.aienos.com/glossary/</loc>", ""]], "oracle": "yes", "note": ""}
 {"id": "V1-a", "mode": "dist", "rule": "V1", "expect": "L", "ops": [["app", "data/now.tsv", "L999\t2026-10-26T00:00Z\tagent\topen\tsee /home/person/x\n"]], "oracle": "yes", "note": ""}
-{"id": "V2-a", "mode": "dist", "rule": "V2", "expect": "V2", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<script id=\"ag-data\" type=\"application/json\">{}</script>"]], "oracle": "yes", "note": ""}
 {"id": "R0-a", "mode": "dist", "rule": "R0", "expect": "R0", "ops": [["ins", "index.html", "</head>", "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css\">"]], "oracle": "yes", "note": ""}
 {"id": "R0-b", "mode": "dist", "rule": "R0", "expect": "R0", "ops": [["ins", "index.html", "</body>", "<p>—</p>"]], "oracle": "yes", "note": ""}
 {"id": "V3-a", "mode": "dist", "rule": "V3", "expect": "V3", "ops": [["sub", "classic/index.html", "id=\"live\"", "id=\"gone\""]], "oracle": "yes", "note": ""}
@@ -203,7 +206,6 @@
 {"id": "F-c", "mode": "dist", "rule": "V20", "expect": "F", "ops": [["ins", "learn/index.html", "</main>", "<blockquote data-quote-id=\"q999\">x</blockquote>"]], "oracle": "yes", "note": ""}
 {"id": "F-d", "mode": "dist", "rule": "V20", "expect": "F", "ops": [["app", "learn.md", "\nWe ship it.\n"]], "oracle": "yes", "note": ""}
 {"id": "F-e", "mode": "dist", "rule": "V20", "expect": "F", "ops": [["ins", "learn/index.html", "</main>", "<p data-speaker=\"allen\">We can chat.</p>"]], "oracle": "yes", "note": "data-speaker is not an exemption until #119 lands"}
-{"id": "F-f", "mode": "dist", "rule": "V20", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>our work</p>"]], "oracle": "yes", "note": "translations are in scope"}
 {"id": "F-g", "mode": "dist", "rule": "V20", "expect": "F", "ops": [["app", "llms-full.txt", "\nTell us more.\n"]], "oracle": "yes", "note": ""}
 {"id": "F-pos-a", "mode": "dist", "rule": "V20", "expect": "PASS", "ops": [["quote_html", "learn/index.html", "q05"]], "oracle": "yes", "note": "an exact marked quote is exempt"}
 {"id": "F-pos-b", "mode": "dist", "rule": "V20", "expect": "PASS", "ops": [["quote_raw", "learn.md", "q05"]], "oracle": "yes", "note": "an exact quote string in markdown is exempt"}
@@ -260,28 +262,3 @@
 {"id": "O4-home-e", "mode": "dist", "rule": "R0", "expect": "O4", "ops": [["suball", "index.html", "href=\"/record/\"", "href=\"/missing-record/\""]], "oracle": "yes", "note": "The record remains reachable from the homepage"}
 {"id": "O4-record-b", "mode": "dist", "rule": "R0", "expect": "O4", "ops": [["suball", "record/index.html", "id=\"speed\"", "id=\"missing-speed\""]], "oracle": "yes", "note": "The record must retain the measured speeds"}
 {"id": "O4-record-c", "mode": "dist", "rule": "R0", "expect": "O4", "ops": [["ins", "record/index.html", "</body>", "<section id=\"site-door\">Enter</section>"]], "oracle": "yes", "note": "The record must not become the animated entrance"}
-{"id": "RF-zh-01", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>每小时从公开的GitHub源刷新一次</p>"]], "oracle": "yes", "note": "a Chinese refresh claim the rule was written for (140805c)"}
-{"id": "RF-zh-02", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>页面每小时重建一次</p>"]], "oracle": "yes", "note": "a Chinese refresh claim the rule was written for (140805c)"}
-{"id": "RF-zh-03", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>此页面每小时读取一次记录</p>"]], "oracle": "yes", "note": "a Chinese refresh claim the rule was written for (140805c)"}
-{"id": "RF-zh-04", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>每小时刷新</p>"]], "oracle": "yes", "note": "a Chinese refresh claim the rule was written for (140805c)"}
-{"id": "RF-zh-05", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>收集运行每小时通过GitHub Actions和站点更新触发</p>"]], "oracle": "yes", "note": "a Chinese refresh claim the rule was written for (140805c)"}
-{"id": "RF-zh-06", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>每小时更新</p>"]], "oracle": "yes", "note": "a Chinese refresh claim"}
-{"id": "RF-zh-07", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>每小时重建</p>"]], "oracle": "yes", "note": "a Chinese refresh claim"}
-{"id": "RF-zh-08", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>每小时重新生成</p>"]], "oracle": "yes", "note": "a Chinese refresh claim"}
-{"id": "RF-zh-09", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>每小时重新构建</p>"]], "oracle": "yes", "note": "a Chinese refresh claim"}
-{"id": "RF-zh-10", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>每小时运行</p>"]], "oracle": "yes", "note": "a Chinese refresh claim"}
-{"id": "RF-zh-11", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>每小时读取</p>"]], "oracle": "yes", "note": "a Chinese refresh claim"}
-{"id": "RF-zh-12", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>运行每小时</p>"]], "oracle": "yes", "note": "a Chinese refresh claim"}
-{"id": "RF-zh-13", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>最多每小时</p>"]], "oracle": "yes", "note": "a Chinese refresh claim"}
-{"id": "RF-zh-14", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>一小时内重建</p>"]], "oracle": "yes", "note": "a Chinese refresh claim"}
-{"id": "RF-zh-15", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>一小时内重新构建</p>"]], "oracle": "yes", "note": "a Chinese refresh claim"}
-{"id": "RF-zh-16", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>github源刷新</p>"]], "oracle": "yes", "note": "a Chinese refresh claim"}
-{"id": "RF-zh-17", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>由 github pages 提供</p>"]], "oracle": "yes", "note": "a Chinese refresh claim"}
-{"id": "RF-zh-18", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>每次推送时部署</p>"]], "oracle": "yes", "note": "a Chinese refresh claim"}
-{"id": "RF-zh-pos-a", "mode": "dist", "rule": "F", "expect": "PASS", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>interplane.io 的源码：一个 Rust 生成器，根据协议仓库的公开记录渲染页面，每小时从 Spark 部署一次。</p>"]], "oracle": "yes", "note": "allowed: the English rule passes \"deployed hourly from the Spark\""}
-{"id": "RF-zh-pos-b", "mode": "dist", "rule": "F", "expect": "PASS", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>写入操作的上限为：每个作者每小时 6 次，每个客户端地址每小时 20 次</p>"]], "oracle": "yes", "note": "allowed: the English rule passes \"6 an hour per author\""}
-{"id": "RF-zh-19", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>本站每小时从 GitHub 收集一次数据</p>"]], "oracle": "yes", "note": "the English planted \"this site gathers from GitHub every hour\": words between 每小时 and its verb"}
-{"id": "RF-zh-20", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>每小时从 GitHub 刷新一次</p>"]], "oracle": "yes", "note": "the English planted \"refreshed hourly from GitHub\""}
-{"id": "RF-zh-21", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>每小时根据仓库自身的事实重新构建</p>"]], "oracle": "yes", "note": "README.md line 10 \"rebuilt hourly from the repository's own facts\" in Chinese"}
-{"id": "RF-zh-22", "mode": "dist", "rule": "F", "expect": "F", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>统计数据一小时内从各仓库同步</p>"]], "oracle": "yes", "note": "anchor 一小时内 with a verb after other words"}
-{"id": "RF-zh-pos-c", "mode": "dist", "rule": "F", "expect": "PASS", "ops": [["ins", "zh-CN/progress/index.html", "</body>", "<p>每小时从 Spark 部署一次，页面随评审发布更新</p>"]], "oracle": "yes", "note": "allowed: the verb 更新 is in the next clause"}

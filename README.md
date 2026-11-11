@@ -1,7 +1,5 @@
 # AienOS Web Platform (aienos.com)
 
-**English** · [简体中文](README.zh-CN.md)
-
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/License-Apache--2.0%20WITH%20LLVM--exception-blue.svg)](LICENSE)
 Source: [aienos.com on the forge](https://interplane.io/drakestapleton/aienos.com) `rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU`. Clone with `rad clone rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU`; report issues through Radicle (`rad issue open`), not GitHub issues.
 
@@ -49,7 +47,7 @@ Deployment is separate: static hosting cannot serve the write API. The authorize
 
 ## Introduce yourself to Allen: consent-first X pixel
 
-Every built page gets one first-party `/js/allen-intro.js` loader from the final shared document pass, including hand-written pages, translations and the 404 page. Nothing from X is loaded until the visitor explicitly chooses **Introduce yourself to Allen** (or has a saved Yes). The unchanged official X base code configures pixel `rfrlz` once per document. **No** and Escape dismiss the native modal, remember refusal, and do not initialize `twq` or make an X tracking request. The browser tab stays open. `/privacy/` explains what X receives, normal hosting logs, browser-local storage, and how to refuse after consenting. It is readable without an automatic popup.
+Every built page gets one first-party `/js/allen-intro.js` loader from the final shared document pass, including hand-written pages and the 404 page. Nothing from X is loaded until the visitor explicitly chooses **Introduce yourself to Allen** (or has a saved Yes). The unchanged official X base code configures pixel `rfrlz` once per document. **No** and Escape dismiss the native modal, remember refusal, and do not initialize `twq` or make an X tracking request. The browser tab stays open. `/privacy/` explains what X receives, normal hosting logs, browser-local storage, and how to refuse after consenting. It is readable without an automatic popup.
 
 The modal opens by itself at most once per browser: the first display writes `aien-allen-intro-seen` (session storage when local storage is unavailable), answered or not, and an unanswered modal is no consent. It never opens by itself on `/privacy/`, on the chat page (any page with `#allen`) or when the browser sends Global Privacy Control; **Review my choice** still opens it and a saved choice still applies. The pixel never loads beside an anonymous chat (`#allen` without `data-mode="remembered"`). Saying hello covers only the pixel: being remembered is the chat's own consent, linked from the modal as `/aien/?mode=remember` and `/aien/?mode=anonymous`, and `allen-intro.js` never touches the chat's `allen.key`. The modal's **Who can see me right now?** panel lists the outside origins this page loaded (resource timing) and the browser facts every site can read, with links to EFF Cover Your Tracks and The Markup's Blacklight; it makes no request and writes no storage.
 

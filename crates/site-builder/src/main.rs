@@ -35,23 +35,6 @@ fn copy_dir_all(src: &Path, dst: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
-/// The zh-CN progress mirror is a generated translation of the old page,
-/// which inlined the full dataset. The English builder now fetches the
-/// dataset; the mirror still carries the dead copy in its source. Strip it
-/// after copying so the deployed page has one data path and one copy.
-fn strip_legacy_progress_dataset(dist: &Path) {
-    let path = dist.join("zh-CN/progress/index.html");
-    let Ok(html) = fs::read_to_string(&path) else { return; };
-    let Some(start) = html.find("<script id=\"ag-data\"") else { return; };
-    let Some(relative_end) = html[start..].find("</script>") else { return; };
-    let end = start + relative_end + "</script>".len();
-    let mut out = String::with_capacity(html.len());
-    out.push_str(&html[..start]);
-    out.push_str(&html[end..]);
-    fs::write(&path, out).expect("strip legacy progress dataset");
-    println!("  [ASSETS] Removed the legacy inline progress dataset from the zh-CN mirror");
-}
-
 fn render_aienet_document() -> maud::Markup {
     render_page_layout(
         "Sign your agent up for Aienet | AienOS",
@@ -95,7 +78,6 @@ fn build_pure_rust_site(dist: &Path, facts_path: &Path) {
             }
         }
         println!("  [ASSETS] Synced public/ assets into {}", dist.display());
-        strip_legacy_progress_dataset(dist);
     }
 
     // Canonical project state for machines: rendered from the same
@@ -610,7 +592,7 @@ fn build_pure_rust_site(dist: &Path, facts_path: &Path) {
     fs::write(dist.join("404.html"), components::csp::enrich(components::allen_intro::enrich(components::support::enrich(not_found.into_string())))).expect("Failed to write 404.html");
 
     // Every page written above (generated or copied from public/) gets the same
-    // head: www canonical, cards, hreflang, feeds, JSON-LD. Then the machine
+    // head: www canonical, cards, feeds, JSON-LD. Then the machine
     // surface is written from the pages that actually exist.
     let ctx = seo::BuildCtx::gather(&now, &facts.generated_at);
     let pages = seo::enrich(dist, &ctx);
@@ -689,7 +671,7 @@ fn verify_site(dist: &Path) {
         ledger_public::check_public(&ledger).expect("refusing unprojected published ledger");
     }
     assert!(index_file.exists(), "Required index.html missing in {}", dist.display());
-    // The registry both ways, every head, translation pairs, the six
+    // No translated copy, the registry both ways, every head, the six
     // destinations on every page, the root's Allen door and classic links
     // (oracle::check_root), every script and stylesheet resolving inside
     // dist, and every published data file: gates that hold on any tree.
@@ -703,10 +685,6 @@ fn verify_site(dist: &Path) {
 
     let classic_file = dist.join("classic/index.html");
     let content = fs::read_to_string(&classic_file).expect("Failed to read classic/index.html, the former front page");
-
-    let zh_progress = fs::read_to_string(dist.join("zh-CN/progress/index.html"))
-        .expect("Failed to read the zh-CN progress page");
-    assert!(!zh_progress.contains("id=\"ag-data\""), "zh-CN progress page must not inline the dataset");
 
     // The former front page, now /classic/: every invariant it carried.
     assert!(content.contains("<div id=\"root\""), "Missing #root element in classic/index.html");
@@ -1159,7 +1137,7 @@ mod tests {
     #[test]
     fn turing_sliders_have_accessible_names() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        for rel in ["public/turing/index.html", "public/zh-CN/turing/index.html"] {
+        for rel in ["public/turing/index.html"] {
             let page = fs::read_to_string(root.join(rel)).unwrap_or_else(|_| panic!("cannot read {rel}"));
             for id in ["r-gain", "r-cost", "r-base"] {
                 assert!(page.contains(&format!("for=\"{id}\"")), "{rel}: no label for {id}");

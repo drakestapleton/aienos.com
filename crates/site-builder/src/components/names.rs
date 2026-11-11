@@ -48,14 +48,10 @@ pub const ALLOW: &[&str] = &[
     "The AIEN Papers",
     "Atemporal AIEN",
     "Measure Emerging from AIEN",
-    // The same titles as the zh-CN pages translate them.
-    "AIEN 论文",
-    "从 AIEN 中涌现",
     // Citation of a published preprint: the publisher line as printed.
     "AIEN Research, 2026",
     // The required CI check and its Spark context, named exactly as GitHub shows them.
     "AIEN Verification",
-    "AIEN 验证",
     // A product name and an image caption, kept until Drake decides.
     "AIEN Rig",
     "AIEN headband",
@@ -301,7 +297,6 @@ mod tests {
         assert!(check(r#"<p class="desc" data-verbatim>Aienux, the AienOS kernel</p>"#).is_empty());
         assert!(check("<cite>The AIEN Papers: The Complete Collection</cite>").is_empty());
         assert!(check("<h3>AIEN VERIFICATION</h3>").is_empty());
-        assert_eq!(check("<p>AIEN 研究阶梯上的每一个实验</p>").len(), 1);
         // A lone capitalised word is not a label.
         assert_eq!(check("<strong>AIEN</strong> is a machine").len(), 1);
         // The verbatim element ends at its own close tag.

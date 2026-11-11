@@ -35,7 +35,7 @@ pub fn render_footer() -> Markup {
                     }
                 }
                 div class="aien-footer-legal" {
-                    (crate::components::contact::footer_reach(false))
+                    (crate::components::contact::footer_reach())
                     p {
                         "Aien © 2026 · "
                         a href="/licensing/" { "Apache-2.0 WITH LLVM-exception" }

@@ -15,7 +15,9 @@
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
+use std::sync::LazyLock;
 
+use regex::Regex;
 use serde_json::Value;
 
 use crate::seo::{self, attr, tag_name, DATA_FILES, HOST, PAGES};
@@ -246,7 +248,7 @@ pub fn anchors(region: &str) -> Vec<(String, String)> {
 }
 
 /// Every `index.html` under dist, as site paths (`/`, `/machine/`,
-/// `/zh-CN/turing/`), sorted. An unreadable directory is an error, never
+/// `/research/status/`), sorted. An unreadable directory is an error, never
 /// a silently shorter list.
 pub fn html_pages(dist: &Path) -> Result<Vec<String>, String> {
     fn walk(dir: &Path, dist: &Path, out: &mut Vec<String>) -> Result<(), String> {
@@ -271,38 +273,53 @@ pub fn html_pages(dist: &Path) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
-fn is_zh(path: &str) -> bool {
-    path.starts_with("/zh-CN/")
-}
-
-/// Translations whose English page is not at the same path. The /zh-CN/
-/// front page translates the former front page, now /classic/; the root
-/// (Allen's native door) has no translation of its own.
-pub const TRANSLATED_ELSEWHERE: [(&str, &str); 1] = [("/zh-CN/", "/classic/")];
-
-/// The English page a translated page translates (or `path` itself).
-fn en_of(path: &str) -> String {
-    if let Some((_, en)) = TRANSLATED_ELSEWHERE.iter().find(|(zh, _)| *zh == path) {
-        return en.to_string();
+/// The site is English only: the Simplified Chinese copies are retired and
+/// readers translate with their own tools. Fails, naming the file, when dist
+/// holds anything under `zh-CN/`, an `hreflang` whose value starts with `zh`
+/// (any case), an `<html lang="zh...">`, or a link (`href`, sitemap `<loc>`,
+/// markdown target) to a `/zh-CN/` route, root-relative or on the site's
+/// host. Rule O8 in the Omega verifier (om/site/verify-rules.tsv). A bare
+/// mention of zh-CN in page text is not a translated copy and passes.
+/// Returns the number of files read.
+pub fn check_no_translations(dist: &Path) -> Result<usize, String> {
+    static HREFLANG: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"(?i)\bhreflang\s*=\s*["']?\s*(zh[^"'\s>]*)"#).unwrap());
+    static HTML_LANG: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"(?i)<html\b[^>]*?\slang\s*=\s*["']?\s*(zh[^"'\s>]*)"#).unwrap());
+    static ZH_LINK: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r#"(?i)(?:\bhref\s*=\s*["']?|\]\(|<loc>)\s*((?:https?:)?(?://(?:www\.)?aienos\.com)?/zh-cn)(?:[/?#"'\s>)<]|$)"#).unwrap()
+    });
+    const TEXT: [&str; 9] = ["html", "xml", "md", "txt", "json", "tsv", "js", "css", "svg"];
+    fn walk(dir: &Path, dist: &Path, n: &mut usize) -> Result<(), String> {
+        for entry in fs::read_dir(dir).map_err(|e| format!("read {}: {e}", dir.display()))? {
+            let entry = entry.map_err(|e| format!("read {}: {e}", dir.display()))?;
+            let p = entry.path();
+            let rel = p.strip_prefix(dist).map_err(|e| e.to_string())?.to_string_lossy().replace('\\', "/");
+            if entry.file_type().map_err(|e| format!("stat {}: {e}", p.display()))?.is_dir() {
+                walk(&p, dist, n)?;
+                continue;
+            }
+            if rel.to_ascii_lowercase().starts_with("zh-cn/") {
+                return Err(format!("{rel}: nothing may live under zh-CN/; the site is English only"));
+            }
+            if !p.extension().and_then(|e| e.to_str()).is_some_and(|e| TEXT.contains(&e.to_ascii_lowercase().as_str())) {
+                continue;
+            }
+            let text = fs::read_to_string(&p).map_err(|e| format!("read {}: {e}", p.display()))?;
+            *n += 1;
+            if let Some(c) = HREFLANG.captures(&text) {
+                return Err(format!("{rel}: hreflang {:?} names a Chinese alternate; the site is English only", &c[1]));
+            }
+            if let Some(c) = HTML_LANG.captures(&text) {
+                return Err(format!("{rel}: <html lang={:?}> marks a Chinese page; the site is English only", &c[1]));
+            }
+            if let Some(c) = ZH_LINK.captures(&text) {
+                return Err(format!("{rel}: links {:?}, a retired zh-CN route; the site is English only", &c[1]));
+            }
+        }
+        Ok(())
     }
-    if is_zh(path) { format!("/{}", &path["/zh-CN/".len()..]) } else { path.to_string() }
-}
-
-/// Where the translation of English page `path` lives, if it may have one.
-fn zh_of(path: &str) -> Option<String> {
-    if let Some((zh, _)) = TRANSLATED_ELSEWHERE.iter().find(|(_, en)| *en == path) {
-        return Some(zh.to_string());
-    }
-    if path == "/" {
-        return None;
-    }
-    Some(format!("/zh-CN{path}"))
-}
-
-/// The written translation partner of `path`, if any.
-fn twin_of(path: &str, written: &BTreeSet<&str>) -> Option<String> {
-    let other = if is_zh(path) { Some(en_of(path)) } else { zh_of(path) };
-    other.filter(|o| written.contains(o.as_str()))
+    let mut n = 0;
+    walk(dist, dist, &mut n)?;
+    Ok(n)
 }
 
 /// The engineer record (the former drakestapleton.com, now /engineer/),
@@ -384,8 +401,7 @@ pub fn registry() -> BTreeSet<String> {
     PAGES.iter().map(|p| p.path.to_string()).collect()
 }
 
-/// The written pages and the registry agree in both directions, and every
-/// translated page mirrors a registered English page that was written.
+/// The written pages and the registry agree in both directions.
 pub fn check_registry(paths: &[String]) -> Result<(), String> {
     check_registry_against(paths, &registry())
 }
@@ -393,16 +409,8 @@ pub fn check_registry(paths: &[String]) -> Result<(), String> {
 fn check_registry_against(paths: &[String], registry: &BTreeSet<String>) -> Result<(), String> {
     let written: BTreeSet<&str> = paths.iter().map(String::as_str).collect();
     for p in paths {
-        let en = en_of(p);
-        if !registry.contains(&en) {
-            return Err(if is_zh(p) {
-                format!("{p} has no English page in the registry")
-            } else {
-                format!("{p} was written but is not in seo::PAGES or the engineer record")
-            });
-        }
-        if is_zh(p) && !written.contains(en.as_str()) {
-            return Err(format!("{p} mirrors {en}, which was not written"));
+        if !registry.contains(p) {
+            return Err(format!("{p} was written but is not in seo::PAGES or the engineer record"));
         }
     }
     for path in registry {
@@ -467,11 +475,9 @@ fn read_head(html: &str) -> Result<Head, String> {
 
 /// The head of one page: a title, a description, the social title and
 /// description, one canonical URL on the www host that is this page, the
-/// og:url equal to it, the language of the page, and hreflang alternates
-/// that pair an English page with its translation in both directions.
-/// `twin` is the written page in the other language, if any (see
-/// [`TRANSLATED_ELSEWHERE`]).
-pub fn check_head(path: &str, html: &str, twin: Option<&str>) -> Result<(), String> {
+/// og:url equal to it, an English `<html lang>`, and no hreflang alternates
+/// (the site has one language, so a page names no other version of itself).
+pub fn check_head(path: &str, html: &str) -> Result<(), String> {
     let head = read_head(html)?;
     if head.title.as_deref().is_none_or(str::is_empty) {
         return Err("no <title>".into());
@@ -509,21 +515,11 @@ pub fn check_head(path: &str, html: &str, twin: Option<&str>) -> Result<(), Stri
         .and_then(|h| html[h..].find('>').map(|g| attr(&html[h..=h + g], "lang")))
         .flatten()
         .unwrap_or_default();
-    let lang_ok = if is_zh(path) { lang == "zh-CN" } else { lang == "en" || lang.starts_with("en-") };
-    if !lang_ok {
-        return Err(format!("<html lang> is {lang:?}, which is not the language of {path}"));
+    if !(lang == "en" || lang.starts_with("en-")) {
+        return Err(format!("<html lang> is {lang:?}, not English"));
     }
-    let hreflang = |code: &str| -> Option<String> {
-        links("alternate").iter().find(|t| attr(t, "hreflang").as_deref() == Some(code)).and_then(|t| attr(t, "href"))
-    };
-    if let Some(twin) = twin {
-        let (en, zh) = if is_zh(path) { (twin, path) } else { (path, twin) };
-        let (en, zh) = (format!("{HOST}{en}"), format!("{HOST}{zh}"));
-        if hreflang("en").as_deref() != Some(en.as_str()) || hreflang("zh-CN").as_deref() != Some(zh.as_str()) {
-            return Err(format!("a translated pair must name both: hreflang en {en} and zh-CN {zh}"));
-        }
-    } else if hreflang("zh-CN").is_some_and(|h| h != url) || hreflang("en").is_some_and(|h| h != url) {
-        return Err("hreflang names a translation that was not written".into());
+    if let Some(h) = links("alternate").iter().find_map(|t| attr(t, "hreflang")) {
+        return Err(format!("hreflang alternate on a site with no translations (hreflang {h:?})"));
     }
     Ok(())
 }
@@ -566,8 +562,7 @@ pub fn verify_pages(dist: &Path) -> Result<usize, String> {
     for p in &paths {
         let file = dist.join(p.trim_start_matches('/')).join("index.html");
         let html = fs::read_to_string(&file).map_err(|e| format!("read {}: {e}", file.display()))?;
-        let twin = twin_of(p, &written);
-        check_head(p, &html, twin.as_deref()).map_err(|e| format!("{p}: {e}"))?;
+        check_head(p, &html).map_err(|e| format!("{p}: {e}"))?;
         crate::components::navbar::check_destinations(&html).map_err(|e| format!("{p}: {e}"))?;
     }
     Ok(paths.len())
@@ -853,6 +848,7 @@ pub fn check_sitemap(sitemap: &str) -> Result<(), String> {
 
 /// The verify-only gates, in one call from `verify_site`.
 pub fn verify(dist: &Path) {
+    let read = check_no_translations(dist).unwrap_or_else(|e| panic!("{e}"));
     let n = verify_pages(dist).unwrap_or_else(|e| panic!("{e}"));
     let sitemap = fs::read_to_string(dist.join("sitemap.xml")).unwrap_or_else(|e| panic!("read sitemap.xml: {e}"));
     check_sitemap(&sitemap).unwrap_or_else(|e| panic!("{e}"));
@@ -864,7 +860,7 @@ pub fn verify(dist: &Path) {
     check_aien_intro(&aien).unwrap_or_else(|e| panic!("aien/index.html: {e}"));
     let assets = verify_assets(dist).unwrap_or_else(|e| panic!("{e}"));
     verify_data(dist).unwrap_or_else(|e| panic!("{e}"));
-    println!("  Registry, heads and translation pairs: {n} pages; {assets} script and stylesheet loads resolve; published data files validated");
+    println!("  Registry and heads: {n} pages; {assets} script and stylesheet loads resolve; no translations: {read} files hold no zh-CN copy, alternate or link; published data files validated");
 }
 
 #[cfg(test)]
@@ -875,10 +871,6 @@ mod tests {
         format!(
             "<!doctype html><html lang=\"{lang}\"><head><meta charset=\"utf-8\"><title>T</title><meta name=\"description\" content=\"D\"><meta property=\"og:title\" content=\"T\"><meta property=\"og:description\" content=\"D\"><link rel=\"canonical\" href=\"{HOST}{path}\"><meta property=\"og:url\" content=\"{HOST}{path}\">{extra}</head><body></body></html>"
         )
-    }
-
-    fn pair(en: &str, zh: &str) -> String {
-        format!("<link rel=\"alternate\" hreflang=\"en\" href=\"{HOST}{en}\"><link rel=\"alternate\" hreflang=\"zh-CN\" href=\"{HOST}{zh}\">")
     }
 
     fn all_pages() -> Vec<String> {
@@ -942,14 +934,11 @@ mod tests {
 
     #[test]
     fn registry_accepts_exactly_the_listed_pages() {
-        let mut paths = all_pages();
-        check_registry(&paths).expect("the registry itself passes");
-        paths.push("/zh-CN/machine/".into());
-        check_registry(&paths).expect("a mirror of a written page passes");
+        check_registry(&all_pages()).expect("the registry itself passes");
     }
 
     #[test]
-    fn registry_rejects_an_extra_page_a_missing_page_and_an_orphan_mirror() {
+    fn registry_rejects_an_extra_page_and_a_missing_page() {
         let mut extra = all_pages();
         extra.push("/foo/".into());
         assert!(check_registry(&extra).unwrap_err().contains("/foo/ was written but is not in seo::PAGES"));
@@ -958,9 +947,9 @@ mod tests {
         assert!(check_registry(&stray).is_err(), "an engineer page not in the record");
         let missing: Vec<String> = all_pages().into_iter().filter(|p| p != "/discoveries/").collect();
         assert!(check_registry(&missing).unwrap_err().contains("lists /discoveries/"));
-        let mut orphan = all_pages();
-        orphan.push("/zh-CN/foo/".into());
-        assert!(check_registry(&orphan).unwrap_err().contains("no English page"));
+        let mut retired = all_pages();
+        retired.push("/zh-CN/machine/".into());
+        assert!(check_registry(&retired).unwrap_err().contains("/zh-CN/machine/ was written but is not in seo::PAGES"), "a retired translation is an unlisted page");
     }
 
     #[test]
@@ -1058,67 +1047,83 @@ mod tests {
     fn walker_finds_every_index_page() {
         let dir = std::env::temp_dir().join(format!("oracle-walk-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
-        for rel in ["index.html", "machine/index.html", "zh-CN/machine/index.html", "machine/other.html"] {
+        for rel in ["index.html", "machine/index.html", "research/status/index.html", "machine/other.html"] {
             let f = dir.join(rel);
             fs::create_dir_all(f.parent().unwrap()).unwrap();
             fs::write(f, "x").unwrap();
         }
-        assert_eq!(html_pages(&dir).unwrap(), ["/", "/machine/", "/zh-CN/machine/"]);
+        assert_eq!(html_pages(&dir).unwrap(), ["/", "/machine/", "/research/status/"]);
         fs::remove_dir_all(&dir).unwrap();
         assert!(html_pages(&dir).is_err(), "a missing tree is an error, not an empty site");
     }
 
     #[test]
     fn a_complete_head_passes() {
-        let (m, zm) = ("/machine/", "/zh-CN/machine/");
-        check_head(m, &page(m, "en", ""), None).unwrap();
-        check_head(m, &page(m, "en", &pair(m, zm)), Some(zm)).unwrap();
-        check_head(zm, &page(zm, "zh-CN", &pair(m, zm)), Some(m)).unwrap();
-        check_head("/classic/", &page("/classic/", "en", &pair("/classic/", "/zh-CN/")), Some("/zh-CN/")).unwrap();
-        check_head("/zh-CN/", &page("/zh-CN/", "zh-CN", &pair("/classic/", "/zh-CN/")), Some("/classic/")).unwrap();
-        check_head("/", &page("/", "en", ""), None).expect("the Allen root claims no translation");
+        let m = "/machine/";
+        check_head(m, &page(m, "en", "")).unwrap();
+        check_head("/", &page("/", "en", "")).unwrap();
+        check_head(m, &page(m, "en-US", "")).expect("a regional English tag is English");
         let commented = page(m, "en", "<!-- <link rel=\"canonical\" href=\"https://aienos.com/old/\"> -->");
-        check_head(m, &commented, None).expect("a commented-out tag is not a tag");
+        check_head(m, &commented).expect("a commented-out tag is not a tag");
     }
 
     #[test]
-    fn translation_pairs_follow_the_explicit_map() {
-        let written: BTreeSet<&str> = ["/", "/classic/", "/zh-CN/", "/machine/", "/zh-CN/machine/", "/omega/"].into_iter().collect();
-        assert_eq!(twin_of("/zh-CN/", &written).as_deref(), Some("/classic/"));
-        assert_eq!(twin_of("/classic/", &written).as_deref(), Some("/zh-CN/"));
-        assert_eq!(twin_of("/", &written), None, "the root is not translated");
-        assert_eq!(twin_of("/machine/", &written).as_deref(), Some("/zh-CN/machine/"));
-        assert_eq!(twin_of("/omega/", &written), None);
-        let mut paths = all_pages();
-        paths.push("/zh-CN/".into());
-        check_registry(&paths).expect("/zh-CN/ mirrors /classic/");
+    fn no_translations_gate_rejects_each_trace_and_passes_a_bare_mention() {
+        let dir = std::env::temp_dir().join(format!("oracle-no-zh-{}", std::process::id()));
+        let reset = |files: &[(&str, &str)]| {
+            let _ = fs::remove_dir_all(&dir);
+            for (rel, body) in files {
+                let f = dir.join(rel);
+                fs::create_dir_all(f.parent().unwrap()).unwrap();
+                fs::write(f, body).unwrap();
+            }
+        };
+        let clean = page("/machine/", "en", "");
+        reset(&[("index.html", page("/", "en", "").as_str()), ("machine/index.html", clean.as_str()), ("sitemap.xml", format!("<url><loc>{HOST}/machine/</loc></url>").as_str()), ("llms.txt", format!("- [Machine]({HOST}/machine/): the machine").as_str())]);
+        assert_eq!(check_no_translations(&dir).expect("a clean English dist passes"), 4);
+        let cases: [(&str, Vec<(&str, String)>, &str); 9] = [
+            ("(a) a file under zh-CN/", vec![("zh-CN/index.html", page("/zh-CN/", "en", ""))], "zh-CN/index.html: nothing may live under zh-CN/"),
+            ("(b) an English page with a zh-CN alternate (O8-b)", vec![("machine/index.html", page("/machine/", "en", &format!("<link rel=\"alternate\" hreflang=\"zh-CN\" href=\"{HOST}/zh-CN/\">")))], "machine/index.html: hreflang \"zh-CN\""),
+            ("(b) hreflang in another case, unquoted", vec![("machine/index.html", page("/machine/", "en", "<link rel=alternate HREFLANG=ZH-hans href=/machine/>"))], "machine/index.html: hreflang \"ZH-hans\""),
+            ("(b) a sitemap alternate", vec![("sitemap.xml", "<xhtml:link rel=\"alternate\" hreflang=\"zh-CN\" href=\"x\"/>".into())], "sitemap.xml: hreflang"),
+            ("(c) a root-relative link to /zh-CN/", vec![("machine/index.html", clean.replace("<body></body>", "<body><a href=\"/zh-CN/\">x</a></body>"))], "machine/index.html: links \"/zh-CN\""),
+            ("(c) an absolute link to a /zh-CN/ page", vec![("machine/index.html", clean.replace("<body></body>", &format!("<body><a href='{HOST}/zh-CN/machine/'>x</a></body>")))], "machine/index.html: links"),
+            ("(c) a markdown link in llms.txt", vec![("llms.txt", format!("- [x]({HOST}/zh-CN/): y"))], "llms.txt: links"),
+            ("(c) a sitemap entry", vec![("sitemap.xml", format!("<url><loc>{HOST}/zh-CN/machine/</loc></url>"))], "sitemap.xml: links"),
+            ("a Chinese <html lang>", vec![("machine/index.html", page("/machine/", "zh-CN", ""))], "machine/index.html: <html lang=\"zh-CN\">"),
+        ];
+        for (what, files, want) in cases {
+            let files: Vec<(&str, &str)> = files.iter().map(|(r, b)| (*r, b.as_str())).collect();
+            reset(&files);
+            let err = check_no_translations(&dir).expect_err(what);
+            assert!(err.starts_with(want), "{what}: got {err:?}, want a message starting {want:?}");
+        }
+        reset(&[("machine/index.html", clean.replace("<body></body>", "<body><main><p>zh-CN</p><p>Readers translate /zh-CN/ pages themselves.</p><a href=\"/zh-cnx/\">x</a></main></body>").as_str())]);
+        check_no_translations(&dir).expect("a bare mention (O8-pos), prose naming the route and a lookalike path are not links to it");
+        fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
     fn head_negative_controls() {
         let good = page("/machine/", "en", "");
         let m = "/machine/";
-        let zm = "/zh-CN/machine/";
-        let cases: [(&str, &str, String, Option<&str>); 16] = [
-            ("no <head>", m, good.replace("<head>", "<div>"), None),
-            ("no </head>", m, good.replace("</head>", ""), None),
-            ("empty title", m, good.replace("<title>T</title>", "<title> </title>"), None),
-            ("no description", m, good.replace("<meta name=\"description\" content=\"D\">", "").replace("<meta property=\"og:description\" content=\"D\">", ""), None),
-            ("no og:title", m, good.replace("<meta property=\"og:title\" content=\"T\">", ""), None),
-            ("canonical elsewhere", m, good.replace(&format!("href=\"{HOST}/machine/\""), "href=\"https://aienos.com/machine/\""), None),
-            ("two canonicals", m, good.replace("</head>", &format!("<link rel=\"canonical\" href=\"{HOST}/machine/\"></head>")), None),
-            ("og:url differs", m, good.replace(&format!("content=\"{HOST}/machine/\""), &format!("content=\"{HOST}/\"")), None),
-            ("wrong language", m, good.replace("lang=\"en\"", "lang=\"zh-CN\""), None),
-            ("title only outside the head", m, good.replace("<title>T</title>", "").replace("<body>", "<body><title>T</title>"), None),
-            ("pair without hreflang", m, good.clone(), Some(zm)),
-            ("hreflang to a missing translation", m, page(m, "en", &pair(m, zm)), None),
-            ("zh page paired with the wrong English page", zm, page(zm, "zh-CN", &pair("/turing/", zm)), Some(m)),
-            ("the Allen root claims the Chinese front page", "/", page("/", "en", &pair("/", "/zh-CN/")), None),
-            ("/zh-CN/ paired with the root, not /classic/", "/zh-CN/", page("/zh-CN/", "zh-CN", &pair("/", "/zh-CN/")), Some("/classic/")),
-            ("/classic/ without its pair", "/classic/", page("/classic/", "en", ""), Some("/zh-CN/")),
+        let cases: [(&str, &str, String); 13] = [
+            ("no <head>", m, good.replace("<head>", "<div>")),
+            ("no </head>", m, good.replace("</head>", "")),
+            ("empty title", m, good.replace("<title>T</title>", "<title> </title>")),
+            ("no description", m, good.replace("<meta name=\"description\" content=\"D\">", "").replace("<meta property=\"og:description\" content=\"D\">", "")),
+            ("no og:title", m, good.replace("<meta property=\"og:title\" content=\"T\">", "")),
+            ("canonical elsewhere", m, good.replace(&format!("href=\"{HOST}/machine/\""), "href=\"https://aienos.com/machine/\"")),
+            ("two canonicals", m, good.replace("</head>", &format!("<link rel=\"canonical\" href=\"{HOST}/machine/\"></head>"))),
+            ("og:url differs", m, good.replace(&format!("content=\"{HOST}/machine/\""), &format!("content=\"{HOST}/\""))),
+            ("wrong language", m, good.replace("lang=\"en\"", "lang=\"zh-CN\"")),
+            ("title only outside the head", m, good.replace("<title>T</title>", "").replace("<body>", "<body><title>T</title>")),
+            ("an English alternate", m, page(m, "en", &format!("<link rel=\"alternate\" hreflang=\"en\" href=\"{HOST}/machine/\">"))),
+            ("an x-default alternate alone", m, page(m, "en", &format!("<link rel=\"alternate\" hreflang=\"x-default\" href=\"{HOST}/machine/\">"))),
+            ("no <html lang>", m, good.replace(" lang=\"en\"", "")),
         ];
-        for (what, path, html, twin) in cases {
-            assert!(check_head(path, &html, twin).is_err(), "must reject: {what}");
+        for (what, path, html) in cases {
+            assert!(check_head(path, &html).is_err(), "must reject: {what}");
         }
     }
 

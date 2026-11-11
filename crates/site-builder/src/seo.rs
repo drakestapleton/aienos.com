@@ -1,6 +1,6 @@
 //! Everything that makes a page findable, by people and by machines, in one
-//! place: the canonical host, the social card tags, hreflang alternates,
-//! JSON-LD structured data, the sitemap walked from what was actually
+//! place: the canonical host, the social card tags, JSON-LD structured data,
+//! the sitemap walked from what was actually
 //! written, robots.txt, the Atom feeds, llms.txt and llms-full.txt, the
 //! data index, humans.txt and the 404 page.
 //!
@@ -202,7 +202,7 @@ pub const DATA_FILES: &[DataFile] = &[
     DataFile { path: "/data/accounts.tsv", purpose: "Model quota left on every account the agents run on, as the Spark read it. Accounts are numbered; no email or account id is published.", schema: "checked, utc; then limit, provider, account, plan, window, label, percent used, resets utc, ok|exhausted.", cadence: "with the ledger, at most every 30 minutes on its own", media_type: "text/tab-separated-values" },
     DataFile { path: "/data/routing.tsv", purpose: "Which model each omp role, subagent and advisor seat uses on the Spark.", schema: "role|agent|seat, name, model selector.", cadence: "when the configuration changes", media_type: "text/tab-separated-values" },
     DataFile { path: "/feed.xml", purpose: "Atom feed of the blog posts and research papers, newest first.", schema: "Atom 1.0", cadence: "when a page is published or revised", media_type: "application/atom+xml" },
-    DataFile { path: "/sitemap.xml", purpose: "Every page, both languages, with lastmod and hreflang alternates. Walked from the files actually written.", schema: "sitemaps.org 0.9 with xhtml:link alternates", cadence: "every build", media_type: "application/xml" },
+    DataFile { path: "/sitemap.xml", purpose: "Every page, with lastmod. Walked from the files actually written.", schema: "sitemaps.org 0.9", cadence: "every build", media_type: "application/xml" },
     DataFile { path: "/sitemap.md", purpose: "The readable twin of sitemap.xml: every page grouped in H2 sections with a one-line description.", schema: "Markdown: H1, blockquote summary, H2 sections of links.", cadence: "every build", media_type: "text/markdown" },
     DataFile { path: "/AGENTS.md", purpose: "The repository brief for coding agents: installation, configuration, usage, conventions and approval boundaries.", schema: "Markdown: H1, Installation, Configuration, Usage, Conventions, Safety and approvals.", cadence: "when the build or conventions change", media_type: "text/markdown" },
     DataFile { path: "/agents/RULES.md", purpose: "The working rules every Aien agent follows, public edition: read first by any agent working on an aien-dev repository, before that repository's own AGENTS.md.", schema: "Markdown: H1, blockquote scope, numbered H2 sections, Where to go next.", cadence: "when the rules change", media_type: "text/markdown" },
@@ -287,23 +287,12 @@ pub struct Emitted {
     /// Site path with leading and trailing slash, e.g. `/research/status/`.
     pub path: String,
     pub file: PathBuf,
-    pub lang: String,
     pub lastmod: String,
 }
 
 impl Emitted {
     pub fn url(&self) -> String {
         format!("{HOST}{}", self.path)
-    }
-    pub fn is_zh(&self) -> bool {
-        self.path.starts_with("/zh-CN/")
-    }
-    /// The English path this page is, or mirrors.
-    pub fn en_path(&self) -> String {
-        if self.is_zh() { format!("/{}", &self.path["/zh-CN/".len()..]) } else { self.path.clone() }
-    }
-    pub fn zh_path(&self) -> String {
-        if self.is_zh() { self.path.clone() } else { format!("/zh-CN{}", self.path) }
     }
 }
 
@@ -330,10 +319,9 @@ pub fn walk_pages(dist: &Path, ctx: &BuildCtx) -> Vec<Emitted> {
                 if path == "//" {
                     path = "/".into();
                 }
-                let lang = if path.starts_with("/zh-CN/") { "zh-CN" } else { "en" }.to_string();
                 let lastmod = lastmod_for(&path, ctx);
                 if !REDIRECTS.iter().any(|(old, _)| *old == path) {
-                    out.push(Emitted { path, file: p, lang, lastmod });
+                    out.push(Emitted { path, file: p, lastmod });
                 }
             }
         }
@@ -350,7 +338,7 @@ pub fn walk_pages(dist: &Path, ctx: &BuildCtx) -> Vec<Emitted> {
 /// because a lastmod that moves on every build tells crawlers nothing.
 fn lastmod_for(path: &str, ctx: &BuildCtx) -> String {
     match path {
-        "/now/" | "/zh-CN/now/" => return ctx.ledger_written.clone(),
+        "/now/" => return ctx.ledger_written.clone(),
         "/progress/" | "/" => return ctx.facts_generated.clone(),
         _ => {}
     }
@@ -363,15 +351,15 @@ fn lastmod_for(path: &str, ctx: &BuildCtx) -> String {
     ctx.head_committed.clone()
 }
 
-pub fn info_for(en_path: &str) -> Option<&'static PageInfo> {
-    PAGES.iter().find(|p| p.path == en_path)
+pub fn info_for(path: &str) -> Option<&'static PageInfo> {
+    PAGES.iter().find(|p| p.path == path)
 }
 
 /// The markdown mirror of a page: `/` becomes `/index.md`, every other
 /// directory page loses its trailing slash and gains `.md`. This is the
 /// path an agent reaches by adding `.md` to the readable URL.
 pub fn md_path(path: &str) -> String {
-    if path == "/" || path == "/zh-CN/" {
+    if path == "/" {
         format!("{path}index.md")
     } else {
         format!("{}.md", path.trim_end_matches('/'))
@@ -506,14 +494,11 @@ fn escape(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }
 
-fn breadcrumb_name(segment: &str, zh: bool) -> String {
-    match (segment, zh) {
-        ("research", false) => "Research".into(),
-        ("research", true) => "研究".into(),
-        ("blog", false) => "Blog".into(),
-        ("blog", true) => "博客".into(),
-        ("status", false) => "Status".into(),
-        ("status", true) => "状态".into(),
+fn breadcrumb_name(segment: &str) -> String {
+    match segment {
+        "research" => "Research".into(),
+        "blog" => "Blog".into(),
+        "status" => "Status".into(),
         _ => {
             let mut words: Vec<String> = segment.split('-').map(|w| {
                 let mut c = w.chars();
@@ -526,19 +511,15 @@ fn breadcrumb_name(segment: &str, zh: bool) -> String {
 }
 
 fn breadcrumb(page: &Emitted, page_name: &str) -> Value {
-    let zh = page.is_zh();
-    let home = if zh { format!("{HOST}/zh-CN/") } else { format!("{HOST}/") };
-    let mut items = vec![json!({"@type": "ListItem", "position": 1, "name": if zh { "主页" } else { "Home" }, "item": home})];
-    let rel = page.en_path();
-    let segs: Vec<&str> = rel.trim_matches('/').split('/').filter(|s| !s.is_empty()).collect();
-    let prefix = if zh { "/zh-CN" } else { "" };
+    let mut items = vec![json!({"@type": "ListItem", "position": 1, "name": "Home", "item": format!("{HOST}/")})];
+    let segs: Vec<&str> = page.path.trim_matches('/').split('/').filter(|s| !s.is_empty()).collect();
     let mut acc = String::new();
     for (i, seg) in segs.iter().enumerate() {
         acc.push('/');
         acc.push_str(seg);
         let last = i + 1 == segs.len();
-        let name = if last { page_name.to_string() } else { breadcrumb_name(seg, zh) };
-        items.push(json!({"@type": "ListItem", "position": i + 2, "name": name, "item": format!("{HOST}{prefix}{acc}/")}));
+        let name = if last { page_name.to_string() } else { breadcrumb_name(seg) };
+        items.push(json!({"@type": "ListItem", "position": i + 2, "name": name, "item": format!("{HOST}{acc}/")}));
     }
     json!({"@type": "BreadcrumbList", "@id": format!("{}#breadcrumb", page.url()), "itemListElement": items})
 }
@@ -576,7 +557,7 @@ fn website() -> Value {
         "url": format!("{HOST}/"),
         "name": SITE_NAME,
         "description": SITE_CLAIM,
-        "inLanguage": ["en", "zh-CN"],
+        "inLanguage": "en",
         "publisher": {"@id": format!("{HOST}/#organization")},
         "license": LICENSE_URL
     })
@@ -616,12 +597,11 @@ fn software(key: &str, name: &str, repo: &str, role: &str) -> Value {
 }
 
 /// The JSON-LD graph for one page.
-fn graph(page: &Emitted, info: &PageInfo, facts: &HeadFacts, has_mirror: bool, ctx: &BuildCtx, dist: &Path) -> Value {
+fn graph(page: &Emitted, info: &PageInfo, facts: &HeadFacts, ctx: &BuildCtx, dist: &Path) -> Value {
     let url = page.url();
     let title = unescape(if facts.og_title.is_empty() { &facts.title } else { &facts.og_title });
     let description = unescape(if facts.description.is_empty() { &facts.og_description } else { &facts.description });
     let image = format!("{HOST}{}", info.image);
-    let zh = page.is_zh();
     let kind = match info.kind {
         Kind::Home | Kind::Page | Kind::Live => "WebPage",
         Kind::Collection => "CollectionPage",
@@ -635,7 +615,7 @@ fn graph(page: &Emitted, info: &PageInfo, facts: &HeadFacts, has_mirror: bool, c
         "name": title,
         "headline": title,
         "description": description,
-        "inLanguage": page.lang,
+        "inLanguage": "en",
         "isPartOf": {"@id": format!("{HOST}/#website")},
         "image": {"@type": "ImageObject", "url": image, "width": 1200, "height": 630},
         "datePublished": info.published,
@@ -659,16 +639,9 @@ fn graph(page: &Emitted, info: &PageInfo, facts: &HeadFacts, has_mirror: bool, c
             node["identifier"] = json!({"@type": "PropertyValue", "propertyID": "DOI", "value": doi});
             node["sameAs"] = json!(format!("https://doi.org/{doi}"));
         }
-        let pdf = dist.join(page.en_path().trim_start_matches('/')).join("paper.pdf");
+        let pdf = dist.join(page.path.trim_start_matches('/')).join("paper.pdf");
         if pdf.exists() {
-            node["encoding"] = json!([{"@type": "MediaObject", "encodingFormat": "application/pdf", "contentUrl": format!("{HOST}{}paper.pdf", page.en_path())}]);
-        }
-    }
-    if has_mirror {
-        if zh {
-            node["translationOfWork"] = json!({"@id": format!("{HOST}{}", page.en_path())});
-        } else {
-            node["workTranslation"] = json!({"@id": format!("{HOST}{}", page.zh_path())});
+            node["encoding"] = json!([{"@type": "MediaObject", "encodingFormat": "application/pdf", "contentUrl": format!("{HOST}{}paper.pdf", page.path)}]);
         }
     }
     let mut nodes = vec![org(), author(), website(), node];
@@ -697,34 +670,28 @@ fn graph(page: &Emitted, info: &PageInfo, facts: &HeadFacts, has_mirror: bool, c
 }
 
 /// The tags the pass writes into every head.
-fn head_block(page: &Emitted, info: &PageInfo, facts: &HeadFacts, has_mirror: bool, ctx: &BuildCtx, dist: &Path) -> String {
+fn head_block(page: &Emitted, info: &PageInfo, facts: &HeadFacts, ctx: &BuildCtx, dist: &Path) -> String {
     let url = page.url();
     let title = if facts.og_title.is_empty() { facts.title.clone() } else { facts.og_title.clone() };
     let description = if facts.og_description.is_empty() { facts.description.clone() } else { facts.og_description.clone() };
     let og_type = if !facts.og_type.is_empty() { facts.og_type.clone() } else { match info.kind { Kind::Article | Kind::Paper => "article".into(), _ => "website".into() } };
     let image = format!("{HOST}{}?v={OG_IMAGE_VERSION}", info.image);
     let image_alt = escape(&format!("{SITE_NAME}: {}", info.name));
-    let locale = if page.is_zh() { "zh_CN" } else { "en_US" };
     let mut b = String::new();
     b.push_str(&format!("<link rel=\"canonical\" href=\"{url}\">\n"));
     b.push_str(&format!("<link rel=\"alternate\" type=\"text/markdown\" href=\"{}\">\n", md_path(&page.path)));
     b.push_str(&format!("<link rel=\"describedby\" href=\"{HOST}/llms.txt\">\n"));
     b.push_str("<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large\">\n");
-    if has_mirror {
-        let en = format!("{HOST}{}", page.en_path());
-        let zh = format!("{HOST}{}", page.zh_path());
-        b.push_str(&format!("<link rel=\"alternate\" hreflang=\"en\" href=\"{en}\">\n<link rel=\"alternate\" hreflang=\"zh-CN\" href=\"{zh}\">\n<link rel=\"alternate\" hreflang=\"x-default\" href=\"{en}\">\n"));
-    }
     b.push_str(&format!("<link rel=\"alternate\" type=\"application/atom+xml\" title=\"AienOS: blog and research\" href=\"{HOST}/feed.xml\">\n"));
     b.push_str(&format!("<link rel=\"alternate\" type=\"application/atom+xml\" title=\"AienOS: settled work from the live ledger\" href=\"{HOST}/now/feed.xml\">\n"));
-    b.push_str(&format!("<meta property=\"og:site_name\" content=\"{SITE_NAME}\">\n<meta property=\"og:locale\" content=\"{locale}\">\n"));
+    b.push_str(&format!("<meta property=\"og:site_name\" content=\"{SITE_NAME}\">\n<meta property=\"og:locale\" content=\"en_US\">\n"));
     b.push_str(&format!("<meta property=\"og:title\" content=\"{title}\">\n<meta property=\"og:description\" content=\"{description}\">\n<meta property=\"og:url\" content=\"{url}\">\n<meta property=\"og:type\" content=\"{og_type}\">\n"));
     b.push_str(&format!("<meta property=\"og:image\" content=\"{image}\">\n<meta property=\"og:image:width\" content=\"1200\">\n<meta property=\"og:image:height\" content=\"630\">\n<meta property=\"og:image:alt\" content=\"{image_alt}\">\n"));
     if matches!(info.kind, Kind::Article | Kind::Paper) {
         b.push_str(&format!("<meta property=\"article:published_time\" content=\"{}\">\n<meta property=\"article:modified_time\" content=\"{}\">\n<meta property=\"article:author\" content=\"{AUTHOR_URL}\">\n", info.published, page.lastmod));
     }
     b.push_str(&format!("<meta name=\"twitter:card\" content=\"summary_large_image\">\n<meta name=\"twitter:site\" content=\"{X_HANDLE}\">\n<meta name=\"twitter:creator\" content=\"{X_HANDLE}\">\n<meta name=\"twitter:title\" content=\"{title}\">\n<meta name=\"twitter:description\" content=\"{description}\">\n<meta name=\"twitter:image\" content=\"{image}\">\n<meta name=\"twitter:image:alt\" content=\"{image_alt}\">\n"));
-    let ld = serde_json::to_string(&graph(page, info, facts, has_mirror, ctx, dist)).expect("JSON-LD serializes").replace("</", "<\\/");
+    let ld = serde_json::to_string(&graph(page, info, facts, ctx, dist)).expect("JSON-LD serializes").replace("</", "<\\/");
     b.push_str(&format!("<script type=\"application/ld+json\">{ld}</script>\n"));
     b
 }
@@ -753,13 +720,13 @@ fn markdown_mirror(page: &Emitted, facts: &HeadFacts, html: &str) -> String {
 }
 
 /// Writes the mirror next to the page: `/index.md` for `/`, `/machine.md`
-/// for `/machine/`, and the same shape under `/zh-CN/`.
+/// for `/machine/`.
 fn write_markdown_mirror(dist: &Path, page: &Emitted, facts: &HeadFacts, html: &str) {
     let body = markdown_mirror(page, facts, html);
     // Both conventions agents use: the sibling file (`/machine.md`) and the
     // directory index (`/machine/index.md`). The head points at the sibling.
     let mut paths = vec![md_path(&page.path)];
-    if page.path != "/" && page.path != "/zh-CN/" {
+    if page.path != "/" {
         paths.push(format!("{}index.md", page.path));
     }
     for rel in paths {
@@ -800,39 +767,30 @@ pub fn enrich(dist: &Path, ctx: &BuildCtx) -> Vec<Emitted> {
         let (kept, facts) = strip_head(&html[head_start..head_end]);
         assert!(!facts.title.is_empty(), "{} has no <title>", page.path);
         assert!(!facts.description.is_empty() || !facts.og_description.is_empty(), "{} has no meta description", page.path);
-        let info = info_for(&page.en_path()).unwrap_or_else(|| panic!("{} has no English page in seo::PAGES", page.path));
-        let mirror = if page.is_zh() { dist.join(page.en_path().trim_start_matches('/')).join("index.html") } else { dist.join(page.zh_path().trim_start_matches('/')).join("index.html") };
-        let has_mirror = mirror.exists();
-        let block = head_block(page, info, &facts, has_mirror, ctx, dist);
+        let info = info_for(&page.path).unwrap_or_else(|| panic!("{} has no English page in seo::PAGES", page.path));
+        let block = head_block(page, info, &facts, ctx, dist);
         let mut out = String::with_capacity(html.len() + block.len());
         out.push_str(&html[..head_start]);
         out.push_str(kept.trim_end());
         out.push('\n');
         out.push_str(&block);
         out.push_str(&html[head_end..]);
-        let zh = page.is_zh();
-        let out = crate::components::allen_intro::enrich(crate::components::support::enrich(crate::components::contact::enrich(crate::components::navbar::fold_legacy(ensure_glossary_link(out), zh), zh)));
+        let out = crate::components::allen_intro::enrich(crate::components::support::enrich(crate::components::contact::enrich(ensure_glossary_link(out))));
         // Last: the policy is derived from everything the page now loads.
         let out = crate::components::csp::enrich(out);
         write_markdown_mirror(dist, page, &facts, &out);
         fs::write(&page.file, out).unwrap_or_else(|e| panic!("write {}: {e}", page.file.display()));
     }
-    println!("  [SEO] Rewrote the head of {} pages: canonical on {HOST}, cards, hreflang, JSON-LD, markdown mirrors", pages.len());
+    println!("  [SEO] Rewrote the head of {} pages: canonical on {HOST}, cards, JSON-LD, markdown mirrors", pages.len());
     pages
 }
 
 // ------------------------------------------------------------------ sitemap and robots
 
 pub fn sitemap_xml(pages: &[Emitted]) -> String {
-    let mut s = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">\n");
+    let mut s = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
     for p in pages {
         s.push_str(&format!("  <url>\n    <loc>{}</loc>\n    <lastmod>{}</lastmod>\n", p.url(), p.lastmod));
-        let en = format!("{HOST}{}", p.en_path());
-        let zh = format!("{HOST}{}", p.zh_path());
-        let has_mirror = pages.iter().any(|q| q.path == (if p.is_zh() { p.en_path() } else { p.zh_path() }));
-        if has_mirror {
-            s.push_str(&format!("    <xhtml:link rel=\"alternate\" hreflang=\"en\" href=\"{en}\"/>\n    <xhtml:link rel=\"alternate\" hreflang=\"zh-CN\" href=\"{zh}\"/>\n    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"{en}\"/>\n"));
-        }
         s.push_str("  </url>\n");
     }
     s.push_str("</urlset>\n");
@@ -865,7 +823,6 @@ fn atom_head(title: &str, subtitle: &str, self_path: &str, updated: &str) -> Str
 pub fn site_feed(pages: &[Emitted]) -> String {
     let mut entries: Vec<(&Emitted, &PageInfo)> = pages
         .iter()
-        .filter(|p| !p.is_zh())
         .filter_map(|p| info_for(&p.path).map(|i| (p, i)))
         .filter(|(_, i)| matches!(i.kind, Kind::Article | Kind::Paper))
         .collect();
@@ -953,7 +910,6 @@ pub fn llms_txt(status_lines: &[String], research_sentence: &str) -> String {
     for p in PAGES.iter().filter(|p| p.section == Section::Optional) {
         s.push_str(&format!("- [{}]({HOST}{}): {}\n", p.name, p.path, p.what));
     }
-    s.push_str(&format!("- [简体中文]({HOST}/zh-CN/): the same site in Simplified Chinese (every page has a /zh-CN/ mirror).\n"));
     s.push_str(&format!("- [Papers as PDF]({HOST}/research/): each research page links its paper.pdf, paper.tex and SHA256SUMS.\n"));
     s.push_str(&format!("- [Drake on X ({X_HANDLE})]({X_URL}): where the work is posted as it happens.\n"));
     s
@@ -961,7 +917,7 @@ pub fn llms_txt(status_lines: &[String], research_sentence: &str) -> String {
 
 /// /sitemap.md: the readable twin of sitemap.xml, H2 sections of described
 /// links, generated from the same page registry as llms.txt and the XML map.
-pub fn sitemap_md(pages: &[Emitted]) -> String {
+pub fn sitemap_md() -> String {
     let mut s = String::from("# Sitemap\n\n");
     s.push_str(&format!("> Every page on aienos.com, grouped the way the site is. The crawler index is [sitemap.xml]({HOST}/sitemap.xml); the file list is [data/index.json]({HOST}/data/index.json).\n\n"));
     for sec in [Section::Start, Section::Machine, Section::Turing, Section::Evidence, Section::Philosophy, Section::Blog, Section::Engineer, Section::Optional] {
@@ -971,13 +927,7 @@ pub fn sitemap_md(pages: &[Emitted]) -> String {
         }
         s.push('\n');
     }
-    s.push_str("## Simplified Chinese\n\n");
-    for p in pages.iter().filter(|p| p.is_zh()) {
-        if let Some(info) = info_for(&p.en_path()) {
-            s.push_str(&format!("- [{}]({HOST}{}): the same page in Simplified Chinese.\n", info.name, p.path));
-        }
-    }
-    s.push_str("\n## For agents\n\n");
+    s.push_str("## For agents\n\n");
     s.push_str(&format!("- [llms.txt]({HOST}/llms.txt): the site in one file for AI readers.\n"));
     s.push_str(&format!("- [llms-full.txt]({HOST}/llms-full.txt): every page's full text in one file.\n"));
     s.push_str(&format!("- [AGENTS.md]({HOST}/AGENTS.md): how to build, test and change this site.\n"));
@@ -1176,7 +1126,7 @@ pub fn write_machine_surface(dist: &Path, pages: &[Emitted], now: &Now, ctx: &Bu
     fs::write(dist.join("now/feed.xml"), now_feed(now, ctx)).expect("write now/feed.xml");
     fs::write(dist.join("llms.txt"), llms).expect("write llms.txt");
     fs::write(dist.join("llms-full.txt"), llms_full(pages)).expect("write llms-full.txt");
-    fs::write(dist.join("sitemap.md"), sitemap_md(pages)).expect("write sitemap.md");
+    fs::write(dist.join("sitemap.md"), sitemap_md()).expect("write sitemap.md");
     let agents = fs::read_to_string("AGENTS.md").expect("AGENTS.md must exist at the repository root: the build publishes it at /AGENTS.md");
     fs::write(dist.join("AGENTS.md"), agents).expect("write AGENTS.md");
     fs::create_dir_all(dist.join("data")).expect("data dir");
@@ -1414,8 +1364,6 @@ mod tests {
     fn markdown_mirror_paths_follow_the_public_convention() {
         assert_eq!(md_path("/"), "/index.md");
         assert_eq!(md_path("/machine/"), "/machine.md");
-        assert_eq!(md_path("/zh-CN/"), "/zh-CN/index.md");
-        assert_eq!(md_path("/zh-CN/machine/"), "/zh-CN/machine.md");
         assert_eq!(md_path("/research/status/"), "/research/status.md");
     }
 
@@ -1423,7 +1371,7 @@ mod tests {
     fn discovery_files_link_every_list_item_in_an_h2_section() {
         for (name, doc) in [
             ("llms.txt", crate::components::status::llms_txt()),
-            ("sitemap.md", sitemap_md(&[])),
+            ("sitemap.md", sitemap_md()),
         ] {
             let mut in_h2 = false;
             for line in doc.lines() {
@@ -1461,7 +1409,7 @@ mod tests {
     #[test]
     fn feeds_are_well_formed_atom() {
         let ctx = BuildCtx { built: "2026-10-19T00:00:00Z".into(), head_committed: "2026-10-19T00:00:00Z".into(), ledger_written: "2026-10-19T16:43:00Z".into(), facts_generated: "2026-10-19T00:00:00Z".into() };
-        let pages: Vec<Emitted> = PAGES.iter().map(|p| Emitted { path: p.path.into(), file: PathBuf::from("x"), lang: "en".into(), lastmod: "2026-10-18T00:00:00Z".into() }).collect();
+        let pages: Vec<Emitted> = PAGES.iter().map(|p| Emitted { path: p.path.into(), file: PathBuf::from("x"), lastmod: "2026-10-18T00:00:00Z".into() }).collect();
         let f = site_feed(&pages);
         assert!(f.starts_with("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<feed xmlns=\"http://www.w3.org/2005/Atom\">"));
         assert_eq!(f.matches("<entry>").count(), PAGES.iter().filter(|p| matches!(p.kind, Kind::Article | Kind::Paper)).count());
@@ -1477,26 +1425,28 @@ mod tests {
     }
 
     #[test]
-    fn sitemap_carries_alternates_only_for_mirrored_pages() {
-        let mk = |p: &str| Emitted { path: p.into(), file: PathBuf::from("x"), lang: if p.starts_with("/zh-CN/") { "zh-CN".into() } else { "en".into() }, lastmod: "2026-10-18T00:00:00Z".into() };
-        let pages = vec![mk("/"), mk("/zh-CN/"), mk("/now/")];
+    fn sitemap_lists_every_page_without_alternates() {
+        let mk = |p: &str| Emitted { path: p.into(), file: PathBuf::from("x"), lastmod: "2026-10-18T00:00:00Z".into() };
+        let pages = vec![mk("/"), mk("/now/")];
         let s = sitemap_xml(&pages);
-        assert_eq!(s.matches("<url>").count(), 3);
-        assert_eq!(s.matches("hreflang=\"x-default\"").count(), 2);
+        assert!(s.starts_with("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"));
+        assert_eq!(s.matches("<url>").count(), 2);
+        assert!(!s.contains("xhtml") && !s.contains("hreflang"));
         assert!(s.contains("<loc>https://www.aienos.com/now/</loc>"));
     }
 
     #[test]
     fn graph_for_a_paper_carries_the_doi() {
         let ctx = BuildCtx { built: "b".into(), head_committed: "h".into(), ledger_written: "l".into(), facts_generated: "f".into() };
-        let page = Emitted { path: "/research/computing-machinery-and-understanding/".into(), file: PathBuf::from("x"), lang: "en".into(), lastmod: "2026-10-18T00:00:00Z".into() };
+        let page = Emitted { path: "/research/computing-machinery-and-understanding/".into(), file: PathBuf::from("x"), lastmod: "2026-10-18T00:00:00Z".into() };
         let info = info_for(&page.path).unwrap();
         let facts = HeadFacts { title: "T".into(), description: "D".into(), ..Default::default() };
-        let g = graph(&page, info, &facts, true, &ctx, Path::new("/nonexistent"));
+        let g = graph(&page, info, &facts, &ctx, Path::new("/nonexistent"));
         let s = g.to_string();
         assert!(s.contains("10.5281/zenodo.23437498"));
         assert!(s.contains("ScholarlyArticle"));
         assert!(s.contains("BreadcrumbList"));
-        assert!(s.contains("workTranslation"));
+        assert!(!s.contains("workTranslation") && !s.contains("translationOfWork"));
+        assert!(!s.contains("zh-CN"), "every node is English only");
     }
 }

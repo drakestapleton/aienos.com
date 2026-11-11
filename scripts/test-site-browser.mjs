@@ -28,7 +28,7 @@ const LIVE_ONLY = ['/aien/api/', '/hive/board/', '/now/'];
 const liveOnly = u => { const x = new URL(u); return x.origin === BASE && LIVE_ONLY.some(p => x.pathname.startsWith(p)); };
 // A site navigation bar, as opposed to in-page jump lists or chat controls.
 const TOPNAV = '.navbar, .aien-nav, nav[aria-label="Primary navigation"], body > header nav';
-const PAGES = ['/', '/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/', '/aien/', '/engineer/', '/hive/', '/contact/', '/privacy/', '/zh-CN/', '/404.html'];
+const PAGES = ['/', '/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/', '/aien/', '/engineer/', '/hive/', '/contact/', '/privacy/', '/404.html'];
 const DESTINATIONS = ['/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/'];
 const WIDTHS = [[1365, 900], [390, 844]];
 // Lighthouse's simulated slow-4G mobile profile, applied as DevTools throttling:

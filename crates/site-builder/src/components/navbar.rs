@@ -31,11 +31,6 @@ pub const NAV_SECONDARY: [(&str, &str); 11] = [
     ("Forge", "https://interplane.io/drakestapleton"),
 ];
 
-/// Translated copies of the site, written into public/<code>/ by
-/// aien-translate's scripts/translate_site.py (https://radicle.network/nodes/rosa.radicle.network/rad:z49FTK9M33MFjenns3vqDqqN66zj7).
-/// (code, the language's own name). Each needs public/<code>/index.html.
-pub const LANGUAGES: [(&str, &str); 1] = [("zh-CN", "简体中文")];
-
 /// Every page links the six [`NAV_PRIMARY`] dashboards, in order, each an
 /// `<a>` with exactly that href and that reader-visible label, among the
 /// links a reader can reach (scripts, templates and `aria-hidden` content
@@ -97,61 +92,18 @@ pub fn render_navbar() -> Markup {
                                     li { a class="aien-nav-minor" href=(href) { (label) } }
                                 }
                             }
-                            ul class="aien-nav-secondary aien-nav-lang" aria-label="Language" translate="no" {
-                                li { a class="aien-nav-minor" href="/" hreflang="en" lang="en" { "English" } }
-                                @for (code, name) in LANGUAGES {
-                                    li { a class="aien-nav-minor" href=(format!("/{code}/")) hreflang=(code) lang=(code) { (name) } }
-                                }
-                            }
                         }
                     }
-                    (crate::components::contact::nav_reach(false))
+                    (crate::components::contact::nav_reach())
                 }
             }
         }
     }
 }
 
-/// Folds an older wrapping header nav (the translated /zh-CN/ pages carry
-/// their own copy) into the one-row shape: the six sections stay in the
-/// row, every later list moves behind the More button, and a copy of the
-/// sections joins them for narrow screens. Idempotent; pages without the
-/// shared nav pass through unchanged. Runs before contact::enrich, so the
-/// X button lands after the button, as on generated pages.
-pub fn fold_legacy(page: String, zh: bool) -> String {
-    let Some(nav) = page.find("class=\"aien-nav\"") else { return page };
-    let Some(header_end) = page.find("</header>") else { return page };
-    if nav > header_end {
-        return page;
-    }
-    let Some(open_end) = page[nav..].find('>').map(|i| nav + i + 1) else { return page };
-    let primary_close = "</ul>";
-    let Some(primary_end) = page[open_end..].find(primary_close).map(|i| open_end + i + primary_close.len()) else { return page };
-    let Some(nav_end) = page[primary_end..].find("</nav>").map(|i| primary_end + i) else { return page };
-    let primary = &page[open_end..primary_end];
-    if !primary.trim_start().starts_with("<ul class=\"aien-nav-primary\"") {
-        return page;
-    }
-    let rest = &page[primary_end..nav_end];
-    let sections = primary
-        .replacen("<ul class=\"aien-nav-primary\">", "<ul class=\"aien-nav-sections\">", 1)
-        .replace("class=\"aien-nav-link\"", "class=\"aien-nav-minor\"");
-    let (wide, narrow) = if zh { ("更多", "菜单") } else { ("More", "Menu") };
-    let mut out = String::with_capacity(page.len() + sections.len() + 256);
-    out.push_str(&page[..nav]);
-    out.push_str("class=\"aien-nav aien-nav-bar\"");
-    out.push_str(&page[nav + "class=\"aien-nav\"".len()..primary_end]);
-    out.push_str(&format!(
-        "<details class=\"aien-nav-more\"><summary class=\"aien-nav-more-button\"><span class=\"aien-nav-more-wide\">{wide}</span><span class=\"aien-nav-more-narrow\">{narrow}</span></summary><div class=\"aien-nav-panel\">{sections}{rest}</div></details>"
-    ));
-    out.push_str(&page[nav_end..]);
-    out
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::path::Path;
 
     /// Written out independently of NAV_PRIMARY so reordering or dropping
     /// an entry in the const makes these tests fail.
@@ -261,38 +213,19 @@ mod tests {
     }
 
     #[test]
-    fn fold_legacy_moves_a_translated_wrapping_nav_into_one_row() {
-        let page = "<header class=\"aien-header\"><nav aria-label=\"主要导航\" class=\"aien-nav\"><ul class=\"aien-nav-primary\"><li><a class=\"aien-nav-link\" href=\"/zh-CN/machine/\">机器</a></li></ul><ul class=\"aien-nav-secondary\"><li><a class=\"aien-nav-minor\" href=\"/zh-CN/blog\">博客</a></li></ul></nav></header><main><nav class=\"aien-nav\"></nav></main>".to_string();
-        let out = fold_legacy(page, true);
-        assert!(out.contains("class=\"aien-nav aien-nav-bar\""));
-        assert!(out.contains("<span class=\"aien-nav-more-wide\">更多</span><span class=\"aien-nav-more-narrow\">菜单</span>"));
-        let more = out.find("<details").unwrap();
-        assert!(out[..more].contains("class=\"aien-nav-link\" href=\"/zh-CN/machine/\""), "sections stay in the row");
-        assert!(out[more..].contains("<ul class=\"aien-nav-sections\"><li><a class=\"aien-nav-minor\" href=\"/zh-CN/machine/\""), "narrow copy of the sections");
-        assert!(out[more..out.find("</details>").unwrap()].contains("/zh-CN/blog"), "later lists sit behind the button");
-        assert!(out.contains("</details></nav></header>"));
-        assert!(out.ends_with("<main><nav class=\"aien-nav\"></nav></main>"), "only the header nav is folded");
-        assert_eq!(fold_legacy(out.clone(), true), out, "idempotent");
-    }
-
-    #[test]
     fn navbar_has_no_em_or_en_dash() {
         let html = render_navbar().into_string();
         assert!(!html.contains('\u{2014}') && !html.contains('\u{2013}'));
     }
 
     #[test]
-    fn every_listed_language_has_its_pages_and_a_menu_link() {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    fn header_has_no_language_list_and_more_ends_before_the_x_button() {
         let html = render_navbar().into_string();
-        assert!(html.contains(r#"hreflang="en""#), "menu must link back to English");
-        for (code, name) in LANGUAGES {
-            assert!(
-                root.join("public").join(code).join("index.html").exists(),
-                "language {code} is listed but public/{code}/index.html is missing"
-            );
-            assert!(html.contains(&format!(r#"href="/{code}/" hreflang="{code}""#)), "menu link for {code} missing");
-            assert!(html.contains(name), "menu name for {code} missing");
-        }
+        assert!(!html.contains("hreflang"), "no language alternates in the header");
+        assert!(!html.contains("aien-nav-lang"), "no language list in the header");
+        assert!(
+            html.contains("</a></li></ul></div></details><ul class=\"aien-nav-secondary aien-nav-reach\""),
+            "the More panel ends with its last link and the X button follows directly"
+        );
     }
 }

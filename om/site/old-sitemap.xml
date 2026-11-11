@@ -4,7 +4,6 @@
     <loc>https://www.aienos.com/</loc>
     <lastmod>2026-10-26T16:36:29Z</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/"/>
   </url>
   <url>
@@ -15,14 +14,12 @@
     <loc>https://www.aienos.com/blog/</loc>
     <lastmod>2026-10-26T11:30:08-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/blog/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/blog/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/blog/"/>
   </url>
   <url>
     <loc>https://www.aienos.com/blog/aien-v3-research-plan/</loc>
     <lastmod>2026-10-26T11:30:08-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/blog/aien-v3-research-plan/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/blog/aien-v3-research-plan/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/blog/aien-v3-research-plan/"/>
   </url>
   <url>
@@ -45,21 +42,18 @@
     <loc>https://www.aienos.com/discovery/</loc>
     <lastmod>2026-10-26T11:30:08-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/discovery/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/discovery/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/discovery/"/>
   </url>
   <url>
     <loc>https://www.aienos.com/evidence/</loc>
     <lastmod>2026-10-26T11:30:08-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/evidence/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/evidence/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/evidence/"/>
   </url>
   <url>
     <loc>https://www.aienos.com/experiments/</loc>
     <lastmod>2026-10-26T11:30:08-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/experiments/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/experiments/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/experiments/"/>
   </url>
   <url>
@@ -78,14 +72,12 @@
     <loc>https://www.aienos.com/licensing/</loc>
     <lastmod>2026-10-25T16:40:56-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/licensing/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/licensing/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/licensing/"/>
   </url>
   <url>
     <loc>https://www.aienos.com/machine/</loc>
     <lastmod>2026-10-26T11:30:08-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/machine/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/machine/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/machine/"/>
   </url>
   <url>
@@ -104,14 +96,12 @@
     <loc>https://www.aienos.com/philosophy/</loc>
     <lastmod>2026-10-26T11:30:08-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/philosophy/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/philosophy/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/philosophy/"/>
   </url>
   <url>
     <loc>https://www.aienos.com/post-llm-case/</loc>
     <lastmod>2026-10-25T16:40:56-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/post-llm-case/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/post-llm-case/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/post-llm-case/"/>
   </url>
   <url>
@@ -122,84 +112,72 @@
     <loc>https://www.aienos.com/progress/</loc>
     <lastmod>2026-10-26T16:36:29Z</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/progress/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/progress/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/progress/"/>
   </url>
   <url>
     <loc>https://www.aienos.com/research/</loc>
     <lastmod>2026-10-25T16:40:56-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/"/>
   </url>
   <url>
     <loc>https://www.aienos.com/research/atemporal-aien-postulate/</loc>
     <lastmod>2026-10-25T16:40:56-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/atemporal-aien-postulate/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/atemporal-aien-postulate/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/atemporal-aien-postulate/"/>
   </url>
   <url>
     <loc>https://www.aienos.com/research/computing-machinery-and-understanding-emergence/</loc>
     <lastmod>2026-10-26T11:03:23-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/computing-machinery-and-understanding-emergence/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/computing-machinery-and-understanding-emergence/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/computing-machinery-and-understanding-emergence/"/>
   </url>
   <url>
     <loc>https://www.aienos.com/research/computing-machinery-and-understanding/</loc>
     <lastmod>2026-10-25T16:40:56-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/computing-machinery-and-understanding/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/computing-machinery-and-understanding/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/computing-machinery-and-understanding/"/>
   </url>
   <url>
     <loc>https://www.aienos.com/research/crumb-doctrine/</loc>
     <lastmod>2026-10-25T16:40:56-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/crumb-doctrine/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/crumb-doctrine/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/crumb-doctrine/"/>
   </url>
   <url>
     <loc>https://www.aienos.com/research/omega-language/</loc>
     <lastmod>2026-10-25T16:40:56-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/omega-language/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/omega-language/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/omega-language/"/>
   </url>
   <url>
     <loc>https://www.aienos.com/research/status/</loc>
     <lastmod>2026-10-26T11:30:08-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/status/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/status/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/status/"/>
   </url>
   <url>
     <loc>https://www.aienos.com/research/the-aien-papers/</loc>
     <lastmod>2026-10-25T16:40:56-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/the-aien-papers/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/the-aien-papers/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/the-aien-papers/"/>
   </url>
   <url>
     <loc>https://www.aienos.com/research/the-stapleton-doctrine/</loc>
     <lastmod>2026-10-25T16:40:56-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/the-stapleton-doctrine/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/the-stapleton-doctrine/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/the-stapleton-doctrine/"/>
   </url>
   <url>
     <loc>https://www.aienos.com/research/the-turing-brief/</loc>
     <lastmod>2026-10-25T16:40:56-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/the-turing-brief/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/the-turing-brief/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/the-turing-brief/"/>
   </url>
   <url>
     <loc>https://www.aienos.com/research/turing-discovery-gap-conjecture/</loc>
     <lastmod>2026-10-25T16:40:56-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/turing-discovery-gap-conjecture/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/turing-discovery-gap-conjecture/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/turing-discovery-gap-conjecture/"/>
   </url>
   <url>
@@ -210,168 +188,6 @@
     <loc>https://www.aienos.com/turing/</loc>
     <lastmod>2026-10-25T16:40:56-05:00</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/turing/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/turing/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/turing/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/blog/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/blog/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/blog/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/blog/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/blog/aien-v3-research-plan/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/blog/aien-v3-research-plan/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/blog/aien-v3-research-plan/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/blog/aien-v3-research-plan/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/discovery/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/discovery/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/discovery/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/discovery/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/evidence/</loc>
-    <lastmod>2026-10-26T11:03:23-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/evidence/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/evidence/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/evidence/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/experiments/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/experiments/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/experiments/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/experiments/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/licensing/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/licensing/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/licensing/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/licensing/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/machine/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/machine/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/machine/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/machine/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/philosophy/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/philosophy/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/philosophy/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/philosophy/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/post-llm-case/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/post-llm-case/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/post-llm-case/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/post-llm-case/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/progress/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/progress/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/progress/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/progress/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/research/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/research/atemporal-aien-postulate/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/atemporal-aien-postulate/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/atemporal-aien-postulate/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/atemporal-aien-postulate/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/research/computing-machinery-and-understanding-emergence/</loc>
-    <lastmod>2026-10-26T11:03:23-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/computing-machinery-and-understanding-emergence/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/computing-machinery-and-understanding-emergence/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/computing-machinery-and-understanding-emergence/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/research/computing-machinery-and-understanding/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/computing-machinery-and-understanding/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/computing-machinery-and-understanding/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/computing-machinery-and-understanding/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/research/crumb-doctrine/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/crumb-doctrine/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/crumb-doctrine/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/crumb-doctrine/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/research/omega-language/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/omega-language/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/omega-language/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/omega-language/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/research/status/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/status/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/status/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/status/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/research/the-aien-papers/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/the-aien-papers/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/the-aien-papers/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/the-aien-papers/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/research/the-stapleton-doctrine/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/the-stapleton-doctrine/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/the-stapleton-doctrine/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/the-stapleton-doctrine/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/research/the-turing-brief/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/the-turing-brief/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/the-turing-brief/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/the-turing-brief/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/research/turing-discovery-gap-conjecture/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/research/turing-discovery-gap-conjecture/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/research/turing-discovery-gap-conjecture/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/research/turing-discovery-gap-conjecture/"/>
-  </url>
-  <url>
-    <loc>https://www.aienos.com/zh-CN/turing/</loc>
-    <lastmod>2026-10-25T16:40:56-05:00</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aienos.com/turing/"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://www.aienos.com/zh-CN/turing/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aienos.com/turing/"/>
   </url>
 </urlset>

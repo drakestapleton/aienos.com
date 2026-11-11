@@ -129,8 +129,8 @@
   },
   {
     "path": "/sitemap.xml",
-    "purpose": "Every page, both languages, with lastmod and hreflang alternates. Walked from the files actually written.",
-    "schema": "sitemaps.org 0.9 with xhtml:link alternates",
+    "purpose": "Every page, with lastmod. Walked from the files actually written.",
+    "schema": "sitemaps.org 0.9",
     "cadence": "every build",
     "media_type": "application/xml",
     "url": "https://www.aienos.com/sitemap.xml"

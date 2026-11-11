@@ -14,7 +14,8 @@ class Links(HTMLParser):
     assert not re.search(r'&(#[0-9]+|#x[0-9a-fA-F]+|[A-Za-z]+);',value),f'href escaped twice (an entity survives decoding): {value}'
 def check(source):Links().feed(source)
 root=Path(sys.argv[1]);pages=list(root.rglob('*.html'))
-assert len(pages)>=100,'missing or incomplete site output'
+# The English site writes 92 HTML files (main a0bb31a7); the old floor of 100 counted the retired /zh-CN/ copies.
+assert len(pages)>=92,'missing or incomplete site output'
 for page in pages:check(page.read_text())
 try:check('<a href="https://github.com/aien-dev/omega">source</a>')
 except AssertionError:pass

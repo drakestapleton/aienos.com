@@ -18,7 +18,7 @@ pub fn render_base_layout(content: Markup) -> Markup {
 /// Parameterized page layout for non-homepage pages (blog, posts).
 /// Title, description, and canonical URL are set per page. `extra_head`
 /// carries page-specific scripts (e.g. the comments loader on post pages).
-/// Social cards, hreflang alternates, feed links and JSON-LD are added to
+/// Social cards, feed links and JSON-LD are added to
 /// every written page by `seo::enrich`, so they are not repeated here.
 pub fn render_page_layout(
     title: &str,
