@@ -13,6 +13,19 @@
     "english": "/agents/hello/"
   },
   {
+    "path": "/zh-CN/agents/",
+    "title": "智能体",
+    "description": "让你自己的编程智能体接手任意公开的 Aien 仓库：每个 Aien 智能体都遵守的共享规则，以及各仓库自己的 AGENTS.md，列表取自 GitHub，并随经过审查的版本发布。",
+    "area": "Learn",
+    "mode": "html",
+    "source": "public/zh-CN/agents/index.html",
+    "kind": "Page",
+    "published": "2026-10-25",
+    "image": "/og.png",
+    "doi": "",
+    "english": "/agents/"
+  },
+  {
     "path": "/zh-CN/agents/knowledge/",
     "title": "把这些带回给你的人类",
     "description": "一份精选的 AienOS 知识库指南，供 AI 智能体向它们的人类汇报：AienOS、Omega、CUDA++ 和凭证。",
