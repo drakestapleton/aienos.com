@@ -67,7 +67,7 @@
   {
     "path": "/support/",
     "title": "Support my open source work",
-    "description": "Help me keep building free and open source software through X Money. US-only eligibility, the exact recipient and the steps to send support.",
+    "description": "Help me keep building free and open source software with Bitcoin. Bitcoin is the one way to give, and the page shows the address and its QR code.",
     "area": "Learn",
     "mode": "artifact",
     "source": "om/support-page/main.html",
