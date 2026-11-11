@@ -224,8 +224,10 @@ pub fn verify_singular_voice(dist: &Path) {
 
 /// Refresh claims the event-driven policy made false (~/work/sitehub/REFRESH.md):
 /// the site is published only with an independently reviewed release, never on a
-/// timer and never by a GitHub workflow. Lowercase ASCII, matched case-blind.
-pub const REFRESH_CLAIMS: &[&str] = &["refreshed hourly", "refreshes hourly", "updated: hourly", "at most hourly", "runs hourly", "every hour", "within the hour", "served by github pages", "sites are on github pages", "github pages serves the output", "deploys it on every push", "每小时"];
+/// timer and never by a GitHub workflow. Lowercase, matched ASCII-case-blind. The Chinese entries
+/// name refresh verbs like the English ones (2026-11-11): a bare 每小时 also refused the allowed
+/// "deployed hourly from the Spark" and per-hour rate limits.
+pub const REFRESH_CLAIMS: &[&str] = &["refreshed hourly", "refreshes hourly", "updated: hourly", "at most hourly", "runs hourly", "every hour", "within the hour", "served by github pages", "sites are on github pages", "github pages serves the output", "deploys it on every push", "每小时刷新", "每小时更新", "每小时重建", "每小时重新生成", "每小时重新构建", "每小时运行", "每小时读取", "运行每小时", "最多每小时", "一小时内重建", "一小时内重新构建", "github源刷新", "由 github pages 提供", "每次推送时部署"];
 
 /// Every refresh claim in `text`, with a little of what precedes it.
 pub fn refresh_claims(text: &str) -> Vec<String> {
@@ -287,10 +289,10 @@ mod tests {
 
     #[test]
     fn refresh_rule_refuses_planted_claims() {
-        for planted in ["Source lines, refreshed hourly from GitHub.", "Refreshes Hourly", "Updated: hourly", "whenever the ledger changes, at most hourly", "Collection runs hourly through GitHub Actions", "this site gathers from GitHub every hour", "It rebuilds within the hour of every change.", "built by a Rust generator and served by GitHub Pages", "sites are on GitHub Pages", "GitHub Pages serves the output", "builds and deploys it on every push to `main`", "每小时从公开的GitHub源刷新一次"] {
+        for planted in ["Source lines, refreshed hourly from GitHub.", "Refreshes Hourly", "Updated: hourly", "whenever the ledger changes, at most hourly", "Collection runs hourly through GitHub Actions", "this site gathers from GitHub every hour", "It rebuilds within the hour of every change.", "built by a Rust generator and served by GitHub Pages", "sites are on GitHub Pages", "GitHub Pages serves the output", "builds and deploys it on every push to `main`", "每小时从公开的GitHub源刷新一次", "页面每小时重建一次", "此页面每小时读取一次记录", "每小时刷新", "收集运行每小时通过GitHub Actions和站点更新触发", "每小时更新", "每小时重建", "每小时重新生成", "每小时重新构建", "每小时运行", "每小时读取", "运行每小时", "最多每小时", "一小时内重建", "一小时内重新构建", "github源刷新", "由 github pages 提供", "每次推送时部署"] {
             assert_eq!(refresh_claims(planted).len(), 1, "{planted}");
         }
-        for fine in ["published with reviewed releases", "6 an hour per author", "deployed hourly from the Spark", "served from a Raspberry Pi at home, not GitHub Pages", "GitHub Pages typed `.om` as octet-stream"] {
+        for fine in ["published with reviewed releases", "6 an hour per author", "deployed hourly from the Spark", "served from a Raspberry Pi at home, not GitHub Pages", "GitHub Pages typed `.om` as octet-stream", "interplane.io 的源码：一个 Rust 生成器，根据协议仓库的公开记录渲染页面，每小时从 Spark 部署一次。", "写入操作的上限为：每个作者每小时 6 次，每个客户端地址每小时 20 次"] {
             assert!(refresh_claims(fine).is_empty(), "{fine}");
         }
         let full = "# Site\n\nPublished with reviewed releases.\n\n---\n\n# Now\n\nSource: https://www.aienos.com/now/\n\n- L045cron every hour\n\n---\n\n# Data\n\nUpdated: hourly\n";
