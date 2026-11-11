@@ -115,7 +115,7 @@
 {"id": "O2-b", "mode": "dist", "rule": "B6", "expect": "O2", "ops": [["ins", "start/index.html", "</head>", "<link rel=\"canonical\" href=\"https://www.aienos.com/x/\">"]], "oracle": "yes", "note": ""}
 {"id": "O2-c", "mode": "dist", "rule": "B6", "expect": "O2", "ops": [["sub", "start/index.html", "property=\"og:url\" content=\"https://www.aienos.com", "property=\"og:url\" content=\"https://aienos.com"]], "oracle": "yes", "note": ""}
 {"id": "O2-d", "mode": "dist", "rule": "B6", "expect": "O2", "ops": [["sub", "start/index.html", "<html lang=\"en\"", "<html lang=\"fr\""]], "oracle": "yes", "note": ""}
-{"id": "O2-e", "mode": "dist", "rule": "B6", "expect": "O2", "ops": [["ins", "start/index.html", "</head>", "<link rel=\"alternate\" hreflang=\"zh-CN\" href=\"https://www.aienos.com/zh-CN/nowhere/\">"]], "oracle": "yes", "note": ""}
+{"id": "O2-e", "mode": "dist", "rule": "B6", "expect": "O2", "ops": [["ins", "hive/index.html", "</head>", "<link rel=\"alternate\" hreflang=\"zh-CN\" href=\"https://www.aienos.com/zh-CN/nowhere/\">"]], "oracle": "yes", "note": "a page with no translation (/hive/ is live and stays English)"}
 {"id": "O2-f", "mode": "dist", "rule": "B6", "expect": "O2", "ops": [["suball", "start/index.html", "description\"", "descriptioz\""]], "oracle": "yes", "note": ""}
 {"id": "O2-g", "mode": "dist", "rule": "B6", "expect": "O2", "ops": [["suball", "start/index.html", "og:title", "og:titlx"]], "oracle": "yes", "note": ""}
 {"id": "O2-h", "mode": "dist", "rule": "B6", "expect": "O2", "ops": [["ins", "start/index.html", "</head>", "<title>second</title>"]], "oracle": "yes", "note": ""}
