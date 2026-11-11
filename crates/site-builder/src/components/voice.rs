@@ -229,14 +229,50 @@ pub fn verify_singular_voice(dist: &Path) {
 /// "deployed hourly from the Spark" and per-hour rate limits.
 pub const REFRESH_CLAIMS: &[&str] = &["refreshed hourly", "refreshes hourly", "updated: hourly", "at most hourly", "runs hourly", "every hour", "within the hour", "served by github pages", "sites are on github pages", "github pages serves the output", "deploys it on every push", "每小时刷新", "每小时更新", "每小时重建", "每小时重新生成", "每小时重新构建", "每小时运行", "每小时读取", "运行每小时", "最多每小时", "一小时内重建", "一小时内重新构建", "github源刷新", "由 github pages 提供", "每次推送时部署"];
 
+/// Chinese puts words between 每小时 and its verb (本站每小时从 GitHub 收集一次数据, the English
+/// "gathers from GitHub every hour"), which no fixed phrase covers. An anchor fails when a verb
+/// follows it inside its clause (at most 60 bytes, ended by a mark of `REFRESH_CLAUSE_ENDS`), unless a
+/// `REFRESH_CLAIMS` phrase starts within 15 bytes before the anchor or inside that clause: that claim
+/// is already reported, once. 部署 and 发布 are not verbs here, so "deployed hourly from the Spark"
+/// stays allowed, as in English. Omega mirror: sv_rfnear in om/site/verify-seo.om.
+pub const REFRESH_ANCHORS: &[&str] = &["每小时", "一小时内"];
+pub const REFRESH_VERBS: &[&str] = &["刷新", "更新", "重建", "构建", "生成", "运行", "读取", "收集", "抓取", "同步", "拉取"];
+const REFRESH_CLAUSE_ENDS: &[&str] = &["，", "。", "；", "！", "？", "<", "\n"];
+
+fn find_bytes(hay: &[u8], needle: &[u8]) -> Option<usize> {
+    hay.windows(needle.len()).position(|w| w == needle)
+}
+
 /// Every refresh claim in `text`, with a little of what precedes it.
 pub fn refresh_claims(text: &str) -> Vec<String> {
     let lower = text.to_ascii_lowercase();
     let mut bad = Vec::new();
+    let mut starts = Vec::new();
     for p in REFRESH_CLAIMS {
         for (i, _) in lower.match_indices(p) {
+            starts.push(i);
             let from = text[..i].char_indices().rev().nth(80).map_or(0, |(k, _)| k);
             bad.push(format!("{p:?} near {:?}", &text[from..(i + p.len())]));
+        }
+    }
+    let bytes = text.as_bytes();
+    for a in REFRESH_ANCHORS {
+        for (i, _) in text.match_indices(a) {
+            let after = i + a.len();
+            let mut end = (after + 60).min(bytes.len());
+            for m in REFRESH_CLAUSE_ENDS {
+                if let Some(k) = find_bytes(&bytes[after..end], m.as_bytes()) {
+                    end = after + k;
+                }
+            }
+            let Some((v, k)) = REFRESH_VERBS.iter().find_map(|v| find_bytes(&bytes[after..end], v.as_bytes()).map(|k| (v, k))) else { continue };
+            let back = i.saturating_sub(15);
+            if starts.iter().any(|&s| s >= back && s < end) {
+                continue;
+            }
+            let verb_end = after + k + v.len();
+            let from = text[..i].char_indices().rev().nth(80).map_or(0, |(k, _)| k);
+            bad.push(format!("{a:?} then {v:?} near {:?}", &text[from..verb_end]));
         }
     }
     bad
@@ -289,10 +325,10 @@ mod tests {
 
     #[test]
     fn refresh_rule_refuses_planted_claims() {
-        for planted in ["Source lines, refreshed hourly from GitHub.", "Refreshes Hourly", "Updated: hourly", "whenever the ledger changes, at most hourly", "Collection runs hourly through GitHub Actions", "this site gathers from GitHub every hour", "It rebuilds within the hour of every change.", "built by a Rust generator and served by GitHub Pages", "sites are on GitHub Pages", "GitHub Pages serves the output", "builds and deploys it on every push to `main`", "每小时从公开的GitHub源刷新一次", "页面每小时重建一次", "此页面每小时读取一次记录", "每小时刷新", "收集运行每小时通过GitHub Actions和站点更新触发", "每小时更新", "每小时重建", "每小时重新生成", "每小时重新构建", "每小时运行", "每小时读取", "运行每小时", "最多每小时", "一小时内重建", "一小时内重新构建", "github源刷新", "由 github pages 提供", "每次推送时部署"] {
+        for planted in ["Source lines, refreshed hourly from GitHub.", "Refreshes Hourly", "Updated: hourly", "whenever the ledger changes, at most hourly", "Collection runs hourly through GitHub Actions", "this site gathers from GitHub every hour", "It rebuilds within the hour of every change.", "built by a Rust generator and served by GitHub Pages", "sites are on GitHub Pages", "GitHub Pages serves the output", "builds and deploys it on every push to `main`", "每小时从公开的GitHub源刷新一次", "页面每小时重建一次", "此页面每小时读取一次记录", "每小时刷新", "收集运行每小时通过GitHub Actions和站点更新触发", "每小时更新", "每小时重建", "每小时重新生成", "每小时重新构建", "每小时运行", "每小时读取", "运行每小时", "最多每小时", "一小时内重建", "一小时内重新构建", "github源刷新", "由 github pages 提供", "每次推送时部署", "本站每小时从 GitHub 收集一次数据", "每小时从 GitHub 刷新一次", "每小时根据仓库自身的事实重新构建", "统计数据一小时内从各仓库同步"] {
             assert_eq!(refresh_claims(planted).len(), 1, "{planted}");
         }
-        for fine in ["published with reviewed releases", "6 an hour per author", "deployed hourly from the Spark", "served from a Raspberry Pi at home, not GitHub Pages", "GitHub Pages typed `.om` as octet-stream", "interplane.io 的源码：一个 Rust 生成器，根据协议仓库的公开记录渲染页面，每小时从 Spark 部署一次。", "写入操作的上限为：每个作者每小时 6 次，每个客户端地址每小时 20 次"] {
+        for fine in ["published with reviewed releases", "6 an hour per author", "deployed hourly from the Spark", "served from a Raspberry Pi at home, not GitHub Pages", "GitHub Pages typed `.om` as octet-stream", "interplane.io 的源码：一个 Rust 生成器，根据协议仓库的公开记录渲染页面，每小时从 Spark 部署一次。", "写入操作的上限为：每个作者每小时 6 次，每个客户端地址每小时 20 次", "每小时从 Spark 部署一次，页面随评审发布更新"] {
             assert!(refresh_claims(fine).is_empty(), "{fine}");
         }
         let full = "# Site\n\nPublished with reviewed releases.\n\n---\n\n# Now\n\nSource: https://www.aienos.com/now/\n\n- L045cron every hour\n\n---\n\n# Data\n\nUpdated: hourly\n";
