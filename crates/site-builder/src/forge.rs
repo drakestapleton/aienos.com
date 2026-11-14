@@ -1,6 +1,6 @@
 //! The one table of forge repositories and their Radicle IDs.
 //!
-//! Source: `data/radicle-rids.md` (the public table of RIDS.md). Every row is a
+//! Source: `data/public-repos.md` (the public table of RIDS.md). Every row is a
 //! repository served by the forge at `FORGE/<repo>`; nothing else is.
 
 use maud::{html, Markup};
@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 pub const FORGE: &str = "https://interplane.io/drakestapleton";
 pub const RADNET: &str = "https://radicle.network/nodes/rosa.radicle.network";
 
-const TABLE: &str = include_str!("../../../data/radicle-rids.md");
+const TABLE: &str = include_str!("../../../data/public-repos.md");
 
 static ROWS: LazyLock<Vec<(&'static str, &'static str)>> = LazyLock::new(|| {
     TABLE

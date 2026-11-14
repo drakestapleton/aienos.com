@@ -39,6 +39,10 @@ set -eu
 R=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 PAGE=${1:-$R/public/quickstart/index.html}
 [ -f "$PAGE" ] || { echo "FAIL no page $PAGE"; exit 1; }
+# 2026-11-14: Radicle was removed and the step 2 download is not open yet (it moves to Interplane),
+# so the published page has no download command and the scenarios below cannot run. Refuse to
+# report PASS until the page carries a step 2 command again.
+grep -q 'data-step="2"' "$PAGE" || { echo "NOT_RUN quickstart: the page has no step 2 download (not open yet)"; exit 2; }
 RUNNER=${QS_RUNNER:-docker}
 case $RUNNER in
   docker) ;;

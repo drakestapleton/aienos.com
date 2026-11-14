@@ -781,7 +781,7 @@ ${script}
       const list = el('ul');
       for (const g of items.slice(0, 50)) {
         if (typeof g.project !== 'string' || !SLUG.test(g.project)) continue;
-        /* omega-projects has no Radicle copy, so a gallery entry is named in plain text. */
+        /* omega-projects has no public page, so a gallery entry is named in plain text. */
         const link = el('strong', '', String(g.title || g.project).slice(0, 80));
         const li = el('li');
         li.append(link, el('span', '', ` by ${String(g.handle).slice(0, 40)}: ${String(g.description || '').slice(0, 200)}`));
@@ -967,7 +967,7 @@ ${script}
     if (status.state === 'filed') {
       const done = el('p', 'allen-ok', url ? (item.kind === 'save' ? 'Saved: ' : 'Filed: ') : 'Filed, without a tracking link.');
       if (url) {
-        /* omega-projects has no Radicle copy: the tracking address is shown as plain text, never linked. */
+        /* omega-projects has no public page: the tracking address is shown as plain text, never linked. */
         done.append(el('code', '', url));
       }
       state.replaceChildren(done);

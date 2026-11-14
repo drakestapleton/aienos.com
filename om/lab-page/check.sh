@@ -11,12 +11,13 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 "$omc" < lab.om > "$work/page"
 "$omc" < client.om > "$work/client"
 chmod +x "$work/page" "$work/client"
+# The take-home capture (captures/home.txt, fd 9) is no longer shown: its clone address closed with
+# Radicle's removal on 2026-11-14. The file stays as the record of that run.
 page() {
-    "$work/page" 3< axpy.om 6< captures/aarch64.txt \
-        7< captures/spirv.txt 9< "$1" > "$2"
+    "$work/page" 3< axpy.om 6< captures/aarch64.txt 7< "$1" > "$2"
 }
-page captures/home.txt "$work/first.html"
-page captures/home.txt "$work/second.html"
+page captures/spirv.txt "$work/first.html"
+page captures/spirv.txt "$work/second.html"
 "$work/client" > "$work/first.js" 3> "$work/first-worker.js"
 "$work/client" > "$work/second.js" 3> "$work/second-worker.js"
 cmp "$work/first.html" "$work/second.html"

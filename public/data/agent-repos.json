@@ -15,7 +15,7 @@
     {
       "name": "omega-bridge-kit",
       "description": "Mac test kit for the Omega bridge: convert C/Python <-> Omega and run every form side by side",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z3wKmtAMKXrdg4Lom9W5JeoPBp2iW",
+      "url": "",
       "default_branch": "wip",
       "fork": false,
       "pushed_at": "2026-10-27T12:04:45Z",
@@ -35,7 +35,7 @@
     {
       "name": "vscode-omega",
       "description": "VS Code extension for Omega (.om): highlighting checked against tree-sitter-omega, snippets, omc diagnostics and formatting",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z2cJRW4NtoaUva2wZCPiqxXpMBktn",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T12:01:51Z",
@@ -45,7 +45,7 @@
     {
       "name": "omega-rosetta",
       "description": "Rosetta Code tasks and Exercism-style exercises in Omega (Omegese), compiled by the seed-built omc and checked against independent oracles in CI",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z3ZYVx6LRT6gkwLc13zR94wtENPn3",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T12:01:28Z",
@@ -65,7 +65,7 @@
     {
       "name": "tree-sitter-omega",
       "description": "tree-sitter grammar for Omega (.om): parser, highlight queries, and parse coverage measured against every .om in aien-dev/omega-mv",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z3Jfv1utyaw4Nm83pgmJ4yQfVmpse",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T12:01:02Z",
@@ -125,7 +125,7 @@
     {
       "name": "omega-dnn",
       "description": "Open DL primitives (cuDNN-layer replacement) in seeded Omega, ONNX semantics",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z3EEujVZkpBNXbCVdnrENJuoMKBdg",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T09:01:04Z",
@@ -175,7 +175,7 @@
     {
       "name": "ggml-omega",
       "description": "ggml/llama.cpp backend running ops through seeded-Omega kernels (child of aien-dev/omega-bridge)",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:zZnK5QhLTtJTmhHuRi2BtRWQdMU4",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T07:31:03Z",
@@ -185,7 +185,7 @@
     {
       "name": "omega-projects",
       "description": "Projects built with Aien at aienos.com/aien/; Drake reviews each before it goes live.",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z4Yun5Auii2oWtmDnHrm2V4wcZkhU",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T06:01:48Z",
@@ -235,7 +235,7 @@
     {
       "name": "readings-window",
       "description": "Read-only, token-protected HTTPS window onto the Spark's GPU/CPU readings, served from the Pi hub (Rust)",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z2Jhza2V51dFcMFUhNiFcXHpE5Ewy",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T02:02:13Z",
@@ -255,7 +255,7 @@
     {
       "name": "synapse-mcp",
       "description": "MCP stdio server exposing synapse-map/claims/pulse/board to agents (connected to aien-dev/synapse)",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z3WKv88a3DbKEkvxsu2uDSR7a22ap",
+      "url": "",
       "default_branch": "wip",
       "fork": false,
       "pushed_at": "2026-10-27T01:38:31Z",
@@ -265,7 +265,7 @@
     {
       "name": "synapse-pulse",
       "description": "Reconciles the synapse-claims ledger against GitHub and live agent sessions (connected to aien-dev/synapse)",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z3aHmQm9aSg8rD5jEcxJFCSQRh21i",
+      "url": "",
       "default_branch": "wip",
       "fork": false,
       "pushed_at": "2026-10-27T01:38:15Z",
@@ -275,7 +275,7 @@
     {
       "name": "synapse-map",
       "description": "Org repo graph for AI agents: where/tree/new/check (connected to aien-dev/synapse)",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z3p7NNQByiXZGsJC4cCifdTybaajY",
+      "url": "",
       "default_branch": "wip",
       "fork": false,
       "pushed_at": "2026-10-27T01:38:13Z",
@@ -285,7 +285,7 @@
     {
       "name": "synapse-claims",
       "description": "Append-only, hash-chained, Ed25519-signed lease ledger for AI agents (connected to aien-dev/synapse)",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z49HbHSymTiZKMLfpMKRHJcuq2NQv",
+      "url": "",
       "default_branch": "wip",
       "fork": false,
       "pushed_at": "2026-10-27T01:37:44Z",
@@ -295,7 +295,7 @@
     {
       "name": "openaccel-lab",
       "description": "Vendor-neutral, execution-verified cross-backend kernel conformance and performance lab (OpenCL, Triton, HIP, CUDA, Omega)",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:zv2LrXa7mmHpfSKbS6ZAYMNrm9QS",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T01:32:45Z",
@@ -305,7 +305,7 @@
     {
       "name": "synapse-board",
       "description": "Generated human board from the synapse-claims ledger (connected to aien-dev/synapse)",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z4GbvxiCiGHVJdjHjodUSBkjSYKxw",
+      "url": "",
       "default_branch": "wip",
       "fork": false,
       "pushed_at": "2026-10-27T01:31:47Z",
@@ -325,7 +325,7 @@
     {
       "name": "omega-lift",
       "description": "Bounded C/Python to Omega lifter (inverse of omega-bridge toc)",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:zvRv2p4QAt3tTmMVszEfnsWoF2r1",
+      "url": "",
       "default_branch": "wip",
       "fork": false,
       "pushed_at": "2026-10-27T01:26:03Z",
@@ -335,7 +335,7 @@
     {
       "name": "omega-kernel-template",
       "description": "Edit kernel.om, push: GitHub Actions compiles it with Omega, runs it on AArch64 and as SPIR-V on PoCL CPU, checks it against a Python reference and publishes a sha256 receipt.",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z22odFP9kDcxcbzmc2vapZy72ztjT",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T01:26:01Z",
@@ -355,7 +355,7 @@
     {
       "name": "omega-packages",
       "description": "Install omc (the Omega compiler) via Nix, Guix, AUR, .deb or container; every recipe births it from a 408-byte seed and checks its sha256. arm64 Linux.",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z2BMvbfiNQ7fxq2A3E1vAUsXDDE8r",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T01:23:34Z",
@@ -375,7 +375,7 @@
     {
       "name": "homebrew-omega",
       "description": "Homebrew tap: brew install aien-dev/omega/omc builds the Omega compiler from a 408-byte seed (Linux arm64).",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z3KB1AovUygMJkSf56hW7HXWnxeD7",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T01:11:38Z",
@@ -395,7 +395,7 @@
     {
       "name": "omega-seed-challenge",
       "description": "Rebuild the Omega compiler from 408 hand-written bytes and check every rung's hash. Watch it pass on ubuntu-24.04-arm, post your own result.",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z3D8DQxXx82qjuTPhCMfHnphiBcSw",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T00:44:35Z",
@@ -405,7 +405,7 @@
     {
       "name": "cortex",
       "description": "Cortex memory server in seeded Omega (WIP; parity with cortex-rs pending)",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:zDrGjCcXxPwjWNYQj52Y9RYzBq1t",
+      "url": "",
       "default_branch": "wip/omega-cortex",
       "fork": false,
       "pushed_at": "2026-10-26T23:55:12Z",
@@ -425,7 +425,7 @@
     {
       "name": "babel",
       "description": "Translate code through Omega: C17 (S1) -> rust/c/python/cpp/zig/go, with byte-identical three-leg differential verdicts and precise refusals",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z3NKsT1A9VzBVsa5ycpHG2hKZTriE",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T21:52:42Z",
@@ -435,7 +435,7 @@
     {
       "name": "omnet",
       "description": "Security-critical network code rewritten in Omega, so decades-old bug classes (out-of-bounds access, integer overflow, unbounded reads) cannot happen silently. First project: server-side Tailnet Lock for self-hosted Tailscale control servers.",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z2Q1eD3rqPUGnsxnhd4dDzFDMQqu",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T21:31:59Z",
@@ -485,7 +485,7 @@
     {
       "name": "pi-register",
       "description": "Register of the services on a Linux server: what the machine runs and why (Rust CLI + register.toml)",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z2G9MMmd9tz3RcFRWwjrSVQGXQUVE",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:30:43Z",
@@ -495,7 +495,7 @@
     {
       "name": "atlas",
       "description": "Atlas: the AIEN boot seed. A 1.5 KB AArch64 stage that verifies the next boot image by SHA-256 (milestone M1, QEMU qualified)",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:zy7ezZe718HN95wLKGzp4acD5zSX",
+      "url": "",
       "default_branch": "master",
       "fork": false,
       "pushed_at": "2026-10-26T20:30:14Z",
@@ -525,7 +525,7 @@
     {
       "name": "aien-translate",
       "description": "Translation server for translate.js, backed by AIEN's own inference runtime: no API key, no cloud, text stays on the machine",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z49FTK9M33MFjenns3vqDqqN66zj7",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:28:17Z",
@@ -535,7 +535,7 @@
     {
       "name": "agent-archive",
       "description": "Central archive of every AI agent chat on the Spark (Claude, Codex, OpenCode, Gemini/Antigravity, Muse): one JSONL record schema, verbatim raw mirror, rolling latest views",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z35JFzZSUQH3r5RTU58epFMZrY25E",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:27:49Z",
@@ -545,7 +545,7 @@
     {
       "name": "AienOS-nv",
       "description": "AienOS: my sovereign operating system for AI on hardware I own. Part of Sovereign Intelligence (aien-dev/sovereign-intelligence).",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z2NwiYftdgkDqkFLMgZTLU3SvZZNw",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:27:20Z",
@@ -585,7 +585,7 @@
     {
       "name": "omtex",
       "description": "Write papers in Omega: an Omega library that emits escaped LaTeX, compiles its Omega listings, and drafts to Zenodo",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:zcBSb6QfXYD2tVRHF6GmXBALFx66",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:22:31Z",
@@ -595,7 +595,7 @@
     {
       "name": "spark-connector",
       "description": "DGX Spark connector for volunteer verification in the AIEN pipeline. Source-linked setup and bounded local checks; pre-alpha.",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z2LKDxnAK3EFfqgr7HTZh6djts65P",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:21:26Z",
@@ -605,7 +605,7 @@
     {
       "name": "aien-edge",
       "description": "Native Rust edge server for AIEN static sites (not currently deployed; www.aienos.com is served by nginx on a Raspberry Pi at home)",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z2Ajufz3KS3GompMJ2SJmAz8mRnk6",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:20:28Z",
@@ -635,7 +635,7 @@
     {
       "name": "aien-local-stack",
       "description": "In-process composition stack integrating AEGIS and Sovereign Core via AIEN protocols",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z26m6Fte5NWoocLbz4DEYdJkzcnLy",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T16:19:14Z",
@@ -745,7 +745,7 @@
     {
       "name": "aien-yardsticks",
       "description": "Outside yardsticks AIEN is measured against (Modular MAX, a Transformers reference, a CUDA mirror). Never part of AIEN.",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:zissDAdxGuuY4MzdjZzcXzHfmEU6",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T15:50:11Z",
@@ -845,7 +845,7 @@
     {
       "name": "encounter",
       "description": "ARCHIVED 2026-10-15: no active work. Encounter: scene-bounded research commons for inhabitant-to-inhabitant speech",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:zUHy4jerA33bbWpgU4DByVKGs3SF",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-13T10:43:09Z",
@@ -855,7 +855,7 @@
     {
       "name": "physics0",
       "description": "RETIRED 2026-10-03 (empty): Physics-0 learner work lives in aien-dev/omega under src/physics0",
-      "url": "https://radicle.network/nodes/rosa.radicle.network/rad:z2gdVWCB3NdhU8bR3twtT1vTf8Un1",
+      "url": "",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-03T23:10:23Z",

@@ -134,7 +134,7 @@
     });
     $('lab-reset').addEventListener('click', () => { src.value = ORIGINAL; status('Source reset. Compile or run.', ''); });
     const copy = $('lab-copy');
-    copy.addEventListener('click', async () => {
+    if (copy) copy.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText($('lab-home-cmd').textContent); copy.textContent = 'Copied'; } catch { copy.textContent = 'Select and copy'; }
       setTimeout(() => { copy.textContent = 'Copy'; }, 2000);
     });

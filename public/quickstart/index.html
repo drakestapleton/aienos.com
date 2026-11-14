@@ -13,8 +13,8 @@
 <section class="page-intro">
 <p class="eyebrow">Quickstart</p>
 <h1>From a blank computer to your first answer</h1>
-<p class="lede">Five steps, each one a box you copy and paste. At the end, a compiler you grew yourself from 408 bytes I wrote by hand answers a question on your own computer. It takes a few minutes. On a bare system it needs up to about 440 MB of disk, most of it for the tools in step 1; the code itself is under 70 MB.</p>
-<p>My agents ran every step below exactly as written, as a brand new user on fresh Ubuntu 24.04 machines with both kinds of processor, before I put it here. If what you see does not match, look in <a href="#if-something-goes-wrong">If something goes wrong</a> at the bottom.</p>
+<p class="lede">Five steps, each one a box you copy and paste. At the end, a compiler you grew yourself from 408 bytes I wrote by hand answers a question on your own computer. On a bare system it needs up to about 440 MB of disk, most of it for the tools in step 1; the code itself is under 70 MB.</p>
+<p><strong>Not open yet:</strong> the download in step 2 is moving to Interplane, my own forge, and there is no public download today. Steps 3 to 5 work once you have the code. My agents ran every step below exactly as written, as a brand new user on fresh Ubuntu 24.04 machines with both kinds of processor, before the download moved. If what you see does not match, look in <a href="#if-something-goes-wrong">If something goes wrong</a> at the bottom.</p>
 </section>
 <div class="prose">
 
@@ -33,10 +33,7 @@
 <pre class="qs-out" data-expect="1"><samp>git version 2</samp></pre>
 
 <h2 id="step-2">Step 2. Download the code</h2>
-<p>This makes one folder, <code>si</code>, short for Sovereign Intelligence, and downloads the code into it from my own server.</p>
-<pre class="qs-cmd" data-step="2"><code>cd ~ &amp;&amp; git clone https://www.aienos.com/rad/z2JJz4RDfZZxKGBLn6UhmW5p9VJQj.git si</code></pre>
-<p>You should see:</p>
-<pre class="qs-out" data-expect="2"><samp>Cloning into 'si'...</samp></pre>
+<p>This step makes one folder, <code>si</code>, short for Sovereign Intelligence, with the code in it. The download is moving to <a href="https://interplane.io/">Interplane</a>, my own forge, and is not open yet. When it opens, the command goes here. Until then, <a href="/contact/">tell me</a> if you want a copy.</p>
 
 <h2 id="step-3">Step 3. Grow the compiler</h2>
 <p>A compiler turns a program you can read into machine code the computer runs. This step grows one, Omega's compiler, from 408 bytes I typed by hand, and checks every stage against the expected fingerprints. On an ARM computer it takes a few seconds. On a regular PC it takes longer, because qemu is translating every instruction.</p>
@@ -79,12 +76,8 @@ if [ "$(uname -m)" = x86_64 ]; then { echo 'target x86linux'; cat answer.om; } |
 <p>You should see:</p>
 <pre class="qs-out" data-expect="5"><samp>6 times 8 is 48</samp></pre>
 
-<h2 id="more">Want more? Get my other projects</h2>
-<p>The installer at <code>www.aienos.com/si</code> downloads my seven core projects into a new folder, <code>sovereign-intelligence</code>, and checks each one is exactly the version I published. Run it as yourself, not as the administrator.</p>
-<pre class="qs-cmd" data-step="6"><code>cd ~ &amp;&amp; curl -fsSL https://www.aienos.com/si | SI_ONLY=core sh</code></pre>
-<p>It takes a minute or two and about 1.1 GB of disk. The last line should end with:</p>
-<pre class="qs-out" data-expect="6"><samp>7 OK, 0 MISMATCH, 0 MISSING.</samp></pre>
-<p>Leave out <code>SI_ONLY=core</code> to get all 27 public projects. They also live on <a href="/switched-off/">Radicle</a>, a network where anyone can keep a copy.</p>
+<h2 id="more">Want more? My other projects</h2>
+<p>The installer for my other projects, at <code>www.aienos.com/si</code>, is moving to Interplane with the rest of the code. It does not download anything yet. <a href="/switched-off/">Get the code</a> lists every public project by name.</p>
 
 <h2 id="if-something-goes-wrong">If something goes wrong</h2>
 <p>My agents made each of these mistakes on purpose on a fresh machine, saw the message below, and checked the fix there.</p>
@@ -98,29 +91,12 @@ if [ "$(uname -m)" = x86_64 ]; then { echo 'target x86linux'; cat answer.om; } |
 <pre class="qs-fix" data-fix="no-qemu"><code>sudo apt-get install -y qemu-user-static</code></pre>
 
 <h3 id="no-folder"><code data-symptom="no-folder">si: No such file or directory</code></h3>
-<p>Step 3 could not find the <code>si</code> folder, because step 2 did not finish or was skipped. Run step 2, then step 3 again:</p>
-<pre class="qs-fix" data-fix="no-folder"><code>cd ~ &amp;&amp; git clone https://www.aienos.com/rad/z2JJz4RDfZZxKGBLn6UhmW5p9VJQj.git si</code></pre>
-
-<h3 id="already-there"><code data-symptom="already-there">destination path 'si' already exists</code></h3>
-<p>Step 2 ran before, so the code is already there. Nothing is broken. Get the newest version and carry on with step 3:</p>
-<pre class="qs-fix" data-fix="already-there"><code>cd ~/si &amp;&amp; git pull</code></pre>
-
-<h3 id="server-down"><code data-symptom="server-down">unable to access 'https://www.aienos.com/</code></h3>
-<p>My server could not be reached. First check that other websites load. If they do, download the same code from the public Radicle network instead. This tries three public Radicle servers in turn and stops at the first one that answers. If all three fail, wait a few minutes and paste it again. Then carry on with step 3:</p>
-<pre class="qs-fix" data-fix="server-down"><code>cd ~ &amp;&amp; for s in iris.radicle.network seed.radicle.garden rosa.radicle.network; do git clone https://$s/z2JJz4RDfZZxKGBLn6UhmW5p9VJQj.git si &amp;&amp; break; done</code></pre>
-
-<h3 id="as-root"><code data-symptom="as-root">refusing to run as root</code></h3>
-<p>The installer for my other projects will not run as the administrator, so it cannot touch anything outside its own folder. Make an ordinary account and switch to it (inside a container, this is the usual case), then run that step again:</p>
-<pre class="qs-fix" data-fix="as-root"><code>useradd -m -s /bin/bash me &amp;&amp; su - me</code></pre>
-
-<h3 id="missing"><code data-symptom="missing">could not fetch it</code></h3>
-<p>The installer could not download one of my projects, and its last line counts it as MISSING. This happens when my server and its usual backup are both slow or down. Run it again with a different public Radicle server as the backup. Projects it already has are only checked, not downloaded again:</p>
-<pre class="qs-fix" data-fix="missing"><code>cd ~ &amp;&amp; curl -fsSL https://www.aienos.com/si | SI_ONLY=core SI_HTTP2=https://iris.radicle.network sh</code></pre>
+<p>Step 3 could not find the <code>si</code> folder, because step 2 did not finish or was skipped. Step 2 is not open yet; see <a href="#step-2">step 2</a>.</p>
 
 <h3 id="mac-or-windows">Mac or Windows</h3>
 <p>These steps need Linux. The simplest way on a Mac or a Windows PC is a container, a small Linux computer that runs inside yours. Install <a href="https://docs.docker.com/get-started/get-docker/">Docker Desktop</a>, open a terminal (on Windows, PowerShell), and start one:</p>
 <pre class="qs-fix" data-fix="container"><code>docker run -it --rm ubuntu:24.04</code></pre>
-<p>Inside it you are the administrator, so first follow the <a href="#no-sudo">sudo fix</a>, then steps 1 to 5 work as written. For the extra projects, also follow the <a href="#as-root">ordinary account fix</a>. Everything in the container is gone when you type <code>exit</code>.</p>
+<p>Inside it you are the administrator, so first follow the <a href="#no-sudo">sudo fix</a>, then steps 1 to 5 work as written. Everything in the container is gone when you type <code>exit</code>.</p>
 
 <h2 id="what-you-did">What you just did</h2>
 <p>Every program on your computer was made by a compiler, and that compiler was made by an older one, going back decades. You had to trust all of them. Here the chain is short and you can read it: a 408-byte program written by hand, four small stages, then Omega's compiler, checked at every stage against fingerprints, and finally your own program. How the seed works, stage by stage, is in <code>README.md</code> in your <code>si</code> folder.</p>

@@ -5,7 +5,7 @@ below was observed with a program at the pin in the table; the programs are in
 For compiler internals, register rules, wire formats and the reasons behind each rule, read
 <a href="https://interplane.io/drakestapleton/omega-harness/blob/0aba14876fdd8d65cc886a8b5dc0984f16bb4a0e/skills/omega-encoding/SKILL.md"><code>skills/omega-encoding/SKILL.md</code></a>.</p><table><tr><th>Pin</th><th>Value</th></tr><tr><td>omega-mv commit</td><td><code>e5b32567a7aff3ce594e3254a622a846a6cd190b</code></td></tr><tr><td>compiler <code>seed/out/omc</code></td><td>sha256 <code>2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f</code></td></tr><tr><td>language reference</td><td><code>docs/one_layer/OMEGESE.md</code> at that commit</td></tr><tr><td>host</td><td>Linux AArch64 only; omc writes a static AArch64 Linux ELF</td></tr></table><p>The language reference is normative. Where this guide and OMEGESE disagree, the compiler at the pin
 decides; this guide records the known disagreements.</p><h3 id="s1">1. Compile and run</h3><pre>
-git clone https://www.aienos.com/rad/z6do9WDBhuSnvopDkgFdFr1yWA62.git omega-mv &amp;&amp; cd omega-mv
+# omega-mv is moving to Interplane, my own forge; downloads are not open yet.
 git checkout e5b32567a7aff3ce594e3254a622a846a6cd190b
 sha256sum seed/out/omc      # must print the pinned hash
 sh seed/omega-from-seed.sh  # optional: rebuild omc from the 408-byte loader

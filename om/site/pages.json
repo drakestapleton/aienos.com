@@ -691,7 +691,7 @@
   {
     "path": "/switched-off/",
     "title": "Get the code",
-    "description": "Clone my work from my own Radicle node: the one-command install, every public repository ID, and how to seed a copy of your own.",
+    "description": "The public projects I build, by name, and where the code is moving: Interplane, my own forge. Downloads are not open yet.",
     "area": "SI",
     "mode": "html",
     "source": "public/switched-off/index.html",

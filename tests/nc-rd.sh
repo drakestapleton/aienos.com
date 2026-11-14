@@ -1,6 +1,6 @@
 #!/bin/bash
-# Negative controls for om/site/radicle.om (the Radicle RID table on /switched-off/ and the
-# cuda-crack RID on /spark/). Each case puts one bad input in place of a committed file, runs
+# Negative controls for om/site/repos.om (the public repository table behind /switched-off/,
+# which shows names only). Each case puts one bad input in place of a committed file, runs
 # the generator, expects rc 70 with the named message, and restores the file.
 #
 # Run from the repository root after the build has made build/site:
@@ -12,12 +12,11 @@ set -u
 cd "$(git rev-parse --show-toplevel)" || exit 2
 [ -x build/site ] || { echo "nc-rd: build/site is missing; build it first" >&2; exit 2; }
 RUN=${RUN:-}
-RIDS=data/radicle-rids.md
-CRACK=data/cuda-crack-rid.txt
-SPARK=public/spark/index.html
+RIDS=data/public-repos.md
+OFF=public/switched-off/index.html
 T=$(mktemp -d) || exit 2
-cp "$RIDS" "$T/rids"; cp "$CRACK" "$T/crack"; cp "$SPARK" "$T/spark"
-restore() { cp "$T/rids" "$RIDS"; cp "$T/crack" "$CRACK"; cp "$T/spark" "$SPARK"; }
+cp "$RIDS" "$T/rids"; cp "$OFF" "$T/off"
+restore() { cp "$T/rids" "$RIDS"; cp "$T/off" "$OFF"; }
 trap 'restore; rm -rf "$T"' EXIT
 STAMP=$(git log -1 --format=%cI)
 
@@ -49,9 +48,7 @@ M3="lists a PRIVATE or WITHDRAWN row"
 M4="has a malformed repo or RID cell"
 M7="not in the rdallow public list"
 M11="lists a repository name or RID more than once"
-M8="is not one line holding the rad:z RID of the rdallow entry named cuda-crack"
-M10="still says PENDING"
-M9="/spark/ source needs exactly one <!--cuda-crack-rid--> marker"
+M6="/switched-off/ source needs exactly one <!--public-repos--> marker"
 
 case_ "committed inputs" 0 "" "" ""
 add_row "$T/v" "| aienos.com | $SITE | PRIVATE |";      case_ "PRIVATE row" 70 "$M3" "$RIDS" "$T/v"
@@ -60,11 +57,9 @@ add_row "$T/v" "| not-listed | $SITE |";                 case_ "name not in rdal
 sed "s/^| omega-mv | $MV |/| omega-mv | $WRONG |/" "$T/rids" > "$T/v"
                                                           case_ "listed name, wrong RID" 70 "$M7" "$RIDS" "$T/v"
 add_row "$T/v" "$(row omega-mv)";                        case_ "duplicated row" 70 "$M11" "$RIDS" "$T/v"
-echo "garbage here" > "$T/v";                             case_ "crack file garbage" 70 "$M8" "$CRACK" "$T/v"
-echo "PENDING" > "$T/v";                                  case_ "crack file PENDING" 70 "$M10" "$CRACK" "$T/v"
-echo "$WRONG" > "$T/v";                                   case_ "crack RID well formed, not in rdallow" 70 "$M8" "$CRACK" "$T/v"
-echo "$MV" > "$T/v";                                      case_ "crack RID of another rdallow entry (omega-mv)" 70 "$M8" "$CRACK" "$T/v"
-sed "s/<!--cuda-crack-rid-->//" "$T/spark" > "$T/v";      case_ "/spark/ without its marker" 70 "$M9" "$SPARK" "$T/v"
+sed "s/<!--public-repos-->//" "$T/off" > "$T/v";         case_ "/switched-off/ without its marker" 70 "$M6" "$OFF" "$T/v"
+case_ "committed inputs, again" 0 "" "" ""
+if grep -qE 'rad:z|rad clone' "$T/dist/switched-off/index.html"; then echo "FAIL /switched-off/ shows a Radicle ID or clone command"; fails=$((fails + 1)); else echo "PASS /switched-off/ shows names only"; fi
 
 restore
 if [ "$fails" = 0 ]; then echo "nc-rd: all cases PASS"; else echo "nc-rd: $fails case(s) FAIL"; exit 1; fi

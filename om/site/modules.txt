@@ -25,5 +25,5 @@ om/site/agora-pages.om
 om/site/inventory.om
 om/site/seo.om
 om/site/csp.om
-om/site/radicle.om
+om/site/repos.om
 om/site/site.om

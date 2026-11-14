@@ -1049,47 +1049,13 @@ fn main() {
         return;
     }
 
-    // `progress [out.json] [--asof T]`: read every public project repository from the local
-    // Radicle storage (git history at the canonical default branch, patches through `rad cob`)
-    // and write the /progress/ dataset. Needs `git` and `rad`; no network, no token. The
-    // existing file supplies the curated events; a snapshot that does not reconcile is refused
-    // and the existing file is left as it was.
+    // `progress`: the collector read every public project repository from the local Radicle
+    // storage (git history plus patches through `rad cob`). Radicle was removed on 2026-11-14,
+    // so the command refuses and the committed public/data/project-progress.json (as of
+    // 2026-11-10) stays as the last collection. A new source is a separate change.
     if first_arg == "progress" {
-        let args: Vec<String> = std::env::args().skip(2).collect();
-        let mut out = None;
-        let mut opts = collector::Options { output: "public/data/project-progress.json".into(), asof: None };
-        let mut i = 0;
-        while i < args.len() {
-            match args[i].as_str() {
-                "--asof" => {
-                    opts.asof = Some(args.get(i + 1).cloned().unwrap_or_else(|| {
-                        eprintln!("progress: --asof needs a value");
-                        std::process::exit(2);
-                    }));
-                    i += 1;
-                }
-                other if !other.starts_with("--") && out.is_none() => out = Some(other.to_string()),
-                other => {
-                    eprintln!("progress: unknown argument {other}");
-                    std::process::exit(2);
-                }
-            }
-            i += 1;
-        }
-        if let Some(out) = out {
-            opts.output = out.into();
-        }
-        match collector::collect(&opts) {
-            Ok(r) => println!(
-                "  [PROGRESS] {}: {} public repositories: {} source lines, {} revisions, {} PRs and patches ({} patches), {} CI runs. Cutoff {} ({:.2?})",
-                opts.output.display(), r.repos, r.loc, r.commits, r.prs, r.patches, r.ci, r.asof, start.elapsed()
-            ),
-            Err(e) => {
-                eprintln!("Progress refresh failed: {e}");
-                std::process::exit(1);
-            }
-        }
-        return;
+        eprintln!("progress: stopped. The collector read the Radicle storage, which was removed on 2026-11-14; the committed dataset stays as it is.");
+        std::process::exit(2);
     }
 
     let (mode, target_dir) = if first_arg == "build" || first_arg == "verify" {

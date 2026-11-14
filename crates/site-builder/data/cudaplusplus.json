@@ -30,7 +30,7 @@
       "cuda": "Language and kernel builder",
       "ours": "The kernel builder, called from C. Omega's own languages reaching the GPU is Omega bar C1, built on this toolchain.",
       "status": "PARTIAL",
-      "note": "C calls only. Bar C1 PARTIAL, HOST_TESTED: the seeded Omega encoder (om/encoder/bw_enc_sm121.om) dropped LDG.E load offsets; fixed 2026-11-07 in CUDApp 870fd16c, receipt CUDApp evidence/ldg-offset-20261107/README.md (Radicle main f1b50cbf), chip NOT_RUN",
+      "note": "C calls only. Bar C1 PARTIAL, HOST_TESTED: the seeded Omega encoder (om/encoder/bw_enc_sm121.om) dropped LDG.E load offsets; fixed 2026-11-07 in CUDApp 870fd16c, receipt CUDApp evidence/ldg-offset-20261107/README.md (CUDApp main f1b50cbf), chip NOT_RUN",
       "links": [["kernel builder", "cp:src/omega_blackwell_codegen.c"], ["bar C1", "/omega/#c1"]],
       "box": "cp:README.md#cuda-piece-by-piece"
     },
@@ -48,7 +48,7 @@
       "cuda": "Driver API",
       "ours": "My own client for the open kernel module's ioctls, written from its MIT headers.",
       "status": "PARTIAL",
-      "note": "M16 FAIL 2026-11-06 on CUDApp main b774723f: the requalification script's own build failed (nvrm/nvrm.c: omega_ampere_qmd.h not found), so the GPU was never opened (GpuWindow receipts r2-m16 and r3-nvrm, Linear DRA-158). M16 at Radicle main f1b50cbf: NOT_RUN. The earlier M16 PASS, CHIP_TESTED, is the box receipt (committed 2026-09-26)",
+      "note": "M16 FAIL 2026-11-06 on CUDApp main b774723f: the requalification script's own build failed (nvrm/nvrm.c: omega_ampere_qmd.h not found), so the GPU was never opened (GpuWindow receipts r2-m16 and r3-nvrm, Linear DRA-158). M16 at CUDApp main f1b50cbf: NOT_RUN. The earlier M16 PASS, CHIP_TESTED, is the box receipt (committed 2026-09-26)",
       "links": [["nvrm client", "cp/:nvrm"], ["open headers", "cp/:third_party/nvidia-open-580.173.02"]],
       "box": "cp:evidence/m16-blackwell-native-path-requalification-receipt.json"
     },

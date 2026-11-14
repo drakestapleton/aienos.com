@@ -164,13 +164,13 @@
       "name": "ATLAS",
       "verb": "awakens",
       "text": "The seed that wakes AienOS on a machine. Atlas carries the lineage to new hardware and brings the sovereign stack to life on it.",
-      "link": "https://radicle.network/nodes/rosa.radicle.network/rad:zy7ezZe718HN95wLKGzp4acD5zSX"
+      "link": ""
     },
     {
       "name": "AienOS",
       "verb": "persists",
       "text": "The operating-system layer of Sovereign Intelligence. It owns the hardware, keeps the agent alive and continuous, and holds memory, keys, and receipts on the owner's side of the line.",
-      "link": "https://radicle.network/nodes/rosa.radicle.network/rad:z2NwiYftdgkDqkFLMgZTLU3SvZZNw"
+      "link": ""
     },
     {
       "name": "OMEGA",

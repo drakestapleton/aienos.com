@@ -67,8 +67,8 @@
         { "label": "PR #345", "link": "https://interplane.io/drakestapleton/aienux/commit/502d1682153b" },
         { "label": "PR #346", "link": "https://interplane.io/drakestapleton/aienux/commit/e262a060d0b6" },
         { "label": "PR #402 ALLEN REFLEX on the Pi image (open)", "link": "https://interplane.io/drakestapleton/aienux/commit/544e12b38e12" },
-        { "label": "readings-window", "link": "https://radicle.network/nodes/rosa.radicle.network/rad:z2Jhza2V51dFcMFUhNiFcXHpE5Ewy" },
-        { "label": "pi-register", "link": "https://radicle.network/nodes/rosa.radicle.network/rad:z2G9MMmd9tz3RcFRWwjrSVQGXQUVE" }
+        { "label": "readings-window", "link": "" },
+        { "label": "pi-register", "link": "" }
       ]
     },
     {
@@ -84,7 +84,7 @@
       "on_main": true,
       "more": [
         { "label": "The gate list", "link": "https://interplane.io/drakestapleton/aienux/blob/main/native/kernel/GATES.md" },
-        { "label": "Atlas, the boot seed", "link": "https://radicle.network/nodes/rosa.radicle.network/rad:zy7ezZe718HN95wLKGzp4acD5zSX" }
+        { "label": "Atlas, the boot seed", "link": "" }
       ]
     },
     {

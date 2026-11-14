@@ -219,7 +219,7 @@
       "job": "Talk to the kernel driver",
       "omega": "physics nvrm client, ioctls straight to the open kernel module",
       "status": "PARTIAL",
-      "note": "M16 FAIL 2026-11-06 on CUDApp main b774723f: the script's own build failed, the GPU was never opened (GpuWindow receipts r2-m16 and r3-nvrm, Linear DRA-158). M16 at CUDApp Radicle main f1b50cbf: NOT_RUN. The physics requalification receipt (box) is an earlier CHIP_TESTED PASS",
+      "note": "M16 FAIL 2026-11-06 on CUDApp main b774723f: the script's own build failed, the GPU was never opened (GpuWindow receipts r2-m16 and r3-nvrm, Linear DRA-158). M16 at CUDApp main f1b50cbf: NOT_RUN. The physics requalification receipt (box) is an earlier CHIP_TESTED PASS",
       "links": [
         [
           "nvrm/nvrm.c",

@@ -1,6 +1,6 @@
-# Radicle repository IDs, public table
+# Public repositories
 
-The repo, RID and default branch columns of the public table in RadPublish's RIDS.md (spark ~/handoffs/radicle/RIDS.md). om/site/radicle.om reads the first | repo | RID | table into /switched-off/; a PRIVATE or WITHDRAWN row fails the build. Published from node z6MkfZDue1TbaNFi3ZzcD9uiTeduPLC52ucdFVuLKZwexxhK.
+The repo, ID and default branch columns of the public repository table, kept as the record of what was public on 2026-11-14. om/site/repos.om reads the first | repo | RID | table into /switched-off/, which shows names only; a PRIVATE or WITHDRAWN row fails the build.
 
 | repo | RID | default branch |
 |---|---|---|

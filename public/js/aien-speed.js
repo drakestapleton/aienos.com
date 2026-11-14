@@ -24,7 +24,7 @@
     historyKey: 'aien.speed',
     share: true,
   };
-  const OWN_COMMAND = 'rad clone rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU && cd aienos.com && python3 scripts/allen/allen_infer.py bench http://127.0.0.1:8000 --model <your-model>';
+  const OWN_COMMAND = 'cd aienos.com && python3 scripts/allen/allen_infer.py bench http://127.0.0.1:8000 --model <your-model>';
   const SHARE_ADDRESS = /^#r=([A-Za-z0-9_-]{1,65536})$/;
   const OFFLINE_TEXT = 'The model is offline right now. The speed test is back when it is.';
   const OFFLINE_POLL_MS = 60000;
@@ -166,7 +166,7 @@
       h('section', { class: 'sp-box', 'aria-label': 'Run this on your own GPU' },
         h('h3', { class: 'sp-h', text: 'Run this on your own GPU' }),
         h('div', { class: 'sp-cmd' }, own, ownCopy),
-        h('p', { class: 'sp-note', text: 'Same presets and the same measurement code as this page, against any OpenAI-compatible server.' })));
+        h('p', { class: 'sp-note', text: 'From a copy of the aienos.com repository, which is moving to Interplane (downloads are not open yet). Same presets and the same measurement code as this page, against any OpenAI-compatible server.' })));
     host.classList.add('aien-speed');
     host.replaceChildren(panel);
     return {

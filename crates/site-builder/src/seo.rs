@@ -29,8 +29,6 @@ pub const X_URL: &str = "https://x.com/drakestapleton";
 pub const AUTHOR: &str = "M. Drake Stapleton";
 pub const AUTHOR_URL: &str = "https://www.aienos.com/engineer/";
 pub const AUTHOR_FORGE: &str = "https://interplane.io/drakestapleton";
-/// The same forge on the public Radicle network (rosa seed).
-pub const RADICLE_URL: &str = "https://radicle.network/nodes/rosa.radicle.network/rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU";
 pub const LICENSE_NAME: &str = "Apache-2.0 WITH LLVM-exception";
 pub const LICENSE_URL: &str = "https://www.aienos.com/licensing/";
 /// Bump whenever scripts/og-cards.py redraws the cards: X and other link
@@ -134,7 +132,7 @@ pub const PAGES: &[PageInfo] = &[
     PageInfo { path: "/owned/", name: "Intelligence should be owned", what: "Drake Stapleton's manifesto: language models are a common inheritance, running one yourself is a right and a responsibility, and what Aien does about it with receipts.", section: Section::Philosophy, kind: Kind::Article, image: "/og-philosophy.png", published: "2026-10-19", doi: None },
     PageInfo { path: "/call-to-humanity/", name: "A Call to Humanity", what: "An open letter: what I built on one NVIDIA GB10, what was measured, and how to check it, built in the open, with public receipts. DOI 10.5281/zenodo.23614947.", section: Section::Philosophy, kind: Kind::Article, image: "/og-philosophy.png", published: "2026-10-24", doi: Some("10.5281/zenodo.23614947") },
     PageInfo { path: "/still-building/", name: "#StillBuilding", what: "If you built it with AI, you built it. The measured stigma against people who use AI, why engineering is the next level, the concerns that are real, and how to show your work. Sources linked.", section: Section::Start, kind: Kind::Page, image: "/og-still-building.png", published: "2026-10-26", doi: None },
-    PageInfo { path: "/switched-off/", name: "Get the code", what: "Clone my work from my own Radicle node: the one-command install, every public repository ID, and how to seed a copy of your own.", section: Section::Start, kind: Kind::Page, image: "/og.png", published: "2026-11-07", doi: None },
+    PageInfo { path: "/switched-off/", name: "Get the code", what: "The public projects I build, by name, and where the code is moving: Interplane, my own forge. Downloads are not open yet.", section: Section::Start, kind: Kind::Page, image: "/og.png", published: "2026-11-07", doi: None },
     PageInfo { path: "/quickstart/", name: "Quickstart: from a blank computer to your first answer", what: "Copy and paste steps that take a fresh Linux computer to its first answer from an Omega compiler you grow yourself from 408 hand-written bytes. What you should see after each step, and the fix for each common mistake.", section: Section::Start, kind: Kind::Page, image: "/og.png", published: "2026-11-09", doi: None },
     PageInfo { path: "/spark/", name: "The DGX Spark field manual: what I learned controlling GB10", what: "What I learned driving the NVIDIA GB10 in a DGX Spark directly: completion flags, the L2 flush, the real memory ceiling, sm_121, and machine code from Omega. Each finding cites the docs and the code that reproduces it.", section: Section::Machine, kind: Kind::Page, image: "/og.png", published: "2026-11-07", doi: None },
     PageInfo { path: "/blog/", name: "Blog", what: "Research notes on building Aien: what shipped, what the evidence says, what remains open.", section: Section::Blog, kind: Kind::Collection, image: "/og-blog.png", published: "2026-09-27", doi: None },
@@ -533,7 +531,7 @@ fn org() -> Value {
         "url": format!("{HOST}/"),
         "logo": {"@type": "ImageObject", "url": format!("{HOST}/logo.png"), "width": 512, "height": 512},
         "email": ORG_EMAIL,
-        "sameAs": [ORG_URL, RADICLE_URL, X_URL],
+        "sameAs": [ORG_URL, X_URL],
         "founder": {"@id": format!("{HOST}/#drake")}
     })
 }
@@ -545,7 +543,7 @@ fn author() -> Value {
         "name": AUTHOR,
         "alternateName": "Drake Stapleton",
         "url": AUTHOR_URL,
-        "sameAs": [AUTHOR_FORGE, RADICLE_URL, X_URL],
+        "sameAs": [AUTHOR_FORGE, X_URL],
         "affiliation": {"@id": format!("{HOST}/#organization")}
     })
 }

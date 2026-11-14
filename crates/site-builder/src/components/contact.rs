@@ -206,7 +206,7 @@ pub fn render_contact() -> Markup {
                     (route("Forge", html! {
                         a href=(FORGE) target="_blank" rel="noopener noreferrer" { "interplane.io/drakestapleton" }
                     }, html! {
-                        "My code is on my forge, served from my own hardware and mirrored on Radicle. Clone any public repository with rad clone."
+                        "My code is on my forge, Interplane, served from my own hardware. Its project pages are being rebuilt and are not open yet."
                     }))
                     (route("Sovereign Intelligence", html! {
                         a href=(SI) target="_blank" rel="noopener noreferrer" { "interplane.io/drakestapleton/sovereign-intelligence" }

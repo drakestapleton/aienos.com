@@ -2,7 +2,7 @@
 //! local Radicle storage and writes `public/data/project-progress.json` (schemaVersion 2), the
 //! file `public/js/project-progress.js` draws.
 //!
-//! The repositories are the public Radicle table (`data/radicle-rids.md`, the forge table).
+//! The repositories are the public repository table (`data/public-repos.md`, the forge table).
 //! Every figure comes from a public record: Git objects at each repository's canonical default
 //! branch in the Radicle storage, its Radicle patches (read with `rad cob`), and the GitHub-era
 //! pull request and Actions record up to 2026-10-01 (`scripts/progress/github-era.json`), which
@@ -42,7 +42,7 @@ pub const REPOS: &[(&str, &str)] = &[
     ("interplane.io", "interplane.io"),
 ];
 /// The public Radicle table: `| repo | rad:RID | default branch |`.
-const TABLE: &str = include_str!("../../../data/radicle-rids.md");
+const TABLE: &str = include_str!("../../../data/public-repos.md");
 /// Local-only repositories: never read, whatever a table says.
 const NEVER_READ: &[&str] = &["omega-pearl", "aien-crypto"];
 const NEVER_READ_RID_PREFIX: &str = "z2ft64";
@@ -1112,7 +1112,7 @@ fn policies(era: &GithubEra) -> (String, String) {
     let last = &era.last;
     let source = format!(
         "Physical lines including blanks/comments in listed source extensions at each repository's pinned canonical default branch in the Radicle storage. \
-         The repositories are the public Radicle table (data/radicle-rids.md) under their project names; private, withdrawn and local-only repositories are never read. \
+         The repositories are the public repository table (data/public-repos.md) under their project names; private, withdrawn and local-only repositories are never read. \
          Excludes evidence, receipts, data, results, fixture directories, generated/build/vendor trees and symlinks. \
          Exact matching blobs deduplicated across repositories at each snapshot; similar migrated copies may remain. \
          Test footprint uses file-path naming, not executed test count. \

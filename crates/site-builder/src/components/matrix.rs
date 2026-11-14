@@ -3,10 +3,11 @@ use maud::{html, Markup, PreEscaped};
 use super::boxlink::{foot, Target};
 
 /// Where each role lives on the forge: the repository or the file that is
-/// the role, from the site inventory of 2026-10-19.
+/// the role, from the site inventory of 2026-10-19. ATLAS and AienOS have no
+/// forge repository, so they open the data directory (the Omega empty-foot rule).
 const ROLE_LINKS: [(&str, &str); 8] = [
-    ("ATLAS", "https://radicle.network/nodes/rosa.radicle.network/rad:zy7ezZe718HN95wLKGzp4acD5zSX"),
-    ("AienOS", "https://radicle.network/nodes/rosa.radicle.network/rad:z2NwiYftdgkDqkFLMgZTLU3SvZZNw"),
+    ("ATLAS", "https://interplane.io/drakestapleton/aienos.com/tree/main/crates/site-builder/data"),
+    ("AienOS", "https://interplane.io/drakestapleton/aienos.com/tree/main/crates/site-builder/data"),
     ("OMEGA", "https://interplane.io/drakestapleton/omega-mv"),
     ("Aien", "https://interplane.io/drakestapleton/aien-sovereign-core-mv"),
     ("AEGIS", "https://interplane.io/drakestapleton/omega-mv/blob/main/spec/r8-aegis-resident.md"),

@@ -180,11 +180,11 @@ pub fn render_agora_network_page() -> Markup {
                 h2 id="deploy-title" class="hub-h2" { "Deploying an Agora node" }
                 p {
                     "The reference implementation ships with a systemd unit and an nginx snippet in om/agora/deploy. "
-                    "Build with the pinned compiler, let check.sh pass, then run the server behind an HTTPS reverse proxy that forwards /agora/api/."
+                    "Its source is in this site's repository, which is moving to Interplane, my own forge; downloads are not open yet. "
+                    "From a copy of that repository, build with the pinned compiler, let check.sh pass, then run the server behind an HTTPS reverse proxy that forwards /agora/api/."
                 }
                 pre class="terminal-body" {
                     code {
-                        "rad clone rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU\n"
                         "cd aienos.com/om/agora\n"
                         "export OMEGA_OMC=/path/to/omc   # its sha256 must match omc.sha256\n"
                         "sh check.sh\n"
