@@ -1,7 +1,7 @@
 # AienOS Web Platform (aienos.com)
 
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/License-Apache--2.0%20WITH%20LLVM--exception-blue.svg)](LICENSE)
-Source: [aienos.com on the forge](https://interplane.io/drakestapleton/aienos.com) `rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU`. Clone with `rad clone rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU`; report issues through Radicle (`rad issue open`), not GitHub issues.
+Source: this repository, `aienos.com`, moving to [Interplane](https://interplane.io/), my own forge; there is no public download yet. Report issues by email to drake@aienos.com, not GitHub issues.
 
 The source of the AienOS website. A Rust program builds the pages, SiteHub on my own hardware serves them, and the nginx edge adds Markdown negotiation and the opt-in live Hive feed. Deploys never use GitHub Pages.
 
@@ -87,10 +87,10 @@ To bind `aienos.com` on Gandi.net to the live site:
 
 ## Installing Sovereign Intelligence
 
-The 2026-10-26 alpha install went through the public repo [sovereign-intelligence on the forge](https://interplane.io/drakestapleton/sovereign-intelligence), so a visitor could read the script before running it. `/alpha/` published this command, pinned to the [alpha-20261026.2 tag](https://interplane.io/drakestapleton/sovereign-intelligence/tree/alpha-20261026.2) <code>rad:z2JJz4RDfZZxKGBLn6UhmW5p9VJQj 9335a4be7eb6</code>, which offers one model, Qwen3.6-35B-A3B-FP8. Since 2026-11-07 the installer is served from `https://www.aienos.com/si`. To read the alpha source:
+The 2026-10-26 alpha install went through the public repo sovereign-intelligence, so a visitor could read the script before running it. `/alpha/` published this command, pinned to the [alpha-20261026.2 tag](https://interplane.io/drakestapleton/sovereign-intelligence/tree/alpha-20261026.2) <code>sovereign-intelligence 9335a4be7eb6</code>, which offers one model, Qwen3.6-35B-A3B-FP8. Since 2026-11-07 the installer is served from `https://www.aienos.com/si`; since 2026-11-14 it fetches nothing, because the repositories are moving to Interplane and there is no public Git URL yet. To read the alpha source, from a copy of sovereign-intelligence:
 
 ```sh
-rad clone rad:z2JJz4RDfZZxKGBLn6UhmW5p9VJQj && cd sovereign-intelligence && git checkout alpha-20261026.2
+cd sovereign-intelligence && git checkout alpha-20261026.2
 ```
 
 `installer/install.sh` (sha256 `b3ba6a3938f418a575c605f8314f62f1aff58de2278509fa23b7266fbb82c93b` at that tag, listed in the release's signed SHA256SUMS) checks the platform first, then downloads that release's assets from GitHub Releases, checks the Ed25519 signature and SHA-256 before unpacking, and installs into `~/.local/share/aienos`. The old `https://aienos.com/install.sh` address is a permanent redirect to the repo's install section, set on the hub nginx by `scripts/edge/nginx-install-redirect.conf` (installed as `/etc/nginx/snippets/aienos-install-redirect.conf`).
@@ -203,22 +203,21 @@ Licensed under the Apache License, Version 2.0 with LLVM Exceptions. See [LICENS
 
 ## Project progress dashboard
 
-[Progress](https://www.aienos.com/progress/) is built by the existing Rust generator. It plots daily default-branch snapshots from the beginning of the retained public project history, exact-content-deduplicated physical source lines, named test-file footprint, distinct reachable commit SHAs, all PRs (GitHub pull requests up to 2026-10-01, Radicle patches after) and the GitHub Actions runs recorded up to 2026-10-01. These metrics measure repository activity, not qualification or individual executed tests.
+[Progress](https://www.aienos.com/progress/) is built by the existing Rust generator. It plots daily default-branch snapshots from the beginning of the retained public project history, exact-content-deduplicated physical source lines, named test-file footprint, distinct reachable commit SHAs, all PRs (GitHub pull requests up to 2026-10-01, patches after) and the GitHub Actions runs recorded up to 2026-10-01. These metrics measure repository activity, not qualification or individual executed tests.
 
-On the Spark, the `aienos-progress` user service (`scripts/progress/`) recollects the dataset whenever a public repository's default branch or patches change in the local Radicle storage: it waits for 60 quiet seconds, runs the collector at nice 19 under a CPU pool lock and writes `~/.local/state/aienos-progress/project-progress.json`, with one line per run in `progress.log` beside it. It runs on change, never on a timer, and it never commits, deploys or writes into a release; the dataset reaches the site only in a reviewed release head. If a collection fails or does not reconcile, the last good file stays. The browser checks the published JSON every five minutes, preserves a selected historical day and marks snapshots older than three hours. No token is used or shipped to browsers. Local builds use the committed snapshot until they explicitly recollect it.
+The committed dataset is the last collection, as of 2026-11-10. The collector read a repository storage that was removed on 2026-11-14, so `site-builder progress` now refuses and the watch service that ran it was removed; a new source is a separate, reviewed change. The browser checks the published JSON every five minutes, preserves a selected historical day and marks snapshots older than three hours. No token is used or shipped to browsers.
 
 ```bash
-cargo run --release --manifest-path crates/site-builder/Cargo.toml -- progress public/data/project-progress.json
 cargo test --manifest-path crates/site-builder/Cargo.toml
 build/site "$PWD" "$PWD/dist" "$(git log -1 --format=%cI)"
 ```
 
-Source boundaries, exclusions and the repository rules are in crates/site-builder/src/collector.rs (`site-builder progress [out.json] [--asof T]`; it reads the repositories of the public Radicle table, `data/radicle-rids.md`, from the local Radicle storage with `git` and `rad`, and keeps the curated events of the existing file). Daily boundaries are America/Chicago with US daylight saving rules written out in the same file. Project-named repositories of the public table are included automatically; private, withdrawn and local-only repositories are never read. Up to 2026-10-01 the PR and CI figures are the GitHub record exactly as collected then (`scripts/progress/github-era.json`); after it, PRs are Radicle patches, and no CI runs are counted because Radicle keeps no CI record. GitHub-era repositories that are not on the public table keep their recorded rows unchanged, archived flag and group included, marked with the last day of that record (`recorded`); they are not measured now. The JSON includes the collection timestamp and every measured default-branch head. Deleted CI records cannot be reconstructed. Historical milestones and experiment examples are curated and linked to evidence; recent PR and patch activity is collected automatically. D3 7.9.0 is self-hosted with its ISC license in public/vendor/.
+Source boundaries, exclusions and the repository rules are in crates/site-builder/src/collector.rs. Daily boundaries are America/Chicago with US daylight saving rules written out in the same file. Project-named repositories of the public table (`data/public-repos.md`) were included automatically; private, withdrawn and local-only repositories were never read. Up to 2026-10-01 the PR and CI figures are the GitHub record exactly as collected then (`scripts/progress/github-era.json`); after it, PRs are patches, and no CI runs are counted after that date. GitHub-era repositories that are not on the public table keep their recorded rows unchanged, archived flag and group included, marked with the last day of that record (`recorded`); they are not measured now. The JSON includes the collection timestamp and every measured default-branch head. Deleted CI records cannot be reconstructed. Historical milestones and experiment examples are curated and linked to evidence. D3 7.9.0 is self-hosted with its ISC license in public/vendor/.
 
 ### Crumb coordination
 
 This integration adopts [RFC-0001](https://github.com/aien-dev/crumb-spec/blob/10b8251/SPEC.md), following the [current protocol pointer](https://github.com/aien-dev/aien-architecture/blob/main/docs/CRUMB_PROTOCOL.md). Durable .crumb files describe the changed directory boundaries. Using the canonical aien-architecture/tools/crumb tool: sniff before edits, respect unexpired locks, claim multi-step work, then close with the result. .crumb.local is ephemeral, ignored and excluded from the public site. Adoption started after the initial dashboard draft; the coordination record does not claim earlier edits were locked.
 
-The homepage public floor includes Maestro, the separate local Rescue panel, large phone station targets and read-only worker output. GitHub grievance banners are removed. Generated project hyperlinks use INTERPLANE/Radicle through the native shared resolver. Pinned code-example provenance remains intact.
+The homepage public floor includes Maestro, the separate local Rescue panel, large phone station targets and read-only worker output. GitHub grievance banners are removed. Generated project hyperlinks use Interplane through the native shared resolver. Pinned code-example provenance remains intact.
 
 Public navigation is projected to Interplane after rendering and before CSP finalization. The independent Omega-reference whole-body check projects only owned href attributes in its expected copy; every other body byte and all 240 verbatim source files in llms-full.txt remain checked.
