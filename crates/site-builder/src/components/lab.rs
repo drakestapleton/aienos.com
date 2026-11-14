@@ -39,8 +39,11 @@ mod tests {
     }
     #[test]
     fn lab_keeps_its_evidence_boundaries() {
-        for text in ["NOT_RUN", "git clone --depth 1 https://www.aienos.com/rad/z3iwnx2pktbGhnfBpJSsaFcTmKgHU.git aienos.com", "sh om/lab-page/run.sh", "id=\"lab-src\"", "ret add mul a x y", "fn axpy", "PASS"] {
+        for text in ["NOT_RUN", "Take it home: not open yet.", "id=\"lab-src\"", "ret add mul a x y", "fn axpy", "PASS"] {
             assert!(PAGE.contains(text), "missing {text}");
+        }
+        for gone in ["radicle", "rad:z", "rad clone", "/rad/"] {
+            assert!(!PAGE.to_ascii_lowercase().contains(gone), "Radicle pointer: {gone}");
         }
         assert!(!PAGE.contains("<script"), "no inline script");
         for removed in ["CUDA C", "nvcc", "JavaScript", "THE HONEST RACE"] {
