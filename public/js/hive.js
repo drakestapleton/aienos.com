@@ -197,7 +197,7 @@
   section.id = 'hive-universe-section';
   section.className = 'hive-section hive-section-full hive-panel hive-universe';
   section.setAttribute('aria-labelledby', 'hive-universe-title');
-  section.innerHTML = `<div class="hive-panel-head"><p class="hive-eyebrow">Universe</p><h2 id="hive-universe-title">Every agent, as a world</h2><p class="hive-note">Each coding session is a star and the workers it started orbit it. Scroll or pinch to zoom, drag to move, select a world to open it. A solid amber ring means the agent is idle because its provider's usage limit was reached; a dashed one means the provider was at capacity.</p></div><div class="hive-universe-tools" role="group" aria-label="Universe zoom"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">&#8722;</button><button type="button" data-zoom="fit">Show all</button><span class="hive-universe-count" aria-live="polite"></span></div>`;
+  section.innerHTML = `<div class="hive-panel-head"><p class="hive-eyebrow">Universe</p><h2 id="hive-universe-title">Every agent, as a world</h2><p class="hive-note">Each coding session is a star and the workers it started orbit it. Hold Ctrl and scroll, pinch, or use the buttons to zoom; drag to move, select a world to open it. A solid amber ring means the agent is idle because its provider's usage limit was reached; a dashed one means the provider was at capacity.</p></div><div class="hive-universe-tools" role="group" aria-label="Universe zoom"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">&#8722;</button><button type="button" data-zoom="fit">Show all</button><span class="hive-universe-count" aria-live="polite"></span></div>`;
   const sky = document.createElementNS(NS, 'svg');
   sky.setAttribute('class', 'hive-universe-sky');
   sky.setAttribute('role', 'group');
@@ -205,6 +205,7 @@
   section.append(sky);
   anchor.before(section);
   const count = section.querySelector('.hive-universe-count');
+  let last = '';
   let view = null, bounds = { x: -200, y: -200, w: 400, h: 400 }, fitted = true;
 
   function read() {
@@ -259,6 +260,10 @@
   }
   function draw() {
     const { roots, total } = read();
+    const sig = JSON.stringify(roots);
+    if (sig === last) return;
+    last = sig;
+    const held = sky.contains(document.activeElement) ? document.activeElement.getAttribute('href') : null;
     sky.replaceChildren();
     count.textContent = total === 1 ? '1 agent' : total + ' agents';
     if (!roots.length) { bounds = { x: -200, y: -200, w: 400, h: 400 }; apply(); return; }
@@ -276,6 +281,7 @@
     });
     bounds = { x: lo[0], y: lo[1], w: hi[0] - lo[0], h: hi[1] - lo[1] };
     apply();
+    if (held) { const again = [...sky.querySelectorAll('a')].find(a => a.getAttribute('href') === held); if (again) again.focus({ preventScroll: true }); }
   }
   function apply() {
     if (fitted || !view) view = { ...bounds };
@@ -299,7 +305,7 @@
     if (b.dataset.zoom === 'fit') { fitted = true; apply(); }
     else zoom(b.dataset.zoom === 'in' ? 0.7 : 1 / 0.7);
   });
-  sky.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = point(e); zoom(e.deltaY < 0 ? 0.85 : 1 / 0.85, x, y); }, { passive: false });
+  sky.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const [x, y] = point(e); zoom(e.deltaY < 0 ? 0.85 : 1 / 0.85, x, y); }, { passive: false });
   sky.addEventListener('dblclick', e => { const [x, y] = point(e); zoom(0.5, x, y); });
   const down = new Map();
   let pinch = 0, moved = false;

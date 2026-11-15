@@ -44,34 +44,49 @@ pub struct Feed { schema_version: u8, generated_at: String, sequence: String, po
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Stop { Usage, Capacity }
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Limit { pub stop: Stop, pub until: Option<i64> }
+pub struct Limit { pub stop: Stop, pub until: Option<i64>, pub at: i64 }
+/// The two public sentence openings. The page's universe view keys its rings on these exact
+/// prefixes; a test reads om/hive-page/hive-js.om so a wording change fails loudly.
+pub const USAGE_PREFIX: &str = "Idle: provider usage limit";
+pub const CAPACITY_PREFIX: &str = "Idle: provider at capacity";
 /// Classify a runtime error message. Only fixed phrases and a number are read;
 /// the message itself is never published.
 pub fn classify(message: &str, at: i64) -> Option<Limit> {
     let m = message.to_ascii_lowercase();
     let stop = if m.contains("usage limit") || m.contains("hit your limit") || m.contains("limit reached") || m.contains("rate_limit_reached") { Stop::Usage }
         else if m.contains("at capacity") || m.contains("overloaded") { Stop::Capacity } else { return None; };
-    let after = |marker: &str| m.find(marker).map(|i| m[i + marker.len()..].trim_start_matches(['~', ' ']).chars().take_while(|c| c.is_ascii_digit()).collect::<String>()).and_then(|d| d.parse::<i64>().ok());
-    let until = after("try again in").filter(|_| m.contains(" min")).map(|n| at + n * 60_000)
-        .or_else(|| after("limit reached|").map(|s| s * 1000));
-    Some(Limit { stop, until })
+    // "try again in ~90 min", "try again in 4 hours and 31 minutes": every number must name its unit.
+    let wait = m.find("try again in").and_then(|i| {
+        let mut total = 0i64; let mut seen = false;
+        for part in m[i + 12..].split(" and ") {
+            let part = part.trim_start_matches(['~', ' ']);
+            let digits: String = part.chars().take_while(|c| c.is_ascii_digit()).collect();
+            let Ok(n) = digits.parse::<i64>() else { break; };
+            let unit = part[digits.len()..].trim_start();
+            let scale = if unit.starts_with("min") { 60_000 } else if unit.starts_with("hour") { 3_600_000 } else if unit.starts_with("sec") { 1000 } else if unit.starts_with("day") { 86_400_000 } else { return None; };
+            total = total.checked_add(n.checked_mul(scale)?)?; seen = true;
+        }
+        if seen { at.checked_add(total) } else { None }
+    });
+    let epoch = m.find("limit reached|").and_then(|i| m[i + 14..].chars().take_while(|c| c.is_ascii_digit()).collect::<String>().parse::<i64>().ok()).and_then(|s| s.checked_mul(1000));
+    Some(Limit { stop, until: wait.or(epoch), at })
 }
 /// Codex reports its windows with every token count: a window at 100 percent,
 /// or a named reached type, is a usage limit until the latest such reset.
-pub fn codex_limit(r: &Value) -> Option<Limit> {
+pub fn codex_limit(r: &Value, at: i64) -> Option<Limit> {
     let full: Vec<&Value> = ["primary","secondary"].iter().map(|w| &r[*w]).filter(|w| w["used_percent"].as_f64().is_some_and(|u| u >= 100.0)).collect();
     let reached = r["rate_limit_reached_type"].as_str().is_some_and(|t| !t.is_empty());
     if full.is_empty() && !reached { return None; }
-    let until = full.iter().filter_map(|w| w["resets_at"].as_i64()).max().map(|s| s * 1000);
-    Some(Limit { stop: Stop::Usage, until })
+    let until = full.iter().filter_map(|w| w["resets_at"].as_i64()).max().and_then(|s| s.checked_mul(1000));
+    Some(Limit { stop: Stop::Usage, until, at })
 }
 /// The public sentence for a stop. Times are UTC minutes, from the provider's own number.
 pub fn stop_sentence(limit: &Limit) -> String {
     let when = limit.until.and_then(DateTime::<Utc>::from_timestamp_millis).map(|t| t.format("%Y-%m-%d %H:%M UTC").to_string());
     match (limit.stop, when) {
-        (Stop::Usage, Some(t)) => format!("Idle: provider usage limit reached; the provider says it resets about {t}"),
-        (Stop::Usage, None) => "Idle: provider usage limit reached; reset time not reported".into(),
-        (Stop::Capacity, _) => "Idle: provider at capacity; the agent's last request was refused".into(),
+        (Stop::Usage, Some(t)) => format!("{USAGE_PREFIX} reached; the provider says it resets about {t}"),
+        (Stop::Usage, None) => format!("{USAGE_PREFIX} reached; reset time not reported"),
+        (Stop::Capacity, _) => format!("{CAPACITY_PREFIX}; the agent's last request was refused"),
     }
 }
 struct Node { public: Agent, root: String, seen: i64, terminal: Option<i64>, tools: BTreeMap<String,(String,String)>, placeholder: bool, unavailable: Option<(String,String)>, limit: Option<Limit> }
@@ -172,7 +187,8 @@ impl Collector {
         }
         let m = value.get("message").unwrap_or(value);
         let role = text(m,"role");
-        if role == "assistant" && kind == "message" {
+        // Side jobs (captions, widgets, titles) carry a purpose; their failure does not stop the agent.
+        if role == "assistant" && kind == "message" && text(value,"purpose").is_empty() && text(m,"purpose").is_empty() {
             let stop = text(m,"stopReason");
             if let Some(node) = self.nodes.get_mut(key) {
                 if stop == "error" { if let Some(l) = classify(text(m,"errorMessage"), event_time) { node.limit = Some(l); } }
@@ -307,7 +323,7 @@ impl Collector {
         match (text(value,"type"), text(p,"type")) {
             ("session_meta", _) => if let Some(n) = self.nodes.get_mut(key) { n.public.provider = label(text(p,"model_provider"),"unknown"); },
             ("turn_context", _) => if let Some(n) = self.nodes.get_mut(key) { n.public.model = label(text(p,"model"),"unknown"); },
-            ("event_msg", "token_count") => if let Some(n) = self.nodes.get_mut(key) { n.limit = codex_limit(&p["rate_limits"]); },
+            ("event_msg", "token_count") => if let Some(n) = self.nodes.get_mut(key) { n.limit = codex_limit(&p["rate_limits"], milliseconds(&value["timestamp"]).unwrap_or(0)); },
             ("event_msg", "error") => if let Some(n) = self.nodes.get_mut(key) { if let Some(l) = classify(text(p,"message"), milliseconds(&value["timestamp"]).unwrap_or(0)) { n.limit = Some(l); } },
             ("event_msg", "user_message") => { let human = text(p,"message"); if !human.is_empty() { self.quotes.entry(key.to_owned()).or_default().add(human); } }
             ("response_item", "message") if text(p,"role") != "assistant" => { let human = joined_text(&p["content"]); if !human.is_empty() { self.quotes.entry(key.to_owned()).or_default().add(&human); } }
@@ -447,7 +463,8 @@ impl Collector {
             // the provider expects it to lift. A lifted limit stops being claimed.
             if let Some(limit) = node.limit {
                 if limit.until.is_some_and(|u| now > u) { node.limit = None; node.public.activity.clear(); }
-                else if node.terminal.is_none() {
+                else if node.terminal.is_none() && node.public.activity_state != "running"
+                    && !node.public.updated_at.as_ref().and_then(|u| milliseconds(&Value::from(u.as_str()))).is_some_and(|u| u > limit.at + 5_000) {
                     node.public.activity = stop_sentence(&limit); node.public.activity_state = "finished".into();
                     if matches!(node.public.status.as_str(), "working" | "unknown") { node.public.status = "idle".into(); }
                 }
