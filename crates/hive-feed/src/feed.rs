@@ -96,11 +96,15 @@ pub struct Collector {
     /// Recent human messages per session root, private, used only for quote elision.
     quotes: HashMap<String,Quotes>,
     /// Claude Code and Codex transcript directories, observed while recently written.
+    /// Reply text is published only when the operator turns it on (--publish-replies):
+    /// agents' replies to a person can carry that person's private business.
+    replies: bool,
     transcripts: Vec<(source::Transcript, PathBuf)>, active_transcripts: Vec<(source::Transcript, PathBuf, i64)>, transcript_scan: Option<i64>,
 }
 impl Collector {
-    pub fn new(salt: Vec<u8>, since: i64) -> Self { Self { salt, since, sequence: 0, nodes: BTreeMap::new(), cursors: HashMap::new(), interactions: VecDeque::new(), seen_events: HashSet::new(), known_hosts: HashMap::new(), task_summaries: HashMap::new(), quotes: HashMap::new(), transcripts: Vec::new(), active_transcripts: Vec::new(), transcript_scan: None } }
+    pub fn new(salt: Vec<u8>, since: i64) -> Self { Self { replies: false, salt, since, sequence: 0, nodes: BTreeMap::new(), cursors: HashMap::new(), interactions: VecDeque::new(), seen_events: HashSet::new(), known_hosts: HashMap::new(), task_summaries: HashMap::new(), quotes: HashMap::new(), transcripts: Vec::new(), active_transcripts: Vec::new(), transcript_scan: None } }
     /// Also observe Claude Code or Codex transcripts under `dir`.
+    pub fn with_replies(mut self, on: bool) -> Self { self.replies = on; self }
     pub fn with_transcripts(mut self, kind: source::Transcript, dir: PathBuf) -> Self { self.transcripts.push((kind,dir)); self }
     fn id(&self, private: &str) -> String {
         let mut mac = Hmac::<Sha256>::new_from_slice(&self.salt).expect("HMAC accepts any key length"); mac.update(private.as_bytes());
@@ -259,6 +263,7 @@ impl Collector {
     /// public role is always "assistant"; no other role is ever emitted.
     #[allow(clippy::too_many_arguments)]
     fn publish(&mut self, key: &str, root: &str, reply: &str, time: i64, seed: &str, runtime: &str, provider: String, model: String) {
+        if !self.replies { return; }
         if time < self.since || reply.trim().is_empty() { return; }
         let elided = match self.quotes.get(root) { Some(q) => q.elide(reply), None => Some(reply.to_owned()) };
         let Some(public) = elided.and_then(|r| public_text(&r,4000)) else { return; };
