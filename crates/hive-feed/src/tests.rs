@@ -2,7 +2,7 @@ use super::*;
 use serde_json::json;
 use std::{fs, io::Write, sync::atomic::{AtomicU64, Ordering}};
 
-fn collector() -> Collector { let mut c = Collector::new(vec![7;32],1000).with_replies(true); c.ensure("private-root","private-root",None,"Root",2000); c }
+fn collector() -> Collector { let mut c = Collector::new(vec![7;32],1000); c.ensure("private-root","private-root",None,"Root",2000); c }
 /// A per-run salt: the identifiers only need to be stable within one test.
 fn run_salt() -> Vec<u8> { std::process::id().to_le_bytes().repeat(8) }
 fn message(role: &str, attribution: &str, content: Value, at: i64) -> Value { json!({"type":"message","id":format!("{role}-{at}"),"timestamp":at,"message":{"role":role,"attribution":attribution,"timestamp":at,"stopReason":if role == "assistant" { "stop" } else { "" },"content":content}}) }
@@ -210,7 +210,7 @@ impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.di
         json!({"type":"event_msg","timestamp":at(8000),"payload":{"type":"task_complete","turn_id":"t1","last_agent_message":"Rebuilt the hive page and ran the checks."}}),
     ];
     fs::write(codex.join("rollout-x.jsonl"),lines.iter().map(|l| format!("{l}\n")).collect::<String>()).unwrap();
-    let mut c=Collector::new(run_salt(),0).with_replies(true).with_transcripts(source::Transcript::Claude,f.dir.join("claude/projects")).with_transcripts(source::Transcript::Codex,f.dir.join("codex/sessions"));
+    let mut c=Collector::new(run_salt(),0).with_transcripts(source::Transcript::Claude,f.dir.join("claude/projects")).with_transcripts(source::Transcript::Codex,f.dir.join("codex/sessions"));
     let feed=c.poll(&f.sessions,Some(&f.hosts),now);
     let output=serde_json::to_string(&feed).unwrap();
     for needle in ["CANARY","chat logs off the website","-home-person","rollout"] { assert!(!output.contains(needle),"{needle} in {output}"); }
@@ -248,7 +248,7 @@ impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.di
 }
 #[test] fn usage_limit_is_the_stated_idle_reason_and_lifts() {
     let at = 1_793_000_000_000i64;
-    let mut c = Collector::new(vec![7;32],1000).with_replies(true); c.ensure("private-root","private-root",None,"Root",at);
+    let mut c = Collector::new(vec![7;32],1000); c.ensure("private-root","private-root",None,"Root",at);
     // A side job (caption) hitting a limit does not stop the agent: never claimed. This first record is
     // the real OMP shape (model_usage, seen 73 times in 10 days); the next one exercises the purpose guard.
     c.event("private-root",&json!({"type":"model_usage","timestamp":at,"purpose":"job-caption","stopReason":"error","errorMessage":"You have hit your ChatGPT usage limit (promax plan). Try again in ~7796 min."}),at);
@@ -308,8 +308,11 @@ impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.di
     let root = feed["agents"].as_array().unwrap().iter().find(|a| a["id"] == id.as_str()).unwrap().clone();
     assert_eq!(root["activity"], "read: file");
 }
-#[test] fn replies_are_not_published_unless_turned_on() {
+#[test] fn agent_replies_are_public_by_default() {
     let mut c = Collector::new(vec![7;32],1000); c.ensure("private-root","private-root",None,"Root",2000);
-    c.event("private-root",&message("assistant","",json!([{"type":"text","text":"Your email to a contact is in Drafts"}]),1004),2000);
-    assert!(c.interactions.is_empty(), "reply text stays private by default");
+    c.event("private-root",&message("assistant","",json!([{"type":"text","text":"The hive page is rebuilt and the checks passed"}]),1004),2000);
+    assert_eq!(c.interactions.len(), 1, "agent replies are public by default");
+    assert!(c.interactions[0].text.contains("The hive page is rebuilt and the checks passed"), "{}", c.interactions[0].text);
+    c.event("private-root",&message("user","user",json!([{"type":"text","text":"a person wrote this and it must stay off the page"}]),1005),2000);
+    assert_eq!(c.interactions.len(), 1, "a person's own message stays unpublished");
 }
