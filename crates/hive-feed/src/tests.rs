@@ -579,7 +579,8 @@ fn running_bash(f: &Fixture) {
     c.event("private-root",&message("assistant","",json!([{"type":"text","text":reply}]),1004),2000);
     let text = &c.interactions[0].text;
     assert!(!text.contains("ghp_"), "{text}");
-    assert_eq!(text.chars().count(), 4000);
+    // The bound falls inside the marker, so the reply ends before it.
+    assert_eq!(text, &"x".repeat(3990));
 }
 #[test] fn replies_are_public_by_default_and_hold_turns_them_off() {
     let reply = "Your email to someone@example.net is in Drafts; key sk-ant-api03-FAKEplantedKEY0123456789 rotated";

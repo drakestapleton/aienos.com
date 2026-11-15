@@ -4,8 +4,8 @@
 //! to hide." Agent replies are public. This filter is the single safety net: it
 //! redacts passwords, API keys, private keys, tokens and other people's email
 //! addresses, and nothing else. Redaction replaces the secret in place; the rest
-//! of the text is published as written. Paths, hosts, addresses, repository names
-//! and quoted text are not filtered.
+//! of the text is published as written. Paths, hosts, repository names and quoted
+//! text are not filtered, except a part that looks like a generated key (below).
 //!
 //! The whole input is redacted before it is cut to the display bound, so a secret
 //! that crosses the bound cannot leak a prefix.
@@ -28,8 +28,13 @@
 //!   "password (root):", "pw for the box:") is skipped, up to six words.
 //! - A long mixed-case run with high entropy is withheld as an unlabeled key; in
 //!   a path or branch name only the part that looks like a key is withheld.
-//! - Email addresses are withheld except the operator's own list (plus-tags
-//!   folded), `git@host` targets and noreply addresses.
+//! - Email addresses (also `%40` and full-width at signs) are withheld except
+//!   the operator's own list (plus-tags folded), `git@host:path` SSH targets and
+//!   noreply addresses.
+//! - After a structured label the value may sit on the next line: a fenced or
+//!   indented block, a YAML block scalar (`|`, `>`), or one word alone that
+//!   reads as a secret. A spaced value stops at a sentence end. A marker already
+//!   in the text does not hide a value written after it.
 //!
 //! Known limits, each chosen: unlabeled lower-case hex is published, because
 //! commit and file digests are published evidence; a lower-case password in the
@@ -37,7 +42,8 @@
 //! space ("use key abcdefgh") is published; labels are English only; other SSH
 //! targets (`ubuntu@host.example`) are withheld as addresses; `pass:` needs `=`
 //! because "PASS: test_x" is test output; a label followed by a comma or
-//! semicolon ("my password, hunter2") is not read; `0x` plus 64 hex is
+//! semicolon ("my password, hunter2") is not read; `noreply@` and `no-reply@`
+//! addresses publish, because they are not a person; `0x` plus 64 hex is
 //! published, because transaction hashes have that shape; a bare `key:` or
 //! `secret:` value is withheld even when it is prose ("key: value"), and a
 //! random-looking identifier or base64 text can be withheld.
@@ -103,7 +109,7 @@ static RULES: LazyLock<Rules> = LazyLock::new(|| Rules {
     query: Regex::new(r"(?i)([?&](?:[a-z0-9]+[_-])*(?:token|key|apikey|secret|password|passwd|signature|sig|auth|credential)s?(?:[_-][a-z0-9]+)*=)([^&\s#]+)").unwrap(),
     // Candidates for unlabeled keys; screened by `random_looking`.
     long_token: Regex::new(r"[A-Za-z0-9_+/=-]{32,}").unwrap(),
-    email: Regex::new(r"(?i)[\p{L}\p{N}._%+\u{2024}\u{FE52}\u{FF0E}-]+[@\u{FF20}\u{FE6B}][\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}").unwrap(),
+    email: Regex::new(r"(?i)[\p{L}\p{N}._%+\u{2024}\u{FE52}\u{FF0E}-]+(?:[@\u{FF20}\u{FE6B}]|%40)[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}(:)?").unwrap(),
 });
 
 static OWN_EMAILS: OnceLock<HashSet<String>> = OnceLock::new();
@@ -185,14 +191,15 @@ pub fn redact(input: &str, own: &HashSet<String>) -> String {
     let text = r.long_token.replace_all(&text, |c: &Captures<'_>| redact_token(&c[0]));
     let text = r.email.replace_all(&text, |c: &Captures<'_>| {
         let address = c[0].to_lowercase();
-        // SSH and git targets on private or forge hosts are hosts, not people's mail.
+        // A git SSH target (git@host:path) is a host, not someone's mailbox.
         let (user, domain) = address.split_once('@').unwrap_or(("", ""));
-        let host = user == "git" && !domain.is_empty();
+        let host = user == "git" && !domain.is_empty() && c.get(1).is_some();
         // A vendor no-reply address (Co-Authored-By trailers) is not a person.
         let noreply = matches!(user, "noreply" | "no-reply") || domain == "users.noreply.github.com";
         // The operator's plus-addresses (drake+x@) are the operator's too.
-        let folded = format!("{}@{domain}", user.split('+').next().unwrap_or(user));
-        if host || noreply || own.contains(&address) || own.contains(&folded) { c[0].to_owned() } else { E.to_owned() }
+        let folded = format!("{}@{}", user.split('+').next().unwrap_or(user), domain.trim_end_matches(':'));
+        let colon = c.get(1).map_or("", |m| m.as_str());
+        if host || noreply || own.contains(address.trim_end_matches(':')) || own.contains(&folded) { c[0].to_owned() } else { format!("{E}{colon}") }
     });
     text.replace(S, SECRET).replace(E, EMAIL)
 }
@@ -310,13 +317,28 @@ fn label_value(name: &str, prev: &str, separator: &str, rest: &str, line_end: us
             let indent = next[..next_end].len() - next[..next_end].trim_start().len();
             return Some((1 + indent, 1 + next_end));
         }
+        // "Here is the password:\nHunter2xyz": one word alone on the next line that reads as a secret.
+        let alone = next[..next_end].trim();
+        if !sep.is_empty() && !narrated && !alone.is_empty() && !alone.contains(char::is_whitespace) && (secret_like(alone) || bare_password(alone)) {
+            let lead = next[..next_end].len() - next[..next_end].trim_start().len();
+            return Some((1 + lead, 1 + lead + alone.len()));
+        }
         return None;
     }
     let first = rest.chars().next()?;
+    // A marker already in the text ("password: [secret withheld] hunter2"): judge what follows it.
+    if let Some(after) = rest.strip_prefix(S).or_else(|| rest.strip_prefix(E)) {
+        let skip = rest.len() - after.trim_start_matches([' ', '\t']).len();
+        if skip >= line_end { return None; }
+        return label_value(name, prev, separator, &rest[skip..], line_end - skip).map(|(a, b)| (skip + a, skip + b));
+    }
     if first == '\u{1}' { return None; }
     // A quoted value, to its closing quote (backslash escapes honoured), or to the end of the line.
     if matches!(first, '"' | '\'' | '`') && !narrated {
-        if rest[..line_end].starts_with("```") { return None; }
+        if rest[..line_end].starts_with("```") {
+            // Inline ```value``` on the label line; a fence opener alone is not a value.
+            return rest[3..line_end].find("```").filter(|&n| n > 0).map(|n| (3, 3 + n));
+        }
         let mut escaped = false;
         for (i, ch) in rest[1..line_end].char_indices() {
             if escaped { escaped = false; continue; }
@@ -361,9 +383,30 @@ fn label_value(name: &str, prev: &str, separator: &str, rest: &str, line_end: us
         let value = rest[..cell].trim_end();
         return (!value.is_empty()).then_some((0, value.len()));
     }
-    let end = if tight { word_end } else { line_end };
+    // A YAML block scalar ("password: |" then indented lines): the block is the value.
+    if !tight && matches!(rest[..line_end].trim(), "|" | "|-" | "|+" | ">" | ">-" | ">+") {
+        let (mut pos, mut start, mut end) = (line_end, None, line_end);
+        while rest[pos..].starts_with('\n') {
+            let line_start = pos + 1;
+            let line_stop = rest[line_start..].find('\n').map_or(rest.len(), |n| line_start + n);
+            let line = &rest[line_start..line_stop];
+            if !line.trim().is_empty() {
+                if !line.starts_with([' ', '\t']) { break; }
+                start.get_or_insert(line_start + line.len() - line.trim_start().len());
+                end = line_start + line.trim_end().len();
+            }
+            pos = line_stop;
+        }
+        return start.map(|first| (first, end));
+    }
+    // Spaced values stop at a sentence end (". " and a capital), so the next sentence publishes.
+    let end = if tight { word_end } else {
+        rest[..line_end].match_indices(". ").find(|(i, _)| rest[i + 2..line_end].starts_with(char::is_uppercase)).map_or(line_end, |(i, _)| i)
+    };
     let value = rest[..end].trim_end();
     if value.is_empty() { return None; }
+    // "Token: see the docs above" points somewhere; it is not a value.
+    if !tight && value.contains(' ') && matches!(value.split(' ').next().unwrap_or("").to_ascii_lowercase().as_str(), "see" | "check" | "ask" | "read" | "look" | "refer") { return None; }
     // A status word is prose; "auth=on" is a switch, not a credential.
     if (!tight || name == "auth") && STATUS.contains(&value.trim_end_matches(['.', ',', ';', ':', '!', '?']).to_ascii_lowercase().as_str()) { return None; }
     // "tokens: 1234" and "keys: 3" are counts.
@@ -389,7 +432,17 @@ pub fn public_text(input: &str, limit: usize) -> Option<String> {
     let clean: String = input.chars().filter(|&c| !invisible(c) && (!c.is_control() || matches!(c, '\n' | '\r' | '\t'))).collect();
     let text = redact(&clean, own);
     let text = text.trim();
-    if text.is_empty() { None } else { Some(text.chars().take(limit).collect()) }
+    if text.is_empty() { None } else { Some(cut(text, limit)) }
+}
+
+/// `text` cut to `limit` characters, never inside a marker: a cut that would
+/// split `[secret withheld]` falls before it.
+pub fn cut(text: &str, limit: usize) -> String {
+    let Some((mut byte, _)) = text.char_indices().nth(limit) else { return text.to_owned(); };
+    for marker in [SECRET, EMAIL] {
+        if let Some((i, _)) = text.match_indices(marker).find(|&(i, _)| i < byte && byte < i + marker.len()) { byte = i; }
+    }
+    text[..byte].trim_end().to_owned()
 }
 
 pub fn label(input: &str, fallback: &str) -> String { public_text(input, 180).unwrap_or_else(|| fallback.to_owned()) }
@@ -492,7 +545,8 @@ mod tests {
         let limit = "token ghp_FAKE0".chars().count();
         let out = public_text(input, limit).unwrap();
         assert!(!out.contains("ghp_"), "{out}");
-        assert_eq!(out, format!("token {SECRET}").chars().take(limit).collect::<String>());
+        // The cut falls inside the marker, so it moves before it: no broken marker.
+        assert_eq!(out, "token");
     }
 
     #[test] fn review_1_leaks_are_closed() {
@@ -622,7 +676,7 @@ mod tests {
             ("token abcdef123456789", format!("token {SECRET}")),
             ("PW: hunter2", format!("PW: {SECRET}")),
             ("sk-abcdefghijklmnopqrstuvwx", SECRET.to_owned()),
-            ("jane.noreply@gmail.com git@gmail.com jane@corp.local", format!("{EMAIL} git@gmail.com {EMAIL}")),
+            ("jane.noreply@gmail.com git@gmail.com jane@corp.local", format!("{EMAIL} {EMAIL} {EMAIL}")),
         ] {
             assert_eq!(public_text(input, 4000).unwrap(), expect, "{input}");
         }
@@ -710,16 +764,40 @@ mod tests {
         }
     }
 
-    /// Alarm, not a cap: the filter must stay linear on one long line of labels.
-    /// 1 MiB of "token: $x " took 2.2 s with the old per-label line scan; each shape here is 512 KiB
-    /// (review 4, release build); the threshold is far above a linear run.
+    #[test] fn review_7_leaks_are_closed() {
+        for (input, expect) in [
+            ("password: |\n  hunter2xyz\nnext: 1", format!("password: |\n  {SECRET}\nnext: 1")),
+            ("token: >-\n  abc\n  def\n\nafter", format!("token: >-\n  {SECRET}\n\nafter")),
+            ("Here is the password:\nHunter2xyz", format!("Here is the password:\n{SECRET}")),
+            ("password:\nhunter2", format!("password:\n{SECRET}")),
+            ("password: [secret withheld] hunter2xyz", format!("password: {SECRET} {SECRET}")),
+            ("API_KEY=[secret withheld]Abc123xyz", format!("API_KEY={SECRET}{SECRET}")),
+            ("the password is [email withheld] hunter2", format!("the password is {EMAIL} {SECRET}")),
+            ("password: ```Hunter2xyz```", format!("password: ```{SECRET}```")),
+            ("bob%40example.com", EMAIL.to_owned()),
+            ("clone git@interplane.io:drake/x", "clone git@interplane.io:drake/x".to_owned()),
+        ] {
+            assert_eq!(public_text(input, 4000).unwrap(), expect, "{input}");
+        }
+        for keep in ["Token: see the docs above", "Password:\n\nNext paragraph about tests.", "keys:\n- a\n- b"] {
+            assert_eq!(clean(keep), keep, "changed");
+        }
+        assert_eq!(clean("Password: hunter2. Everything else here is fine."), format!("Password: {SECRET}. Everything else here is fine."));
+        // The cut never splits a marker.
+        assert_eq!(public_text("password: hunter2", 12).unwrap(), "password:");
+        assert_eq!(cut(&format!("ab {SECRET}"), 50), format!("ab {SECRET}"));
+    }
+
+    /// Alarm, not a cap: the filter must stay linear in the length of the text.
+    /// The old per-label line scan was quadratic (1 MiB of "token: $x " took
+    /// 2.2 s, review 4). Eight times the input must not take more than about
+    /// eight times as long; the ratio allows 40 so a busy machine does not trip it.
     #[test] fn many_labels_on_one_line_stay_fast() {
-        for shape in ["token: $x ", "--token --x ", "password: \"a\" ", "the key is to ", "token for a b c d e f ", "mysql -p "] {
-            let line = shape.repeat(524_288 / shape.len());
-            let start = std::time::Instant::now();
-            let _ = clean(&line);
-            let took = start.elapsed();
-            assert!(took < std::time::Duration::from_secs(5), "redact took {took:?} on {} bytes of {shape:?}", line.len());
+        for shape in ["token: $x ", "--token --x ", "password: \"a\" ", "the key is to ", "token for a b c d e f ", "mysql -p ", "password: [secret withheld] "] {
+            let time = |bytes: usize| { let line = shape.repeat(bytes / shape.len()); let start = std::time::Instant::now(); let _ = clean(&line); start.elapsed() };
+            let small = time(65_536);
+            let big = time(524_288);
+            assert!(big < small * 40 + std::time::Duration::from_millis(50), "{shape:?}: 64 KiB took {small:?}, 512 KiB took {big:?}");
         }
         assert_eq!(clean(&"token: $x ".repeat(1000)), "token: $x ".repeat(1000));
     }
