@@ -187,7 +187,7 @@ impl Collector {
             }
             if custom == "tool_execution_start" {
                 let d = &value["data"]; let tool = label(text(d,"toolName"), "tool");
-                let action = public_text(text(d,"intent"), 180).map(|i| format!("{tool}: {i}")).unwrap_or_else(|| tool.clone());
+                let action = public_text(text(d,"intent"), 180).and_then(|i| public_text(&format!("{tool}: {i}"), 180)).unwrap_or_else(|| tool.clone());
                 let date = safe_date(&d["startedAt"]).or(at.clone());
                 node.tools.insert(text(d,"toolCallId").to_owned(), (action.clone(), date.clone().unwrap_or_default()));
                 node.public.activity = action; node.public.activity_state = "running".into(); node.public.status = "working".into(); node.public.updated_at = date; node.terminal = None;
@@ -490,7 +490,7 @@ impl Collector {
         let mut interactions: Vec<_> = self.interactions.iter().cloned().collect(); interactions.sort_by(|a,b| a.at.cmp(&b.at));
         Feed { schema_version: 1, generated_at: timestamp(now), sequence: self.id(&format!("snapshot:{now}:{}",self.sequence)), poll_ms: 1000, stale_after_ms: 15000,
             coverage: Coverage { label: "Observed live coding sessions", roots: agents.iter().filter(|a| a.parent_id.is_none()).count(), agents: agents.len(), complete: false,
-                notice: format!("OMP collaboration trees, Claude Code and Codex transcripts being written, and recognized live coding processes. Only agents' final replies are published; human messages never are. Process-only workers have limited metadata. Other runtimes and disconnected sessions may be unobserved. {faults} source gaps this snapshot. Disappearance is unknown, not completion.") }, agents, interactions }
+                notice: format!("OMP collaboration trees, Claude Code and Codex transcripts being written, and recognized live coding processes. {}; human messages never are. Process-only workers have limited metadata. Other runtimes and disconnected sessions may be unobserved. {faults} source gaps this snapshot. Disappearance is unknown, not completion.", if self.replies { "Only agents' final replies are published" } else { "Agents' replies are held" }) }, agents, interactions }
     }
 }
 

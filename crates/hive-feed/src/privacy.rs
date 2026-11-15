@@ -23,17 +23,17 @@ const E: &str = "\u{1}E\u{1}";
 
 /// A secret label: password, api key, token and their compound names
 /// (DB_PASSWORD, github-token, client_secret, "api key", ...).
-const NAME: &str = r"(?:[a-z0-9]+[_-])*(?:[a-z0-9]*password|[a-z0-9]*passwd|passphrase|pass|pwd|pw|secret|api[_ -]?key|apikey|private[_ -]?key|access[_ -]?key|secret[_ -]?key|signing[_ -]?key|licen[cs]e[_ -]?key|master[_ -]?key|encryption[_ -]?key|deploy[_ -]?key|webhook[_ -]?secret|access[_ -]?token|auth[_ -]?token|refresh[_ -]?token|id[_-]?token|bearer[_-]?token|token|client[_ -]?secret|session[_-]?(?:key|token|secret)|credentials?|cookie)(?:[_-][a-z0-9]+)*";
+const NAME: &str = r"(?:[a-z0-9]+[_-])*(?:[a-z0-9]*passwords?|[a-z0-9]*passwd|passphrases?|pass|pwd|pw|secrets?|keys?|auth|api[_ -]?key|apikey|private[_ -]?key|access[_ -]?key|secret[_ -]?key|signing[_ -]?key|licen[cs]e[_ -]?key|master[_ -]?key|encryption[_ -]?key|deploy[_ -]?key|webhook[_ -]?secret|access[_ -]?token|auth[_ -]?token|refresh[_ -]?token|id[_-]?token|bearer[_-]?token|tokens?|client[_ -]?secret|session[_-]?(?:key|token|secret)|credentials?|cookie)(?:[_-][a-z0-9]+)*";
 /// A value: a quoted string to its closing quote, or one unquoted run.
-const VALUE: &str = r#"(?:"([^"\n\x01]*)"|'([^'\n\x01]*)'|`([^`\n\x01]*)`|([^\s"'`\x01]+))"#;
+const VALUE: &str = r#"(?:"((?:[^"\\\n\x01]|\\.)*)"|'([^'\n\x01]*)'|`([^`\n\x01]*)`|([^\s"'`\x01]+))"#;
 
-/// Lower-case words that follow "password:" or "the password is" in prose.
-/// Any other value after `:` or `is` is withheld; after `=` every value is.
-const PROSE: &[&str] = &["required", "set", "needed", "missing", "empty", "invalid", "wrong", "incorrect", "expired", "below", "above", "here", "there", "the", "a", "an", "not", "still", "now", "in", "on", "stored", "rotated", "see", "ok", "fine", "same", "different", "unknown", "gone", "changed", "valid", "available", "unavailable", "configured", "also", "only", "too", "of", "for", "used", "saved", "hidden", "withheld", "redacted", "none", "null", "unset", "removed", "revoked", "correct", "accepted", "rejected", "ignored", "optional", "present", "absent", "out", "managed", "handled", "generated", "kept", "never", "always", "what", "which", "where", "how", "that", "this", "it", "your", "my", "our", "their", "his", "her", "being"];
+/// A label followed only by one of these status words is prose ("the password
+/// is required."), so nothing is withheld. Any other value is withheld whole.
+const STATUS: &[&str] = &["required", "set", "needed", "missing", "empty", "invalid", "wrong", "incorrect", "expired", "unset", "none", "null", "rotated", "revoked", "changed", "below", "above", "here"];
 /// Label suffixes that name a quantity, not a secret (token_count, max_token).
-const COUNTS: &[&str] = &["count", "counts", "limit", "limits", "usage", "budget", "len", "length", "size", "type", "kind", "name", "names", "file", "path", "url", "ttl", "expiry", "expires"];
+const COUNTS: &[&str] = &["count", "counts", "limit", "limits", "usage", "budget", "len", "length", "size", "type", "kind", "name", "names", "ttl", "expiry", "expires"];
 
-struct Rules { private_key: Regex, prefixed: Regex, jwt: Regex, webhook: Regex, auth_header: Regex, assignment: Regex, flag: Regex, userinfo: Regex, query: Regex, long_token: Regex, email: Regex }
+struct Rules { private_key: Regex, prefixed: Regex, jwt: Regex, webhook: Regex, auth_header: Regex, label: Regex, flag: Regex, userinfo: Regex, query: Regex, long_token: Regex, email: Regex }
 static RULES: LazyLock<Rules> = LazyLock::new(|| Rules {
     // PEM, OpenSSH and PGP private key blocks, body included. An unterminated
     // block is withheld to the end of the text.
@@ -47,7 +47,8 @@ static RULES: LazyLock<Rules> = LazyLock::new(|| Rules {
     // Authorization: Bearer <token> / Basic <base64>.
     auth_header: Regex::new(r"(?i)\b(bearer|basic|authorization:\s*token)(\s+)([A-Za-z0-9._~+/=-]{6,})").unwrap(),
     // name = value, name: value, "name": "value", the name is value.
-    assignment: Regex::new(&format!(r#"(?i)\b({NAME})(["']?\s*(?:=>|:|=|\bis\b)\s*){VALUE}"#)).unwrap(),
+    // A label and its separator; `label_value` decides where the value ends.
+    label: Regex::new(&format!(r#"(?i)\b({NAME})(["']?\s*(?:=>|:|=|\bis\b(?:\s+(?:now|still|set\s+to|changed\s+to))?\s*:?|\b(?:set\s+)?to\b|\bas\b)\s*)"#)).unwrap(),
     // --password value, --api-key=value.
     flag: Regex::new(&format!(r"(?i)(--{NAME})(=|\s+){VALUE}")).unwrap(),
     // scheme://user:password@host
@@ -64,7 +65,7 @@ static OWN_EMAILS: OnceLock<HashSet<String>> = OnceLock::new();
 /// Install the operator's own addresses once at startup. They are published as
 /// written; every other address is withheld.
 pub fn set_own_emails(addresses: Vec<String>) -> Result<(), &'static str> {
-    let set = addresses.into_iter().map(|a| a.trim().to_ascii_lowercase()).filter(|a| !a.is_empty()).collect();
+    let set = addresses.into_iter().map(|a| a.trim().to_lowercase()).filter(|a| !a.is_empty()).collect();
     OWN_EMAILS.set(set).map_err(|_| "own email list already initialized")
 }
 
@@ -76,7 +77,7 @@ fn random_looking(s: &str) -> bool {
     // Subresource-integrity digests are published evidence.
     if ["sha256-", "sha384-", "sha512-"].iter().any(|p| s.starts_with(p)) { return false; }
     // A path is published as written unless one of its parts looks like a key.
-    if s.contains('/') && !s.starts_with("//") {
+    if (s.starts_with('/') || s.starts_with('~')) && !s.starts_with("//") {
         return s.split('/').any(|part| part.len() >= 20 && mixed(part) && entropy(part) > 3.9);
     }
     // CamelCase words and numbers (TestVerifyHive2026Feed) are identifiers.
@@ -119,41 +120,77 @@ pub fn redact(input: &str, own: &HashSet<String>) -> String {
         // "bearer tokens", "Basic configuration" are prose; credentials are not plain words.
         if c[3].bytes().all(|b| b.is_ascii_alphabetic()) && (c[3].bytes().all(|b| b.is_ascii_lowercase()) || c[3][1..].bytes().all(|b| b.is_ascii_lowercase())) { return c[0].to_owned(); }
         // A Basic credential is base64 (no '-', '.', '_' or '~'): "basic 2026-11-14" is prose.
-        if c[1].eq_ignore_ascii_case("basic") && c[3].bytes().any(|b| matches!(b, b'-' | b'.' | b'_' | b'~')) { return c[0].to_owned(); }
+        if c[1].eq_ignore_ascii_case("basic") && (c[3].len() < 8 || c[3].bytes().any(|b| matches!(b, b'-' | b'.' | b'_' | b'~'))) { return c[0].to_owned(); }
         format!("{}{}{S}", &c[1], &c[2])
     });
-    let text = r.assignment.replace_all(&text, |c: &Captures<'_>| {
-        let name = c[1].to_ascii_lowercase();
-        let separator = &c[2];
-        let (q, v) = value(c, 3);
-        // "pass", "pw", "pwd" and "cookie" are ordinary words ("tests pass: 33/33",
-        // "pwd: /home/x"); only NAME=value makes them labels.
-        if matches!(name.as_str(), "pass" | "pw" | "pwd" | "cookie") && !separator.contains('=') { return c[0].to_owned(); }
-        // Quantities, not secrets: token_count, max_token (whole segments only).
-        let segments: Vec<&str> = name.split(['_', '-', ' ']).filter(|s| !s.is_empty()).collect();
-        if segments.last().is_some_and(|l| COUNTS.contains(l)) || segments.first().is_some_and(|f| matches!(*f, "max" | "min")) { return c[0].to_owned(); }
-        // An unquoted prose word after `:` or `is` ("the password is required").
-        if q.is_empty() && !separator.contains('=') && PROSE.contains(&v.to_ascii_lowercase().trim_end_matches(['.', ',', ';', ':', '!', '?'])) { return c[0].to_owned(); }
-        // A short number after a token label is a count ("token: 400").
-        if q.is_empty() && !separator.contains('=') && name.contains("token") && !v.is_empty() && v.len() <= 6 && v.bytes().all(|b| b.is_ascii_digit()) { return c[0].to_owned(); }
-        format!("{}{separator}{q}{S}{q}", &c[1])
-    });
+    let text = redact_labels(&r.label, &text);
     let text = r.long_token.replace_all(&text, |c: &Captures<'_>| if random_looking(&c[0]) { S.to_owned() } else { c[0].to_owned() });
     let text = r.email.replace_all(&text, |c: &Captures<'_>| {
         let address = c[0].to_lowercase();
         // SSH and git targets on private or forge hosts are hosts, not people's mail.
         let (user, domain) = address.split_once('@').unwrap_or(("", ""));
-        let host = user == "git" || [".local", ".internal", ".lan", ".home", ".ts.net"].iter().any(|t| domain.ends_with(t));
-        if host || own.contains(&address) { c[0].to_owned() } else { E.to_owned() }
+        let host = user == "git" || [".local", ".ts.net"].iter().any(|t| domain.ends_with(t));
+        // A vendor no-reply address (Co-Authored-By trailers) is not a person.
+        let noreply = user.contains("noreply") || user.contains("no-reply");
+        if host || noreply || own.contains(&address) { c[0].to_owned() } else { E.to_owned() }
     });
     text.replace(S, SECRET).replace(E, EMAIL)
+}
+
+/// Withhold the whole value after each secret label.
+fn redact_labels(label: &Regex, text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut at = 0;
+    for c in label.captures_iter(text) {
+        let m = c.get(0).expect("whole match");
+        if m.start() < at { continue; }
+        let Some((start, end)) = label_value(&c[1].to_ascii_lowercase(), &c[2], &text[m.end()..]) else { continue; };
+        out.push_str(&text[at..m.end() + start]);
+        out.push_str(S);
+        at = m.end() + end;
+    }
+    out.push_str(&text[at..]);
+    out
+}
+
+/// The byte span of the value in `rest` after label `name` and `separator`,
+/// or None when nothing after this label is a secret.
+fn label_value(name: &str, separator: &str, rest: &str) -> Option<(usize, usize)> {
+    let tight = !separator.chars().any(char::is_whitespace) && separator.trim_matches(['"', '\'']).starts_with('=');
+    let word_separator = separator.to_ascii_lowercase().contains("to") || separator.to_ascii_lowercase().contains("as");
+    // "pass", "pw", "pwd" are ordinary words ("tests pass: 33/33", "pwd: /home/x"); only NAME=value makes them labels.
+    if matches!(name, "pass" | "pw" | "pwd") && !separator.contains('=') { return None; }
+    // "the key to success", "auth as admin": bare key/auth are labels only with = : or is.
+    if matches!(name, "key" | "keys" | "auth") && word_separator { return None; }
+    // Quantities, not secrets: token_count, max_token (whole segments only).
+    let segments: Vec<&str> = name.split(['_', '-', ' ']).filter(|s| !s.is_empty()).collect();
+    if segments.last().is_some_and(|l| COUNTS.contains(l)) || segments.first().is_some_and(|f| matches!(*f, "max" | "min")) { return None; }
+    let line_end = rest.find('\n').unwrap_or(rest.len());
+    let first = rest.chars().next()?;
+    // A quoted value, to its closing quote (backslash escapes honoured), or to the end of the line.
+    if matches!(first, '"' | '\'' | '`') {
+        let mut escaped = false;
+        for (i, ch) in rest[1..line_end].char_indices() {
+            if escaped { escaped = false; continue; }
+            if ch == '\\' && first != '`' { escaped = true; continue; }
+            if ch == first { return (i > 0).then_some((1, 1 + i)); }
+        }
+        return (line_end > 1).then_some((1, line_end));
+    }
+    // A variable reference ($TOKEN, $(cat file)) or an already withheld value.
+    if first == '$' || first == '\u{1}' { return None; }
+    let end = if tight { rest.find(char::is_whitespace).unwrap_or(rest.len()) } else { line_end };
+    let value = rest[..end].trim_end();
+    if value.is_empty() { return None; }
+    if !tight && STATUS.contains(&value.trim_end_matches(['.', ',', ';', ':', '!', '?']).to_ascii_lowercase().as_str()) { return None; }
+    Some((0, value.len()))
 }
 
 /// Invisible formatting characters (zero-width space and joiners, bidi
 /// controls, word joiner, byte-order mark) that could split a key so the
 /// rules above miss it. Dropping them changes nothing a reader sees.
 fn invisible(c: char) -> bool {
-    matches!(c, '\u{034F}' | '\u{180B}'..='\u{180F}' | '\u{200B}'..='\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2060}'..='\u{2064}' | '\u{2066}'..='\u{2069}' | '\u{FEFF}' | '\u{00AD}')
+    matches!(c, '\u{034F}' | '\u{180B}'..='\u{180F}' | '\u{200B}'..='\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2060}'..='\u{2064}' | '\u{2066}'..='\u{2069}' | '\u{FEFF}' | '\u{00AD}' | '\u{FE00}'..='\u{FE0F}' | '\u{E0000}'..='\u{E007F}' | '\u{115F}' | '\u{1160}' | '\u{3164}' | '\u{FFA0}')
 }
 
 /// The publishable form of `input`, cut to `limit` characters, or None when
@@ -184,7 +221,7 @@ mod tests {
             ("the root password is Qx7-v9!m2", "Qx7-v9!m2"),
             ("mysql --password hunter22 -h db", "hunter22"),
             ("connect to postgres://app:pa55w0rd@db.example.net/app", "pa55w0rd"),
-            ("passphrase = correct horse", "correct"),
+            ("passphrase = correct horse", "horse"),
         ] {
             let out = clean(input);
             assert!(!out.contains(gone), "{gone} leaked: {out}");
@@ -249,7 +286,8 @@ mod tests {
             "commit 657e670086659a07d6e5ce28a407831174be5c02 sha256 9dbb932f967946df731375159545401d011c6c051fbed4c8d1b83c6bb4fbd0dd",
             "hello <system-reminder>text</system-reminder> and omp://session/x",
             "The model used 400 tokens and a key frame at 12:30:45 in std::vec",
-            "the password is required; token: see below; Bearer of bad news",
+            "the password is required.",
+            "Bearer of bad news",
             "basic configuration works; run example --output public/report.txt",
             "I read it with atlas-vault get ZENODO_TOKEN",
             "Drake said: please put this on the website — all of it.",
@@ -296,7 +334,7 @@ mod tests {
         for keep in [
             "Use bearer tokens for auth; Basic Configuration done",
             "https://example.com/?author=drake&design=blue&keyword=rust",
-            "token_count: 1234, max_token=400, session_id=abc-123, token: 400",
+            "token_count: 1234, max_token=400, session_id=abc-123",
             "pwd: /home/x and sk-learning",
             "Tests pass: 33/33 and pw: none",
         ] {
@@ -335,11 +373,50 @@ mod tests {
             "TestVerifyHive2026FeedPublicationFiltersRedactionAgain",
             "integrity sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
             "ssh drakestapleton@spark-b87b.local and git@interplane.io:drake/repo",
-            "Released basic 2026-11-14 build; the secret is out; Cookie: chocolate chip",
-            "token: 400 and token_count=12",
+            "Released basic 2026-11-14 build and a basic HTTP/2 server",
+            "token_count=12",
         ] {
             assert_eq!(clean(keep), keep, "changed");
         }
+    }
+
+    #[test] fn review_3_whole_values_are_withheld() {
+        for (input, expect) in [
+            ("the password is: hunter2", format!("the password is: {SECRET}")),
+            ("Password: correct horse battery staple", format!("Password: {SECRET}")),
+            ("passphrase = correct horse battery staple", format!("passphrase = {SECRET}")),
+            ("SENDGRID_KEY=xyz123abcdef", format!("SENDGRID_KEY={SECRET}")),
+            ("KEY=abc123def456", format!("KEY={SECRET}")),
+            ("AUTH=abcdef123456", format!("AUTH={SECRET}")),
+            ("the key is Zx9Qw3Er7Ty1", format!("the key is {SECRET}")),
+            ("github_token_file=hunter2xyz", format!("github_token_file={SECRET}")),
+            ("aws secret wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY end", format!("aws secret {SECRET} end")),
+            ("passwords: hunter2", format!("passwords: {SECRET}")),
+            ("api_keys: abc123def", format!("api_keys: {SECRET}")),
+            ("tokens=abc123def", format!("tokens={SECRET}")),
+            ("I set the password to hunter2", format!("I set the password to {SECRET}")),
+            ("password is set to hunter2", format!("password is set to {SECRET}")),
+            ("the new password is now Hunter2xyz", format!("the new password is now {SECRET}")),
+            ("Cookie: sessionid=abcdef123456xyz", format!("Cookie: {SECRET}")),
+            ("token: 123456", format!("token: {SECRET}")),
+            (r#"{"password":"ab\"cd9xyz"}"#, format!(r#"{{"password":"{SECRET}"}}"#)),
+            ("sk-\u{FE0F}abc123", SECRET.to_owned()),
+            ("ghp_\u{E0020}FAKE0123", SECRET.to_owned()),
+        ] {
+            let out = public_text(input, 4000).unwrap();
+            assert_eq!(out, expect, "{input}");
+        }
+    }
+
+    #[test] fn review_3_over_filtering_is_gone() {
+        for keep in [
+            "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+            "export GH_TOKEN=$(cat x) and API_KEY=$OPENAI_API_KEY",
+            "the key to success is tests; auth as admin",
+        ] {
+            assert_eq!(clean(keep), keep, "changed");
+        }
+        assert_eq!(clean("jane@corp.internal wrote"), format!("{EMAIL} wrote"));
     }
 
     #[test] fn control_characters_are_dropped_not_the_reply() {

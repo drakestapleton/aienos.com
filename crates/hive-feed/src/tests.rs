@@ -572,6 +572,15 @@ fn running_bash(f: &Fixture) {
     c.event("private-root",&message("user","user",json!([{"type":"text","text":"a person wrote this and it must stay off the page"}]),1005),2000);
     assert_eq!(c.interactions.len(), 1, "a person's own message stays unpublished");
 }
+#[test] fn a_key_crossing_the_reply_bound_is_withheld_whole() {
+    let mut c = collector();
+    let key = "ghp_FAKE0123456789abcdefFAKE0123456789";
+    let reply = format!("{} {key} end", "x".repeat(3990));
+    c.event("private-root",&message("assistant","",json!([{"type":"text","text":reply}]),1004),2000);
+    let text = &c.interactions[0].text;
+    assert!(!text.contains("ghp_"), "{text}");
+    assert_eq!(text.chars().count(), 4000);
+}
 #[test] fn replies_are_public_by_default_and_hold_turns_them_off() {
     let reply = "Your email to someone@example.net is in Drafts; key sk-ant-api03-FAKEplantedKEY0123456789 rotated";
     let mut c = Collector::new(vec![7;32],1000); c.ensure("private-root","private-root",None,"Root",2000);
