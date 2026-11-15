@@ -52,7 +52,10 @@
 //! because "PASS: test_x" is test output; a label followed by a comma or
 //! semicolon ("my password, hunter2") is not read; a spaced value after a
 //! structured label is withheld to the end of the line, prose included
-//! ("Fixed the token: issue in auth.rs"); `noreply@` and `no-reply@`
+//! ("Fixed the token: issue in auth.rs", "auth: middleware rewritten",
+//! "Credentials: stored in the keychain", "Keys: id, name, email",
+//! "I added a password: required check"); an identifier with a digit or an
+//! underscore after a narrated label is withheld ("Use the key cache_v2"); `noreply@` and `no-reply@`
 //! addresses publish, because they are not a person; `0x` plus 64 hex is
 //! published, because transaction hashes have that shape; an unlabeled
 //! random string shorter than 32 characters, and unlabeled base64 (a Basic
