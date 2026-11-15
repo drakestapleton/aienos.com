@@ -43,12 +43,12 @@
   <div class="container">
     <div class="badge">OPEN SOURCE</div>
     <h1>Licensing, stated once</h1>
-    <p>First-party Aien compiler, language and runtime material is licensed under the <strong style="color: var(--text-primary);">Apache License, Version 2.0 with LLVM Exceptions (Apache-2.0 WITH LLVM-exception)</strong>. Standalone protocols and benchmarks stay under plain Apache-2.0. This page is the canonical statement. If any other page, document, or badge says something different, this page controls.</p>
+    <p>First-party Aien compiler, language and runtime material is licensed under the <strong style="color: var(--text-primary);">Apache License, Version 2.0 with LLVM Exceptions (Apache-2.0 WITH LLVM-exception)</strong>, except the Omega language repository, whose LICENSE is plain Apache-2.0. Standalone protocols and benchmarks stay under plain Apache-2.0. This page is the canonical statement. If any other page, document, or badge says something different, this page controls.</p>
 
     <div class="card">
       <div class="row">
         <span class="repo">aien-dev/omega-mv (Omega language)</span>
-        <span class="lic">Apache-2.0 WITH LLVM-exception</span>
+        <span class="lic">Apache-2.0</span>
       </div>
       <div class="row">
         <span class="repo">aien-dev/CUDApp (CUDA++ GPU toolchain)</span>
@@ -75,13 +75,13 @@
         <span class="lic">Keep their upstream terms</span>
       </div>
     </div>
-    <p class="note">The LICENSE file inside each repository is the controlling text. The LLVM exception lets a developer compile proprietary models or GPU kernels with Omega or CUDA++ and distribute the resulting object code under terms of their choosing; it also resolves the Apache-2.0/GPLv2 patent and indemnity conflict at the kernel boundary. The compiler source itself remains under Apache-2.0, including NOTICE and trademark terms.</p>
+    <p class="note">The LICENSE file inside each repository is the controlling text. The LLVM exception lets a developer compile proprietary models or GPU kernels with CUDA++ and distribute the resulting object code under terms of their choosing; it also resolves the Apache-2.0/GPLv2 patent and indemnity conflict at the kernel boundary. The compiler source itself remains under Apache-2.0, including NOTICE and trademark terms.</p>
 
     <h2>What changed, and when</h2>
-    <p>Before 2026-09-23 the project used the Sovereign Reciprocal Commons License (SRCL-1.0). It was replaced by Apache-2.0 WITH LLVM-exception on 2026-09-23. On 2026-10-04 the repositories moved to AGPL-3.0-or-later. On 2026-10-23 the compiler, language and runtime repositories returned to Apache-2.0 WITH LLVM-exception, while interplane-mv and benchmarks-mv stay plain Apache-2.0. Since 2026-11-14 this website's black-hole animation is licensed under plain Apache-2.0 (without the LLVM exception), with the exceptions listed above. Any page, PDF, or badge that still cites SRCL-1.0 or AGPL for these repositories is stale, except the AGPL parts of the black-hole animation listed above.</p>
+    <p>Before 2026-09-23 the project used the Sovereign Reciprocal Commons License (SRCL-1.0). It was replaced by Apache-2.0 WITH LLVM-exception on 2026-09-23. On 2026-10-04 the repositories moved to AGPL-3.0-or-later. On 2026-10-23 the compiler, language and runtime repositories returned to Apache-2.0 WITH LLVM-exception (the Omega language repository to plain Apache-2.0), while interplane-mv and benchmarks-mv stay plain Apache-2.0. Since 2026-11-14 this website's black-hole animation is licensed under plain Apache-2.0 (without the LLVM exception), with the exceptions listed above. Any page, PDF, or badge that still cites SRCL-1.0 or AGPL for these repositories is stale, except the AGPL parts of the black-hole animation listed above.</p>
 
     <h2>What the LLVM exception means</h2>
-    <p>Apache-2.0 permits use, modification and redistribution with attribution and NOTICE preservation. The LLVM exception waives Sections 4(a), 4(b) and 4(d) for portions embedded in compiled object code, so binaries built with Omega or CUDA++ are not required to carry the compiler's license. It also waives conflicting Apache-2.0 patent or indemnity terms when the compiled form is combined with GPLv2 software. The controlling text is the LICENSE file in each repository, for example the <a href="https://interplane.io/drakestapleton/omega-mv" target="_blank" rel="noopener noreferrer">Omega repository</a>.</p>
+    <p>Apache-2.0 permits use, modification and redistribution with attribution and NOTICE preservation. The LLVM exception waives Sections 4(a), 4(b) and 4(d) for portions embedded in compiled object code, so binaries built with CUDA++ are not required to carry the compiler's license. It also waives conflicting Apache-2.0 patent or indemnity terms when the compiled form is combined with GPLv2 software. The controlling text is the LICENSE file in each repository, for example the <a href="https://interplane.io/drakestapleton/CUDApp" target="_blank" rel="noopener noreferrer">CUDA++ repository</a>.</p>
 
     <p style="margin-top: 32px;"><a href="/">Back to the homepage</a></p>
   </div>

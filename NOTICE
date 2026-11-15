@@ -15,8 +15,8 @@ fine-tune or improve any AI model, or be included in a training dataset.
 The clip script text in catalog.json is under the Apache License above.
 
 The black-hole intro (the Allen scene engine: om/allen-scene/, its native/ C
-copies from aienux da55660, and public/allen/scene.om and
-public/js/allen-scene.js emitted from it) is licensed under the plain Apache License,
+copies from aienux da55660, and public/allen/scene.om (a copy) and
+public/js/allen-scene.js (emitted from it)) is licensed under the plain Apache License,
 Version 2.0 (Drake, 2026-11-14): the Apache License 2.0 text at the top of
 LICENSE, without the LLVM Exceptions section that follows it. That text is
 byte-identical to the Omega repository's LICENSE. Exceptions:

@@ -10,18 +10,11 @@ reports do not establish that this source revision was booted on the iMac.
 The selection follows the operator's current description of the galaxy/tube
 experience. Do not promote a source match to physical deployment evidence.
 
-Code licence: Apache-2.0 (plain, the same LICENSE text as Omega), with the
-exceptions below. At da55660 the aienux tree was AGPL-3.0-or-later (aienux
-79456d09). Drake relicensed this black-hole intro on 2026-11-14 ("license ...
-the website black-hole intro under Apache-2.0, same as Omega"). Every commit
-that touched native/kernel/ui in aienux, and this directory here, is by Drake
-or his agents. The bytes in native/ stay unchanged (native.sha256 still binds
-them); this statement and NOTICE carry the licence. Exceptions: native/flow.c
-and flow.h are a fixed-point port of Jos Stam's published stable-fluids code
-("Real-Time Fluid Dynamics for Games", GDC 2003; we found no licence grant
-with it) and keep their previous AGPL-3.0-or-later terms; scene.wasm is built
-from them too, so the code in the built scene.wasm stays AGPL-3.0-or-later and the data in it keeps its own terms;
-the star, Gaia, OpenNGC and GW150914 data below keep their own terms.
+Code licence: stated once, in this repository's NOTICE ("The black-hole intro"
+section), with its exceptions (native/flow.c and flow.h, the code in
+scene.wasm, the data below). om/allen-scene/LICENSE is the Apache License 2.0
+text that applies to the rest. History: at da55660 the aienux tree was
+AGPL-3.0-or-later (aienux 79456d09); Drake relicensed this intro on 2026-11-14.
 
 The browser controller is authored in scene.om and emitted by the pinned
 om/hive-page/omc (sha256 recorded in that directory). The renderer is NOT an

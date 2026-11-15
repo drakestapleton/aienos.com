@@ -201,7 +201,7 @@ Licensed under the Apache License, Version 2.0 with LLVM Exceptions. See [LICENS
 
 [Progress](https://www.aienos.com/progress/) is built by the existing Rust generator. It plots daily default-branch snapshots from the beginning of the retained public project history, exact-content-deduplicated physical source lines, named test-file footprint, distinct reachable commit SHAs, all PRs (GitHub pull requests up to 2026-10-01, patches after) and the GitHub Actions runs recorded up to 2026-10-01. These metrics measure repository activity, not qualification or individual executed tests.
 
-The committed dataset is the last collection, as of 2026-11-10. The collector read a repository storage that was removed on 2026-11-14, so `site-builder progress` now refuses and the watch service that ran it was removed; a new source is a separate, reviewed change. The browser checks the published JSON every five minutes, preserves a selected historical day and marks snapshots older than three hours. No token is used or shipped to browsers.
+The committed dataset is the last collection, as of 2026-11-10. The collector read a repository storage that was removed on 2026-11-14, so `site-builder progress` now refuses and the watch service that ran it was stopped and disabled and its files were removed from this repository; a new source is a separate, reviewed change. The browser checks the published JSON every five minutes, preserves a selected historical day and marks snapshots older than three hours. No token is used or shipped to browsers.
 
 ```bash
 cargo test --manifest-path crates/site-builder/Cargo.toml
