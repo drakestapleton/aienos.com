@@ -89,7 +89,7 @@ pub fn stop_sentence(limit: &Limit) -> String {
         (Stop::Capacity, _) => format!("{CAPACITY_PREFIX}; the agent's last request was refused"),
     }
 }
-struct Node { public: Agent, root: String, seen: i64, terminal: Option<i64>, tools: BTreeMap<String,(String,String)>, placeholder: bool, unavailable: Option<(String,String)>, limit: Option<Limit> }
+struct Node { public: Agent, root: String, seen: i64, terminal: Option<i64>, tools: BTreeMap<String,(String,String)>, placeholder: bool, unavailable: Option<(String,String)>, limit: Option<Limit>, acted: Option<i64> }
 pub struct Collector {
     salt: Vec<u8>, since: i64, sequence: u64, nodes: BTreeMap<String,Node>, cursors: HashMap<PathBuf,Cursor>,
     interactions: VecDeque<Interaction>, seen_events: HashSet<String>, known_hosts: HashMap<u32,String>, task_summaries: HashMap<String,String>,
@@ -111,7 +111,7 @@ impl Collector {
         if self.nodes.contains_key(key) { return; }
         let id = self.id(key); let parent_id = parent.map(|p| self.id(p));
         let summary = self.task_summaries.get(key);
-        self.nodes.insert(key.to_owned(), Node { public: Agent { id, parent_id, name: label(name, "Agent"), runtime: "OMP".into(), provider: "unknown".into(), model: "unknown".into(), role: if parent.is_some() { "worker" } else { "root" }.into(), task: summary.cloned().unwrap_or_else(|| label(name, "Task label withheld")), status: "unknown".into(), activity: "No action observed".into(), activity_state: "unknown".into(), started_at: None, updated_at: None, observed_at: timestamp(now) }, root: root.to_owned(), seen: now, terminal: None, tools: BTreeMap::new(), placeholder: true, unavailable: None, limit: None });
+        self.nodes.insert(key.to_owned(), Node { public: Agent { id, parent_id, name: label(name, "Agent"), runtime: "OMP".into(), provider: "unknown".into(), model: "unknown".into(), role: if parent.is_some() { "worker" } else { "root" }.into(), task: summary.cloned().unwrap_or_else(|| label(name, "Task label withheld")), status: "unknown".into(), activity: "No action observed".into(), activity_state: "unknown".into(), started_at: None, updated_at: None, observed_at: timestamp(now) }, root: root.to_owned(), seen: now, terminal: None, tools: BTreeMap::new(), placeholder: true, unavailable: None, limit: None, acted: None });
     }
     fn model(node: &mut Node, raw: &str, provider: Option<&str>) {
         let (p,m) = if let Some(p) = provider { (p,raw) } else { raw.split_once('/').unwrap_or(("unknown",raw)) };
@@ -141,6 +141,15 @@ impl Collector {
     /// True when `text` repeats a recent human message from session `root`.
     fn quotes_human(&self, root: &str, text: &str) -> bool {
         self.quotes.get(root).is_some_and(|q| q.elide(text).as_deref() != Some(text))
+    }
+    /// Drop a provider limit. The idle sentence is the claim that the limit is
+    /// why nothing is happening, so it goes away with the claim. A tool line or
+    /// any other activity stays.
+    fn lift_limit(node: &mut Node) {
+        node.limit = None;
+        if node.public.activity.starts_with(USAGE_PREFIX) || node.public.activity.starts_with(CAPACITY_PREFIX) {
+            node.public.activity = "No action observed".into();
+        }
     }
     fn terminal(&mut self, key: &str, status: &str, now: i64) {
         if let Some(node) = self.nodes.get_mut(key) {
@@ -173,7 +182,7 @@ impl Collector {
                 let action = if quoted { tool } else { action };
                 let date = safe_date(&d["startedAt"]).or(at.clone());
                 node.tools.insert(text(d,"toolCallId").to_owned(), (action.clone(), date.clone().unwrap_or_default()));
-                node.public.activity = action; node.public.activity_state = "running".into(); node.public.status = "working".into(); node.public.updated_at = date; node.terminal = None; node.limit = None;
+                node.public.activity = action; node.public.activity_state = "running".into(); node.public.status = "working".into(); node.public.updated_at = date; node.terminal = None; node.limit = None; node.acted = Some(event_time);
             }
         }
         if custom == "tool_execution_start" && value["data"]["toolName"] == "task" {
@@ -192,7 +201,7 @@ impl Collector {
             let stop = text(m,"stopReason");
             if let Some(node) = self.nodes.get_mut(key) {
                 if stop == "error" { if let Some(l) = classify(text(m,"errorMessage"), event_time) { node.limit = Some(l); } }
-                else if !stop.is_empty() { node.limit = None; }
+                else if !stop.is_empty() { Self::lift_limit(node); node.acted = Some(event_time); }
             }
         }
         if role == "assistant" {
@@ -208,6 +217,7 @@ impl Collector {
             if let Some(node) = self.nodes.get_mut(key) {
                 let finished = node.tools.remove(text(m,"toolCallId"));
                 node.public.updated_at = safe_date(&m["timestamp"]).or(at.clone());
+                node.acted = Some(event_time);
                 if let Some((_,(action,date))) = node.tools.iter().max_by_key(|(_,(_,date))| date) {
                     node.public.activity = action.clone(); node.public.activity_state = "running".into();
                     if !date.is_empty() { node.public.updated_at = Some(date.clone()); }
@@ -305,7 +315,8 @@ impl Collector {
                         if let Some(l) = classify(&format!("{code} {}", joined_text(&m["content"])), at) { n.limit = Some(l); }
                         return;
                     }
-                    n.limit = None;
+                    Self::lift_limit(n);
+                    n.acted = milliseconds(&value["timestamp"]);
                     if let Some(model) = m["model"].as_str() { Self::model(n,model,Some("anthropic")); }
                 }
                 if text(m,"stop_reason") != "end_turn" { return; }
@@ -329,6 +340,7 @@ impl Collector {
             ("response_item", "message") if text(p,"role") != "assistant" => { let human = joined_text(&p["content"]); if !human.is_empty() { self.quotes.entry(key.to_owned()).or_default().add(&human); } }
             ("event_msg", "task_complete") => {
                 let Some(time) = milliseconds(&value["timestamp"]) else { return; };
+                if let Some(n) = self.nodes.get_mut(key) { Self::lift_limit(n); n.acted = Some(time); }
                 let (provider,model) = self.nodes.get(key).map(|n| (n.public.provider.clone(),n.public.model.clone())).unwrap_or_else(|| ("unknown".into(),"unknown".into()));
                 let seed = format!("interaction:{key}:{time}:{}", text(p,"turn_id"));
                 self.publish(key,key,text(p,"last_agent_message"),time,&seed,"Codex",provider,model);
@@ -461,10 +473,19 @@ impl Collector {
             }
             // A provider limit is the reason an agent is idle: say so, and say when
             // the provider expects it to lift. A lifted limit stops being claimed.
+            // File mtime is not an action: a later human line must not hide the
+            // sentence. Only a tool or a non-limit assistant turn, recorded in
+            // `acted`, can. An expired limit leaves a running tool and a
+            // host-busy agent alone; the default text replaces the sentence only.
             if let Some(limit) = node.limit {
-                if limit.until.is_some_and(|u| now > u) { node.limit = None; node.public.activity = "No action observed".into(); }
-                else if node.terminal.is_none() && node.public.activity_state != "running" && !(node.public.runtime == "OMP" && node.public.status == "working")
-                    && !node.public.updated_at.as_ref().and_then(|u| milliseconds(&Value::from(u.as_str()))).is_some_and(|u| u > limit.at + 5_000) {
+                if limit.until.is_some_and(|u| now > u) {
+                    node.limit = None;
+                    let showing = node.public.activity.starts_with(USAGE_PREFIX) || node.public.activity.starts_with(CAPACITY_PREFIX);
+                    let running_tool = node.public.activity_state == "running" || !node.tools.is_empty();
+                    let host_busy = node.public.runtime == "OMP" && node.public.status == "working";
+                    if showing && !running_tool && !host_busy { node.public.activity = "No action observed".into(); }
+                } else if node.terminal.is_none() && node.public.activity_state != "running" && !(node.public.runtime == "OMP" && node.public.status == "working")
+                    && !node.acted.is_some_and(|u| u > limit.at + 5_000) {
                     node.public.activity = stop_sentence(&limit); node.public.activity_state = "finished".into();
                     if matches!(node.public.status.as_str(), "working" | "unknown") { node.public.status = "idle".into(); }
                 }

@@ -66,13 +66,16 @@ fn connect(host: &str, user: &str, identity: &str, known_hosts: &str) -> std::io
         .spawn()
 }
 
+type WriteAnswer = Sender<std::io::Result<()>>;
+type WriteJob = Option<(Vec<u8>, WriteAnswer)>;
+
 struct Writer {
-    tx: Sender<Option<(Vec<u8>, Sender<std::io::Result<()>>)>>,
+    tx: Sender<WriteJob>,
 }
 
 impl Writer {
     fn spawn(stdin: ChildStdin) -> Self {
-        let (tx, rx) = mpsc::channel::<Option<(Vec<u8>, Sender<std::io::Result<()>>)>>();
+        let (tx, rx) = mpsc::channel::<WriteJob>();
         thread::spawn(move || {
             let mut stdin = stdin;
             while let Ok(Some((line, reply))) = rx.recv() {
