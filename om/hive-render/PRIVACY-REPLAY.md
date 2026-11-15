@@ -62,29 +62,25 @@ This checks source and isolated host behavior. It does not activate the live
 collector, remove previously published material, or promise perfect
 secret detection. Since 2026-11-14 (Drake: "everything I am doing is public")
 the collector has one filter. The sentence at the top of
-`crates/hive-feed/src/privacy.rs` is: After NFKC, folding every non-ASCII
-character that is not a decimal digit through the Unicode confusables table,
-stripping zero-width characters before and after that fold, stripping
-nonspacing marks after the fold, and setting aside a trailing run of dots, a
-token (a run of letters of any script, Unicode decimal digits, and `_` `-` `@`
-`.` `+`) is withheld when it is an email address (a local part, `@`, and a
-dotted domain whose labels are letters, decimal digits, or hyphens and whose
-last label is at least two letters) and that address is not on the operator
-allowlist, or six or more decimal digits with optional hyphens and an optional
-leading `+`, or a hyphen-segment that mixes an ASCII letter with a decimal
-digit or holds six or more decimal digits unless the whole token is ASCII
-letters with at most one hyphen and exactly one trailing decimal digit, or a
-word of twelve or more characters with an internal capital; a token that
-contains `@` but is not an email is kept, including a density suffix of
-decimal digits, `x`, a dot and letters such as `image@2x.png` and
-`jane@2x.com`, and every other token is kept, with a set-aside dot run written
-back after a withheld token. Written limits of that shape:
-letter-only passwords stay (`letmein`); letters plus one trailing digit stay
-(`hunter2`, `OAuth2`); a short digit run stays (`94043`); a 64-hex private key
-and a sha256 or git sha are the same shape, so the digest is withheld; a
-base64 spelling of an ordinary word, a `user:pass@` host, a percent-encoded
-address and a secret split by spaces stay when no one piece has that shape;
-`2024-11-15`, `x86_64`, `v1.2.3` and a phone or ZIP+4 are withheld. There is no
-quote matching and no private repository list. The operator's own addresses
-come from `--own-emails`; a missing list is accepted (every address is then
-withheld) and an unreadable one refuses before publication.
+`crates/hive-feed/src/privacy.rs` is: After NFKC, a token is bounded only by
+Unicode White_Space, and ASCII sentence punctuation (`. , ; : ! ?`) is trimmed
+from its edges and written back; a token that contains `@` or a numeric
+character is withheld unless it is a run of fewer than six numeric characters
+and no letters (`94043`, `(415)`), or ASCII letters with at most one hyphen and
+exactly one trailing numeric character (`hunter2`, `OAuth2`, `UTF-8`), or a
+hyphenated name whose segments are words or a number of at most five digits
+(`gpt-6-astra`, `claude-opus-5-5`), or a density suffix of digits, `x`, a dot
+and letters (`icon@2x.png`, `image@2x.png`, `jane@2x.com`), or an address on
+the operator allowlist (`Owner@Example.org`), or userinfo at an IPv4 address
+(`user:pass@10.1.2.3`); any other `@` with a non-empty side, after ASCII quotes
+are removed, is an address and needs no well-formed domain, and any other
+numeric character, including groups joined by a non-alphanumeric separator when
+six or more are present (`415.555.0199`, `2024-11-15`), is withheld, and a
+token with neither `@` nor a numeric character is kept. Written limits of that shape: a
+letter-only password and a base64 spelling with no digit stay; a secret split
+by spaces stays; `v1.2.3`, `x86_64`, `sha256`, a phone, ZIP+4, and a hex digest
+are withheld; a lookalike that is not a decimal digit stays, because there is
+no character list. There is no quote matching and no private repository list.
+The operator's own addresses come from `--own-emails`; a missing list is
+accepted (every address is then withheld) and an unreadable one refuses before
+publication.
