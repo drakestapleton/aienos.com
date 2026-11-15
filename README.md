@@ -195,7 +195,7 @@ Playback starts only after a visitor turns voice on with a click; nothing autopl
 
 ## License
 
-Licensed under the Apache License, Version 2.0 with LLVM Exceptions. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Project values live in the nonbinding COVENANT.md of the retired `aien-sovereign-core` repository, which grants and restricts no legal rights. The black-hole intro (om/allen-scene) is plain Apache-2.0 apart from its fluid code, the built scene.wasm that contains it, and its star data; [NOTICE](NOTICE) lists those exceptions.
+Licensed under the Apache License, Version 2.0 with LLVM Exceptions. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Project values live in the nonbinding COVENANT.md of the retired `aien-sovereign-core` repository, which grants and restricts no legal rights. The black-hole intro has its own licence terms; [NOTICE](NOTICE) states them.
 
 ## Project progress dashboard
 

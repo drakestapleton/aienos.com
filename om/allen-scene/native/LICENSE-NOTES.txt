@@ -1,0 +1,14 @@
+Which licence covers which file in this directory (the files themselves are
+unchanged copies bound by ../native.sha256, so their notes live here):
+
+- flow.c, flow.h: AGPL-3.0-or-later (text: COPYING.AGPL-3.0). They port the
+  stable-fluids code Jos Stam published with "Real-Time Fluid Dynamics for
+  Games" (GDC 2003); no licence grant was found with that code, and his
+  rights in it are not ours to grant.
+- sky_data.c, sky_data.h, sky_data.txt: the data in them keeps its own terms
+  (ESA Gaia CC BY-NC 3.0 IGO, OpenNGC CC BY-SA 4.0, Yale Bright Star
+  Catalogue, LIGO/Virgo GW150914); the code around the data is Apache-2.0.
+- Every other file: Apache-2.0 (text: ../LICENSE).
+
+The full statement, once, is the "black-hole intro" section of NOTICE at the
+repository root.

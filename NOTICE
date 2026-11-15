@@ -33,5 +33,8 @@ byte-identical to the Omega repository's LICENSE. Exceptions:
   CC BY-NC 3.0 IGO, OpenNGC under CC BY-SA 4.0, LIGO/Virgo GW150914 sky map)
   keeps its own terms; the Gaia part may not be used commercially and the
   OpenNGC part is ShareAlike. See om/allen-scene/provenance.txt.
-The startup sound (om/allen-audio/) and the pages that mount the scene stay
+The intro's startup sound (om/allen-audio/, public/audio/allen-chirp.wav and
+public/js/allen-audio.js, ported from the same chirp.c) is part of the intro
+and under the same plain Apache-2.0. The pages that mount the scene stay
 under this repository's Apache-2.0 WITH LLVM-exception above.
+Per-file notes for native/ are in om/allen-scene/native/LICENSE-NOTES.txt.
