@@ -1,13 +1,13 @@
-//! Tokens are split on the original text's Unicode White_Space, then each token is normalized with NFKC, so a space that normalization creates stays inside the token; ASCII sentence punctuation (`. , ; : ! ?`) is trimmed from its edges and written back; a token that contains `@` or a numeric character is withheld unless it is a run of fewer than six numeric characters and no letters (`94043`, `(415)`), or ASCII letters with at most one hyphen and exactly one trailing numeric character (`hunter2`, `OAuth2`, `UTF-8`), or a hyphenated name whose segments are words or a single digit and which has at most five numeric characters (`gpt-6-astra`, `claude-opus-5-5`), or a density suffix of digits, `x`, a dot and letters whose local part would itself be kept (`icon@2x.png`, `image@2x.png`, `jane@2x.com`), or an address on the operator allowlist (`Owner@Example.org`), or userinfo at an IPv4 address whose colon sits after `//` or in a token with no scheme (`user:pass@10.1.2.3`, `https://admin:s3cr3t@10.0.0.8/v1`; an opaque scheme such as `mailto` is a scheme); any other `@` with a non-empty side, after ASCII quotes are removed, is an address and needs no well-formed domain, and any other numeric character, including groups joined by a non-alphanumeric separator when six or more are present (`415.555.0199`, `2024-11-15`), is withheld, and a token with neither `@` nor a numeric character is kept.
+//! Unicode format characters (Cf) are removed, then tokens are split on the original text's Unicode White_Space and each token is normalized with NFKC, so a space that normalization creates stays inside the token; ASCII sentence punctuation (`. , ; : ! ?`) is trimmed from its edges and written back; a token that contains `@` or a numeric character is withheld unless it is a run of fewer than six numeric characters and no letters (`94043`, `(415)`), or ASCII letters with at most one hyphen and exactly one trailing numeric character (`hunter2`, `OAuth2`, `UTF-8`), or a hyphenated name of words and single digits totaling at most five, or one word followed by a number of two to five digits (`gpt-6-astra`, `claude-opus-5-5`, `COVID-19`, `UTF-16`, `ISO-8601`), or a density suffix of one or two digits, a lowercase `x`, a dot and letters whose local part would itself be kept (`icon@2x.png`, `image@2x.png`, `jane@2x.com`), or an address on the operator allowlist (`Owner@Example.org`), or a whole-token credential (`user:pass@10.1.2.3`, where the user and password are equal-length letter strings and the password repeats a letter, or `scheme://user:password@ipv4` whose tail this rule would keep, such as `https://admin:s3cr3t@10.0.0.8/v1`); any other token is split at `@`, `:`, `/` and `\` and each part is judged by this same rule, so an address, a phone, or a key after a colon or in a URL tail is withheld on its own; any other `@` with a non-empty side, after ASCII quotes are removed, is an address and needs no well-formed domain, and any other numeric character, including groups joined by a non-alphanumeric separator when six or more are present (`415.555.0199`, `2024-11-15`), is withheld, and a token with neither `@` nor a numeric character is kept.
 //!
 //! Written limits, each with a test. These are consequences of that sentence, not further rules:
 //! - a token with no `@` and no numeric character is kept, including a letter-only password (`letmein`) and a base64 spelling with no digit (`dXNlcjpwYXNz`, `aHVudGVyMg==`);
 //! - letters plus one trailing digit are a version (`hunter2`, `OAuth2`, `IPv6`, `UTF-8`);
-//! - a hyphenated name of words and single digits, at most five numeric characters, is kept (`gpt-6-astra`, `claude-opus-5-5`); a letter prefix does not keep a phone, an SSN, a card, or a key;
-//! - a density suffix is kept only when its local part would itself be kept (`icon@2x.png`, `jane@2x.com`);
+//! - a hyphenated name of words and single digits, at most five numeric characters, is kept (`gpt-6-astra`, `claude-opus-5-5`), and so is one word followed by a number of two to five digits (`COVID-19`, `UTF-16`, `Win-11`, `ISO-8601`, `rfc-1918`); a letter prefix does not keep a phone, an SSN, a card, or a key;
+//! - a density suffix of one or two digits and a lowercase `x` is kept only when its local part would itself be kept (`icon@2x.png`, `jane@2x.com`);
 //! - fewer than six digits, with no letters, are kept (`94043`, `10000`, `4041`, `2024`, `1600`, `(415)`);
 //! - a secret split by spaces stays (`4242 4242 4242 4242`, `+1 415 555 0199`);
-//! - `user:pass@10.1.2.3` and the same shape inside a URL stay; a scheme colon (`mailto:`, `https://jane@`) does not;
+//! - `user:pass@10.1.2.3` and `scheme://user:password@ipv4` with a tail of kept parts stay; a scheme colon, a slash, a backslash, a second `@`, or a tail this rule would withhold does not;
 //! - `v1.2.3`, `x86_64`, `sha256`, a dotted or hyphenated phone, ZIP+4, and a hex digest are withheld;
 //! - a lookalike that is not numeric and not `@` stays (`passwЗrd`), because this rule has no character list.
 
@@ -35,6 +35,16 @@ enum Mutant {
     DensityIgnoresLocal,
     /// Any colon before `@` counts as userinfo, including a scheme colon.
     SchemeColon,
+    /// A digit segment must be one character, so `COVID-19` is withheld.
+    SingleDigitHyphen,
+    /// A density suffix may contain any run of digits.
+    WideDensity,
+    /// Leave Unicode format characters in place.
+    KeepFormat,
+    /// Any single-colon `label:label@ipv4` is a credential.
+    LooseCredential,
+    /// A colon anywhere and an IPv4 after the last `@` keeps the whole token.
+    LooseTail,
 }
 
 pub fn set_own_emails(addresses: Vec<String>) -> Result<(), &'static str> {
@@ -47,11 +57,46 @@ pub fn redact(input: &str, own: &HashSet<String>) -> String {
 }
 
 fn apply(input: &str, own: &HashSet<String>, mutant: Mutant) -> String {
+    let source = if mutant == Mutant::SplitInside || mutant == Mutant::KeepFormat { input.to_owned() } else { strip_format(input) };
     if mutant == Mutant::SplitNormalized {
-        let text: String = input.nfkc().collect();
+        let text: String = source.nfkc().collect();
         return split_tokens(&text, own, Mutant::None);
     }
-    split_tokens(input, own, mutant)
+    split_tokens(&source, own, mutant)
+}
+
+fn strip_format(input: &str) -> String {
+    if !input.chars().any(is_format) { return input.to_owned(); }
+    input.chars().filter(|c| !is_format(*c)).collect()
+}
+
+fn is_format(c: char) -> bool {
+    let cp = c as u32;
+    let ranges = format_ranges();
+    let i = ranges.partition_point(|r| r.1 < cp);
+    i < ranges.len() && ranges[i].0 <= cp
+}
+
+fn format_ranges() -> &'static [(u32, u32)] {
+    static RANGES: OnceLock<Vec<(u32, u32)>> = OnceLock::new();
+    RANGES.get_or_init(|| {
+        let mut ranges = Vec::new();
+        for line in include_str!("../data/DerivedGeneralCategory.txt").lines() {
+            let body = line.split('#').next().unwrap_or("").trim();
+            if body.is_empty() { continue; }
+            let mut fields = body.split(';');
+            let Some(range) = fields.next() else { continue; };
+            let Some(cat) = fields.next() else { continue; };
+            if cat.trim() != "Cf" { continue; }
+            let range = range.trim();
+            let (start, end) = match range.split_once("..") {
+                Some((a, b)) => (u32::from_str_radix(a, 16).unwrap(), u32::from_str_radix(b, 16).unwrap()),
+                None => { let v = u32::from_str_radix(range, 16).unwrap(); (v, v) }
+            };
+            ranges.push((start, end));
+        }
+        ranges
+    })
 }
 
 /// Boundaries are the original characters. NFKC then runs on the whole token, so a
@@ -94,7 +139,15 @@ fn boundary(c: char, mutant: Mutant) -> bool {
 fn judge_token(token: &str, own: &HashSet<String>, mutant: Mutant, out: &mut String) {
     if token.is_empty() { return; }
     let (prefix, core, suffix) = trim_edge(token);
-    match decide(core, own, mutant) {
+    if core.is_empty() { out.push_str(token); return; }
+    if mutant != Mutant::NoAllowlist && allowed(core, own, mutant) { out.push_str(token); return; }
+    if has_sep(core) {
+        out.push_str(prefix);
+        out.push_str(&render_parts(core, mutant));
+        out.push_str(suffix);
+        return;
+    }
+    match decide_flat(core, mutant) {
         Some(mark) => {
             out.push_str(prefix);
             out.push_str(mark);
@@ -125,16 +178,15 @@ fn sentence_punct(c: char) -> bool {
     matches!(c, '.' | ',' | ';' | ':' | '!' | '?')
 }
 
-fn decide(core: &str, own: &HashSet<String>, mutant: Mutant) -> Option<&'static str> {
+fn decide_flat(core: &str, mutant: Mutant) -> Option<&'static str> {
     if core.is_empty() { return None; }
-    if mutant != Mutant::NoAllowlist && allowed(core, own, mutant) { return None; }
-    if address(core) { return Some(EMAIL); }
+    if mutant != Mutant::NoAllowlist && (short_number(core) || version(core) || hyphen_name(core, mutant)) { return None; }
     if core.chars().any(digit) { return Some(SECRET); }
     None
 }
 
 fn allowed(token: &str, own: &HashSet<String>, mutant: Mutant) -> bool {
-    short_number(token) || version(token) || hyphen_name(token, mutant) || density(token, own, mutant) || owned(token, own) || user_pass_at_ip(token, mutant)
+    short_number(token) || version(token) || hyphen_name(token, mutant) || density(token, mutant) || owned(token, own) || credential(token, mutant)
 }
 
 /// `is_numeric` is the Unicode number categories. `to_digit` is ASCII only, so an Nd
@@ -158,42 +210,45 @@ fn version(token: &str) -> bool {
 fn hyphen_name(token: &str, mutant: Mutant) -> bool {
     if !token.contains('-') { return false; }
     if !token.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') { return false; }
-    let mut letter = false;
-    let mut digits = 0usize;
+    let mut letter_segs = 0usize;
+    let mut digit_lens = Vec::new();
     for seg in token.split('-') {
         if seg.is_empty() { return false; }
         if seg.chars().all(|c| c.is_ascii_digit()) {
-            if mutant == Mutant::NoHyphenCap {
-                if seg.len() > 5 { return false; }
-            } else if seg.len() != 1 {
-                return false;
-            }
-            digits += seg.len();
+            digit_lens.push(seg.len());
         } else if seg.chars().all(|c| c.is_ascii_alphabetic()) {
-            letter = true;
+            letter_segs += 1;
         } else {
             return false;
         }
     }
-    letter && (mutant == Mutant::NoHyphenCap || digits <= 5)
+    if letter_segs == 0 { return false; }
+    if mutant == Mutant::NoHyphenCap { return digit_lens.iter().all(|n| *n <= 5); }
+    let digits: usize = digit_lens.iter().sum();
+    let trailing_number = token.split('-').next_back().is_some_and(|s| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit()));
+    if mutant != Mutant::SingleDigitHyphen && letter_segs == 1 && digit_lens.len() == 1 && trailing_number && (2..=5).contains(&digits) {
+        return true;
+    }
+    digit_lens.iter().all(|n| *n == 1) && digits <= 5
 }
 
-fn density(token: &str, own: &HashSet<String>, mutant: Mutant) -> bool {
+fn density(token: &str, mutant: Mutant) -> bool {
     let Some((local, rest)) = token.split_once('@') else { return false; };
     if local.is_empty() || local.contains('@') { return false; }
     let Some((name, ext)) = rest.split_once('.') else { return false; };
     if ext.len() < 2 || ext.contains('.') || !ext.chars().all(|c| c.is_ascii_alphabetic()) { return false; }
     let mut chars = name.chars();
     let Some(last) = chars.next_back() else { return false; };
-    if last != 'x' && last != 'X' { return false; }
+    if last != 'x' { return false; }
     let mut digits = 0;
     for c in chars {
         if !digit(c) { return false; }
         digits += 1;
     }
-    if digits < 1 { return false; }
-    // `local` has no `@`, so this does not come back through `density`.
-    mutant == Mutant::DensityIgnoresLocal || decide(local, own, mutant).is_none()
+    let bound = if mutant == Mutant::WideDensity { 1..=usize::MAX } else { 1..=2 };
+    if !bound.contains(&digits) { return false; }
+    if local.chars().any(has_sep_char) { return false; }
+    mutant == Mutant::DensityIgnoresLocal || decide_flat(local, mutant).is_none()
 }
 
 fn unquote(token: &str) -> String {
@@ -205,41 +260,133 @@ fn owned(token: &str, own: &HashSet<String>) -> bool {
     own.iter().any(|a| a.eq_ignore_ascii_case(&bare))
 }
 
-fn user_pass_at_ip(token: &str, mutant: Mutant) -> bool {
+fn credential(token: &str, mutant: Mutant) -> bool {
+    if mutant == Mutant::LooseTail && token.contains("://") && loose_user_at_ip(token) { return true; }
+    strict_authority(token) || bare_user_pass(token, mutant)
+}
+
+/// `scheme://user:password@ipv4[:port][/part]*` where every tail part would be kept.
+fn strict_authority(token: &str) -> bool {
+    let Some((scheme, rest)) = token.split_once("://") else { return false; };
+    if scheme.is_empty() || !scheme.chars().all(|c| c.is_ascii_alphabetic()) { return false; }
+    let Some((userinfo, after)) = rest.split_once('@') else { return false; };
+    let Some((user, pass)) = userinfo.split_once(':') else { return false; };
+    if user.is_empty() || pass.is_empty() || has_sep(user) || has_sep(pass) { return false; }
+    let (hostport, path) = match after.split_once('/') {
+        Some((hostport, path)) => (hostport, Some(path)),
+        None => (after, None),
+    };
+    if has_sep(hostport) && !hostport.contains(':') { return false; }
+    let (host, port) = match hostport.split_once(':') {
+        Some((host, port)) => (host, Some(port)),
+        None => (hostport, None),
+    };
+    if !ipv4(host) { return false; }
+    if let Some(port) = port {
+        if !(1..=5).contains(&port.len()) || !port.chars().all(|c| c.is_ascii_digit()) { return false; }
+    }
+    path.is_none_or(|path| path.split('/').all(|seg| seg.is_empty() || (!has_sep(seg) && part_kept(seg))))
+}
+
+/// The accepted letter-only leak: `user:pass@ipv4`, not `https:jane@ipv4` or `acct:jane@ipv4`.
+fn bare_user_pass(token: &str, mutant: Mutant) -> bool {
+    if token.contains('/') || token.contains('\\') { return false; }
+    let Some((user, rest)) = token.split_once(':') else { return false; };
+    if rest.contains(':') { return false; }
+    let Some((pass, host)) = rest.split_once('@') else { return false; };
+    if user.is_empty() || pass.is_empty() || host.contains('@') || !ipv4(host) { return false; }
+    if mutant == Mutant::LooseCredential || mutant == Mutant::SchemeColon { return true; }
+    user.chars().all(|c| c.is_ascii_alphabetic())
+        && pass.chars().all(|c| c.is_ascii_alphabetic())
+        && user.len() == pass.len()
+        && repeats_letter(pass)
+}
+
+fn repeats_letter(s: &str) -> bool {
+    let mut prev = '\0';
+    for c in s.chars() {
+        if c == prev { return true; }
+        prev = c;
+    }
+    false
+}
+
+fn loose_user_at_ip(token: &str) -> bool {
     let Some((left, right)) = token.rsplit_once('@') else { return false; };
-    if !userinfo_colon(left, mutant) { return false; }
+    if !left.contains(':') { return false; }
     let host = right.split(['/', '?', '#']).next().unwrap_or("");
     let host = host.split(':').next().unwrap_or("");
+    ipv4(host)
+}
+
+fn ipv4(host: &str) -> bool {
     let parts: Vec<&str> = host.split('.').collect();
     parts.len() == 4 && parts.iter().all(|p| (1..=3).contains(&p.len()) && p.chars().all(|c| c.is_ascii_digit()))
 }
 
-/// The colon counts when it is inside userinfo: after `//`, or anywhere in the
-/// pre-`@` text when that text has no scheme. An opaque scheme (`mailto:jane`)
-/// is a scheme with no authority, so its colon is not userinfo. `user` is not
-/// one of those schemes, so `user:pass@10.1.2.3` stays.
-fn userinfo_colon(left: &str, mutant: Mutant) -> bool {
-    if mutant == Mutant::SchemeColon { return left.contains(':'); }
-    if let Some((_, authority)) = left.split_once("://") { return authority.contains(':'); }
-    if let Some((scheme, rest)) = left.split_once(':') {
-        if opaque_scheme(scheme) { return rest.contains(':'); }
-    }
-    left.contains(':')
+fn part_kept(part: &str) -> bool {
+    short_number(part) || version(part) || hyphen_name(part, Mutant::None) || !part.chars().any(digit)
 }
 
-fn opaque_scheme(scheme: &str) -> bool {
-    matches!(
-        scheme.to_ascii_lowercase().as_str(),
-        "mailto" | "news" | "nntp" | "tel" | "sms" | "urn" | "data" | "cid" | "mid"
-    )
+fn has_sep(token: &str) -> bool { token.chars().any(has_sep_char) }
+
+fn has_sep_char(c: char) -> bool { matches!(c, '@' | ':' | '/' | '\\') }
+
+fn render_parts(token: &str, mutant: Mutant) -> String {
+    let parts = split_parts(token);
+    let flags = email_flags(&parts);
+    let mut out = String::new();
+    let mut i = 0;
+    while i < parts.len() {
+        if flags[i] {
+            while i < parts.len() && flags[i] { i += 1; }
+            out.push_str(EMAIL);
+            let sep = parts[i - 1].1;
+            if sep != '\0' { out.push(sep); }
+        } else {
+            let (text, sep) = &parts[i];
+            if !text.is_empty() {
+                match decide_flat(text, mutant) {
+                    Some(mark) => out.push_str(mark),
+                    None => out.push_str(text),
+                }
+            }
+            if *sep != '\0' { out.push(*sep); }
+            i += 1;
+        }
+    }
+    out
 }
 
-fn address(token: &str) -> bool {
-    let bare = unquote(token);
-    match bare.split_once('@') {
-        Some((left, right)) => !left.is_empty() || !right.is_empty(),
-        None => false,
+fn split_parts(token: &str) -> Vec<(String, char)> {
+    let mut parts = Vec::new();
+    let mut part = String::new();
+    for c in token.chars() {
+        if has_sep_char(c) {
+            parts.push((std::mem::take(&mut part), c));
+        } else {
+            part.push(c);
+        }
     }
+    parts.push((part, '\0'));
+    parts
+}
+
+fn email_flags(parts: &[(String, char)]) -> Vec<bool> {
+    let mut flags = vec![false; parts.len()];
+    for i in 0..parts.len() {
+        let before = if i == 0 { '\0' } else { parts[i - 1].1 };
+        if before == '@' || parts[i].1 == '@' { flags[i] = true; }
+    }
+    for i in (0..parts.len()).rev() {
+        if !flags[i] { continue; }
+        let mut j = i;
+        while j > 0 && parts[j - 1].1 == ':' && !parts[j - 1].0.is_empty() {
+            flags[j - 1] = true;
+            j -= 1;
+        }
+    }
+    flags
 }
 
 /// The publishable form of `input`, cut to `limit` characters, or None when nothing is left.
@@ -300,8 +447,8 @@ mod tests {
             ("use akiaiosfodnn7example in the client".to_owned(), format!("use {SECRET} in the client")),
             ("use xai-abcdefghijklmnopqrstuvwxyz0123456789 now".to_owned(), format!("use {SECRET} now")),
             ("eyJhbGciOiJIUzI1NiJ9.\neyJzdWIiOiIxMjM0In0.\nSflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV".to_owned(), format!("{SECRET}.\n{SECRET}.\n{SECRET}")),
-            ("https://example.com/cb?sig=hunter2xyz&x=1".to_owned(), SECRET.to_owned()),
-            ("https://example.com/cb?sig=Zx9Qw3Er7Ty1Ui5O".to_owned(), SECRET.to_owned()),
+            ("https://example.com/cb?sig=hunter2xyz&x=1".to_owned(), format!("https://example.com/{SECRET}")),
+            ("https://example.com/cb?sig=Zx9Qw3Er7Ty1Ui5O".to_owned(), format!("https://example.com/{SECRET}")),
             ("planted sk-ant-api03-FAKEplantedKEY0123456789 in the reply".to_owned(), format!("planted {SECRET} in the reply")),
         ];
         for (input, expect) in pairs {
@@ -382,6 +529,11 @@ mod tests {
             (Mutant::NoHyphenCap, "call-415-555-0199", SECRET.to_owned(), "call-415-555-0199".to_owned()),
             (Mutant::DensityIgnoresLocal, "4155550199@2x.com", EMAIL.to_owned(), "4155550199@2x.com".to_owned()),
             (Mutant::SchemeColon, "mailto:jane@10.1.2.3", EMAIL.to_owned(), "mailto:jane@10.1.2.3".to_owned()),
+            (Mutant::SingleDigitHyphen, "COVID-19", "COVID-19".to_owned(), SECRET.to_owned()),
+            (Mutant::WideDensity, "jane@4155550199x.com", EMAIL.to_owned(), "jane@4155550199x.com".to_owned()),
+            (Mutant::KeepFormat, "icon@2\u{200B}x.png", "icon@2x.png".to_owned(), EMAIL.to_owned()),
+            (Mutant::LooseCredential, "https:jane@8.8.8.8", EMAIL.to_owned(), "https:jane@8.8.8.8".to_owned()),
+            (Mutant::LooseTail, "https://example.com/mailto:jane@10.1.2.3", "https://example.com/[email withheld]".to_owned(), "https://example.com/mailto:jane@10.1.2.3".to_owned()),
         ];
         for (mutant, input, real, broken) in cases {
             assert_eq!(apply(input, &own, Mutant::None), real, "rule {input}");
@@ -425,12 +577,20 @@ mod tests {
         }
         assert_eq!(clean("gpt-6-astra"), "gpt-6-astra");
         assert_eq!(clean("claude-opus-5-5"), "claude-opus-5-5");
+        for keep in ["COVID-19", "UTF-16", "Win-11", "ISO-8601", "rfc-1918"] {
+            assert_eq!(clean(keep), keep, "{keep}");
+        }
     }
 
     #[test]
     fn a_density_suffix_does_not_keep_a_local_part_the_rule_withholds() {
-        for leak in ["4155550199@2x.com", "user:s3cr3t@2x.com", "sk-live-abc123@2x.com", "https://user:s3cr3t@2x.com"] {
+        for leak in ["4155550199@2x.com", "user:s3cr3t@2x.com", "sk-live-abc123@2x.com"] {
             assert_eq!(clean(leak), EMAIL, "{leak}");
+        }
+        assert_eq!(clean("https://user:s3cr3t@2x.com"), format!("https://{EMAIL}"));
+        for leak in ["jane@4155550199x.com", "a@123456x.com", "hunter2@4155550199x.com", "jane@4242424242424242x.com"] {
+            assert_eq!(clean(leak), EMAIL, "{leak}");
+            assert!(!clean(leak).contains("415") && !clean(leak).contains("4242") && !clean(leak).contains("123456"), "{leak}");
         }
         assert_eq!(clean("icon@2x.png"), "icon@2x.png");
         assert_eq!(clean("image@2x.png"), "image@2x.png");
@@ -440,8 +600,8 @@ mod tests {
     #[test]
     fn a_scheme_colon_is_not_userinfo() {
         assert_eq!(clean("mailto:jane@10.1.2.3"), EMAIL);
-        assert_eq!(clean("https://jane@8.8.8.8"), EMAIL);
-        assert_eq!(clean("https://jane@10.1.2.3"), EMAIL);
+        assert_eq!(clean("https://jane@8.8.8.8"), format!("https://{EMAIL}"));
+        assert_eq!(clean("https://jane@10.1.2.3"), format!("https://{EMAIL}"));
         assert_eq!(clean("https://admin:s3cr3t@10.0.0.8/v1"), "https://admin:s3cr3t@10.0.0.8/v1");
         assert_eq!(clean("user:pass@10.1.2.3"), "user:pass@10.1.2.3");
         assert_eq!(clean("postgres://app:s3cr3t@127.0.0.1:5432/app"), "postgres://app:s3cr3t@127.0.0.1:5432/app");
@@ -558,6 +718,55 @@ mod tests {
         assert_eq!(clean("icon@2x.png"), "icon@2x.png");
         assert_eq!(clean("jane@2x.com"), "jane@2x.com");
         assert_eq!(clean("Owner@Example.org"), "Owner@Example.org");
+    }
+
+    #[test]
+    fn a_scheme_colon_or_a_url_tail_does_not_keep_an_address() {
+        for leak in [
+            "https:jane@8.8.8.8",
+            "HTTPS:jane@8.8.8.8",
+            "acct:jane@127.0.0.1",
+            "sip:jane@127.0.0.1",
+            "sips:jane@127.0.0.1",
+            "xmpp:jane@127.0.0.1",
+            "smtp:jane@127.0.0.1",
+            "imap:jane@127.0.0.1",
+            "ftp:jane@127.0.0.1",
+            "ssh:jane@127.0.0.1",
+            "git:jane@127.0.0.1",
+            "redis:jane@127.0.0.1",
+            "mysql:jane@127.0.0.1",
+            "ldap:jane@127.0.0.1",
+            "postgres:jane@127.0.0.1",
+            "mailto::jane@10.1.2.3",
+            "mailto:x:jane@10.1.2.3",
+            "mailto:jane:doe@10.1.2.3",
+            "urn:mailto:jane@10.1.2.3",
+            "<mailto:jane@10.1.2.3",
+            "xmailto:jane@10.1.2.3",
+            "mail\u{200B}to:jane@10.1.2.3",
+            "https:\u{200B}//jane@8.8.8.8",
+            "https://example.com/mailto:jane@10.1.2.3",
+            "https://example.com/x:jane@10.1.2.3",
+            "https://admin:s3cr3t@10.0.0.8/jane@10.1.2.3",
+            "https://admin:s3cr3t@10.0.0.8/415-555-0199",
+            "https://admin:s3cr3t@10.0.0.8/4155550199",
+            "user:pass@jane@10.1.2.3",
+            "https://admin:s3cr3t@jane@10.0.0.8",
+            "acct:jane@8.8.8.8",
+            "smtp:jane@10.1.2.3",
+        ] {
+            let out = clean(leak);
+            assert!(!out.contains("jane") && !out.contains("s3cr3t") && !out.contains("415"), "{leak} -> {out}");
+            assert!(out.contains(EMAIL) || out.contains(SECRET), "{leak} -> {out}");
+        }
+        assert_eq!(clean("http:/jane@8.8.8.8"), format!("http:/{EMAIL}"));
+        assert_eq!(clean("https:\\\\jane@8.8.8.8"), format!("https:\\\\{EMAIL}"));
+        assert_eq!(clean("https://example.com/mailto:jane@10.1.2.3"), format!("https://example.com/{EMAIL}"));
+        assert_eq!(clean("https://admin:s3cr3t@10.0.0.8/415-555-0199"), format!("https://{EMAIL}/{SECRET}"));
+        assert_eq!(clean("https://admin:s3cr3t@10.0.0.8/v1"), "https://admin:s3cr3t@10.0.0.8/v1");
+        assert_eq!(clean("user:pass@10.1.2.3"), "user:pass@10.1.2.3");
+        assert_eq!(clean("postgres://app:s3cr3t@127.0.0.1:5432/app"), "postgres://app:s3cr3t@127.0.0.1:5432/app");
     }
 
     #[test]
