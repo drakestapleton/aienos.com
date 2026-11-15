@@ -37,7 +37,7 @@ fn message(role: &str, attribution: &str, content: Value, at: i64) -> Value { js
     // The canary runs from character 3,992 to 4,005, across the 4,000-character reply
     // bound, so cutting before redacting would publish part of it; the label fields are
     // cut at 180 in any case.
-    let secret = format!("{}filler. password=secret-canary", "ordinary words ".repeat(265));
+    let secret = format!("{}filler. password=s3cret-canary", "ordinary words ".repeat(265));
     let mut c = collector();
     c.ensure("private-root/Child","private-root",Some("private-root"),&secret,2000);
     for event in [
@@ -48,13 +48,13 @@ fn message(role: &str, attribution: &str, content: Value, at: i64) -> Value { js
         message("assistant","",json!([{"type":"text","text":secret}]),1001),
     ] { c.event("private-root/Child",&event,2000); }
     let output = serde_json::to_string(&c.nodes.values().map(|n| &n.public).collect::<Vec<_>>()).unwrap();
-    for needle in ["secret-canary","TASK_CANARY","SYSTEM_CANARY","PRIVATE_ID","ARGS_CANARY","private-root"] { assert!(!output.contains(needle),"{needle}"); }
+    for needle in ["s3cret-canary","TASK_CANARY","SYSTEM_CANARY","PRIVATE_ID","ARGS_CANARY","private-root"] { assert!(!output.contains(needle),"{needle}"); }
     assert_eq!(c.interactions.len(),1);
     // Redacted in the full string, then cut to the 4,000-character bound.
-    assert!(!c.interactions[0].text.contains("secret-canary") && c.interactions[0].text.chars().count() <= 4000);
-    let start = secret.find("secret-canary").unwrap();
-    assert!(start < 4000 && start + "secret-canary".len() > 4000, "the canary must cross the bound");
-    let short = "ordinary words password=secret-canary";
+    assert!(!c.interactions[0].text.contains("s3cret-canary") && c.interactions[0].text.chars().count() <= 4000);
+    let start = secret.find("s3cret-canary").unwrap();
+    assert!(start < 4000 && start + "s3cret-canary".len() > 4000, "the canary must cross the bound");
+    let short = "ordinary words password=s3cret-canary";
     c.event("private-root/Child",&message("assistant","",json!([{"type":"text","text":short}]),1002),2000);
     assert_eq!(c.interactions[1].text, format!("ordinary words password={}",crate::privacy::SECRET));
 }
