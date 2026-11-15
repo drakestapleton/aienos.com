@@ -1,133 +1,113 @@
-//! One publication boundary for every source-controlled string. Inspect before truncating.
-use regex::Regex;
+//! The one publication filter for every string the feed publishes.
+//!
+//! Drake, 2026-11-14: "everything I am doing is public. So I really have nothing
+//! to hide." Agent replies are public. This filter is the single safety net: it
+//! redacts passwords, API keys, private keys, tokens and other people's email
+//! addresses, and nothing else. Redaction replaces the secret in place; the rest
+//! of the text is published as written. Paths, hosts, addresses, repository names
+//! and quoted text are not filtered.
+//!
+//! The whole input is redacted before it is cut to the display bound, so a secret
+//! that crosses the bound cannot leak a prefix.
+use regex::{Captures, Regex};
+use std::collections::HashSet;
 use std::sync::{LazyLock, OnceLock};
 
-struct Rules { secrets: Regex, cli_flags: Regex, paths: Regex, hosts: Regex, ipv4: Regex, ipv6: Regex, context: Regex, token: Regex, email: Regex, vault: Regex, secret_names: Regex }
+pub const SECRET: &str = "[secret withheld]";
+pub const EMAIL: &str = "[email withheld]";
+
+/// A secret label: password, api key, token and their compound names
+/// (DB_PASSWORD, github-token, client_secret, ...).
+const NAME: &str = r"(?:[a-z0-9]+[_-])*(?:password|passwd|passphrase|pwd|secret|api[_-]?key|apikey|private[_-]?key|access[_-]?key|secret[_-]?key|signing[_-]?key|access[_-]?token|auth[_-]?token|refresh[_-]?token|id[_-]?token|bearer[_-]?token|token|client[_-]?secret|session[_-]?(?:key|token|secret|id)|credentials?|cookie)(?:[_-][a-z0-9]+)*";
+
+struct Rules { private_key: Regex, prefixed: Regex, jwt: Regex, auth_header: Regex, assignment: Regex, flag: Regex, userinfo: Regex, query: Regex, long_token: Regex, email: Regex }
 static RULES: LazyLock<Rules> = LazyLock::new(|| Rules {
-        secrets: Regex::new(r#"(?ix)(-----BEGIN\s+(?:[A-Z]+\s+)*PRIVATE\s+KEY|\b(?:bearer|basic)\s+[a-z0-9+/=_-]+|\b(?:[a-z0-9]+[_-])*(?:password|passwd|secret|api[_\x20-]?key|private[_\x20-]?key|access[_\x20-]?token|auth(?:orization)?|cookie|token|session[_\x20-]?(?:key|token|id))["\x27]?\s*(?::|=|\bis\b)\s*\S+|\b(?:sk-|ghp_|github_pat_|gho_|xox[baprs]-|AKIA)[a-z0-9_-]+|\beyJ[a-z0-9_-]+\.[a-z0-9_-]+\.[a-z0-9_-]+|(?:omp|ssh|agent|proc|history|local|memory|xd|skill|file|artifact|security|mcp)://|(?:https?|wss?)://[^\s<>]+[?\#][^\s<>]+|[a-z][a-z0-9+.-]*://[^\s/@]+:[^\s/@]+@|https?://(?:localhost|127\.|10\.|192\.168\.|\[))"#).unwrap(),
-        // Command-line options often separate the credential from its label
-        // with whitespace rather than an assignment operator.
-        cli_flags: Regex::new(r"(?ix)--(?:[a-z0-9]+[_-])*(?:password|passwd|secret|api[_-]?key|private[_-]?key|access[_-]?token|auth(?:orization)?|cookie|token|session[_-]?(?:key|token|id))\s+\S+").unwrap(),
-        // Absolute and home-relative paths only. A prefix group keeps the
-        // neighbouring character, so relative paths such as tests/data/x are
-        // published verbatim instead of being mangled mid-word.
-        paths: Regex::new(r#"(?i)(^|[\s(<`"'\[=:,])(?:~[/\\][^\s<>"']*|/(?:[a-z0-9._-]+/)+[a-z0-9._-]*|[a-z]:\\[^\s<>"']+)"#).unwrap(),
-        hosts: Regex::new(r#"(?i)\b[a-z0-9._-]+@[a-z0-9.-]+\b|\b(?:localhost|[a-z0-9_-]+(?:\.[a-z0-9_-]+)*\.(?:local|internal|ts\.net))\b"#).unwrap(),
-        ipv4: Regex::new(r"\b(?:\d{1,3}\.){3}\d{1,3}\b").unwrap(),
-        // Candidate runs of colon-separated hex. The shape test rejects
-        // clock times and C++ scope operators before redacting.
-        ipv6: Regex::new(r"(?i)\[?[0-9a-f]{0,4}(?::[0-9a-f]{0,4}){2,7}\]?").unwrap(),
-        context: Regex::new(r"(?i)<\s*/?\s*[a-z][a-z0-9_-]*(?:\s[^>]*|\s*)>|\[system[- ](?:reminder|notice)\]|\[Wait interrupted|^\s*<irc|^\s*#\s*(?:Shared goal and contract|Target|Change|Acceptance)\b").unwrap(),
-        token: Regex::new(r"[A-Za-z0-9_+/=-]{24,}").unwrap(),
-        // Outreach contacts appear in agent replies; no address is ever published.
-        email: Regex::new(r"(?i)\b[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+\b").unwrap(),
-        // A vault command names the secret it reads or writes; withhold the name and any value.
-        vault: Regex::new(r"(?i)\batlas-vault\s+[a-z-]+(?:\s+[^\s`'\x22]+)?").unwrap(),
-        // Secret-shaped identifiers (DEEPSEEK_API_KEY, zenodo-token, SSH_KEY_B64) with any assigned value.
-        secret_names: Regex::new(r"(?i)\b(?:[a-z0-9]+[_-])+(?:api[_-]?key|keys?|tokens?|secrets?|password|passwd|pat|credentials?|creds)(?:[_-][a-z0-9]+)*\b(?:\s*[=:]\s*\S+)?").unwrap(),
+    // PEM, OpenSSH and PGP private key blocks, body included. An unterminated
+    // block is withheld to the end of the text.
+    private_key: Regex::new(r"(?s)-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----.*?(?:-----END (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----|\z)").unwrap(),
+    // Keys and tokens whose issuer gives them a fixed prefix.
+    prefixed: Regex::new(r"\b(?:sk-[A-Za-z0-9_-]{6,}|sk_(?:live|test)_[A-Za-z0-9]{8,}|rk_(?:live|test)_[A-Za-z0-9]{8,}|gh[pousr]_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,}|glpat-[A-Za-z0-9_-]{8,}|xox[abposr]-[A-Za-z0-9-]{8,}|xapp-[A-Za-z0-9-]{8,}|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|hf_[A-Za-z0-9]{20,}|npm_[A-Za-z0-9]{20,}|pypi-[A-Za-z0-9_-]{20,}|tskey-[A-Za-z0-9-]{8,}|dop_v1_[a-f0-9]{20,}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,})").unwrap(),
+    // JSON web tokens: three base64url parts, the first a JSON object.
+    jwt: Regex::new(r"\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*").unwrap(),
+    // Authorization: Bearer <token> / Basic <base64>.
+    auth_header: Regex::new(r"(?i)\b(bearer|basic)(\s+)([A-Za-z0-9._~+/=-]{6,})").unwrap(),
+    // name = value, name: value, "name": "value", the name is value.
+    assignment: Regex::new(&format!(r#"(?i)\b({NAME})(["']?\s*(?::|=|\bis\b)\s*)(["']?)([^\s"'`,;)\]}}]+)"#)).unwrap(),
+    // --password value, --api-key=value.
+    flag: Regex::new(&format!(r"(?i)(--{NAME})(=|\s+)([^\s`]+)")).unwrap(),
+    // scheme://user:password@host
+    userinfo: Regex::new(r"(?i)\b([a-z][a-z0-9+.-]*://[^\s/@:]+:)([^\s/@]+)(@)").unwrap(),
+    // ?token=..., &api_key=..., &sig=...
+    query: Regex::new(r"(?i)([?&](?:[a-z0-9_-]*(?:token|key|secret|password|passwd|signature|sig|auth|credential)[a-z0-9_-]*)=)([^&\s#]+)").unwrap(),
+    // Candidates for unlabeled keys; screened by `random_looking`.
+    long_token: Regex::new(r"[A-Za-z0-9_+/=-]{32,}").unwrap(),
+    email: Regex::new(r"(?i)\b[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b").unwrap(),
 });
 
-/// Private repository names and their public replacement (`private-NN` or `[private repo]`).
-struct PrivateRepos { pattern: Regex, replacement: std::collections::HashMap<String, String> }
-static PRIVATE_REPOS: OnceLock<Option<PrivateRepos>> = OnceLock::new();
+static OWN_EMAILS: OnceLock<HashSet<String>> = OnceLock::new();
 
-/// Install the private repository list once at startup. Each entry is a name and
-/// an optional anonymised id; names without an id publish as `[private repo]`.
-pub fn set_private_repos(entries: Vec<(String, Option<String>)>) -> Result<(), &'static str> {
-    let nonempty = !entries.is_empty();
-    let compiled = compile_repos(entries);
-    if nonempty && compiled.is_none() { return Err("invalid private repository list"); }
-    PRIVATE_REPOS.set(compiled).map_err(|_| "private repository list already initialized")
-}
-fn compile_repos(entries: Vec<(String, Option<String>)>) -> Option<PrivateRepos> {
-    if entries.iter().any(|(name, id)| name.trim().is_empty() || id.as_ref().is_some_and(|id| {
-        !id.strip_prefix("private-").is_some_and(|digits| !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()))
-    })) { return None; }
-    let mut names: Vec<_> = entries.iter().map(|(n, _)| n.to_ascii_lowercase()).filter(|n| !n.is_empty()).collect();
-    if names.is_empty() { return None; }
-    names.sort_by_key(|n| std::cmp::Reverse(n.len()));
-    let alternation = names.iter().map(|n| regex::escape(n)).collect::<Vec<_>>().join("|");
-    let pattern = Regex::new(&format!("(?i)(?:aien-dev/)?(?:{alternation})")).ok()?;
-    let replacement = entries.into_iter().map(|(n, id)| (n.to_ascii_lowercase(), id.unwrap_or_else(|| "[private repo]".to_owned()))).collect();
-    Some(PrivateRepos { pattern, replacement })
-}
-fn redact_repos(text: &str, repos: &PrivateRepos) -> String {
-    let word = |c: char| c.is_ascii_alphanumeric() || c == '_' || c == '-';
-    let mut out = String::with_capacity(text.len());
-    let mut at = 0;
-    for m in repos.pattern.find_iter(text) {
-        let before = text[..m.start()].chars().next_back();
-        let mut after = text[m.end()..].chars();
-        let next = after.next();
-        // Whole names only: omega-learn must not match inside omega-learning or a.omega-learn.
-        let joined_after = next.is_some_and(word) || (next == Some('.') && after.next().is_some_and(|c| c.is_ascii_alphanumeric()));
-        if before.is_some_and(|c| word(c) || c == '.') || joined_after { continue; }
-        let name = m.as_str().to_ascii_lowercase();
-        let name = name.strip_prefix("aien-dev/").unwrap_or(&name);
-        let Some(public) = repos.replacement.get(name) else { continue; };
-        out.push_str(&text[at..m.start()]); out.push_str(public); at = m.end();
-    }
-    out.push_str(&text[at..]);
-    out
+/// Install the operator's own addresses once at startup. They are published as
+/// written; every other address is withheld.
+pub fn set_own_emails(addresses: Vec<String>) -> Result<(), &'static str> {
+    let set = addresses.into_iter().map(|a| a.trim().to_ascii_lowercase()).filter(|a| !a.is_empty()).collect();
+    OWN_EMAILS.set(set).map_err(|_| "own email list already initialized")
 }
 
-pub fn public_text(input: &str, limit: usize) -> Option<String> {
+/// An unlabeled string that looks like a generated key: upper case, lower case
+/// and digits mixed with high character entropy. Lower-case hex (commit and
+/// file digests) and ordinary identifiers are left alone.
+fn random_looking(s: &str) -> bool {
+    let b = s.as_bytes();
+    if !(b.iter().any(u8::is_ascii_uppercase) && b.iter().any(u8::is_ascii_lowercase) && b.iter().any(u8::is_ascii_digit)) { return false; }
+    let mut counts = [0usize; 128];
+    for &c in b { counts[c as usize] += 1; }
+    let n = b.len() as f64;
+    let entropy: f64 = counts.iter().filter(|&&k| k > 0).map(|&k| { let p = k as f64 / n; -p * p.log2() }).sum();
+    entropy > 4.0
+}
+
+/// A value after `name:` or `the name is` that is a plain lower-case word
+/// ("the password is required", "token: see below") is prose, not a secret.
+/// After `=` every value is withheld.
+fn prose_word(separator: &str, value: &str) -> bool {
+    !separator.contains('=') && value.bytes().all(|c| c.is_ascii_lowercase())
+}
+
+/// Redact secrets and other people's email addresses from `input`.
+pub fn redact(input: &str, own: &HashSet<String>) -> String {
     let r = &*RULES;
-    // Reject the entire original, including content beyond the display bound.
-    if input.is_empty() || r.secrets.is_match(input) || r.cli_flags.is_match(input) || r.context.is_match(input) || input.chars().any(|c| c.is_control() && !matches!(c, '\n' | '\r' | '\t')) { return None; }
-    for m in r.token.find_iter(input) {
-        let s = m.as_str();
-        let mut counts = [0usize; 128];
-        for b in s.bytes() { counts[b as usize] += 1; }
-        let entropy: f64 = counts.iter().filter(|&&n| n > 0).map(|&n| { let p = n as f64 / s.len() as f64; -p * p.log2() }).sum();
-        let mixed = s.bytes().any(|b| b.is_ascii_digit()) && s.bytes().any(|b| b.is_ascii_alphabetic());
-        if (mixed && entropy > 3.5) || entropy > 4.2 || (s.len() >= 32 && s.bytes().all(|b| b.is_ascii_hexdigit())) { return None; }
-    }
-    let text = r.email.replace_all(input, "[email withheld]");
-    let text = r.vault.replace_all(&text, "atlas-vault [secret withheld]");
-    let text = r.secret_names.replace_all(&text, "[secret name withheld]");
-    let text = match PRIVATE_REPOS.get() { Some(Some(repos)) => redact_repos(&text, repos), _ => text.into_owned() };
-    let text = r.paths.replace_all(&text, |caps: &regex::Captures<'_>| format!("{}[private path]", &caps[1]));
-    let text = r.hosts.replace_all(&text, "[private host]");
-    // Every IPv4 literal is masked, public or not: a home or office address is
-    // itself private detail, and nothing published here needs an address.
-    let text = r.ipv4.replace_all(&text, "[network address]");
-    let text = r.ipv6.replace_all(&text, |caps: &regex::Captures<'_>| {
-        let candidate = caps[0].trim_matches(['[', ']']);
-        let groups: Vec<&str> = candidate.split(':').collect();
-        let hexdigits: usize = groups.iter().map(|g| g.len()).sum();
-        // hh:mm:ss and C++ scope operators are not addresses.
-        let clock = !candidate.contains("::") && groups.len() == 3 && groups.iter().all(|g| g.len() == 2);
-        let shaped = if candidate.contains("::") { hexdigits > 0 } else { groups.len() >= 4 && hexdigits >= 8 };
-        if shaped && !clock { "[network address]".to_owned() } else { caps[0].to_owned() }
+    let text = r.private_key.replace_all(input, SECRET);
+    let text = r.prefixed.replace_all(&text, SECRET);
+    let text = r.jwt.replace_all(&text, SECRET);
+    let text = r.userinfo.replace_all(&text, |c: &Captures<'_>| format!("{}{SECRET}{}", &c[1], &c[3]));
+    let text = r.query.replace_all(&text, |c: &Captures<'_>| format!("{}{SECRET}", &c[1]));
+    let text = r.flag.replace_all(&text, |c: &Captures<'_>| if c[3].starts_with("--") || c[3] == *SECRET { c[0].to_owned() } else { format!("{}{}{SECRET}", &c[1], &c[2]) });
+    let text = r.auth_header.replace_all(&text, |c: &Captures<'_>| {
+        let value = &c[3];
+        // "basic configuration" is prose; a Basic credential is base64.
+        if c[1].eq_ignore_ascii_case("basic") && value.bytes().all(|b| b.is_ascii_lowercase()) { return c[0].to_owned(); }
+        format!("{}{}{SECRET}", &c[1], &c[2])
     });
-    let text = text.replace(['\u{2013}', '\u{2014}'], "-");
+    let text = r.assignment.replace_all(&text, |c: &Captures<'_>| {
+        let value = &c[4];
+        if value.starts_with('[') || prose_word(&c[2], value) { return c[0].to_owned(); }
+        format!("{}{}{}{SECRET}", &c[1], &c[2], &c[3])
+    });
+    let text = r.long_token.replace_all(&text, |c: &Captures<'_>| if random_looking(&c[0]) { SECRET.to_owned() } else { c[0].to_owned() });
+    let text = r.email.replace_all(&text, |c: &Captures<'_>| if own.contains(&c[0].to_ascii_lowercase()) { c[0].to_owned() } else { EMAIL.to_owned() });
+    text.into_owned()
+}
+
+/// The publishable form of `input`, cut to `limit` characters, or None when
+/// nothing is left. Control characters other than line breaks and tabs are
+/// dropped so the published text stays plain text.
+pub fn public_text(input: &str, limit: usize) -> Option<String> {
+    static EMPTY: LazyLock<HashSet<String>> = LazyLock::new(HashSet::new);
+    let own = OWN_EMAILS.get().unwrap_or(&EMPTY);
+    let clean: String = input.chars().filter(|c| !c.is_control() || matches!(c, '\n' | '\r' | '\t')).collect();
+    let text = redact(&clean, own);
     let text = text.trim();
     if text.is_empty() { None } else { Some(text.chars().take(limit).collect()) }
-}
-
-#[cfg(test)]
-mod agent_reply_tests {
-    use super::*;
-    #[test] fn invalid_public_repo_alias_is_refused() {
-        for alias in ["my-private-repository", "private-", "private-03 extra", "private-03\nsecret"] {
-            assert!(compile_repos(vec![("fixture-repo".into(), Some(alias.into()))]).is_none(), "invalid alias accepted");
-        }
-    }
-    #[test] fn redacts_email_addresses() {
-        let value = public_text("I sent the note to first.last+tag@example.ac.uk and copied drake@aienos.com.", 4000).unwrap();
-        assert!(!value.contains('@') && value.contains("[email withheld]"), "{value}");
-    }
-    #[test] fn redacts_vault_and_secret_names() {
-        let value = public_text("I read it with atlas-vault get ZENODO_TOKEN, then exported SANDBOX_SSH_KEY and named deepseek-api-key in the notes.", 4000).unwrap();
-        for needle in ["ZENODO", "SANDBOX", "deepseek"] { assert!(!value.contains(needle), "{needle} in {value}"); }
-        assert!(public_text("The model used 400 tokens and a key frame.", 4000).unwrap().contains("400 tokens and a key frame"));
-    }
-    #[test] fn private_repo_names_use_the_local_mapping() {
-        let repos = compile_repos(vec![("aien-math".into(), Some("private-03".into())), ("omega-learn".into(), None)]).unwrap();
-        let value = redact_repos("Merged aien-dev/aien-math#12 and omega-learn; kept aien-math-oracle-work, omega-learning and aienos.com.", &repos);
-        assert_eq!(value, "Merged private-03#12 and [private repo]; kept aien-math-oracle-work, omega-learning and aienos.com.");
-    }
 }
 
 pub fn label(input: &str, fallback: &str) -> String { public_text(input, 180).unwrap_or_else(|| fallback.to_owned()) }
@@ -135,52 +115,105 @@ pub fn label(input: &str, fallback: &str) -> String { public_text(input, 180).un
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[test] fn rejects_full_secret_suffix() {
-        for secret in ["password=hunter22", "Bearer abcdef", "sk-abc123", "ghp_canary123", "-----BEGIN PRIVATE KEY-----", "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abcd", "omp://session/control", "https://example.com/?token=secret", "aB3dE5fG7hI9jK1lM3nO5pQ7rS9tU1vW"] {
-            assert!(public_text(&format!("{} {secret}", "ordinary text ".repeat(500)), 4000).is_none(), "{secret}");
-        }
-    }
-    #[test] fn rejects_injected_context() {
-        for text in ["hello <system-reminder>secret</system-reminder>", "<irc from=\"agent\">data</irc>", "<project-context>data</project-context>", "<system-notice>data</system-notice>"] { assert!(public_text(text, 4000).is_none()); }
-    }
-    #[test] fn redacts_private_locations() {
-        let value = public_text("Read /home/person/private and ~/notes at 100.100.1.2 or 192.168.1.4 or [fd00::1]; https://interplane.io/drakestapleton/aienos.com", 4000).unwrap();
-        for needle in ["/home/person", "~/notes", "100.100", "192.168", "fd00"] { assert!(!value.contains(needle)); }
-        assert!(value.contains("https://interplane.io/drakestapleton/aienos.com"));
-    }
-    #[test] fn keeps_times_scopes_and_relative_paths() {
-        let value = public_text("at 12:30:45 and 20:04:51Z we ran tests/data/unit.sh then H::rvalue and crates/hive-feed/src/main.rs", 4000).unwrap();
-        for needle in ["12:30:45", "20:04:51Z", "tests/data/unit.sh", "H::rvalue", "crates/hive-feed/src/main.rs"] { assert!(value.contains(needle), "{needle} in {value}"); }
-        assert!(!value.contains("[network address]"));
-    }
-    #[test] fn masks_public_addresses_too() {
-        let value = public_text("reach me on 203.0.113.7 or [2001:db8::20] but not /var/log/app.log", 4000).unwrap();
-        for needle in ["203.0.113.7", "2001:db8", "/var/log"] { assert!(!value.contains(needle), "{needle} in {value}"); }
-    }
-}
+    fn own() -> HashSet<String> { ["owner@example.org".to_owned()].into_iter().collect() }
+    fn clean(s: &str) -> String { redact(s, &own()) }
 
-#[cfg(test)]
-mod adversarial_tests {
-    use super::*;
-    #[test] fn recognizes_quoted_assignments_and_control_urls() {
-        for value in [
-            r#"{"password": "hunter2"}"#, r#"'authorization': 'hunter2'"#,
-            r#"api_key = "hunter2""#, "password is hunter2", "DB_PASSWORD=hunter2",
-            "postgres://name:hunter2@database.example/db", "http://localhost:18080/control",
-            "qWaErTyUiOpAsDfGhJkLzXcVbNmQ",
-        ] { assert!(public_text(value,4000).is_none(),"{value}"); }
-        assert!(public_text("Do not publish private keys. The model used 400 tokens.",4000).is_some());
-    }
-    #[test] fn rejects_whitespace_separated_credential_flags() {
-        for value in [
-            "Run example --password hunter22",
-            "Run example --api-key abcdef1234567890",
-            "Run example --password 'hunter22'",
-            "Run example --access-token \"shortvalue\"",
-            "Run example --db_password hunter22",
+    #[test] fn passwords_are_redacted_and_the_text_around_them_kept() {
+        for (input, gone) in [
+            ("I set password=hunter22 on the test box.", "hunter22"),
+            ("DB_PASSWORD: Tr0ub4dor&3 is in the env file", "Tr0ub4dor&3"),
+            ("{\"password\": \"s3cr3t-pass\"}", "s3cr3t-pass"),
+            ("the root password is Qx7-v9!m2", "Qx7-v9!m2"),
+            ("mysql --password hunter22 -h db", "hunter22"),
+            ("connect to postgres://app:pa55w0rd@db.example.net/app", "pa55w0rd"),
+            ("passphrase = correct horse", "correct"),
         ] {
-            assert!(public_text(value, 4000).is_none(), "{value}");
+            let out = clean(input);
+            assert!(!out.contains(gone), "{gone} leaked: {out}");
+            assert!(out.contains(SECRET), "{out}");
         }
-        assert!(public_text("Run example --output public/report.txt", 4000).is_some());
+        assert_eq!(clean("I set password=hunter22 on the test box."), format!("I set password={SECRET} on the test box."));
+    }
+
+    #[test] fn api_keys_and_tokens_are_redacted() {
+        for key in [
+            "sk-ant-api03-FAKEfakeFAKEfake0123456789", "sk-proj-abcDEF123456", "sk-abc123",
+            "sk_live_51FakeFakeFake0000", "ghp_FAKE0123456789abcdefFAKE0123456789", "github_pat_11FAKE0000_abcdefghij",
+            "gho_canary123", "glpat-FAKEfake12345678", "xoxb-1234-5678-FAKEfake", "AKIAIOSFODNN7EXAMPLE",
+            "AIzaSyFAKEfakeFAKEfakeFAKEfakeFAKE123", "hf_FAKEfakeFAKEfakeFAKEfake12", "tskey-auth-kFAKE12CNTRL-FAKE",
+            "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abcd",
+        ] {
+            let out = clean(&format!("use {key} for the call"));
+            assert_eq!(out, format!("use {SECRET} for the call"), "{key}");
+        }
+        for (input, gone) in [
+            ("Authorization: Bearer abcdef123456", "abcdef123456"),
+            ("curl -H 'Authorization: Basic dXNlcjpwYXNz' x", "dXNlcjpwYXNz"),
+            ("export OPENAI_API_KEY=whatever-it-is", "whatever-it-is"),
+            ("GITHUB_TOKEN=abc123 make publish", "abc123"),
+            ("client_secret: 9f8e7d6c5b", "9f8e7d6c5b"),
+            ("tool --api-key=abcdef1234567890 --verbose", "abcdef1234567890"),
+            ("example --api-key 'abcdef1234567890'", "abcdef1234567890"),
+            ("https://example.com/cb?state=1&access_token=QWERTY123&x=2", "QWERTY123"),
+            ("unlabeled key Zx9Qw3Er7Ty1Ui5Op2As8Df4Gh6Jk0Lz", "Zx9Qw3Er7Ty1Ui5Op2As8Df4Gh6Jk0Lz"),
+        ] {
+            let out = clean(input);
+            assert!(!out.contains(gone), "{gone} leaked: {out}");
+            assert!(out.contains(SECRET), "{out}");
+        }
+    }
+
+    #[test] fn private_keys_are_redacted_whole() {
+        let body = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7\nFAKEFAKEFAKE\n";
+        for kind in ["PRIVATE KEY", "RSA PRIVATE KEY", "OPENSSH PRIVATE KEY", "EC PRIVATE KEY", "PGP PRIVATE KEY BLOCK"] {
+            let pem = format!("before\n-----BEGIN {kind}-----\n{body}-----END {kind}-----\nafter");
+            assert_eq!(clean(&pem), format!("before\n{SECRET}\nafter"), "{kind}");
+        }
+        let cut = format!("here it is:\n-----BEGIN OPENSSH PRIVATE KEY-----\n{body}");
+        assert_eq!(clean(&cut), format!("here it is:\n{SECRET}"));
+        // A public key line is not a private key block (its base64 part may still look random).
+        let public = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJLROhIt6BJHgxZ65ufM0FTVr1n5rNiHcWfDqh8 me";
+        assert!(clean(public).starts_with("ssh-ed25519 "));
+    }
+
+    #[test] fn other_peoples_emails_are_redacted_the_owners_are_kept() {
+        let out = clean("I wrote to first.last+tag@example.ac.uk and copied Owner@Example.org.");
+        assert_eq!(out, format!("I wrote to {EMAIL} and copied Owner@Example.org."));
+        let out = redact("mail owner@example.org", &HashSet::new());
+        assert_eq!(out, format!("mail {EMAIL}"), "with no own list every address is withheld");
+    }
+
+    #[test] fn nothing_else_is_filtered() {
+        for keep in [
+            "Read /home/person/notes.md and ~/handoffs/BOARD.md on spark-b87b.local",
+            "ssh hub at 100.64.0.3 or 192.168.1.4 or [fd00::1]:8080",
+            "Merged aien-dev/aien-math#12 and omega-learn into main",
+            "commit 657e670086659a07d6e5ce28a407831174be5c02 sha256 9dbb932f967946df731375159545401d011c6c051fbed4c8d1b83c6bb4fbd0dd",
+            "hello <system-reminder>text</system-reminder> and omp://session/x",
+            "The model used 400 tokens and a key frame at 12:30:45 in std::vec",
+            "the password is required; token: see below; Bearer of bad news",
+            "basic configuration works; run example --output public/report.txt",
+            "I read it with atlas-vault get ZENODO_TOKEN",
+            "Drake said: please put this on the website — all of it.",
+            "https://interplane.io/drakestapleton/aienos.com/blob/main/README.md?plain=1",
+            "a_very_long_identifier_name_without_digits_at_all_here",
+        ] {
+            assert_eq!(clean(keep), keep, "changed");
+        }
+    }
+
+    #[test] fn redaction_runs_before_truncation() {
+        let prefix = "a".repeat(10);
+        let input = format!("{prefix} password=hunter22hunter22");
+        let out = public_text(&input, 20).unwrap();
+        assert!(!out.contains("hunter"), "{out}");
+        let long = format!("{} ghp_FAKE0123456789abcdefFAKE0123456789", "ordinary text ".repeat(500));
+        let out = public_text(&long, 100000).unwrap();
+        assert!(!out.contains("ghp_") && out.ends_with(SECRET));
+    }
+
+    #[test] fn control_characters_are_dropped_not_the_reply() {
+        assert_eq!(public_text("ok\u{1b}[31m red\u{0} done\n", 4000).as_deref(), Some("ok[31m red done"));
+        assert!(public_text("   ", 4000).is_none());
     }
 }

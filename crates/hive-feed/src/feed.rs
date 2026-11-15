@@ -1,4 +1,4 @@
-use crate::{privacy::{label, public_text}, quotes::Quotes, source::{self, Cursor}};
+use crate::{privacy::{label, public_text}, source::{self, Cursor}};
 use chrono::{DateTime, SecondsFormat, Utc};
 use hmac::{Hmac, Mac};
 use serde::Serialize;
@@ -98,13 +98,15 @@ struct Node { public: Agent, root: String, seen: i64, terminal: Option<i64>, too
 pub struct Collector {
     salt: Vec<u8>, since: i64, sequence: u64, nodes: BTreeMap<String,Node>, cursors: HashMap<PathBuf,Cursor>,
     interactions: VecDeque<Interaction>, seen_events: HashSet<String>, known_hosts: HashMap<u32,String>, task_summaries: HashMap<String,String>,
-    /// Recent human messages per session root, private, used only for quote elision.
-    quotes: HashMap<String,Quotes>,
+    /// Agents' final replies are public by default (Drake, 2026-11-14: "everything I
+    /// am doing is public"); --hold-replies turns them off. Human messages never publish.
+    replies: bool,
     /// Claude Code and Codex transcript directories, observed while recently written.
     transcripts: Vec<(source::Transcript, PathBuf)>, active_transcripts: Vec<(source::Transcript, PathBuf, i64)>, transcript_scan: Option<i64>,
 }
 impl Collector {
-    pub fn new(salt: Vec<u8>, since: i64) -> Self { Self { salt, since, sequence: 0, nodes: BTreeMap::new(), cursors: HashMap::new(), interactions: VecDeque::new(), seen_events: HashSet::new(), known_hosts: HashMap::new(), task_summaries: HashMap::new(), quotes: HashMap::new(), transcripts: Vec::new(), active_transcripts: Vec::new(), transcript_scan: None } }
+    pub fn new(salt: Vec<u8>, since: i64) -> Self { Self { replies: true, salt, since, sequence: 0, nodes: BTreeMap::new(), cursors: HashMap::new(), interactions: VecDeque::new(), seen_events: HashSet::new(), known_hosts: HashMap::new(), task_summaries: HashMap::new(), transcripts: Vec::new(), active_transcripts: Vec::new(), transcript_scan: None } }
+    pub fn with_replies(mut self, on: bool) -> Self { self.replies = on; self }
     /// Also observe Claude Code or Codex transcripts under `dir`.
     pub fn with_transcripts(mut self, kind: source::Transcript, dir: PathBuf) -> Self { self.transcripts.push((kind,dir)); self }
     fn id(&self, private: &str) -> String {
@@ -134,7 +136,7 @@ impl Collector {
             // context or any other tool argument as a display fallback.
             // Agent-written, but it can quote the human verbatim: a summary
             // that repeats a recent human message is withheld whole.
-            let Some(summary) = public_text(text(task,"solutionSpace"),180).filter(|s| !self.quotes_human(root,s)) else { continue; };
+            let Some(summary) = public_text(text(task,"solutionSpace"),180) else { continue; };
             let key = Self::child_key(root,parent,name);
             if let Some(node) = self.nodes.get_mut(&key) {
                 node.public.task = summary.clone();
@@ -142,10 +144,6 @@ impl Collector {
             // Do not create a live worker merely because a spawn was requested.
             self.task_summaries.insert(key,summary);
         }
-    }
-    /// True when `text` repeats a recent human message from session `root`.
-    fn quotes_human(&self, root: &str, text: &str) -> bool {
-        self.quotes.get(root).is_some_and(|q| q.elide(text).as_deref() != Some(text))
     }
     /// A finished turn lifts whatever limit is recorded. The sentence was never stored.
     fn finish_turn(node: &mut Node) { node.limit = None; }
@@ -190,8 +188,6 @@ impl Collector {
             if custom == "tool_execution_start" {
                 let d = &value["data"]; let tool = label(text(d,"toolName"), "tool");
                 let action = public_text(text(d,"intent"), 180).map(|i| format!("{tool}: {i}")).unwrap_or_else(|| tool.clone());
-                let quoted = self.quotes.get(&root).is_some_and(|q| q.elide(&action).as_deref() != Some(action.as_str()));
-                let action = if quoted { tool } else { action };
                 let date = safe_date(&d["startedAt"]).or(at.clone());
                 node.tools.insert(text(d,"toolCallId").to_owned(), (action.clone(), date.clone().unwrap_or_default()));
                 node.public.activity = action; node.public.activity_state = "running".into(); node.public.status = "working".into(); node.public.updated_at = date; node.terminal = None;
@@ -261,28 +257,21 @@ impl Collector {
                 }
             }
         }
-        // Human text is never published. It is kept privately, per session, only
-        // so that an agent reply quoting it can be elided. Every human-side role
-        // counts: Drake, collaboration guests, developer and custom injections.
-        if role != "assistant" && role != "toolResult" && (key == root || m["attribution"] == "user") {
-            let human = joined_text(&m["content"]);
-            if !human.is_empty() { self.quotes.entry(root.clone()).or_default().add(&human); }
-        }
         // Only the final text of a completed turn is a reply; narration before
         // tool calls, tool output and reasoning stay unpublished.
         if role != "assistant" || text(m,"stopReason") != "stop" { return; }
         let Some(time) = milliseconds(&m["timestamp"]).or_else(|| milliseconds(&value["timestamp"])) else { return; };
         let joined = joined_text(&m["content"]);
         let seed = format!("interaction:{key}:{}:{time}:{joined}", text(value,"id"));
-        self.publish(key, &root, &joined, time, &seed, "OMP", label(text(m,"provider"),"unknown"), label(text(m,"model"),"unknown"));
+        self.publish(key, &joined, time, &seed, "OMP", label(text(m,"provider"),"unknown"), label(text(m,"model"),"unknown"));
     }
-    /// Publish one agent reply after quote elision and the privacy screen. The
-    /// public role is always "assistant"; no other role is ever emitted.
+    /// Publish one agent reply after the secret filter. The public role is
+    /// always "assistant"; no other role is ever emitted.
     #[allow(clippy::too_many_arguments)]
-    fn publish(&mut self, key: &str, root: &str, reply: &str, time: i64, seed: &str, runtime: &str, provider: String, model: String) {
+    fn publish(&mut self, key: &str, reply: &str, time: i64, seed: &str, runtime: &str, provider: String, model: String) {
+        if !self.replies { return; }
         if time < self.since || reply.trim().is_empty() { return; }
-        let elided = match self.quotes.get(root) { Some(q) => q.elide(reply), None => Some(reply.to_owned()) };
-        let Some(public) = elided.and_then(|r| public_text(&r,4000)) else { return; };
+        let Some(public) = public_text(reply,4000) else { return; };
         let eid = self.id(seed);
         if !self.seen_events.insert(eid.clone()) { return; }
         self.interactions.push_back(Interaction { id: eid, agent_id: self.id(key), role: "assistant".into(), text: public, at: timestamp(time), runtime: runtime.into(), provider, model });
@@ -313,29 +302,21 @@ impl Collector {
     fn claude_event(&mut self, key: &str, value: &Value) {
         if value["isSidechain"] == true { return; }
         let m = &value["message"];
-        match text(value,"type") {
-            "user" => {
-                let human = joined_text(&m["content"]);
-                if !human.is_empty() { self.quotes.entry(key.to_owned()).or_default().add(&human); }
+        if text(value,"type") != "assistant" { return; }
+        if let Some(n) = self.nodes.get_mut(key) {
+            if value["isApiErrorMessage"] == true {
+                let at = milliseconds(&value["timestamp"]).unwrap_or(0);
+                let code = if text(value,"error") == "rate_limit" { "usage limit" } else { "" };
+                if let Some(l) = classify(&format!("{code} {}", joined_text(&m["content"])), at) { n.limit = Some(l); }
+                return;
             }
-            "assistant" => {
-                if let Some(n) = self.nodes.get_mut(key) {
-                    if value["isApiErrorMessage"] == true {
-                        let at = milliseconds(&value["timestamp"]).unwrap_or(0);
-                        let code = if text(value,"error") == "rate_limit" { "usage limit" } else { "" };
-                        if let Some(l) = classify(&format!("{code} {}", joined_text(&m["content"])), at) { n.limit = Some(l); }
-                        return;
-                    }
-                    Self::finish_turn(n);
-                    if let Some(model) = m["model"].as_str() { Self::model(n,model,Some("anthropic")); }
-                }
-                if text(m,"stop_reason") != "end_turn" { return; }
-                let Some(time) = milliseconds(&value["timestamp"]) else { return; };
-                let seed = format!("interaction:{key}:{}", text(value,"uuid"));
-                self.publish(key,key,&joined_text(&m["content"]),time,&seed,"Claude Code","anthropic".into(),label(text(m,"model"),"unknown"));
-            }
-            _ => {}
+            Self::finish_turn(n);
+            if let Some(model) = m["model"].as_str() { Self::model(n,model,Some("anthropic")); }
         }
+        if text(m,"stop_reason") != "end_turn" { return; }
+        let Some(time) = milliseconds(&value["timestamp"]) else { return; };
+        let seed = format!("interaction:{key}:{}", text(value,"uuid"));
+        self.publish(key,&joined_text(&m["content"]),time,&seed,"Claude Code","anthropic".into(),label(text(m,"model"),"unknown"));
     }
     /// Codex: human prompts are `user_message` events and user response items;
     /// a reply is `task_complete.last_agent_message`, the final text of a turn.
@@ -352,14 +333,12 @@ impl Collector {
                 }
             },
             ("event_msg", "error") => if let Some(n) = self.nodes.get_mut(key) { if let Some(l) = classify(text(p,"message"), milliseconds(&value["timestamp"]).unwrap_or(0)) { n.limit = Some(l); } },
-            ("event_msg", "user_message") => { let human = text(p,"message"); if !human.is_empty() { self.quotes.entry(key.to_owned()).or_default().add(human); } }
-            ("response_item", "message") if text(p,"role") != "assistant" => { let human = joined_text(&p["content"]); if !human.is_empty() { self.quotes.entry(key.to_owned()).or_default().add(&human); } }
             ("event_msg", "task_complete") => {
                 let Some(time) = milliseconds(&value["timestamp"]) else { return; };
                 if let Some(n) = self.nodes.get_mut(key) { Self::finish_turn(n); }
                 let (provider,model) = self.nodes.get(key).map(|n| (n.public.provider.clone(),n.public.model.clone())).unwrap_or_else(|| ("unknown".into(),"unknown".into()));
                 let seed = format!("interaction:{key}:{time}:{}", text(p,"turn_id"));
-                self.publish(key,key,text(p,"last_agent_message"),time,&seed,"Codex",provider,model);
+                self.publish(key,text(p,"last_agent_message"),time,&seed,"Codex",provider,model);
             }
             _ => {}
         }

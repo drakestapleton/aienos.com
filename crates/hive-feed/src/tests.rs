@@ -19,19 +19,19 @@ fn message(role: &str, attribution: &str, content: Value, at: i64) -> Value { js
     c.event("private-root/Child",&message("user","user",json!([{"type":"text","text":"child assignment"}]),1005),2000);
     assert_eq!(c.interactions.len(),1); assert_eq!(c.interactions[0].role,"assistant"); assert_eq!(c.interactions[0].text,"Public answer");
 }
-#[test] fn an_agent_quoting_drake_is_elided() {
+#[test] fn an_agent_quoting_drake_is_published_as_written() {
     let mut c = collector();
     let drake = "Please take my chat logs off the website. I've changed my mind. I would like just to show the actual chat.";
-    // The human message predates the publication cutoff; it is still remembered for elision.
+    // Drake, 2026-11-14: "everything I am doing is public". The human message itself
+    // is never a published record, but an agent reply that quotes it is not cut.
     c.event("private-root",&message("user","user",json!([{"type":"text","text":drake}]),999),2000);
     c.ensure("private-root/Worker","private-root",Some("private-root"),"Worker",2000);
     c.event("private-root/Worker",&message("assistant","",json!([{"type":"text","text":format!("Drake wrote: \"{drake}\"\n\nI removed human messages from the feed; the receiver now refuses them.")}]),1001),2000);
     assert_eq!(c.interactions.len(),1);
     let text = &c.interactions[0].text;
-    assert!(!text.contains("chat logs off the website") && !text.contains("actual chat"), "{text}");
-    assert!(text.contains(crate::quotes::WITHHELD) && text.contains("I removed human messages"), "{text}");
+    assert!(text.contains("chat logs off the website") && text.contains("I removed human messages"), "{text}");
     c.event("private-root",&message("assistant","",json!([{"type":"text","text":format!("> {drake}")}]),1002),2000);
-    assert_eq!(c.interactions.len(),1, "a reply that is only a quote is dropped");
+    assert_eq!(c.interactions.len(),2, "a reply that is only a quote is still a reply");
 }
 #[test] fn every_published_source_field_is_filtered_before_truncation() {
     let secret = format!("{} password=secret-canary", "ordinary words ".repeat(400));
@@ -46,14 +46,19 @@ fn message(role: &str, attribution: &str, content: Value, at: i64) -> Value { js
     ] { c.event("private-root/Child",&event,2000); }
     let output = serde_json::to_string(&c.nodes.values().map(|n| &n.public).collect::<Vec<_>>()).unwrap();
     for needle in ["secret-canary","TASK_CANARY","SYSTEM_CANARY","PRIVATE_ID","ARGS_CANARY","private-root"] { assert!(!output.contains(needle),"{needle}"); }
-    assert!(c.interactions.is_empty());
+    assert_eq!(c.interactions.len(),1);
+    // Redacted in the full string, then cut to the 4,000-character bound.
+    assert!(!c.interactions[0].text.contains("secret-canary") && c.interactions[0].text.chars().count() == 4000);
+    let short = "ordinary words password=secret-canary";
+    c.event("private-root/Child",&message("assistant","",json!([{"type":"text","text":short}]),1002),2000);
+    assert_eq!(c.interactions[1].text, format!("ordinary words password={}",crate::privacy::SECRET));
 }
 #[test] fn labeled_cli_credentials_never_enter_public_interactions() {
     let mut c = collector();
     c.event("private-root",&message("assistant","",json!([{"type":"text","text":"example --api-key 'abcdef1234567890'"}]),1002),2000);
-    assert!(c.interactions.is_empty(), "labeled credentials must not be published");
+    assert_eq!(c.interactions[0].text, format!("example --api-key {}",crate::privacy::SECRET), "labeled credentials are redacted");
     c.event("private-root",&message("assistant","",json!([{"type":"text","text":"Run example --output public/report.txt"}]),1003),2000);
-    assert_eq!(c.interactions.len(),1, "ordinary CLI flags remain publishable");
+    assert_eq!(c.interactions[1].text,"Run example --output public/report.txt", "ordinary CLI flags remain publishable");
 }
 #[test] fn grandchildren_pending_terminal_and_long_running_tool() {
     let mut c = collector();
@@ -174,7 +179,8 @@ impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.di
     assert!(!c.nodes.contains_key("private-root/Parent"));
     c.event("private-root",&json!({"type":"message","timestamp":1002,"message":{"role":"toolResult","toolName":"task","details":{"progress":[{"id":"Parent","agent":"task","status":"pending"},{"id":"Rejected","agent":"task","status":"pending"}]}}}),2000);
     assert_eq!(c.nodes["private-root/Parent"].public.task,"Implement orbital motion controls");
-    assert_eq!(c.nodes["private-root/Rejected"].public.task,"Rejected");
+    let redacted = &c.nodes["private-root/Rejected"].public.task;
+    assert!(redacted.starts_with("ordinary words") && !redacted.contains("SUFFIX_CANARY"), "{redacted}");
     c.event("private-root/Parent",&json!({"type":"title","title":""}),2000);
     c.event("private-root/Parent",&json!({"type":"title","title":"Parent"}),2000);
     assert_eq!(c.nodes["private-root/Parent"].public.task,"Implement orbital motion controls");
@@ -213,11 +219,11 @@ impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.di
     let mut c=Collector::new(run_salt(),0).with_transcripts(source::Transcript::Claude,f.dir.join("claude/projects")).with_transcripts(source::Transcript::Codex,f.dir.join("codex/sessions"));
     let feed=c.poll(&f.sessions,Some(&f.hosts),now);
     let output=serde_json::to_string(&feed).unwrap();
-    for needle in ["CANARY","chat logs off the website","-home-person","rollout"] { assert!(!output.contains(needle),"{needle} in {output}"); }
+    for needle in ["CANARY","-home-person","rollout"] { assert!(!output.contains(needle),"{needle} in {output}"); }
     assert_eq!(feed.interactions.len(),2,"{output}");
     assert!(feed.interactions.iter().all(|i| i.role=="assistant"));
     let claude_reply=feed.interactions.iter().find(|i| i.runtime=="Claude Code").unwrap();
-    assert!(claude_reply.text.contains(crate::quotes::WITHHELD) && claude_reply.text.contains("agent replies only"),"{}",claude_reply.text);
+    assert!(claude_reply.text.contains("chat logs off the website") && claude_reply.text.contains("agent replies only"),"{}",claude_reply.text);
     assert_eq!((claude_reply.provider.as_str(),claude_reply.model.as_str()),("anthropic","claude-opus-5-5"));
     let codex_reply=feed.interactions.iter().find(|i| i.runtime=="Codex").unwrap();
     assert_eq!(codex_reply.text,"Rebuilt the hive page and ran the checks.");
@@ -227,7 +233,7 @@ impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.di
     assert_eq!(c.poll(&f.sessions,Some(&f.hosts),now+1000).interactions.len(),2);
 }
 
-#[test] fn prompt_derived_titles_and_quoting_summaries_are_never_published() {
+#[test] fn prompt_derived_titles_are_never_published_but_summaries_are_as_written() {
     let f=Fixture::new();
     fs::write(&f.hosts,json!({"version":1,"hosts":[{"sessionId":"private-root","sessionName":"SESSION_NAME_CANARY plans for launch","pid":1234567,"model":{"provider":"openai-codex","id":"gpt-6-astra"},"startedAt":1000,"busy":true}]}).to_string()).unwrap();
     let drake="Separate the two subscription plans before the launch and tell me which one pays.";
@@ -241,10 +247,10 @@ impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.di
     c.ensure("private-root/Quoter","private-root",Some("private-root"),"Quoter",1005);
     c.ensure("private-root/Plain","private-root",Some("private-root"),"Plain",1005);
     let output=serde_json::to_string(&c.poll(&f.sessions,Some(&f.hosts),2000)).unwrap();
-    for needle in ["CANARY","subscription plans","which one pays"] { assert!(!output.contains(needle),"{needle} in {output}"); }
-    assert!(output.contains("one fix: split the billing table"));
+    assert!(!output.contains("CANARY"),"{output}");
+    assert!(output.contains("one fix: split the billing table") && output.contains("which one pays"),"{output}");
     assert_eq!(c.nodes["private-root"].public.name,"Coding session");
-    assert_eq!(c.nodes["private-root"].public.activity,"bash");
+    assert_eq!(c.nodes["private-root"].public.activity,format!("bash: {drake}"));
 }
 #[test] fn usage_limit_is_the_stated_idle_reason_and_lifts() {
     let at = 1_793_000_000_000i64;
@@ -565,4 +571,15 @@ fn running_bash(f: &Fixture) {
     assert!(c.interactions[0].text.contains("The hive page is rebuilt and the checks passed"), "{}", c.interactions[0].text);
     c.event("private-root",&message("user","user",json!([{"type":"text","text":"a person wrote this and it must stay off the page"}]),1005),2000);
     assert_eq!(c.interactions.len(), 1, "a person's own message stays unpublished");
+}
+#[test] fn replies_are_public_by_default_and_hold_turns_them_off() {
+    let reply = "Your email to someone@example.net is in Drafts; key sk-ant-api03-FAKEplantedKEY0123456789 rotated";
+    let mut c = Collector::new(vec![7;32],1000); c.ensure("private-root","private-root",None,"Root",2000);
+    c.event("private-root",&message("assistant","",json!([{"type":"text","text":reply}]),1004),2000);
+    assert_eq!(c.interactions.len(),1, "replies are public by default");
+    let text = &c.interactions[0].text;
+    assert_eq!(text, &format!("Your email to {} is in Drafts; key {} rotated", crate::privacy::EMAIL, crate::privacy::SECRET));
+    let mut held = Collector::new(vec![7;32],1000).with_replies(false); held.ensure("private-root","private-root",None,"Root",2000);
+    held.event("private-root",&message("assistant","",json!([{"type":"text","text":reply}]),1004),2000);
+    assert!(held.interactions.is_empty(), "--hold-replies keeps reply text off the feed");
 }

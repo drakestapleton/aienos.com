@@ -74,14 +74,15 @@ console.log('PASS receiver replay: failed render retains board, valid publicatio
 const cfg=fs.mkdtempSync(path.join(os.tmpdir(),'hive-config-control-'));
 try {
   const empty=path.join(cfg,'empty');fs.mkdirSync(empty);
-  const list=path.join(cfg,'repos.tsv');
-  for(const [name,content,ok] of [['missing',null,false],['invalid','fixture\tUNREDACTED_PRIVATE_LABEL\n',false],['empty','',true],['valid','fixture\tprivate-03\n',true]]) {
-    if(content!==null)fs.writeFileSync(list,content);
+  const list=path.join(cfg,'own-emails.txt');
+  for(const [name,kind,ok] of [['missing',null,true],['unreadable','dir',false],['empty','',true],['valid','owner@example.org\n',true]]) {
+    fs.rmSync(list,{recursive:true,force:true});
+    if(kind==='dir')fs.mkdirSync(list);else if(kind!==null)fs.writeFileSync(list,kind);
     const out=path.join(cfg,name+'.json');
-    const args=['--once','--out',out,'--sessions',empty,'--claude',empty,'--codex',empty,'--private-repos',list,'--salt',path.join(cfg,'salt')];
+    const args=['--once','--out',out,'--sessions',empty,'--claude',empty,'--codex',empty,'--own-emails',list,'--salt',path.join(cfg,'salt')];
     const result=execute(collector,'',args);
     if(ok){assert.equal(result.status,0,result.stderr.toString());const value=JSON.parse(fs.readFileSync(out));assert.equal(value.interactions.length,0);assert(!JSON.stringify(value).includes(cfg));}
-    else{assert.notEqual(result.status,0);assert(!fs.existsSync(out));assert(!result.stderr.includes(Buffer.from('UNREDACTED_PRIVATE_LABEL')));}
+    else{assert.notEqual(result.status,0);assert(!fs.existsSync(out));assert(!result.stderr.includes(Buffer.from(cfg)));}
   }
 } finally { fs.rmSync(cfg,{recursive:true,force:true}); }
-console.log('PASS collector startup: missing/invalid privacy config refuses before publication; explicit empty and valid mapping accepted');
+console.log('PASS collector startup: unreadable own-email list refuses before publication; missing, empty and valid lists accepted');
