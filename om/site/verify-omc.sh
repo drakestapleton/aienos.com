@@ -43,7 +43,7 @@ W=$(mktemp -d)
 trap 'rm -rf "$W"' EXIT
 git -C "$W" init -q
 git -C "$W" fetch -q --filter=blob:none "$REPO" main "$rev" || fail "cannot fetch $REPO main and $rev"
-main=$(git -C "$W" ls-remote "$REPO" refs/heads/main | cut -f1)
+main=$(git -C "$W" ls-remote "$REPO" refs/heads/main | awk -F"\t" '$2 == "refs/heads/main" {print $1}')
 [ -n "$main" ] || fail "cannot read $REPO main"
 git -C "$W" cat-file -e "$main^{commit}" || fail "fetched main $main is missing"
 git -C "$W" merge-base --is-ancestor "$rev" "$main" || fail "$rev is not on $REPO main ($main)"

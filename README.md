@@ -87,11 +87,7 @@ To bind `aienos.com` on Gandi.net to the live site:
 
 ## Installing Sovereign Intelligence
 
-The 2026-10-26 alpha install went through the public repo sovereign-intelligence, so a visitor could read the script before running it. `/alpha/` published this command, pinned to the [alpha-20261026.2 tag](https://interplane.io/drakestapleton/sovereign-intelligence/tree/alpha-20261026.2) <code>sovereign-intelligence 9335a4be7eb6</code>, which offers one model, Qwen3.6-35B-A3B-FP8. Since 2026-11-07 the installer is served from `https://www.aienos.com/si`; since 2026-11-14 it fetches nothing, because the repositories are moving to Interplane and there is no public Git URL yet. To read the alpha source, from a copy of sovereign-intelligence:
-
-```sh
-cd sovereign-intelligence && git checkout alpha-20261026.2
-```
+The 2026-10-26 alpha install went through the public repo sovereign-intelligence, so a visitor could read the script before running it. `/alpha/` published this command, pinned to the [alpha-20261026.2 tag](https://interplane.io/drakestapleton/sovereign-intelligence/tree/alpha-20261026.2) <code>sovereign-intelligence 9335a4be7eb6</code>, which offers one model, Qwen3.6-35B-A3B-FP8. Since 2026-11-07 the installer is served from `https://www.aienos.com/si`; since 2026-11-14 it fetches nothing, because the repositories are moving to Interplane and there is no public Git URL yet. The alpha source is the `alpha-20261026.2` tag in sovereign-intelligence (a record of what was published, not a command to run today).
 
 `installer/install.sh` (sha256 `b3ba6a3938f418a575c605f8314f62f1aff58de2278509fa23b7266fbb82c93b` at that tag, listed in the release's signed SHA256SUMS) checks the platform first, then downloads that release's assets from GitHub Releases, checks the Ed25519 signature and SHA-256 before unpacking, and installs into `~/.local/share/aienos`. The old `https://aienos.com/install.sh` address is a permanent redirect to the repo's install section, set on the hub nginx by `scripts/edge/nginx-install-redirect.conf` (installed as `/etc/nginx/snippets/aienos-install-redirect.conf`).
 
@@ -199,7 +195,7 @@ Playback starts only after a visitor turns voice on with a click; nothing autopl
 
 ## License
 
-Licensed under the Apache License, Version 2.0 with LLVM Exceptions. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Project values live in the nonbinding COVENANT.md of the retired `aien-sovereign-core` repository, which grants and restricts no legal rights.
+Licensed under the Apache License, Version 2.0 with LLVM Exceptions. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Project values live in the nonbinding COVENANT.md of the retired `aien-sovereign-core` repository, which grants and restricts no legal rights. The black-hole intro (om/allen-scene) is plain Apache-2.0 apart from its fluid code and star data; [NOTICE](NOTICE) lists those exceptions.
 
 ## Project progress dashboard
 

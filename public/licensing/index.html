@@ -63,12 +63,12 @@
         <span class="lic">Apache-2.0</span>
       </div>
       <div class="row">
-        <span class="repo">aien-math (the math engine, written in Omega). Its gravitational-wave part is taken from an outside physics library (LALSuite) and keeps that library's GPL-2.0-or-later licence; the NOTICE file in aien-math lists each exception.</span>
-        <span class="lic">Apache-2.0</span>
+        <span class="repo">aien-math (the math engine, written in Omega). Its own source code is Apache-2.0. It also contains a gravitational-wave part taken from an outside physics library under the GPL, so the finished program you would run is GPL-3.0-or-later. The NOTICE file in aien-math is the full statement, including the outside data and text it keeps under their own terms.</span>
+        <span class="lic">Apache-2.0, with listed exceptions</span>
       </div>
       <div class="row">
-        <span class="repo">The black-hole intro on this website (the Allen scene). The star and galaxy data it draws keep their own terms.</span>
-        <span class="lic">Apache-2.0</span>
+        <span class="repo">The black-hole intro that opens this website. Two pieces keep their own terms: the fluid motion, which follows code Jos Stam published without a licence, and the star map data, part of which may not be used commercially. The NOTICE file of this website has the details.</span>
+        <span class="lic">Apache-2.0, with listed exceptions</span>
       </div>
       <div class="row">
         <span class="repo">aien-dev/aienos.com (this website)</span>
@@ -82,7 +82,7 @@
     <p class="note">The LICENSE file inside each repository is the controlling text. The LLVM exception lets a developer compile proprietary models or GPU kernels with Omega or CUDA++ and distribute the resulting object code under terms of their choosing; it also resolves the Apache-2.0/GPLv2 patent and indemnity conflict at the kernel boundary. The compiler source itself remains under Apache-2.0, including NOTICE and trademark terms.</p>
 
     <h2>What changed, and when</h2>
-    <p>Before 2026-09-23 the project used the Sovereign Reciprocal Commons License (SRCL-1.0). It was replaced by Apache-2.0 WITH LLVM-exception on 2026-09-23. On 2026-10-04 the repositories moved to AGPL-3.0-or-later. On 2026-10-23 the compiler, language and runtime repositories returned to Apache-2.0 WITH LLVM-exception, while interplane-mv and benchmarks-mv stay plain Apache-2.0. On 2026-11-14 the math engine (aien-math) and this website's black-hole intro moved to plain Apache-2.0, the same licence text as the Omega repository. Any page, PDF, or badge that still cites SRCL-1.0 or AGPL for these repositories is stale.</p>
+    <p>Before 2026-09-23 the project used the Sovereign Reciprocal Commons License (SRCL-1.0). It was replaced by Apache-2.0 WITH LLVM-exception on 2026-09-23. On 2026-10-04 the repositories moved to AGPL-3.0-or-later. On 2026-10-23 the compiler, language and runtime repositories returned to Apache-2.0 WITH LLVM-exception, while interplane-mv and benchmarks-mv stay plain Apache-2.0. Since 2026-11-14 the math engine (aien-math) and this website's black-hole intro are licensed under plain Apache-2.0, the same licence text as the Omega repository, with the exceptions listed above. Any page, PDF, or badge that still cites SRCL-1.0 or AGPL for these repositories is stale.</p>
 
     <h2>What the LLVM exception means</h2>
     <p>Apache-2.0 permits use, modification and redistribution with attribution and NOTICE preservation. The LLVM exception waives Sections 4(a), 4(b) and 4(d) for portions embedded in compiled object code, so binaries built with Omega or CUDA++ are not required to carry the compiler's license. It also waives conflicting Apache-2.0 patent or indemnity terms when the compiled form is combined with GPLv2 software. The controlling text is the LICENSE file in each repository, for example the <a href="https://interplane.io/drakestapleton/omega-mv" target="_blank" rel="noopener noreferrer">Omega repository</a>.</p>

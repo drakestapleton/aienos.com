@@ -16,9 +16,15 @@ The clip script text in catalog.json is under the Apache License above.
 
 The black-hole intro (the Allen scene: om/allen-scene/, its native/ C copies
 from aienux da55660, and the public/allen/scene.wasm built from them) is
-licensed under the plain Apache License, Version 2.0, the same text as the
-Omega repository's LICENSE (Drake, 2026-11-14). The astronomical data it
-draws (Yale Bright Star Catalogue, ESA Gaia under CC BY-NC 3.0 IGO, OpenNGC
-under CC BY-SA 4.0, LIGO/Virgo GW150914 sky map) is not covered by the
-Apache License and keeps its own terms; see om/allen-scene/provenance.txt.
-
+licensed under the plain Apache License, Version 2.0 (Drake, 2026-11-14): the
+Apache License 2.0 text at the top of LICENSE, without the LLVM Exceptions
+section that follows it. That text is byte-identical to the Omega
+repository's LICENSE. Two parts are not covered by that grant:
+- om/allen-scene/native/flow.c and flow.h are a fixed-point port of the
+  stable-fluids code Jos Stam published in "Real-Time Fluid Dynamics for
+  Games" (GDC 2003), which came with no licence grant. They are not
+  relicensed here.
+- The astronomical data it draws (Yale Bright Star Catalogue, ESA Gaia under
+  CC BY-NC 3.0 IGO, OpenNGC under CC BY-SA 4.0, LIGO/Virgo GW150914 sky map)
+  keeps its own terms; the Gaia part may not be used commercially and the
+  OpenNGC part is ShareAlike. See om/allen-scene/provenance.txt.
