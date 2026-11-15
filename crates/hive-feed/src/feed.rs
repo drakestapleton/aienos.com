@@ -43,8 +43,13 @@ pub struct Feed { schema_version: u8, generated_at: String, sequence: String, po
 /// record (never from human text). `until` is when the provider said it lifts.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Stop { Usage, Capacity }
+/// Where the limit came from. A token window lifts on a later under-100 count.
+/// A turn's usage or capacity limit lifts on a finished turn, or when `until` passes.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Limit { pub stop: Stop, pub until: Option<i64>, pub at: i64 }
+pub enum LimitSource { TokenWindow, Turn }
+/// The record only. The idle sentence is derived on each poll and never stored.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Limit { pub stop: Stop, pub until: Option<i64>, pub source: LimitSource }
 /// The two public sentence openings. The page's universe view keys its rings on these exact
 /// prefixes; a test reads om/hive-page/hive-js.om so a wording change fails loudly.
 pub const USAGE_PREFIX: &str = "Idle: provider usage limit";
@@ -69,16 +74,16 @@ pub fn classify(message: &str, at: i64) -> Option<Limit> {
         if seen { at.checked_add(total) } else { None }
     });
     let epoch = m.find("limit reached|").and_then(|i| m[i + 14..].chars().take_while(|c| c.is_ascii_digit()).collect::<String>().parse::<i64>().ok()).and_then(|s| s.checked_mul(1000));
-    Some(Limit { stop, until: wait.or(epoch), at })
+    Some(Limit { stop, until: wait.or(epoch), source: LimitSource::Turn })
 }
 /// Codex reports its windows with every token count: a window at 100 percent,
 /// or a named reached type, is a usage limit until the latest such reset.
-pub fn codex_limit(r: &Value, at: i64) -> Option<Limit> {
+pub fn codex_limit(r: &Value) -> Option<Limit> {
     let full: Vec<&Value> = ["primary","secondary"].iter().map(|w| &r[*w]).filter(|w| w["used_percent"].as_f64().is_some_and(|u| u >= 100.0)).collect();
     let reached = r["rate_limit_reached_type"].as_str().is_some_and(|t| !t.is_empty());
     if full.is_empty() && !reached { return None; }
     let until = full.iter().filter_map(|w| w["resets_at"].as_i64()).max().and_then(|s| s.checked_mul(1000));
-    Some(Limit { stop: Stop::Usage, until, at })
+    Some(Limit { stop: Stop::Usage, until, source: LimitSource::TokenWindow })
 }
 /// The public sentence for a stop. Times are UTC minutes, from the provider's own number.
 pub fn stop_sentence(limit: &Limit) -> String {
@@ -89,7 +94,7 @@ pub fn stop_sentence(limit: &Limit) -> String {
         (Stop::Capacity, _) => format!("{CAPACITY_PREFIX}; the agent's last request was refused"),
     }
 }
-struct Node { public: Agent, root: String, seen: i64, terminal: Option<i64>, tools: BTreeMap<String,(String,String)>, placeholder: bool, unavailable: Option<(String,String)>, limit: Option<Limit>, acted: Option<i64> }
+struct Node { public: Agent, root: String, seen: i64, terminal: Option<i64>, tools: BTreeMap<String,(String,String)>, placeholder: bool, unavailable: Option<(String,String)>, limit: Option<Limit> }
 pub struct Collector {
     salt: Vec<u8>, since: i64, sequence: u64, nodes: BTreeMap<String,Node>, cursors: HashMap<PathBuf,Cursor>,
     interactions: VecDeque<Interaction>, seen_events: HashSet<String>, known_hosts: HashMap<u32,String>, task_summaries: HashMap<String,String>,
@@ -111,7 +116,7 @@ impl Collector {
         if self.nodes.contains_key(key) { return; }
         let id = self.id(key); let parent_id = parent.map(|p| self.id(p));
         let summary = self.task_summaries.get(key);
-        self.nodes.insert(key.to_owned(), Node { public: Agent { id, parent_id, name: label(name, "Agent"), runtime: "OMP".into(), provider: "unknown".into(), model: "unknown".into(), role: if parent.is_some() { "worker" } else { "root" }.into(), task: summary.cloned().unwrap_or_else(|| label(name, "Task label withheld")), status: "unknown".into(), activity: "No action observed".into(), activity_state: "unknown".into(), started_at: None, updated_at: None, observed_at: timestamp(now) }, root: root.to_owned(), seen: now, terminal: None, tools: BTreeMap::new(), placeholder: true, unavailable: None, limit: None, acted: None });
+        self.nodes.insert(key.to_owned(), Node { public: Agent { id, parent_id, name: label(name, "Agent"), runtime: "OMP".into(), provider: "unknown".into(), model: "unknown".into(), role: if parent.is_some() { "worker" } else { "root" }.into(), task: summary.cloned().unwrap_or_else(|| label(name, "Task label withheld")), status: "unknown".into(), activity: "No action observed".into(), activity_state: "unknown".into(), started_at: None, updated_at: None, observed_at: timestamp(now) }, root: root.to_owned(), seen: now, terminal: None, tools: BTreeMap::new(), placeholder: true, unavailable: None, limit: None });
     }
     fn model(node: &mut Node, raw: &str, provider: Option<&str>) {
         let (p,m) = if let Some(p) = provider { (p,raw) } else { raw.split_once('/').unwrap_or(("unknown",raw)) };
@@ -142,14 +147,20 @@ impl Collector {
     fn quotes_human(&self, root: &str, text: &str) -> bool {
         self.quotes.get(root).is_some_and(|q| q.elide(text).as_deref() != Some(text))
     }
-    /// Drop a provider limit. The idle sentence is the claim that the limit is
-    /// why nothing is happening, so it goes away with the claim. A tool line or
-    /// any other activity stays.
-    fn lift_limit(node: &mut Node) {
-        node.limit = None;
-        if node.public.activity.starts_with(USAGE_PREFIX) || node.public.activity.starts_with(CAPACITY_PREFIX) {
-            node.public.activity = "No action observed".into();
+    /// A finished turn lifts whatever limit is recorded. The sentence was never stored.
+    fn finish_turn(node: &mut Node) { node.limit = None; }
+    /// Activity and status for this poll. A running tool needs its transcript on disk.
+    /// Host busy hides the sentence on that host session only. Anything else with a
+    /// live limit (now before until, or no until) is the sentence and idle.
+    fn shown(node: &Node, now: i64, transcript: bool, host_busy: bool) -> (String, String) {
+        let running = node.public.activity_state == "running" && transcript;
+        if !running && !host_busy {
+            if let Some(limit) = node.limit.filter(|l| l.until.is_none_or(|u| now < u)) {
+                return (stop_sentence(&limit), "idle".into());
+            }
         }
+        let activity = if node.public.activity.starts_with(USAGE_PREFIX) || node.public.activity.starts_with(CAPACITY_PREFIX) { "No action observed" } else { node.public.activity.as_str() };
+        (activity.to_owned(), node.public.status.clone())
     }
     fn terminal(&mut self, key: &str, status: &str, now: i64) {
         if let Some(node) = self.nodes.get_mut(key) {
@@ -182,7 +193,7 @@ impl Collector {
                 let action = if quoted { tool } else { action };
                 let date = safe_date(&d["startedAt"]).or(at.clone());
                 node.tools.insert(text(d,"toolCallId").to_owned(), (action.clone(), date.clone().unwrap_or_default()));
-                node.public.activity = action; node.public.activity_state = "running".into(); node.public.status = "working".into(); node.public.updated_at = date; node.terminal = None; node.limit = None; node.acted = Some(event_time);
+                node.public.activity = action; node.public.activity_state = "running".into(); node.public.status = "working".into(); node.public.updated_at = date; node.terminal = None;
             }
         }
         if custom == "tool_execution_start" && value["data"]["toolName"] == "task" {
@@ -201,7 +212,7 @@ impl Collector {
             let stop = text(m,"stopReason");
             if let Some(node) = self.nodes.get_mut(key) {
                 if stop == "error" { if let Some(l) = classify(text(m,"errorMessage"), event_time) { node.limit = Some(l); } }
-                else if !stop.is_empty() { Self::lift_limit(node); node.acted = Some(event_time); }
+                else if !stop.is_empty() { Self::finish_turn(node); }
             }
         }
         if role == "assistant" {
@@ -217,7 +228,6 @@ impl Collector {
             if let Some(node) = self.nodes.get_mut(key) {
                 let finished = node.tools.remove(text(m,"toolCallId"));
                 node.public.updated_at = safe_date(&m["timestamp"]).or(at.clone());
-                node.acted = Some(event_time);
                 if let Some((_,(action,date))) = node.tools.iter().max_by_key(|(_,(_,date))| date) {
                     node.public.activity = action.clone(); node.public.activity_state = "running".into();
                     if !date.is_empty() { node.public.updated_at = Some(date.clone()); }
@@ -315,8 +325,7 @@ impl Collector {
                         if let Some(l) = classify(&format!("{code} {}", joined_text(&m["content"])), at) { n.limit = Some(l); }
                         return;
                     }
-                    Self::lift_limit(n);
-                    n.acted = milliseconds(&value["timestamp"]);
+                    Self::finish_turn(n);
                     if let Some(model) = m["model"].as_str() { Self::model(n,model,Some("anthropic")); }
                 }
                 if text(m,"stop_reason") != "end_turn" { return; }
@@ -335,16 +344,15 @@ impl Collector {
             ("session_meta", _) => if let Some(n) = self.nodes.get_mut(key) { n.public.provider = label(text(p,"model_provider"),"unknown"); },
             ("turn_context", _) => if let Some(n) = self.nodes.get_mut(key) { n.public.model = label(text(p,"model"),"unknown"); },
             ("event_msg", "token_count") => if let Some(n) = self.nodes.get_mut(key) {
-                let at = milliseconds(&value["timestamp"]).unwrap_or(0);
-                if let Some(limit) = codex_limit(&p["rate_limits"], at) { n.limit = Some(limit); }
-                else { Self::lift_limit(n); }
+                if let Some(limit) = codex_limit(&p["rate_limits"]) { n.limit = Some(limit); }
+                else if n.limit.is_some_and(|l| l.source == LimitSource::TokenWindow) { n.limit = None; }
             },
             ("event_msg", "error") => if let Some(n) = self.nodes.get_mut(key) { if let Some(l) = classify(text(p,"message"), milliseconds(&value["timestamp"]).unwrap_or(0)) { n.limit = Some(l); } },
             ("event_msg", "user_message") => { let human = text(p,"message"); if !human.is_empty() { self.quotes.entry(key.to_owned()).or_default().add(human); } }
             ("response_item", "message") if text(p,"role") != "assistant" => { let human = joined_text(&p["content"]); if !human.is_empty() { self.quotes.entry(key.to_owned()).or_default().add(&human); } }
             ("event_msg", "task_complete") => {
                 let Some(time) = milliseconds(&value["timestamp"]) else { return; };
-                if let Some(n) = self.nodes.get_mut(key) { Self::lift_limit(n); n.acted = Some(time); }
+                if let Some(n) = self.nodes.get_mut(key) { Self::finish_turn(n); }
                 let (provider,model) = self.nodes.get(key).map(|n| (n.public.provider.clone(),n.public.model.clone())).unwrap_or_else(|| ("unknown".into(),"unknown".into()));
                 let seed = format!("interaction:{key}:{time}:{}", text(p,"turn_id"));
                 self.publish(key,key,text(p,"last_agent_message"),time,&seed,"Codex",provider,model);
@@ -372,7 +380,7 @@ impl Collector {
     pub fn poll(&mut self, sessions: &Path, fixture: Option<&Path>, now: i64) -> Feed {
         self.sequence += 1;
         let mut faults = 0usize; let mut roots = HashSet::new(); let mut host_pids = HashMap::new(); let mut authoritative = HashMap::new();
-        let mut observed = HashSet::new();
+        let mut observed = HashSet::new(); let mut readable = HashSet::new(); let mut host_busy = HashSet::new();
         let result = source::hosts(fixture);
         let source_ok = result.is_ok();
         if let Ok(source) = result {
@@ -386,6 +394,7 @@ impl Collector {
                 n.public.started_at = safe_date(&host["startedAt"]);
                 Self::model(n,text(&host["model"],"id"),host["model"]["provider"].as_str());
                 n.public.status = if host["inputRequired"] == true { "waiting" } else { match host["busy"].as_bool() { Some(true) => "working", Some(false) => "idle", None => "unknown" } }.into();
+                if host["busy"] == true { host_busy.insert(key.to_owned()); }
                 authoritative.insert(key.to_owned(), (n.public.status.clone(), n.public.provider.clone(), n.public.model.clone(), n.public.task.clone()));
             }
             self.known_hosts = host_pids.clone();
@@ -398,7 +407,7 @@ impl Collector {
                 if !self.read_node(&root,&path,now) {
                     faults += 1;
                     if let Some(n) = self.nodes.get_mut(&root) { n.public.activity_state = "unknown".into(); }
-                }
+                } else { readable.insert(root.clone()); }
                 let stem = path.with_extension("");
                 match source::descendants(&stem) {
                     Ok(children) => for child in children {
@@ -408,7 +417,7 @@ impl Collector {
                         let parent = parent_name.map(|p| format!("{root}/{p}")).unwrap_or_else(|| root.clone());
                         self.ensure(&key,&root,Some(&parent),name,now);
                         if !self.read_node(&key,&child,now) { faults += 1; } else {
-                            observed.insert(key.clone());
+                            observed.insert(key.clone()); readable.insert(key.clone());
                             if let Some(n) = self.nodes.get_mut(&key) { n.seen = now; }
                         }
                     }, Err(_) => faults += 1,
@@ -455,7 +464,7 @@ impl Collector {
                 self.ensure(&key,&key,None,&format!("{} session", kind.runtime()),now);
                 if let Some(n) = self.nodes.get_mut(&key) { n.public.runtime = kind.runtime().into(); n.public.role = "transcript-observed session".into(); }
                 if !self.read_transcript(kind,&key,&path,now) { faults += 1; continue; }
-                observed.insert(key.clone()); roots.insert(key.clone());
+                observed.insert(key.clone()); readable.insert(key.clone()); roots.insert(key.clone());
                 let modified = std::fs::metadata(&path).ok().and_then(|m| m.modified().ok()).and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_millis() as i64);
                 if let Some(n) = self.nodes.get_mut(&key) {
                     n.seen = now;
@@ -475,25 +484,7 @@ impl Collector {
                 node.public.status = status.clone(); node.public.provider = provider.clone(); node.public.model = model.clone(); node.public.task = task.clone(); node.terminal = None;
                 if !found.contains(key) { node.public.activity_state = "unknown".into(); }
             }
-            // A provider limit is the reason an agent is idle: say so, and say when
-            // the provider expects it to lift. A lifted limit stops being claimed.
-            // File mtime is not an action: a later human line must not hide the
-            // sentence. Only a tool or a non-limit assistant turn, recorded in
-            // `acted`, can. Once the reset has passed, the sentence comes down
-            // even if the host is busy, so a later idle poll cannot republish
-            // it. A running tool line stays.
-            if let Some(limit) = node.limit {
-                if limit.until.is_some_and(|u| now > u) {
-                    node.limit = None;
-                    let showing = node.public.activity.starts_with(USAGE_PREFIX) || node.public.activity.starts_with(CAPACITY_PREFIX);
-                    let running_tool = node.public.activity_state == "running" || !node.tools.is_empty();
-                    if showing && !running_tool { node.public.activity = "No action observed".into(); }
-                } else if node.terminal.is_none() && node.public.activity_state != "running" && !(node.public.runtime == "OMP" && node.public.status == "working")
-                    && !node.acted.is_some_and(|u| u > limit.at + 5_000) {
-                    node.public.activity = stop_sentence(&limit); node.public.activity_state = "finished".into();
-                    if matches!(node.public.status.as_str(), "working" | "unknown") { node.public.status = "idle".into(); }
-                }
-            }
+            if node.limit.as_ref().is_some_and(|l| l.until.is_some_and(|u| now >= u)) { node.limit = None; }
         }
         let interaction_agents: HashSet<_> = self.interactions.iter().map(|i| i.agent_id.clone()).collect();
         let mut visible: HashSet<String> = self.nodes.values().filter(|n| {
@@ -506,7 +497,11 @@ impl Collector {
             if visible.len() == before { break; }
         }
         self.nodes.retain(|_,n| roots.contains(&n.root) || visible.contains(&n.public.id));
-        let agents: Vec<_> = self.nodes.values().filter(|n| visible.contains(&n.public.id)).map(|n| n.public.clone()).collect();
+        let agents: Vec<_> = self.nodes.iter().filter(|(_,n)| visible.contains(&n.public.id)).map(|(key,n)| {
+            let mut agent = n.public.clone();
+            let (activity, status) = Self::shown(n, now, readable.contains(key), host_busy.contains(key));
+            agent.activity = activity; agent.status = status; agent
+        }).collect();
         let mut interactions: Vec<_> = self.interactions.iter().cloned().collect(); interactions.sort_by(|a,b| a.at.cmp(&b.at));
         Feed { schema_version: 1, generated_at: timestamp(now), sequence: self.id(&format!("snapshot:{now}:{}",self.sequence)), poll_ms: 1000, stale_after_ms: 15000,
             coverage: Coverage { label: "Observed live coding sessions", roots: agents.iter().filter(|a| a.parent_id.is_none()).count(), agents: agents.len(), complete: false,

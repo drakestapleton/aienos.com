@@ -274,7 +274,7 @@ impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.di
 #[test] fn usage_limit_past_its_reset_is_no_longer_claimed() {
     let mut c = collector();
     let n = c.nodes.get_mut("private-root").unwrap();
-    n.limit = Some(Limit { stop: Stop::Usage, until: Some(5000), at: 4000 });
+    n.limit = Some(Limit { stop: Stop::Usage, until: Some(5000), source: LimitSource::Turn });
     n.public.activity = stop_sentence(&n.limit.unwrap());
     let feed = serde_json::to_value(c.poll(Path::new("/nonexistent-hive-sessions"),None,6000)).unwrap();
     let id = c.nodes["private-root"].public.id.clone(); let root = feed["agents"].as_array().unwrap().iter().find(|a| a["id"] == id.as_str()).unwrap().clone();
@@ -282,7 +282,7 @@ impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.di
     // A running tool, or any activity that is not the limit sentence, stays.
     let mut c = collector();
     let n = c.nodes.get_mut("private-root").unwrap();
-    n.limit = Some(Limit { stop: Stop::Usage, until: Some(5000), at: 4000 });
+    n.limit = Some(Limit { stop: Stop::Usage, until: Some(5000), source: LimitSource::Turn });
     n.public.activity = "bash: Running operation".into(); n.public.activity_state = "running".into();
     let feed = serde_json::to_value(c.poll(Path::new("/nonexistent-hive-sessions"),None,6000)).unwrap();
     let id = c.nodes["private-root"].public.id.clone(); let root = feed["agents"].as_array().unwrap().iter().find(|a| a["id"] == id.as_str()).unwrap().clone();
@@ -343,9 +343,9 @@ impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.di
     assert!(!cleared.starts_with(USAGE_PREFIX), "{cleared}");
 }
 #[test] fn codex_and_claude_limit_records() {
-    assert_eq!(codex_limit(&json!({"primary":{"used_percent":69.0,"window_minutes":10080,"resets_at":1795149329},"secondary":null,"rate_limit_reached_type":null}),7), None);
-    assert_eq!(codex_limit(&json!({"primary":{"used_percent":100.0,"window_minutes":300,"resets_at":1795149329},"rate_limit_reached_type":null}),7), Some(Limit { stop: Stop::Usage, until: Some(1_795_149_329_000), at: 7 }));
-    assert_eq!(codex_limit(&json!({"primary":null,"secondary":null,"rate_limit_reached_type":"workspace_member_usage_limit_reached"}),7), Some(Limit { stop: Stop::Usage, until: None, at: 7 }));
+    assert_eq!(codex_limit(&json!({"primary":{"used_percent":69.0,"window_minutes":10080,"resets_at":1795149329},"secondary":null,"rate_limit_reached_type":null})), None);
+    assert_eq!(codex_limit(&json!({"primary":{"used_percent":100.0,"window_minutes":300,"resets_at":1795149329},"rate_limit_reached_type":null})), Some(Limit { stop: Stop::Usage, until: Some(1_795_149_329_000), source: LimitSource::TokenWindow }));
+    assert_eq!(codex_limit(&json!({"primary":null,"secondary":null,"rate_limit_reached_type":"workspace_member_usage_limit_reached"})), Some(Limit { stop: Stop::Usage, until: None, source: LimitSource::TokenWindow }));
     assert_eq!(classify("Claude AI usage limit reached|1795149329", 0).and_then(|l| l.until), Some(1_795_149_329_000));
     assert_eq!(classify("You have hit your usage limit. Try again in 4 hours and 31 minutes.", 0).and_then(|l| l.until), Some((4 * 60 + 31) * 60_000));
     assert_eq!(classify("You have hit your ChatGPT usage limit (promax plan). Try again in ~90 min.", 10).and_then(|l| l.until), Some(10 + 90 * 60_000));
@@ -357,23 +357,23 @@ impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.di
 }
 #[test] fn the_page_rings_key_on_the_published_sentence_prefixes() {
     let page = include_str!("../../../om/hive-page/hive-js.om");
-    for (prefix, limit) in [(USAGE_PREFIX, Limit { stop: Stop::Usage, until: None, at: 0 }), (USAGE_PREFIX, Limit { stop: Stop::Usage, until: Some(0), at: 0 }), (CAPACITY_PREFIX, Limit { stop: Stop::Capacity, until: None, at: 0 })] {
+    for (prefix, limit) in [(USAGE_PREFIX, Limit { stop: Stop::Usage, until: None, source: LimitSource::Turn }), (USAGE_PREFIX, Limit { stop: Stop::Usage, until: Some(0), source: LimitSource::Turn }), (CAPACITY_PREFIX, Limit { stop: Stop::Capacity, until: None, source: LimitSource::Turn })] {
         assert!(stop_sentence(&limit).starts_with(prefix));
         assert!(page.contains(&format!("startsWith('{prefix}')")), "hive-js.om must ring on {prefix:?}");
     }
 }
 #[test] fn newer_activity_than_the_limit_is_not_overridden() {
-    let mut c = collector();
-    let n = c.nodes.get_mut("private-root").unwrap();
-    n.limit = Some(Limit { stop: Stop::Usage, until: None, at: 3000 }); n.acted = Some(9000); n.public.updated_at = Some(timestamp(9000)); n.public.activity = "read: file".into();
-    let id = c.nodes["private-root"].public.id.clone();
-    let feed = serde_json::to_value(c.poll(Path::new("/nonexistent-hive-sessions"),None,4000)).unwrap();
-    let root = feed["agents"].as_array().unwrap().iter().find(|a| a["id"] == id.as_str()).unwrap().clone();
-    assert_eq!(root["activity"], "read: file");
+    let f = Fixture::new();
+    fs::write(&f.hosts, json!({"version":1,"hosts":[{"sessionId":"private-root","sessionName":"Live coding","pid":1234567,"model":{"provider":"openai-codex","id":"gpt-6-astra"},"startedAt":1000,"busy":false,"inputRequired":false}]}).to_string()).unwrap();
+    f.append(json!({"type":"custom","customType":"tool_execution_start","timestamp":3000,"data":{"toolCallId":"t","toolName":"read","intent":"file","startedAt":3000}}));
+    f.append(json!({"type":"message","timestamp":3000,"message":{"role":"assistant","stopReason":"error","errorMessage":"You have hit your usage limit. Try again in 90 min.","content":[]}}));
+    let mut c = Collector::new(vec![8;32],1000);
+    let feed = c.poll(&f.sessions, Some(&f.hosts), 4000);
+    assert_eq!(feed.agents[0].activity, "read: file");
     // A fresh file time is not an action. The sentence still replaces the line.
     let mut c = collector();
     let n = c.nodes.get_mut("private-root").unwrap();
-    n.limit = Some(Limit { stop: Stop::Usage, until: None, at: 3000 }); n.public.updated_at = Some(timestamp(90_000)); n.public.activity = "read: file".into();
+    n.limit = Some(Limit { stop: Stop::Usage, until: None, source: LimitSource::Turn }); n.public.updated_at = Some(timestamp(90_000)); n.public.activity = "read: file".into();
     let id = c.nodes["private-root"].public.id.clone();
     let feed = serde_json::to_value(c.poll(Path::new("/nonexistent-hive-sessions"),None,4000)).unwrap();
     let root = feed["agents"].as_array().unwrap().iter().find(|a| a["id"] == id.as_str()).unwrap().clone();
@@ -415,6 +415,74 @@ impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.di
         assert!(!agent.activity.starts_with(USAGE_PREFIX), "{runtime} still {}", agent.activity);
     }
     assert!(c.nodes.values().filter(|n| n.public.runtime=="Claude Code" || n.public.runtime=="Codex").all(|n| n.limit.is_none()));
+}
+fn idle_host(path: &std::path::Path) {
+    fs::write(path, json!({"version":1,"hosts":[{"sessionId":"private-root","sessionName":"Live coding","pid":1234567,"model":{"provider":"openai-codex","id":"gpt-6-astra"},"startedAt":1000,"busy":false,"inputRequired":false}]}).to_string()).unwrap();
+}
+/// Mutant: status working hides the sentence, so a worker that never left "working" stays silent.
+#[test] fn a_working_worker_with_no_running_tool_shows_the_limit() {
+    let f = Fixture::new();
+    let dir = f.root.with_extension(""); fs::create_dir_all(&dir).unwrap();
+    let error = json!({"type":"message","timestamp":8_000_000,"message":{"role":"assistant","stopReason":"error","errorMessage":"You have hit your usage limit. Try again in 90 min.","content":[]}});
+    fs::write(dir.join("Worker.jsonl"), format!("{}\n{}\n", json!({"type":"session_init","timestamp":8_000_000,"agent":"task","resolvedModel":"openai/gpt-6"}), error)).unwrap();
+    fs::write(dir.join("Runner.jsonl"), format!("{}\n{}\n{}\n", json!({"type":"session_init","timestamp":8_000_000,"agent":"task","resolvedModel":"openai/gpt-6"}), json!({"type":"custom","customType":"tool_execution_start","timestamp":8_000_000,"data":{"toolCallId":"t","toolName":"bash","intent":"Running operation","startedAt":8_000_000}}), error)).unwrap();
+    f.append(error);
+    let mut c = Collector::new(vec![8;32],1000);
+    let feed = c.poll(&f.sessions, Some(&f.hosts), 8_000_200);
+    let output = serde_json::to_string(&feed).unwrap();
+    assert!(!output.contains("Try again in 90 min") && !output.contains("promax"), "{output}");
+    let worker = feed.agents.iter().find(|a| a.id == c.id("private-root/Worker")).unwrap();
+    assert!(worker.activity.starts_with(USAGE_PREFIX), "{}", worker.activity);
+    assert_eq!(worker.status, "idle");
+    let runner = feed.agents.iter().find(|a| a.id == c.id("private-root/Runner")).unwrap();
+    assert_eq!(runner.activity, "bash: Running operation");
+    assert_eq!(runner.status, "working");
+    let host = feed.agents.iter().find(|a| a.id == c.id("private-root")).unwrap();
+    assert!(!host.activity.starts_with(USAGE_PREFIX), "host busy hides the sentence: {}", host.activity);
+    assert_eq!(host.status, "working");
+}
+/// Mutant: an under-100 token_count clears every limit, including capacity.
+#[test] fn an_under_100_token_count_does_not_retire_capacity() {
+    let f = Fixture::new();
+    let now = chrono::Utc::now().timestamp_millis();
+    let codex = f.dir.join("codex/sessions/2026/11/15"); fs::create_dir_all(&codex).unwrap();
+    let path = codex.join("rollout-x.jsonl");
+    let lines = [
+        json!({"type":"event_msg","timestamp":now-60_000,"payload":{"type":"error","message":"The model is currently at capacity due to high demand."}}),
+        json!({"type":"event_msg","timestamp":now,"payload":{"type":"user_message","message":"Are you still there?"}}),
+    ];
+    fs::write(&path, lines.iter().map(|l| format!("{l}\n")).collect::<String>()).unwrap();
+    let mut c = Collector::new(run_salt(),0).with_transcripts(source::Transcript::Codex, f.dir.join("codex/sessions"));
+    let activity = |feed: &Feed| feed.agents.iter().find(|a| a.runtime == "Codex").unwrap().activity.clone();
+    let shown = c.poll(&f.sessions, Some(&f.hosts), now);
+    assert!(activity(&shown).starts_with(CAPACITY_PREFIX), "{}", activity(&shown));
+    assert!(!serde_json::to_string(&shown).unwrap().contains("high demand"));
+    assert!(!serde_json::to_string(&shown).unwrap().contains("Are you still there"));
+    let mut file = fs::OpenOptions::new().append(true).open(&path).unwrap();
+    writeln!(file, "{}", json!({"type":"event_msg","timestamp":now+400,"payload":{"type":"token_count","rate_limits":{"primary":{"used_percent":40.0,"window_minutes":300,"resets_at":now/1000+3600},"secondary":null,"rate_limit_reached_type":null}}})).unwrap();
+    let kept = activity(&c.poll(&f.sessions, Some(&f.hosts), now+500));
+    assert!(kept.starts_with(CAPACITY_PREFIX), "{kept}");
+    writeln!(file, "{}", json!({"type":"event_msg","timestamp":now+800,"payload":{"type":"task_complete","turn_id":"t1","last_agent_message":"Back to work."}})).unwrap();
+    let lifted = activity(&c.poll(&f.sessions, Some(&f.hosts), now+1000));
+    assert!(!lifted.starts_with(CAPACITY_PREFIX), "{lifted}");
+}
+/// Mutant: a tool left in the map counts as running after its transcript is gone, so the sentence outlives until.
+#[test] fn a_missing_transcript_is_not_a_running_tool() {
+    let f = Fixture::new();
+    idle_host(&f.hosts);
+    f.append(json!({"type":"custom","customType":"tool_execution_start","timestamp":1_000_000,"data":{"toolCallId":"t","toolName":"bash","intent":"Running operation","startedAt":1_000_000}}));
+    f.append(json!({"type":"message","timestamp":1_000_000,"message":{"role":"assistant","stopReason":"error","errorMessage":"You have hit your usage limit. Try again in 1 sec.","content":[]}}));
+    let mut c = Collector::new(vec![8;32],1000);
+    let running = c.poll(&f.sessions, Some(&f.hosts), 1_000_400);
+    assert_eq!(running.agents[0].activity, "bash: Running operation");
+    fs::remove_file(&f.root).unwrap();
+    let stale = c.poll(&f.sessions, Some(&f.hosts), 1_000_800);
+    assert!(!c.nodes["private-root"].tools.is_empty(), "the tool record is still in the map");
+    assert!(stale.agents[0].activity.starts_with(USAGE_PREFIX), "{}", stale.agents[0].activity);
+    assert_eq!(stale.agents[0].status, "idle");
+    let later = c.poll(&f.sessions, Some(&f.hosts), 1_001_001);
+    assert!(!later.agents[0].activity.starts_with(USAGE_PREFIX), "{}", later.agents[0].activity);
+    assert_eq!(c.nodes["private-root"].limit, None);
 }
 #[test] fn agent_replies_are_public_by_default() {
     let mut c = Collector::new(vec![7;32],1000); c.ensure("private-root","private-root",None,"Root",2000);
