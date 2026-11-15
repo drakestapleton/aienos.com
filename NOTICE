@@ -14,16 +14,19 @@ and in README.md ("Aien's voice clips"). They must not be used to train,
 fine-tune or improve any AI model, or be included in a training dataset.
 The clip script text in catalog.json is under the Apache License above.
 
-The black-hole intro (the Allen scene: om/allen-scene/, its native/ C copies
-from aienux da55660, and the public/allen/scene.wasm built from them) is
-licensed under the plain Apache License, Version 2.0 (Drake, 2026-11-14): the
-Apache License 2.0 text at the top of LICENSE, without the LLVM Exceptions
-section that follows it. That text is byte-identical to the Omega
-repository's LICENSE. Two parts are not covered by that grant:
+The black-hole intro (the Allen scene: om/allen-scene/ and its native/ C
+copies from aienux da55660) is licensed under the plain Apache License,
+Version 2.0 (Drake, 2026-11-14): the Apache License 2.0 text at the top of
+LICENSE, without the LLVM Exceptions section that follows it. That text is
+byte-identical to the Omega repository's LICENSE. Exceptions:
 - om/allen-scene/native/flow.c and flow.h are a fixed-point port of the
-  stable-fluids code Jos Stam published in "Real-Time Fluid Dynamics for
-  Games" (GDC 2003), which came with no licence grant. They are not
-  relicensed here.
+  stable-fluids code Jos Stam published with "Real-Time Fluid Dynamics for
+  Games" (GDC 2003); we found no licence grant with that code. They are not
+  relicensed: they keep the AGPL-3.0-or-later terms they carried before, and
+  Stam's own rights in his published code are not ours to grant.
+- public/allen/scene.wasm is compiled from all of native/, flow.c included,
+  so the built file as a whole is under AGPL-3.0-or-later (with the same
+  caveat about Stam's code) until flow.c is replaced or its terms settled.
 - The astronomical data it draws (Yale Bright Star Catalogue, ESA Gaia under
   CC BY-NC 3.0 IGO, OpenNGC under CC BY-SA 4.0, LIGO/Virgo GW150914 sky map)
   keeps its own terms; the Gaia part may not be used commercially and the
