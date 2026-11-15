@@ -62,21 +62,25 @@ This checks source and isolated host behavior. It does not activate the live
 collector, remove previously published material, or promise perfect
 secret detection. Since 2026-11-14 (Drake: "everything I am doing is public")
 the collector has one filter. The sentence at the top of
-`crates/hive-feed/src/privacy.rs` is: After NFKC, a token is bounded only by
-Unicode White_Space, and ASCII sentence punctuation (`. , ; : ! ?`) is trimmed
-from its edges and written back; a token that contains `@` or a numeric
-character is withheld unless it is a run of fewer than six numeric characters
-and no letters (`94043`, `(415)`), or ASCII letters with at most one hyphen and
-exactly one trailing numeric character (`hunter2`, `OAuth2`, `UTF-8`), or a
-hyphenated name whose segments are words or a number of at most five digits
-(`gpt-6-astra`, `claude-opus-5-5`), or a density suffix of digits, `x`, a dot
-and letters (`icon@2x.png`, `image@2x.png`, `jane@2x.com`), or an address on
-the operator allowlist (`Owner@Example.org`), or userinfo at an IPv4 address
-(`user:pass@10.1.2.3`); any other `@` with a non-empty side, after ASCII quotes
-are removed, is an address and needs no well-formed domain, and any other
-numeric character, including groups joined by a non-alphanumeric separator when
-six or more are present (`415.555.0199`, `2024-11-15`), is withheld, and a
-token with neither `@` nor a numeric character is kept. Written limits of that shape: a
+`crates/hive-feed/src/privacy.rs` is: Tokens are split on the original text's
+Unicode White_Space, then each token is normalized with NFKC, so a space that
+normalization creates stays inside the token; ASCII sentence punctuation
+(`. , ; : ! ?`) is trimmed from its edges and written back; a token that
+contains `@` or a numeric character is withheld unless it is a run of fewer
+than six numeric characters and no letters (`94043`, `(415)`), or ASCII letters
+with at most one hyphen and exactly one trailing numeric character (`hunter2`,
+`OAuth2`, `UTF-8`), or a hyphenated name whose segments are words or a single
+digit and which has at most five numeric characters (`gpt-6-astra`,
+`claude-opus-5-5`), or a density suffix of digits, `x`, a dot and letters whose
+local part would itself be kept (`icon@2x.png`, `image@2x.png`, `jane@2x.com`),
+or an address on the operator allowlist (`Owner@Example.org`), or userinfo at
+an IPv4 address whose colon sits after `//` or in a token with no scheme
+(`user:pass@10.1.2.3`, `https://admin:s3cr3t@10.0.0.8/v1`; an opaque scheme such
+as `mailto` is a scheme); any other `@` with a non-empty side, after ASCII
+quotes are removed, is an address and needs no well-formed domain, and any
+other numeric character, including groups joined by a non-alphanumeric
+separator when six or more are present (`415.555.0199`, `2024-11-15`), is
+withheld, and a token with neither `@` nor a numeric character is kept. Written limits of that shape: a
 letter-only password and a base64 spelling with no digit stay; a secret split
 by spaces stays; `v1.2.3`, `x86_64`, `sha256`, a phone, ZIP+4, and a hex digest
 are withheld; a lookalike that is not a decimal digit stays, because there is
