@@ -156,7 +156,7 @@ impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.di
 
 #[test] fn root_fields_and_unknown_fields_cannot_bypass_boundary() {
     let f=Fixture::new();
-    fs::write(&f.hosts,json!({"version":1,"hosts":[{"sessionId":"private-root","sessionName":"password=HOST_CANARY","pid":987654321,"cwd":"/home/PRIVATE_PERSON/path","instanceId":"PRIVATE_INSTANCE","token":"UNKNOWN_CANARY","model":{"provider":"password=PROVIDER_CANARY","id":"password=MODEL_CANARY"},"startedAt":1000,"busy":true}]}).to_string()).unwrap();
+    fs::write(&f.hosts,json!({"version":1,"hosts":[{"sessionId":"private-root","sessionName":"password=CANARY9xyz","pid":987654321,"cwd":"/home/PRIVATE_PERSON/path","instanceId":"PRIVATE_INSTANCE","token":"UNKNOWN_CANARY","model":{"provider":"password=CANARY9xyz","id":"password=CANARY9xyz"},"startedAt":1000,"busy":true}]}).to_string()).unwrap();
     let mut c=Collector::new(vec![8;32],5000);
     let output=serde_json::to_string(&c.poll(&f.sessions,Some(&f.hosts),2000)).unwrap();
     for needle in ["CANARY","987654321","PRIVATE_PERSON","PRIVATE_INSTANCE","private-root"] { assert!(!output.contains(needle),"{needle}"); }
@@ -170,7 +170,7 @@ impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.di
     assert_eq!(c.interactions[0].provider,"anthropic"); assert_eq!(c.interactions[0].model,"claude-opus-5-5");
     assert_eq!(c.interactions[1].provider,"openai-codex"); assert_eq!(c.interactions[1].model,"gpt-6-astra");
     assert_eq!(c.interactions.len(),2, "the human message is never published");
-    c.event("private-root",&json!({"type":"message","timestamp":1004,"message":{"role":"assistant","stopReason":"stop","provider":"password=PROVIDER_CANARY","model":"password=MODEL_CANARY","content":[{"type":"text","text":"Safe reply"}]}}),2000);
+    c.event("private-root",&json!({"type":"message","timestamp":1004,"message":{"role":"assistant","stopReason":"stop","provider":"password=CANARY9xyz","model":"password=CANARY9xyz","content":[{"type":"text","text":"Safe reply"}]}}),2000);
     assert!(!serde_json::to_string(&c.interactions).unwrap().contains("CANARY"));
 }
 
@@ -178,14 +178,14 @@ impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.di
     let mut c=collector();
     let args=json!({"context":"CONTEXT_CANARY","other":"OTHER_CANARY","tasks":[
         {"name":"Parent","solutionSpace":"Implement orbital motion controls","task":"TASK_CANARY","other":"CHILD_CANARY"},
-        {"name":"Rejected","solutionSpace":format!("{} password=SUFFIX_CANARY","ordinary words ".repeat(100)),"task":"ASSIGNMENT_CANARY"}
+        {"name":"Rejected","solutionSpace":format!("{} password=CANARY9xyz","ordinary words ".repeat(100)),"task":"ASSIGNMENT_CANARY"}
     ]});
     c.event("private-root",&message("assistant","",json!([{"type":"toolCall","name":"task","arguments":args}]),1001),2000);
     assert!(!c.nodes.contains_key("private-root/Parent"));
     c.event("private-root",&json!({"type":"message","timestamp":1002,"message":{"role":"toolResult","toolName":"task","details":{"progress":[{"id":"Parent","agent":"task","status":"pending"},{"id":"Rejected","agent":"task","status":"pending"}]}}}),2000);
     assert_eq!(c.nodes["private-root/Parent"].public.task,"Implement orbital motion controls");
     let redacted = &c.nodes["private-root/Rejected"].public.task;
-    assert!(redacted.starts_with("ordinary words") && !redacted.contains("SUFFIX_CANARY"), "{redacted}");
+    assert!(redacted.starts_with("ordinary words") && !redacted.contains("CANARY9xyz"), "{redacted}");
     c.event("private-root/Parent",&json!({"type":"title","title":""}),2000);
     c.event("private-root/Parent",&json!({"type":"title","title":"Parent"}),2000);
     assert_eq!(c.nodes["private-root/Parent"].public.task,"Implement orbital motion controls");

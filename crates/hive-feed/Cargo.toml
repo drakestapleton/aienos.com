@@ -9,7 +9,7 @@ license = "Apache-2.0 WITH LLVM-exception"
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-regex = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+unicode-normalization = "0.1"
 hmac = "0.12"
 sha2 = "0.10"
