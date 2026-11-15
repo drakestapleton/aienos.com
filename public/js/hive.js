@@ -304,6 +304,7 @@
   }
   function point(e) {
     const r = sky.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0)) return [view.x + view.w / 2, view.y + view.h / 2];
     return [view.x + (e.clientX - r.left) / r.width * view.w, view.y + (e.clientY - r.top) / r.height * view.h];
   }
   section.querySelector('.hive-universe-tools').addEventListener('click', e => {
@@ -321,6 +322,7 @@
     const last = down.get(e.pointerId);
     if (!last || !view) return;
     const r = sky.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0)) return;
     if (down.size === 1) {
       const dx = e.clientX - last[0], dy = e.clientY - last[1];
       if (!moved && Math.hypot(dx, dy) < 4) return;
