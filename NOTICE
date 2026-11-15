@@ -28,7 +28,11 @@ byte-identical to the Omega repository's LICENSE. Exceptions:
 - public/allen/scene.wasm is compiled from all of native/, flow.c included,
   so the code in the built file is under AGPL-3.0-or-later (with the same
   caveat about Stam's code) until flow.c is replaced or its terms settled;
-  the star data compiled into it keeps its own terms (below).
+  the star data compiled into it keeps its own terms (below). Its complete
+  corresponding source is om/allen-scene/ in this repository (scene.om,
+  adapter.c, native/ and the build in check.sh), published with the site at
+  https://interplane.io/drakestapleton/aienos.com/tree/main/om/allen-scene
+  and linked from https://www.aienos.com/licensing/.
 - The astronomical data it draws (Yale Bright Star Catalogue, ESA Gaia under
   CC BY-NC 3.0 IGO, OpenNGC under CC BY-SA 4.0, LIGO/Virgo GW150914 sky map)
   keeps its own terms; the Gaia part may not be used commercially and the

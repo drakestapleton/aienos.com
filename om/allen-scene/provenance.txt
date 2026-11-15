@@ -13,7 +13,10 @@ experience. Do not promote a source match to physical deployment evidence.
 Code licence: stated once, in this repository's NOTICE ("The black-hole intro"
 section), with its exceptions (native/flow.c and flow.h, the code in
 scene.wasm, the data below). om/allen-scene/LICENSE is the Apache License 2.0
-text that applies to the rest. History: at da55660 the aienux tree was
+text that applies to the rest. Source offer for the AGPL scene.wasm: this
+directory is its complete corresponding source, published at
+https://interplane.io/drakestapleton/aienos.com/tree/main/om/allen-scene and
+linked from https://www.aienos.com/licensing/. History: at da55660 the aienux tree was
 AGPL-3.0-or-later (aienux 79456d09); Drake relicensed this intro on 2026-11-14.
 
 The browser controller is authored in scene.om and emitted by the pinned
