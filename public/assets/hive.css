@@ -399,3 +399,29 @@ details[open] > summary.hive-record::before { transform: rotate(45deg); }
   .hive-conversation-controls button { flex:1; }
 }
 @media (prefers-reduced-motion:reduce) { .hive *, .hive *::before, .hive *::after { animation:none !important; transition:none !important; } }
+
+/* Universe: every agent as a world (drawn by the Omega-generated /js/hive.js). */
+.hive-universe { position: relative; }
+.hive-universe-tools { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; }
+.hive-universe-tools button { font: inherit; font-size: var(--hive-micro); min-width: 36px; min-height: 32px; color: var(--text-primary); background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 2px 12px; cursor: pointer; }
+.hive-universe-tools button:hover, .hive-universe-tools button:focus-visible { border-color: var(--accent-blue); outline: none; }
+.hive-universe-count { font-family: var(--font-mono); font-size: var(--hive-micro); color: var(--text-muted); margin-left: auto; }
+.hive-universe-sky { display: block; width: 100%; height: min(70vh, 560px); border: 1px solid var(--border-subtle); border-radius: 12px; touch-action: none; cursor: grab;
+  background: radial-gradient(ellipse at 30% 20%, rgba(80, 120, 255, 0.10), transparent 60%), radial-gradient(ellipse at 75% 80%, rgba(120, 80, 255, 0.08), transparent 55%), var(--bg-base); }
+.hive-universe-sky:active { cursor: grabbing; }
+.hive-orbit-path { fill: none; stroke: var(--border-subtle); stroke-width: 0.6; stroke-dasharray: 2 4; }
+.hive-world circle { fill: var(--text-muted); stroke: var(--bg-base); stroke-width: 1; transition: r 0.2s; }
+.hive-world:hover circle, .hive-world:focus-visible circle { stroke: var(--text-primary); stroke-width: 2; }
+.hive-world:focus-visible { outline: none; }
+.hive-world.st-working circle { fill: var(--accent-blue); filter: drop-shadow(0 0 4px var(--accent-blue-glow)); }
+.hive-world.st-waiting circle { fill: var(--accent-amber); }
+.hive-world.st-idle circle { fill: var(--text-secondary); opacity: 0.75; }
+.hive-world.st-completed circle { fill: var(--accent-green); opacity: 0.8; }
+.hive-world.st-failed circle, .hive-world.st-cancelled circle { fill: #d9534f; }
+.hive-world.is-limited circle { stroke: #ff5a52; stroke-width: 3; }
+.hive-world.is-capacity circle { stroke: var(--accent-amber); stroke-width: 3; stroke-dasharray: 3 2; }
+.hive-world-label { fill: var(--text-secondary); font-family: var(--font-mono); font-size: 9px; text-anchor: middle; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hive-universe-sky:not(.still) .hive-orbit { animation-name: hive-orbit-turn; animation-timing-function: linear; animation-iteration-count: infinite; }
+}
+@keyframes hive-orbit-turn { to { transform: rotate(360deg); } }

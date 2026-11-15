@@ -246,3 +246,39 @@ impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.di
     assert_eq!(c.nodes["private-root"].public.name,"Coding session");
     assert_eq!(c.nodes["private-root"].public.activity,"bash");
 }
+#[test] fn usage_limit_is_the_stated_idle_reason_and_lifts() {
+    let at = 1_793_000_000_000i64;
+    let mut c = Collector::new(vec![7;32],1000); c.ensure("private-root","private-root",None,"Root",at);
+    // A side job (caption) hitting a limit does not stop the agent: never claimed.
+    c.event("private-root",&json!({"type":"model_usage","timestamp":at,"purpose":"job-caption","stopReason":"error","errorMessage":"You have hit your ChatGPT usage limit (promax plan). Try again in ~7796 min."}),at);
+    assert_eq!(c.nodes["private-root"].limit, None);
+    // The agent's own turn failing on the limit is the reason it is idle.
+    let mut failed = message("assistant","",json!([]),at);
+    failed["message"]["stopReason"] = json!("error"); failed["message"]["errorMessage"] = json!("You have hit your ChatGPT usage limit (promax plan). Try again in ~90 min.");
+    c.event("private-root",&failed,at);
+    let feed = serde_json::to_value(c.poll(Path::new("/nonexistent-hive-sessions"),None,at + 1000)).unwrap();
+    let id = c.nodes["private-root"].public.id.clone(); let root = feed["agents"].as_array().unwrap().iter().find(|a| a["id"] == id.as_str()).unwrap().clone();
+    assert_eq!(root["activity"], "Idle: provider usage limit reached; the provider says it resets about 2026-10-26 09:03 UTC");
+    assert_eq!(root["status"], "idle");
+    assert!(!root["activity"].as_str().unwrap().contains("promax"), "the raw error text is never published");
+    // A later successful turn clears it.
+    c.event("private-root",&message("assistant","",json!([{"type":"text","text":"back"}]),at + 2000),at + 2000);
+    assert_eq!(c.nodes["private-root"].limit, None);
+}
+#[test] fn usage_limit_past_its_reset_is_no_longer_claimed() {
+    let mut c = collector();
+    c.nodes.get_mut("private-root").unwrap().limit = Some(Limit { stop: Stop::Usage, until: Some(5000) });
+    c.nodes.get_mut("private-root").unwrap().public.activity = "old".into();
+    let feed = serde_json::to_value(c.poll(Path::new("/nonexistent-hive-sessions"),None,6000)).unwrap();
+    let id = c.nodes["private-root"].public.id.clone(); let root = feed["agents"].as_array().unwrap().iter().find(|a| a["id"] == id.as_str()).unwrap().clone();
+    assert_eq!(root["activity"], ""); assert_eq!(c.nodes["private-root"].limit, None);
+}
+#[test] fn codex_and_claude_limit_records() {
+    assert_eq!(codex_limit(&json!({"primary":{"used_percent":69.0,"window_minutes":10080,"resets_at":1795149329},"secondary":null,"rate_limit_reached_type":null})), None);
+    assert_eq!(codex_limit(&json!({"primary":{"used_percent":100.0,"window_minutes":300,"resets_at":1795149329},"rate_limit_reached_type":null})), Some(Limit { stop: Stop::Usage, until: Some(1_795_149_329_000) }));
+    assert_eq!(codex_limit(&json!({"primary":null,"secondary":null,"rate_limit_reached_type":"workspace_member_usage_limit_reached"})), Some(Limit { stop: Stop::Usage, until: None }));
+    assert_eq!(classify("Claude AI usage limit reached|1795149329", 0), Some(Limit { stop: Stop::Usage, until: Some(1_795_149_329_000) }));
+    assert_eq!(classify("The model is currently at capacity due to high demand.", 0).map(|l| l.stop), Some(Stop::Capacity));
+    assert_eq!(classify("Request was aborted", 0), None);
+    assert_eq!(classify("Interrupted by user", 0), None);
+}

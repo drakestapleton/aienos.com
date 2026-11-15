@@ -186,3 +186,153 @@
   setInterval(poll, 1000);
   poll();
 })();
+/* Hive universe: every observed agent as a world, read from the edge-rendered tree. */
+(() => {
+  'use strict';
+  const tree = document.getElementById('hive-tree');
+  const anchor = document.getElementById('hive-tree-section');
+  if (!tree || !anchor || !window.SVGElement) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const section = document.createElement('section');
+  section.id = 'hive-universe-section';
+  section.className = 'hive-section hive-section-full hive-panel hive-universe';
+  section.setAttribute('aria-labelledby', 'hive-universe-title');
+  section.innerHTML = `<div class="hive-panel-head"><p class="hive-eyebrow">Universe</p><h2 id="hive-universe-title">Every agent, as a world</h2><p class="hive-note">Each coding session is a star and the workers it started orbit it. Scroll or pinch to zoom, drag to move, select a world to open it. A red ring means the agent is idle because its provider's usage limit was reached.</p></div><div class="hive-universe-tools" role="group" aria-label="Universe zoom"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">&#8722;</button><button type="button" data-zoom="fit">Show all</button><span class="hive-universe-count" aria-live="polite"></span></div>`;
+  const sky = document.createElementNS(NS, 'svg');
+  sky.setAttribute('class', 'hive-universe-sky');
+  sky.setAttribute('role', 'group');
+  sky.setAttribute('aria-label', 'Agent universe');
+  section.append(sky);
+  anchor.before(section);
+  const count = section.querySelector('.hive-universe-count');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let view = null, bounds = { x: -200, y: -200, w: 400, h: 400 }, fitted = true;
+
+  function read() {
+    const all = new Map(), roots = [];
+    for (const li of tree.querySelectorAll('li.hive-node')) {
+      const s = li.querySelector('summary');
+      if (!s) continue;
+      const pick = c => (s.querySelector(c) || {}).textContent || '';
+      const node = { id: li.id.slice(5), name: pick('.hive-select'), status: pick('.hive-pill').trim().toLowerCase(), activity: pick('.hive-activity'), kids: [] };
+      all.set(li, node);
+      const up = li.parentElement && li.parentElement.closest('li.hive-node');
+      (up && all.get(up) ? all.get(up).kids : roots).push(node);
+    }
+    return { roots, total: all.size };
+  }
+  function cls(n) {
+    let c = 'hive-world st-' + (n.status.replace(/[^a-z]/g, '') || 'unknown');
+    if (n.activity.startsWith('Idle: provider usage limit')) c += ' is-limited';
+    else if (n.activity.startsWith('Idle: provider at capacity')) c += ' is-capacity';
+    return c;
+  }
+  function el(name, attrs, parent) {
+    const e = document.createElementNS(NS, name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.append(e);
+    return e;
+  }
+  function world(n, x, y, r, parent) {
+    const a = el('a', { href: '#agent=' + encodeURIComponent(n.id), class: cls(n) }, parent);
+    el('title', {}, a).textContent = [n.name, n.status, n.activity].filter(Boolean).join(' | ');
+    el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: r.toFixed(1) }, a);
+    return a;
+  }
+  function radius(n, depth) {
+    const own = depth ? Math.max(3, 9 - depth * 3) : 16;
+    if (!n.kids.length) return own;
+    const ring = own + 12 + n.kids.length * (depth ? 2 : 4);
+    return ring + Math.max(...n.kids.map(k => radius(k, depth + 1)));
+  }
+  function system(n, x, y, depth, parent) {
+    const own = depth ? Math.max(3, 9 - depth * 3) : 16;
+    if (n.kids.length) {
+      const ring = own + 12 + n.kids.length * (depth ? 2 : 4);
+      el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: ring.toFixed(1), class: 'hive-orbit-path' }, parent);
+      const g = el('g', { class: 'hive-orbit' }, parent);
+      g.style.transformOrigin = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+      g.style.animationDuration = `${120 + depth * 60}s`;
+      n.kids.forEach((k, i) => {
+        const t = 2 * Math.PI * i / n.kids.length;
+        system(k, x + ring * Math.cos(t), y + ring * Math.sin(t), depth + 1, g);
+      });
+    }
+    world(n, x, y, own, parent);
+  }
+  function draw() {
+    const { roots, total } = read();
+    sky.replaceChildren();
+    count.textContent = total === 1 ? '1 agent' : total + ' agents';
+    if (!roots.length) { bounds = { x: -200, y: -200, w: 400, h: 400 }; apply(); return; }
+    const step = 2.4 * Math.max(...roots.map(r => radius(r, 0)));
+    let lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+    roots.forEach((r, i) => {
+      const d = i ? step * Math.sqrt(i) : 0, t = i * 2.39996;
+      const x = d * Math.cos(t), y = d * Math.sin(t), m = radius(r, 0) + 24;
+      const g = el('g', { class: 'hive-system' }, sky);
+      system(r, x, y, 0, g);
+      const label = el('text', { x: x.toFixed(1), y: (y + 30).toFixed(1), class: 'hive-world-label' }, g);
+      label.textContent = r.name.length > 28 ? r.name.slice(0, 27) + '...' : r.name;
+      lo = [Math.min(lo[0], x - m), Math.min(lo[1], y - m)];
+      hi = [Math.max(hi[0], x + m), Math.max(hi[1], y + m)];
+    });
+    bounds = { x: lo[0], y: lo[1], w: hi[0] - lo[0], h: hi[1] - lo[1] };
+    sky.classList.toggle('still', motion.matches);
+    apply();
+  }
+  function apply() {
+    if (fitted || !view) view = { ...bounds };
+    sky.setAttribute('viewBox', [view.x, view.y, view.w, view.h].map(v => v.toFixed(1)).join(' '));
+  }
+  function zoom(f, cx, cy) {
+    if (!view) return;
+    const w = Math.min(Math.max(view.w * f, 20), Math.max(bounds.w, bounds.h) * 4);
+    const k = w / view.w;
+    if (cx === undefined) { cx = view.x + view.w / 2; cy = view.y + view.h / 2; }
+    view = { x: cx - (cx - view.x) * k, y: cy - (cy - view.y) * k, w, h: view.h * k };
+    fitted = false; apply();
+  }
+  function point(e) {
+    const r = sky.getBoundingClientRect();
+    return [view.x + (e.clientX - r.left) / r.width * view.w, view.y + (e.clientY - r.top) / r.height * view.h];
+  }
+  section.querySelector('.hive-universe-tools').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.zoom === 'fit') { fitted = true; apply(); }
+    else zoom(b.dataset.zoom === 'in' ? 0.7 : 1 / 0.7);
+  });
+  sky.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = point(e); zoom(e.deltaY < 0 ? 0.85 : 1 / 0.85, x, y); }, { passive: false });
+  sky.addEventListener('dblclick', e => { const [x, y] = point(e); zoom(0.5, x, y); });
+  const down = new Map();
+  let pinch = 0, moved = false;
+  sky.addEventListener('pointerdown', e => { down.set(e.pointerId, [e.clientX, e.clientY]); moved = false; });
+  sky.addEventListener('pointermove', e => {
+    const last = down.get(e.pointerId);
+    if (!last || !view) return;
+    const r = sky.getBoundingClientRect();
+    if (down.size === 1) {
+      const dx = e.clientX - last[0], dy = e.clientY - last[1];
+      if (!moved && Math.hypot(dx, dy) < 4) return;
+      if (!moved) sky.setPointerCapture(e.pointerId);
+      moved = true;
+      view.x -= dx / r.width * view.w; view.y -= dy / r.height * view.h; fitted = false; apply();
+    }
+    down.set(e.pointerId, [e.clientX, e.clientY]);
+    if (down.size === 2) {
+      const [p, q] = [...down.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+      if (pinch) zoom(pinch / d);
+      pinch = d; moved = true;
+    }
+  });
+  const up = e => { down.delete(e.pointerId); if (down.size < 2) pinch = 0; };
+  sky.addEventListener('pointerup', up);
+  sky.addEventListener('pointercancel', up);
+  sky.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; } }, true);
+  motion.addEventListener('change', draw);
+  let queued = false;
+  new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; draw(); }); } })
+    .observe(tree, { childList: true, subtree: true, characterData: true });
+  draw();
+})();
