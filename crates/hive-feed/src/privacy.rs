@@ -1,4 +1,4 @@
-//! After NFKC, folding every non-ASCII character that is not a decimal digit through the Unicode confusables table, and stripping zero-width characters, a token (a run of ASCII letters, Unicode decimal digits, and `_` `-` `@` `.` `+`) is withheld when it is an email address (a local part, `@`, and a dotted domain whose labels are letters, decimal digits, or hyphens and whose last label is at least two letters), or six or more decimal digits with optional hyphens, or a hyphen-segment that mixes a letter with a decimal digit or holds six or more decimal digits unless the whole token is ASCII letters with at most one hyphen and exactly one trailing decimal digit, or a word of twelve or more characters with an internal capital; a token that contains `@` but is not an email is kept, including a density suffix of decimal digits, `x`, a dot and letters such as `image@2x.png`, and every other token is kept.
+//! After NFKC, folding every non-ASCII character that is not a decimal digit through the Unicode confusables table, stripping zero-width characters before and after that fold, stripping nonspacing marks after the fold, and setting aside a trailing run of dots, a token (a run of letters of any script, Unicode decimal digits, and `_` `-` `@` `.` `+`) is withheld when it is an email address (a local part, `@`, and a dotted domain whose labels are letters, decimal digits, or hyphens and whose last label is at least two letters) and that address is not on the operator allowlist, or six or more decimal digits with optional hyphens and an optional leading `+`, or a hyphen-segment that mixes an ASCII letter with a decimal digit or holds six or more decimal digits unless the whole token is ASCII letters with at most one hyphen and exactly one trailing decimal digit, or a word of twelve or more characters with an internal capital; a token that contains `@` but is not an email is kept, including a density suffix of decimal digits, `x`, a dot and letters such as `image@2x.png` and `jane@2x.com`, and every other token is kept, with a set-aside dot run written back after a withheld token.
 //!
 //! Written limits, each with a test. These are consequences of that sentence, not further rules:
 //! - a plain word is kept, including a letter-only password (`letmein`, `correct horse battery staple`);
@@ -12,6 +12,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::sync::{LazyLock, OnceLock};
+use unicode_normalization::char::canonical_combining_class;
 use unicode_normalization::UnicodeNormalization;
 
 pub const SECRET: &str = "[secret withheld]";
@@ -37,6 +38,10 @@ enum Mutant {
     AsciiDigitsOnly,
     NoDigitDomain,
     NoDensityKeep,
+    NoDotRun,
+    NoPostFoldStrip,
+    AsciiLettersOnly,
+    NoLeadingPlus,
 }
 
 pub fn set_own_emails(addresses: Vec<String>) -> Result<(), &'static str> {
@@ -64,7 +69,7 @@ fn apply(input: &str, own: &HashSet<String>, mutant: Mutant) -> String {
         while i < chars.len() && token_char(chars[i].1) { i += 1; }
         let end = if i < chars.len() { chars[i].0 } else { text.len() };
         let token = &text[start..end];
-        let (core, tail) = peel_dot(token);
+        let (core, tail) = peel_dot(token, mutant);
         match withhold(core, own, mutant) {
             Some(mark) => { out.push_str(mark); out.push_str(tail); }
             None => out.push_str(token),
@@ -74,29 +79,45 @@ fn apply(input: &str, own: &HashSet<String>, mutant: Mutant) -> String {
 }
 
 fn token_char(c: char) -> bool {
-    c.is_ascii_alphabetic() || is_decimal_digit(c) || matches!(c, '_' | '-' | '@' | '.' | '+')
+    c.is_alphabetic() || is_decimal_digit(c) || matches!(c, '_' | '-' | '@' | '.' | '+')
 }
 
-fn peel_dot(token: &str) -> (&str, &str) {
-    match token.strip_suffix('.') {
-        Some(rest) if !rest.is_empty() && !rest.ends_with('.') => (rest, "."),
-        _ => (token, ""),
+fn peel_dot(token: &str, mutant: Mutant) -> (&str, &str) {
+    if mutant == Mutant::NoDotRun {
+        return match token.strip_suffix('.') {
+            Some(rest) if !rest.is_empty() && !rest.ends_with('.') => (rest, "."),
+            _ => (token, ""),
+        };
     }
+    let core = token.trim_end_matches('.');
+    if core.is_empty() { (token, "") } else { (core, &token[core.len()..]) }
 }
 
 fn normalize(input: &str, mutant: Mutant) -> String {
     let nfkc: String = if mutant == Mutant::NoNfkc { input.to_owned() } else { input.nfkc().collect() };
-    let stripped: String = nfkc.chars().filter(|&c| mutant == Mutant::NoZw || !zero_width(c)).collect();
+    let stripped = strip_zero_width(&nfkc, mutant);
     if mutant == Mutant::NoConfusable { return stripped; }
-    let mut out = String::with_capacity(stripped.len());
+    let mut folded = String::with_capacity(stripped.len());
     for c in stripped.chars() {
         // Decimal digits stay digits. The table maps some of them to letters
         // (Arabic-Indic 1 → l), which would hide a digit run.
-        if c.is_ascii() || is_decimal_digit(c) { out.push(c); }
-        else if let Some(rep) = confusables().get(&c) { out.push_str(rep); }
-        else { out.push(c); }
+        if c.is_ascii() || is_decimal_digit(c) { folded.push(c); }
+        else if let Some(rep) = confusables().get(&c) { folded.push_str(rep); }
+        else { folded.push(c); }
     }
-    out
+    // The fold inserts nonspacing marks (ø → o + U+0338). Strip those, and
+    // zero-width characters again, after the fold.
+    if mutant == Mutant::NoPostFoldStrip { return folded; }
+    folded.chars().filter(|&c| !nonspacing(c) && (mutant == Mutant::NoZw || !zero_width(c))).collect()
+}
+
+fn strip_zero_width(input: &str, mutant: Mutant) -> String {
+    if mutant == Mutant::NoZw { input.to_owned() } else { input.chars().filter(|&c| !zero_width(c)).collect() }
+}
+
+/// A mark with a non-zero canonical combining class. Unicode 18 via `unicode-normalization`.
+fn nonspacing(c: char) -> bool {
+    canonical_combining_class(c) != 0
 }
 
 /// Unicode Security Mechanisms UTS #39 confusables, version 18.0.0 (2026-08-06).
@@ -105,8 +126,15 @@ fn confusables() -> &'static HashMap<char, String> {
     static TABLE: LazyLock<HashMap<char, String>> = LazyLock::new(|| {
         let mut map = HashMap::new();
         for line in include_str!("../data/confusables.txt").lines() {
-            let Some((src, dst)) = parse_confusable(line) else { continue };
+            let trimmed = line.trim();
+            if trimmed.is_empty() || trimmed.starts_with('#') { continue; }
+            let Some((src, dst)) = parse_confusable(line) else {
+                panic!("confusables line did not parse: {line}");
+            };
             map.insert(src, dst);
+        }
+        if map.len() != 6712 {
+            panic!("confusables map length is {}, expected 6712", map.len());
         }
         map
     });
@@ -156,16 +184,16 @@ fn is_digit(c: char, mutant: Mutant) -> bool {
 
 fn zero_width(c: char) -> bool {
     matches!(c,
-        '\u{00AD}' | '\u{034F}' | '\u{061C}' | '\u{115F}' | '\u{1160}' | '\u{180E}' | '\u{200B}'
-        | '\u{200C}' | '\u{200D}' | '\u{200E}' | '\u{200F}' | '\u{202A}' | '\u{202B}' | '\u{202C}'
+        '\u{00AD}' | '\u{034F}' | '\u{061C}' | '\u{115F}' | '\u{1160}' | '\u{17B4}' | '\u{180B}'..='\u{180F}'
+        | '\u{200B}' | '\u{200C}' | '\u{200D}' | '\u{200E}' | '\u{200F}' | '\u{202A}' | '\u{202B}' | '\u{202C}'
         | '\u{202D}' | '\u{202E}' | '\u{2060}' | '\u{2061}' | '\u{2062}' | '\u{2063}' | '\u{2064}'
         | '\u{2066}' | '\u{2067}' | '\u{2068}' | '\u{2069}' | '\u{206A}' | '\u{206B}' | '\u{206C}'
         | '\u{206D}' | '\u{206E}' | '\u{206F}' | '\u{FEFF}' | '\u{3164}' | '\u{FFA0}'
-        | '\u{FE00}'..='\u{FE0F}' | '\u{E0000}'..='\u{E007F}'
+        | '\u{FE00}'..='\u{FE0F}' | '\u{E0000}'..='\u{E007F}' | '\u{E0100}'..='\u{E01EF}'
     )
 }
 
-/// The one rule. `token` is already normalized and has no trailing sentence dot.
+/// The one rule. `token` is already normalized and has no trailing dot run.
 fn withhold(token: &str, own: &HashSet<String>, mutant: Mutant) -> Option<&'static str> {
     if token.is_empty() { return None; }
     if email_shape(token, mutant) {
@@ -206,17 +234,26 @@ fn email_shape(token: &str, mutant: Mutant) -> bool {
     if density_suffix(token) && mutant != Mutant::NoDensityKeep { return false; }
     let Some((local, domain)) = token.split_once('@') else { return false; };
     if local.is_empty() || domain.is_empty() || local.contains('@') || !domain.contains('.') { return false; }
-    if !local.chars().all(|c| c.is_alphanumeric() || matches!(c, '+' | '.' | '_' | '-')) { return false; }
+    if !local.chars().all(|c| local_char(c, mutant)) { return false; }
     let mut last = "";
     let mut count = 0;
     for label in domain.split('.') {
         if label.is_empty() || label.starts_with('-') || label.ends_with('-') { return false; }
         let digit_ok = mutant != Mutant::NoDigitDomain;
-        if !label.chars().all(|c| c.is_ascii_alphabetic() || c == '-' || (digit_ok && is_decimal_digit(c))) { return false; }
+        if !label.chars().all(|c| email_letter(c, mutant) || c == '-' || (digit_ok && is_decimal_digit(c))) { return false; }
         last = label;
         count += 1;
     }
-    count >= 2 && last.len() >= 2 && last.chars().all(|c| c.is_ascii_alphabetic())
+    count >= 2 && last.chars().count() >= 2 && last.chars().all(|c| email_letter(c, mutant))
+}
+
+fn email_letter(c: char, mutant: Mutant) -> bool {
+    if mutant == Mutant::AsciiLettersOnly { c.is_ascii_alphabetic() } else { c.is_alphabetic() }
+}
+
+fn local_char(c: char, mutant: Mutant) -> bool {
+    if mutant == Mutant::AsciiLettersOnly && c.is_alphabetic() && !c.is_ascii_alphabetic() { return false; }
+    c.is_alphanumeric() || matches!(c, '+' | '.' | '_' | '-')
 }
 
 fn version_digit(token: &str, mutant: Mutant) -> bool {
@@ -230,6 +267,8 @@ fn version_digit(token: &str, mutant: Mutant) -> bool {
 
 fn digit_run(token: &str, mutant: Mutant) -> bool {
     if mutant == Mutant::NoDigits { return false; }
+    let token = if mutant == Mutant::NoLeadingPlus { token } else { token.strip_prefix('+').unwrap_or(token) };
+    if token.is_empty() { return false; }
     let digit_or_hyphen = |c: char| is_digit(c, mutant) || c == '-';
     if token.chars().all(digit_or_hyphen) {
         if token.contains('-') && mutant == Mutant::NoHyphenFold { return false; }
@@ -396,6 +435,10 @@ mod tests {
             (Mutant::AsciiDigitsOnly, "\u{0661}\u{0662}\u{0663}\u{0664}\u{0665}\u{0666}", SECRET.to_owned(), "\u{0661}\u{0662}\u{0663}\u{0664}\u{0665}\u{0666}".to_owned()),
             (Mutant::NoDigitDomain, "jane@o2.co.uk", EMAIL.to_owned(), "jane@o2.co.uk".to_owned()),
             (Mutant::NoDensityKeep, "image@2x.png", "image@2x.png".to_owned(), EMAIL.to_owned()),
+            (Mutant::NoDotRun, "jane@o2.co.uk...", format!("{EMAIL}..."), "jane@o2.co.uk...".to_owned()),
+            (Mutant::NoPostFoldStrip, "user@ex\u{00F8}mple.com", EMAIL.to_owned(), "user@exo\u{0338}mple.com".to_owned()),
+            (Mutant::AsciiLettersOnly, "jos\u{00E9}@example.com", EMAIL.to_owned(), "jos\u{00E9}@example.com".to_owned()),
+            (Mutant::NoLeadingPlus, "+14155550199", SECRET.to_owned(), "+14155550199".to_owned()),
         ];
         for (mutant, input, real, broken) in cases {
             assert_eq!(apply(input, &own, Mutant::None), real, "rule {input}");
@@ -410,7 +453,8 @@ mod tests {
         assert_eq!(apply(leet, &own, Mutant::AsciiDigitsOnly), leet);
         let spoof = "someone@ex\u{0417}mple.com";
         assert_eq!(apply(spoof, &own, Mutant::None), EMAIL);
-        assert_eq!(apply(spoof, &own, Mutant::NoConfusable), spoof);
+        assert_eq!(apply(spoof, &own, Mutant::NoConfusable), EMAIL);
+        assert_eq!(apply("123\u{E0100}456", &own, Mutant::NoZw), "123\u{E0100}456");
     }
 
     #[test]
@@ -427,7 +471,39 @@ mod tests {
         }
         assert_eq!(clean("icon@2x.png"), "icon@2x.png");
         assert_eq!(clean("image@2x.png"), "image@2x.png");
+        assert_eq!(clean("jane@2x.com"), "jane@2x.com");
         assert_eq!(clean("Owner@Example.org"), "Owner@Example.org");
+    }
+
+    #[test]
+    fn a_trailing_dot_run_does_not_hide_an_address() {
+        assert_eq!(clean("jane@o2.co.uk..."), format!("{EMAIL}..."));
+        assert_eq!(clean("See jane@o2.co.uk... thanks"), format!("See {EMAIL}... thanks"));
+        assert_eq!(clean("someone@example.net\u{2026}"), format!("{EMAIL}..."));
+        assert_eq!(clean("The zip code is 94043."), "The zip code is 94043.");
+    }
+
+    #[test]
+    fn zero_width_and_fold_marks_do_not_split_a_secret() {
+        assert_eq!(clean("123\u{E0100}456"), SECRET);
+        assert_eq!(clean("123\u{180B}456"), SECRET);
+        assert_eq!(clean("someone@exam\u{E0100}ple.com"), EMAIL);
+        assert_eq!(clean("user@ex\u{00F8}mple.com"), EMAIL);
+        assert_eq!(clean("info@k\u{00F8}benhavn.dk"), EMAIL);
+        assert_eq!(clean("123\u{00F8}456"), SECRET);
+    }
+
+    #[test]
+    fn any_letter_is_part_of_an_email_and_a_leading_plus_is_a_digit() {
+        assert_eq!(clean("jos\u{00E9}@example.com"), EMAIL);
+        assert_eq!(clean("user@ex\u{00E1}mple.com"), EMAIL);
+        assert_eq!(clean("+14155550199"), SECRET);
+        assert_eq!(clean("+1-415-555-0199"), SECRET);
+    }
+
+    #[test]
+    fn confusables_map_holds_6712_entries() {
+        assert_eq!(confusables().len(), 6712);
     }
 
     #[test]

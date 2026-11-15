@@ -61,20 +61,24 @@ expected values used by the replay, not timings measured from the program.
 This checks source and isolated host behavior. It does not activate the live
 collector, remove previously published material, or promise perfect
 secret detection. Since 2026-11-14 (Drake: "everything I am doing is public")
-the collector has one filter, the sentence at the top of
-`crates/hive-feed/src/privacy.rs`: after NFKC, folding every non-ASCII
+the collector has one filter. The sentence at the top of
+`crates/hive-feed/src/privacy.rs` is: After NFKC, folding every non-ASCII
 character that is not a decimal digit through the Unicode confusables table,
-and stripping zero-width characters, a token (a run of ASCII letters, Unicode
-decimal digits, and `_` `-` `@` `.` `+`) is withheld when it is an email
-address (a local part, `@`, and a dotted domain whose labels are letters,
-decimal digits, or hyphens and whose last label is at least two letters), or
-six or more decimal digits with optional hyphens, or a hyphen-segment that
-mixes a letter with a decimal digit or holds six or more decimal digits unless
-the whole token is ASCII letters with at most one hyphen and exactly one
-trailing decimal digit, or a word of twelve or more characters with an
-internal capital; a token that contains `@` but is not an email is kept,
-including a density suffix of decimal digits, `x`, a dot and letters such as
-`image@2x.png`, and every other token is kept. Written limits of that shape:
+stripping zero-width characters before and after that fold, stripping
+nonspacing marks after the fold, and setting aside a trailing run of dots, a
+token (a run of letters of any script, Unicode decimal digits, and `_` `-` `@`
+`.` `+`) is withheld when it is an email address (a local part, `@`, and a
+dotted domain whose labels are letters, decimal digits, or hyphens and whose
+last label is at least two letters) and that address is not on the operator
+allowlist, or six or more decimal digits with optional hyphens and an optional
+leading `+`, or a hyphen-segment that mixes an ASCII letter with a decimal
+digit or holds six or more decimal digits unless the whole token is ASCII
+letters with at most one hyphen and exactly one trailing decimal digit, or a
+word of twelve or more characters with an internal capital; a token that
+contains `@` but is not an email is kept, including a density suffix of
+decimal digits, `x`, a dot and letters such as `image@2x.png` and
+`jane@2x.com`, and every other token is kept, with a set-aside dot run written
+back after a withheld token. Written limits of that shape:
 letter-only passwords stay (`letmein`); letters plus one trailing digit stay
 (`hunter2`, `OAuth2`); a short digit run stays (`94043`); a 64-hex private key
 and a sha256 or git sha are the same shape, so the digest is withheld; a
