@@ -1,4 +1,4 @@
-//! Unicode format characters (Cf) are removed, then tokens are split on the original text's Unicode White_Space and each token is normalized with NFKC, so a space that normalization creates stays inside the token; ASCII sentence punctuation (`. , ; : ! ?`) is trimmed from its edges and written back; a token that contains `@` or a numeric character is withheld unless it is a run of fewer than six numeric characters and no letters (`94043`, `(415)`), or ASCII letters with at most one hyphen and exactly one trailing numeric character (`hunter2`, `OAuth2`, `UTF-8`), or a hyphenated name of words and single digits totaling at most five, or one word followed by a number of two to five digits (`gpt-6-astra`, `claude-opus-5-5`, `COVID-19`, `UTF-16`, `ISO-8601`), or a density suffix of one or two digits, a lowercase `x`, a dot and letters whose local part would itself be kept (`icon@2x.png`, `image@2x.png`, `jane@2x.com`), or an address on the operator allowlist (`Owner@Example.org`), or a whole-token credential (`user:pass@10.1.2.3`, where the user and password are equal-length letter strings and the password repeats a letter, or `scheme://user:password@ipv4` whose tail this rule would keep, such as `https://admin:s3cr3t@10.0.0.8/v1`); any other token is split at `@`, `:`, `/` and `\` and each part is judged by this same rule, so an address, a phone, or a key after a colon or in a URL tail is withheld on its own; any other `@` with a non-empty side, after ASCII quotes are removed, is an address and needs no well-formed domain, and any other numeric character, including groups joined by a non-alphanumeric separator when six or more are present (`415.555.0199`, `2024-11-15`), is withheld, and a token with neither `@` nor a numeric character is kept.
+//! Unicode format characters (Cf) are removed, then tokens are split on the original text's Unicode White_Space and each token is normalized with NFKC, so a space that normalization creates stays inside the token; ASCII sentence punctuation (`. , ; : ! ?`), brackets, and quotes are trimmed from its edges and written back; a token that contains `@` or a numeric character is withheld unless it is a run of fewer than six numeric characters and no letters (`94043`, `(415)`), or ASCII letters with at most one hyphen and exactly one trailing numeric character (`hunter2`, `OAuth2`, `UTF-8`), or a hyphenated name of words and single digits totaling at most five, or one word followed by a number of two to five digits (`gpt-6-astra`, `claude-opus-5-5`, `COVID-19`, `UTF-16`, `ISO-8601`), or a density suffix of one or two digits, a lowercase `x`, a dot and letters whose local part would itself be kept (`icon@2x.png`, `image@2x.png`, `jane@2x.com`), or an address on the operator allowlist (`Owner@Example.org`), or a whole-token credential of equal-length letter strings whose password repeats a letter (`user:pass@10.1.2.3`; a scheme wrapper does not keep a userinfo the bare form withholds); any other token is split at `@`, `:`, `/` and `\` and each part is judged by this same rule, so an address, a phone, or a key after a colon or in a URL tail is withheld on its own; any other `@` with a non-empty side, after ASCII quotes are removed, is an address and needs no well-formed domain, and any other numeric character, including groups joined by a non-alphanumeric separator when six or more are present (`415.555.0199`, `2024-11-15`), is withheld, and a token with neither `@` nor a numeric character is kept.
 //!
 //! Written limits, each with a test. These are consequences of that sentence, not further rules:
 //! - a token with no `@` and no numeric character is kept, including a letter-only password (`letmein`) and a base64 spelling with no digit (`dXNlcjpwYXNz`, `aHVudGVyMg==`);
@@ -7,7 +7,9 @@
 //! - a density suffix of one or two digits and a lowercase `x` is kept only when its local part would itself be kept (`icon@2x.png`, `jane@2x.com`);
 //! - fewer than six digits, with no letters, are kept (`94043`, `10000`, `4041`, `2024`, `1600`, `(415)`);
 //! - a secret split by spaces stays (`4242 4242 4242 4242`, `+1 415 555 0199`);
-//! - `user:pass@10.1.2.3` and `scheme://user:password@ipv4` with a tail of kept parts stay; a scheme colon, a slash, a backslash, a second `@`, or a tail this rule would withhold does not;
+//! - brackets and quotes around a kept token stay (`(COVID-19)`, `(UTF-16)`);
+//! - a digit glued to letters stays withheld (`gpt-4o`, `python3.12`, `Qwen3.6-35B-A3B-FP8`); a shape that kept them would also keep `pass-w0rd`;
+//! - `user:pass@10.1.2.3` stays; a scheme wrapper, a letter hostname, and any other password do not;
 //! - `v1.2.3`, `x86_64`, `sha256`, a dotted or hyphenated phone, ZIP+4, and a hex digest are withheld;
 //! - a lookalike that is not numeric and not `@` stays (`passwЗrd`), because this rule has no character list.
 
@@ -45,6 +47,12 @@ enum Mutant {
     LooseCredential,
     /// A colon anywhere and an IPv4 after the last `@` keeps the whole token.
     LooseTail,
+    /// The one-word number may be six digits, so `call-415555` is kept.
+    WordNumberSix,
+    /// A density suffix may use a capital `X`.
+    DensityCapitalX,
+    /// An all-letter hostname counts as IPv4.
+    LetterHost,
 }
 
 pub fn set_own_emails(addresses: Vec<String>) -> Result<(), &'static str> {
@@ -161,21 +169,21 @@ fn trim_edge(token: &str) -> (&str, &str, &str) {
     let mut chars = token.char_indices();
     let mut start = 0;
     for (i, c) in chars.by_ref() {
-        if !sentence_punct(c) { start = i; break; }
+        if !edge_mark(c) { start = i; break; }
         start = token.len();
     }
     if start == token.len() { return ("", token, ""); }
     let mut end = token.len();
     for (i, c) in token.char_indices().rev() {
-        if !sentence_punct(c) { break; }
+        if !edge_mark(c) { break; }
         end = i;
     }
     if end < start { end = start; }
     (&token[..start], &token[start..end], &token[end..])
 }
 
-fn sentence_punct(c: char) -> bool {
-    matches!(c, '.' | ',' | ';' | ':' | '!' | '?')
+fn edge_mark(c: char) -> bool {
+    matches!(c, '.' | ',' | ';' | ':' | '!' | '?' | '(' | ')' | '[' | ']' | '{' | '}' | '<' | '>' | '"' | '\'')
 }
 
 fn decide_flat(core: &str, mutant: Mutant) -> Option<&'static str> {
@@ -226,7 +234,8 @@ fn hyphen_name(token: &str, mutant: Mutant) -> bool {
     if mutant == Mutant::NoHyphenCap { return digit_lens.iter().all(|n| *n <= 5); }
     let digits: usize = digit_lens.iter().sum();
     let trailing_number = token.split('-').next_back().is_some_and(|s| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit()));
-    if mutant != Mutant::SingleDigitHyphen && letter_segs == 1 && digit_lens.len() == 1 && trailing_number && (2..=5).contains(&digits) {
+    let word_cap = if mutant == Mutant::WordNumberSix { 6 } else { 5 };
+    if mutant != Mutant::SingleDigitHyphen && letter_segs == 1 && digit_lens.len() == 1 && trailing_number && (2..=word_cap).contains(&digits) {
         return true;
     }
     digit_lens.iter().all(|n| *n == 1) && digits <= 5
@@ -239,7 +248,7 @@ fn density(token: &str, mutant: Mutant) -> bool {
     if ext.len() < 2 || ext.contains('.') || !ext.chars().all(|c| c.is_ascii_alphabetic()) { return false; }
     let mut chars = name.chars();
     let Some(last) = chars.next_back() else { return false; };
-    if last != 'x' { return false; }
+    if last != 'x' && !(mutant == Mutant::DensityCapitalX && last == 'X') { return false; }
     let mut digits = 0;
     for c in chars {
         if !digit(c) { return false; }
@@ -261,31 +270,8 @@ fn owned(token: &str, own: &HashSet<String>) -> bool {
 }
 
 fn credential(token: &str, mutant: Mutant) -> bool {
-    if mutant == Mutant::LooseTail && token.contains("://") && loose_user_at_ip(token) { return true; }
-    strict_authority(token) || bare_user_pass(token, mutant)
-}
-
-/// `scheme://user:password@ipv4[:port][/part]*` where every tail part would be kept.
-fn strict_authority(token: &str) -> bool {
-    let Some((scheme, rest)) = token.split_once("://") else { return false; };
-    if scheme.is_empty() || !scheme.chars().all(|c| c.is_ascii_alphabetic()) { return false; }
-    let Some((userinfo, after)) = rest.split_once('@') else { return false; };
-    let Some((user, pass)) = userinfo.split_once(':') else { return false; };
-    if user.is_empty() || pass.is_empty() || has_sep(user) || has_sep(pass) { return false; }
-    let (hostport, path) = match after.split_once('/') {
-        Some((hostport, path)) => (hostport, Some(path)),
-        None => (after, None),
-    };
-    if has_sep(hostport) && !hostport.contains(':') { return false; }
-    let (host, port) = match hostport.split_once(':') {
-        Some((host, port)) => (host, Some(port)),
-        None => (hostport, None),
-    };
-    if !ipv4(host) { return false; }
-    if let Some(port) = port {
-        if !(1..=5).contains(&port.len()) || !port.chars().all(|c| c.is_ascii_digit()) { return false; }
-    }
-    path.is_none_or(|path| path.split('/').all(|seg| seg.is_empty() || (!has_sep(seg) && part_kept(seg))))
+    if mutant == Mutant::LooseTail && token.contains("://") && loose_user_at_ip(token, mutant) { return true; }
+    bare_user_pass(token, mutant)
 }
 
 /// The accepted letter-only leak: `user:pass@ipv4`, not `https:jane@ipv4` or `acct:jane@ipv4`.
@@ -294,7 +280,7 @@ fn bare_user_pass(token: &str, mutant: Mutant) -> bool {
     let Some((user, rest)) = token.split_once(':') else { return false; };
     if rest.contains(':') { return false; }
     let Some((pass, host)) = rest.split_once('@') else { return false; };
-    if user.is_empty() || pass.is_empty() || host.contains('@') || !ipv4(host) { return false; }
+    if user.is_empty() || pass.is_empty() || host.contains('@') || !ipv4(host, mutant) { return false; }
     if mutant == Mutant::LooseCredential || mutant == Mutant::SchemeColon { return true; }
     user.chars().all(|c| c.is_ascii_alphabetic())
         && pass.chars().all(|c| c.is_ascii_alphabetic())
@@ -311,21 +297,18 @@ fn repeats_letter(s: &str) -> bool {
     false
 }
 
-fn loose_user_at_ip(token: &str) -> bool {
+fn loose_user_at_ip(token: &str, mutant: Mutant) -> bool {
     let Some((left, right)) = token.rsplit_once('@') else { return false; };
     if !left.contains(':') { return false; }
     let host = right.split(['/', '?', '#']).next().unwrap_or("");
     let host = host.split(':').next().unwrap_or("");
-    ipv4(host)
+    ipv4(host, mutant)
 }
 
-fn ipv4(host: &str) -> bool {
+fn ipv4(host: &str, mutant: Mutant) -> bool {
+    if mutant == Mutant::LetterHost && !host.is_empty() && host.chars().all(|c| c.is_ascii_alphabetic()) { return true; }
     let parts: Vec<&str> = host.split('.').collect();
     parts.len() == 4 && parts.iter().all(|p| (1..=3).contains(&p.len()) && p.chars().all(|c| c.is_ascii_digit()))
-}
-
-fn part_kept(part: &str) -> bool {
-    short_number(part) || version(part) || hyphen_name(part, Mutant::None) || !part.chars().any(digit)
 }
 
 fn has_sep(token: &str) -> bool { token.chars().any(has_sep_char) }
@@ -482,8 +465,6 @@ mod tests {
             "4242 4242 4242 4242",
             "+1 415 555 0199",
             "user:pass@10.1.2.3",
-            "https://admin:s3cr3t@10.0.0.8/v1",
-            "postgres://app:s3cr3t@127.0.0.1:5432/app",
             "passw\u{0417}rd",
             "jane@2x.com",
         ] {
@@ -534,6 +515,9 @@ mod tests {
             (Mutant::KeepFormat, "icon@2\u{200B}x.png", "icon@2x.png".to_owned(), EMAIL.to_owned()),
             (Mutant::LooseCredential, "https:jane@8.8.8.8", EMAIL.to_owned(), "https:jane@8.8.8.8".to_owned()),
             (Mutant::LooseTail, "https://example.com/mailto:jane@10.1.2.3", "https://example.com/[email withheld]".to_owned(), "https://example.com/mailto:jane@10.1.2.3".to_owned()),
+            (Mutant::WordNumberSix, "call-415555", SECRET.to_owned(), "call-415555".to_owned()),
+            (Mutant::DensityCapitalX, "icon@2X.png", EMAIL.to_owned(), "icon@2X.png".to_owned()),
+            (Mutant::LetterHost, "user:pass@localhost", EMAIL.to_owned(), "user:pass@localhost".to_owned()),
         ];
         for (mutant, input, real, broken) in cases {
             assert_eq!(apply(input, &own, Mutant::None), real, "rule {input}");
@@ -595,6 +579,7 @@ mod tests {
         assert_eq!(clean("icon@2x.png"), "icon@2x.png");
         assert_eq!(clean("image@2x.png"), "image@2x.png");
         assert_eq!(clean("jane@2x.com"), "jane@2x.com");
+        assert_eq!(clean("icon@2X.png"), EMAIL);
     }
 
     #[test]
@@ -602,9 +587,11 @@ mod tests {
         assert_eq!(clean("mailto:jane@10.1.2.3"), EMAIL);
         assert_eq!(clean("https://jane@8.8.8.8"), format!("https://{EMAIL}"));
         assert_eq!(clean("https://jane@10.1.2.3"), format!("https://{EMAIL}"));
-        assert_eq!(clean("https://admin:s3cr3t@10.0.0.8/v1"), "https://admin:s3cr3t@10.0.0.8/v1");
+        assert_eq!(clean("https://admin:s3cr3t@10.0.0.8/v1"), format!("https://{EMAIL}/v1"));
         assert_eq!(clean("user:pass@10.1.2.3"), "user:pass@10.1.2.3");
-        assert_eq!(clean("postgres://app:s3cr3t@127.0.0.1:5432/app"), "postgres://app:s3cr3t@127.0.0.1:5432/app");
+        assert_eq!(clean("postgres://app:s3cr3t@127.0.0.1:5432/app"), format!("postgres://{EMAIL}:5432/app"));
+        assert!(!clean("postgres://app:s3cr3t@localhost:5432/app").contains("s3cr3t"));
+        assert_eq!(clean("user:pass@localhost"), EMAIL);
     }
 
     #[test]
@@ -669,11 +656,11 @@ mod tests {
         assert_eq!(clean("jane@o2.co.uk...thanks"), EMAIL);
         assert_eq!(clean("someone@example.net\u{2026}thanks"), EMAIL);
         assert_eq!(clean("See jane@o2.co.uk...thanks"), format!("See {EMAIL}"));
-        assert_eq!(clean("\"jane.doe\"@example.com"), EMAIL);
+        assert_eq!(clean("\"jane.doe\"@example.com"), format!("\"{EMAIL}"));
         assert_eq!(clean("jane@example\u{3002}com"), EMAIL);
         assert_eq!(clean("jane\u{FF20}example\u{FF61}com"), EMAIL);
         assert_eq!(clean("(415) 555-0199"), format!("(415) {SECRET}"));
-        assert_eq!(clean("(415)555-0199"), SECRET);
+        assert_eq!(clean("(415)555-0199"), format!("({SECRET}"));
         assert_eq!(clean("icon@2x.png"), "icon@2x.png");
         assert_eq!(clean("jane@2x.com"), "jane@2x.com");
         assert_eq!(clean("user:pass@10.1.2.3"), "user:pass@10.1.2.3");
@@ -718,6 +705,7 @@ mod tests {
         assert_eq!(clean("icon@2x.png"), "icon@2x.png");
         assert_eq!(clean("jane@2x.com"), "jane@2x.com");
         assert_eq!(clean("Owner@Example.org"), "Owner@Example.org");
+        assert_eq!(clean("icon@2\u{200B}x.png"), "icon@2x.png");
     }
 
     #[test]
@@ -764,9 +752,67 @@ mod tests {
         assert_eq!(clean("https:\\\\jane@8.8.8.8"), format!("https:\\\\{EMAIL}"));
         assert_eq!(clean("https://example.com/mailto:jane@10.1.2.3"), format!("https://example.com/{EMAIL}"));
         assert_eq!(clean("https://admin:s3cr3t@10.0.0.8/415-555-0199"), format!("https://{EMAIL}/{SECRET}"));
-        assert_eq!(clean("https://admin:s3cr3t@10.0.0.8/v1"), "https://admin:s3cr3t@10.0.0.8/v1");
+        assert_eq!(clean("https://admin:s3cr3t@10.0.0.8/v1"), format!("https://{EMAIL}/v1"));
         assert_eq!(clean("user:pass@10.1.2.3"), "user:pass@10.1.2.3");
-        assert_eq!(clean("postgres://app:s3cr3t@127.0.0.1:5432/app"), "postgres://app:s3cr3t@127.0.0.1:5432/app");
+        assert_eq!(clean("postgres://app:s3cr3t@127.0.0.1:5432/app"), format!("postgres://{EMAIL}:5432/app"));
+    }
+
+    #[test]
+    fn a_scheme_wrapper_withholds_a_userinfo_the_bare_form_withholds() {
+        let userinfos = [
+            "admin:s3cr3t",
+            "app:s3cr3t",
+            "dbadmin:Pr0d-DB_Passw0rd",
+            "deploy:AKIAIOSFODNN7EXAMPLE",
+            "api:<JWT>",
+            "api:eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig",
+            "bot:ghp_1234567890abcdefABCDEF1234",
+            "bot:xoxb-123456789012-abcdefghijklmnopqrstuvwx",
+            "user:pass",
+            "jane:doe",
+            "ab:aa",
+        ];
+        let hosts = ["10.0.0.8", "127.0.0.1", "10.1.2.3", "8.8.8.8", "localhost"];
+        let schemes = ["https", "postgres", "http"];
+        let tails = ["v1", "app", "repo"];
+        for u in userinfos {
+            let pass = u.split_once(':').map(|(_, p)| p).unwrap_or("");
+            for host in hosts {
+                let bare = format!("{u}@{host}");
+                if clean(&bare) == bare { continue; }
+                for scheme in schemes {
+                    for tail in tails {
+                        let wrapped = format!("{scheme}://{u}@{host}/{tail}");
+                        let out = clean(&wrapped);
+                        assert_ne!(out, wrapped, "{wrapped}");
+                        assert!(out.contains(EMAIL) || out.contains(SECRET), "{wrapped} -> {out}");
+                        if pass.len() >= 4 { assert!(!out.contains(pass), "{wrapped} -> {out}"); }
+                    }
+                }
+            }
+        }
+        assert_eq!(clean("https://admin:s3cr3t@10.0.0.8/v1"), format!("https://{EMAIL}/v1"));
+        assert_eq!(clean("postgres://app:s3cr3t@127.0.0.1:5432/app"), format!("postgres://{EMAIL}:5432/app"));
+        assert_eq!(clean("https://dbadmin:Pr0d-DB_Passw0rd@10.0.0.8/v1"), format!("https://{EMAIL}/v1"));
+        assert_eq!(clean("https://deploy:AKIAIOSFODNN7EXAMPLE@10.0.0.8/v1"), format!("https://{EMAIL}/v1"));
+        assert_eq!(clean("https://api:<JWT>@10.0.0.8/v1"), format!("https://{EMAIL}/v1"));
+        assert_eq!(clean("https://bot:ghp_1234567890abcdefABCDEF1234@10.1.2.3/repo"), format!("https://{EMAIL}/repo"));
+        assert_eq!(clean("https://bot:xoxb-123456789012-abcdefghijklmnopqrstuvwx@10.1.2.3/v1"), format!("https://{EMAIL}/v1"));
+    }
+
+    #[test]
+    fn brackets_and_quotes_stay_around_a_kept_token() {
+        for keep in ["(COVID-19)", "(UTF-16)", "\"COVID-19\""] {
+            assert_eq!(clean(keep), keep, "{keep}");
+        }
+        assert_eq!(clean("gpt-4o"), SECRET);
+        assert_eq!(clean("python3.12"), SECRET);
+        assert_eq!(clean("Qwen3.6-35B-A3B-FP8"), SECRET);
+        assert_eq!(clean("pass-w0rd"), SECRET);
+        assert_eq!(clean("s3cr3t"), SECRET);
+        assert_eq!(clean("v1.2.3"), SECRET);
+        assert_eq!(clean("call-415555"), SECRET);
+        assert_eq!(clean("icon@2X.png"), EMAIL);
     }
 
     #[test]

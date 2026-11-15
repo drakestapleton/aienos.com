@@ -61,7 +61,7 @@ fn message(role: &str, attribution: &str, content: Value, at: i64) -> Value { js
 #[test] fn labeled_cli_credentials_never_enter_public_interactions() {
     let mut c = collector();
     c.event("private-root",&message("assistant","",json!([{"type":"text","text":"example --api-key 'abcdef1234567890'"}]),1002),2000);
-    assert_eq!(c.interactions[0].text, format!("example --api-key {}",crate::privacy::SECRET), "labeled credentials are redacted");
+    assert_eq!(c.interactions[0].text, format!("example --api-key '{}'",crate::privacy::SECRET), "labeled credentials are redacted");
     c.event("private-root",&message("assistant","",json!([{"type":"text","text":"Run example --output public/report.txt"}]),1003),2000);
     assert_eq!(c.interactions[1].text,"Run example --output public/report.txt", "ordinary CLI flags remain publishable");
 }
