@@ -23,13 +23,13 @@ const E: &str = "\u{1}E\u{1}";
 
 /// A secret label: password, api key, token and their compound names
 /// (DB_PASSWORD, github-token, client_secret, "api key", ...).
-const NAME: &str = r"(?:[a-z0-9]+[_-])*(?:password|passwd|passphrase|pass|pw|secret|api[_ -]?key|apikey|private[_ -]?key|access[_ -]?key|secret[_ -]?key|signing[_ -]?key|access[_ -]?token|auth[_ -]?token|refresh[_ -]?token|id[_-]?token|bearer[_-]?token|token|client[_ -]?secret|session[_-]?(?:key|token|secret)|credentials?|cookie)(?:[_-][a-z0-9]+)*";
+const NAME: &str = r"(?:[a-z0-9]+[_-])*(?:[a-z0-9]*password|[a-z0-9]*passwd|passphrase|pass|pwd|pw|secret|api[_ -]?key|apikey|private[_ -]?key|access[_ -]?key|secret[_ -]?key|signing[_ -]?key|licen[cs]e[_ -]?key|master[_ -]?key|encryption[_ -]?key|deploy[_ -]?key|webhook[_ -]?secret|access[_ -]?token|auth[_ -]?token|refresh[_ -]?token|id[_-]?token|bearer[_-]?token|token|client[_ -]?secret|session[_-]?(?:key|token|secret)|credentials?|cookie)(?:[_-][a-z0-9]+)*";
 /// A value: a quoted string to its closing quote, or one unquoted run.
-const VALUE: &str = r#"(?:"([^"\n\x01]*)"|'([^'\n\x01]*)'|([^\s"'`\x01]+))"#;
+const VALUE: &str = r#"(?:"([^"\n\x01]*)"|'([^'\n\x01]*)'|`([^`\n\x01]*)`|([^\s"'`\x01]+))"#;
 
 /// Lower-case words that follow "password:" or "the password is" in prose.
 /// Any other value after `:` or `is` is withheld; after `=` every value is.
-const PROSE: &[&str] = &["required", "set", "needed", "missing", "empty", "invalid", "wrong", "incorrect", "expired", "below", "above", "here", "there", "the", "a", "an", "not", "still", "now", "in", "on", "stored", "rotated", "see", "ok", "fine", "same", "different", "unknown", "gone", "changed", "valid", "available", "unavailable", "configured", "also", "only", "too", "of", "for", "used", "saved", "hidden", "withheld", "redacted", "none", "null", "unset", "removed", "revoked", "correct", "accepted", "rejected", "ignored", "optional", "present", "absent", "managed", "handled", "generated", "kept", "never", "always", "what", "which", "where", "how", "that", "this", "it", "your", "my", "our", "their", "his", "her", "being"];
+const PROSE: &[&str] = &["required", "set", "needed", "missing", "empty", "invalid", "wrong", "incorrect", "expired", "below", "above", "here", "there", "the", "a", "an", "not", "still", "now", "in", "on", "stored", "rotated", "see", "ok", "fine", "same", "different", "unknown", "gone", "changed", "valid", "available", "unavailable", "configured", "also", "only", "too", "of", "for", "used", "saved", "hidden", "withheld", "redacted", "none", "null", "unset", "removed", "revoked", "correct", "accepted", "rejected", "ignored", "optional", "present", "absent", "out", "managed", "handled", "generated", "kept", "never", "always", "what", "which", "where", "how", "that", "this", "it", "your", "my", "our", "their", "his", "her", "being"];
 /// Label suffixes that name a quantity, not a secret (token_count, max_token).
 const COUNTS: &[&str] = &["count", "counts", "limit", "limits", "usage", "budget", "len", "length", "size", "type", "kind", "name", "names", "file", "path", "url", "ttl", "expiry", "expires"];
 
@@ -37,7 +37,7 @@ struct Rules { private_key: Regex, prefixed: Regex, jwt: Regex, webhook: Regex, 
 static RULES: LazyLock<Rules> = LazyLock::new(|| Rules {
     // PEM, OpenSSH and PGP private key blocks, body included. An unterminated
     // block is withheld to the end of the text.
-    private_key: Regex::new(r"(?s)-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----.*?(?:-----END (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----|\z)").unwrap(),
+    private_key: Regex::new(r"(?s)-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----.*?(?:-----END (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----|\z)|PuTTY-User-Key-File-\d+:.*?(?:Private-MAC:[ \t]*\S+|\z)").unwrap(),
     // Keys and tokens whose issuer gives them a fixed prefix.
     prefixed: Regex::new(r"\b(?:sk-[A-Za-z0-9_-]{6,}|sk_(?:live|test)_[A-Za-z0-9]{8,}|rk_(?:live|test)_[A-Za-z0-9]{8,}|gh[pousr]_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,}|glpat-[A-Za-z0-9_-]{8,}|xox[abposr]-[A-Za-z0-9-]{8,}|xapp-[A-Za-z0-9-]{8,}|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|hf_[A-Za-z0-9]{20,}|npm_[A-Za-z0-9]{20,}|pypi-[A-Za-z0-9_-]{20,}|tskey-[A-Za-z0-9-]{8,}|dop_v1_[a-f0-9]{20,}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|AGE-SECRET-KEY-1[0-9A-Z]{20,})").unwrap(),
     // JSON web tokens: three base64url parts, the first a JSON object.
@@ -45,18 +45,18 @@ static RULES: LazyLock<Rules> = LazyLock::new(|| Rules {
     // Webhook URLs carry their secret in the path.
     webhook: Regex::new(r"(?i)\b(https://(?:hooks\.slack\.com/services|(?:discord|discordapp)\.com/api/webhooks)/)[^\s<>]+").unwrap(),
     // Authorization: Bearer <token> / Basic <base64>.
-    auth_header: Regex::new(r"(?i)\b(bearer|basic)(\s+)([A-Za-z0-9._~+/=-]{6,})").unwrap(),
+    auth_header: Regex::new(r"(?i)\b(bearer|basic|authorization:\s*token)(\s+)([A-Za-z0-9._~+/=-]{6,})").unwrap(),
     // name = value, name: value, "name": "value", the name is value.
-    assignment: Regex::new(&format!(r#"(?i)\b({NAME})(["']?\s*(?::|=|\bis\b)\s*){VALUE}"#)).unwrap(),
+    assignment: Regex::new(&format!(r#"(?i)\b({NAME})(["']?\s*(?:=>|:|=|\bis\b)\s*){VALUE}"#)).unwrap(),
     // --password value, --api-key=value.
     flag: Regex::new(&format!(r"(?i)(--{NAME})(=|\s+){VALUE}")).unwrap(),
     // scheme://user:password@host
-    userinfo: Regex::new(r"(?i)\b([a-z][a-z0-9+.-]*://[^\s/@:]+:)([^\s/@]+)(@)").unwrap(),
+    userinfo: Regex::new(r"(?i)\b([a-z][a-z0-9+.-]*://[^\s/@:]*:)([^\s/]+)(@)").unwrap(),
     // ?token=..., &api_key=..., &sig=... (whole name segments only: not author or keyword).
     query: Regex::new(r"(?i)([?&](?:[a-z0-9]+[_-])*(?:token|key|apikey|secret|password|passwd|signature|sig|auth|credential)s?(?:[_-][a-z0-9]+)*=)([^&\s#]+)").unwrap(),
     // Candidates for unlabeled keys; screened by `random_looking`.
     long_token: Regex::new(r"[A-Za-z0-9_+/=-]{32,}").unwrap(),
-    email: Regex::new(r"(?i)\b[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}").unwrap(),
+    email: Regex::new(r"(?i)[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}").unwrap(),
 });
 
 static OWN_EMAILS: OnceLock<HashSet<String>> = OnceLock::new();
@@ -73,18 +73,29 @@ pub fn set_own_emails(addresses: Vec<String>) -> Result<(), &'static str> {
 /// file digests, which this project publishes as evidence) and ordinary
 /// identifiers are left alone.
 fn random_looking(s: &str) -> bool {
+    // Subresource-integrity digests are published evidence.
+    if ["sha256-", "sha384-", "sha512-"].iter().any(|p| s.starts_with(p)) { return false; }
+    // A path is published as written unless one of its parts looks like a key.
+    if s.contains('/') && !s.starts_with("//") {
+        return s.split('/').any(|part| part.len() >= 20 && mixed(part) && entropy(part) > 3.9);
+    }
+    // CamelCase words and numbers (TestVerifyHive2026Feed) are identifiers.
+    if CAMEL.is_match(s) { return false; }
+    mixed(s) && entropy(s) > 4.0
+}
+static CAMEL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(?:[A-Z][a-z]{2,}|[0-9]+|[_-])+$").unwrap());
+fn mixed(s: &str) -> bool { let b = s.as_bytes(); b.iter().any(u8::is_ascii_uppercase) && b.iter().any(u8::is_ascii_lowercase) && b.iter().any(u8::is_ascii_digit) }
+fn entropy(s: &str) -> f64 {
     let b = s.as_bytes();
-    if !(b.iter().any(u8::is_ascii_uppercase) && b.iter().any(u8::is_ascii_lowercase) && b.iter().any(u8::is_ascii_digit)) { return false; }
     let mut counts = [0usize; 128];
-    for &c in b { counts[c as usize] += 1; }
+    for &c in b { counts[(c & 127) as usize] += 1; }
     let n = b.len() as f64;
-    let entropy: f64 = counts.iter().filter(|&&k| k > 0).map(|&k| { let p = k as f64 / n; -p * p.log2() }).sum();
-    entropy > 4.0
+    counts.iter().filter(|&&k| k > 0).map(|&k| { let p = k as f64 / n; -p * p.log2() }).sum()
 }
 
 /// The captured value of an assignment or flag: (quote, text).
 fn value<'a>(c: &'a Captures<'_>, first: usize) -> (&'static str, &'a str) {
-    if let Some(v) = c.get(first) { ("\"", v.as_str()) } else if let Some(v) = c.get(first + 1) { ("'", v.as_str()) } else { ("", c.get(first + 2).map_or("", |v| v.as_str())) }
+    if let Some(v) = c.get(first) { ("\"", v.as_str()) } else if let Some(v) = c.get(first + 1) { ("'", v.as_str()) } else if let Some(v) = c.get(first + 2) { ("`", v.as_str()) } else { ("", c.get(first + 3).map_or("", |v| v.as_str())) }
 }
 
 /// Redact secrets and other people's email addresses from `input`.
@@ -107,23 +118,34 @@ pub fn redact(input: &str, own: &HashSet<String>) -> String {
     let text = r.auth_header.replace_all(&text, |c: &Captures<'_>| {
         // "bearer tokens", "Basic configuration" are prose; credentials are not plain words.
         if c[3].bytes().all(|b| b.is_ascii_alphabetic()) && (c[3].bytes().all(|b| b.is_ascii_lowercase()) || c[3][1..].bytes().all(|b| b.is_ascii_lowercase())) { return c[0].to_owned(); }
+        // A Basic credential is base64 (no '-', '.', '_' or '~'): "basic 2026-11-14" is prose.
+        if c[1].eq_ignore_ascii_case("basic") && c[3].bytes().any(|b| matches!(b, b'-' | b'.' | b'_' | b'~')) { return c[0].to_owned(); }
         format!("{}{}{S}", &c[1], &c[2])
     });
     let text = r.assignment.replace_all(&text, |c: &Captures<'_>| {
         let name = c[1].to_ascii_lowercase();
         let separator = &c[2];
         let (q, v) = value(c, 3);
-        // "pass" and "pw" are ordinary words ("tests pass: 33/33"); only PASS=value is a label.
-        if (name == "pass" || name == "pw") && !separator.contains('=') { return c[0].to_owned(); }
-        if COUNTS.iter().any(|suffix| name.ends_with(suffix)) || name.starts_with("max") || name.starts_with("min") { return c[0].to_owned(); }
+        // "pass", "pw", "pwd" and "cookie" are ordinary words ("tests pass: 33/33",
+        // "pwd: /home/x"); only NAME=value makes them labels.
+        if matches!(name.as_str(), "pass" | "pw" | "pwd" | "cookie") && !separator.contains('=') { return c[0].to_owned(); }
+        // Quantities, not secrets: token_count, max_token (whole segments only).
+        let segments: Vec<&str> = name.split(['_', '-', ' ']).filter(|s| !s.is_empty()).collect();
+        if segments.last().is_some_and(|l| COUNTS.contains(l)) || segments.first().is_some_and(|f| matches!(*f, "max" | "min")) { return c[0].to_owned(); }
         // An unquoted prose word after `:` or `is` ("the password is required").
         if q.is_empty() && !separator.contains('=') && PROSE.contains(&v.to_ascii_lowercase().trim_end_matches(['.', ',', ';', ':', '!', '?'])) { return c[0].to_owned(); }
         // A short number after a token label is a count ("token: 400").
-        if q.is_empty() && name.contains("token") && !v.is_empty() && v.len() <= 6 && v.bytes().all(|b| b.is_ascii_digit()) { return c[0].to_owned(); }
+        if q.is_empty() && !separator.contains('=') && name.contains("token") && !v.is_empty() && v.len() <= 6 && v.bytes().all(|b| b.is_ascii_digit()) { return c[0].to_owned(); }
         format!("{}{separator}{q}{S}{q}", &c[1])
     });
     let text = r.long_token.replace_all(&text, |c: &Captures<'_>| if random_looking(&c[0]) { S.to_owned() } else { c[0].to_owned() });
-    let text = r.email.replace_all(&text, |c: &Captures<'_>| if own.contains(&c[0].to_ascii_lowercase()) { c[0].to_owned() } else { E.to_owned() });
+    let text = r.email.replace_all(&text, |c: &Captures<'_>| {
+        let address = c[0].to_lowercase();
+        // SSH and git targets on private or forge hosts are hosts, not people's mail.
+        let (user, domain) = address.split_once('@').unwrap_or(("", ""));
+        let host = user == "git" || [".local", ".internal", ".lan", ".home", ".ts.net"].iter().any(|t| domain.ends_with(t));
+        if host || own.contains(&address) { c[0].to_owned() } else { E.to_owned() }
+    });
     text.replace(S, SECRET).replace(E, EMAIL)
 }
 
@@ -131,7 +153,7 @@ pub fn redact(input: &str, own: &HashSet<String>) -> String {
 /// controls, word joiner, byte-order mark) that could split a key so the
 /// rules above miss it. Dropping them changes nothing a reader sees.
 fn invisible(c: char) -> bool {
-    matches!(c, '\u{200B}'..='\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2060}'..='\u{2064}' | '\u{2066}'..='\u{2069}' | '\u{FEFF}' | '\u{00AD}')
+    matches!(c, '\u{034F}' | '\u{180B}'..='\u{180F}' | '\u{200B}'..='\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2060}'..='\u{2064}' | '\u{2066}'..='\u{2069}' | '\u{FEFF}' | '\u{00AD}')
 }
 
 /// The publishable form of `input`, cut to `limit` characters, or None when
@@ -277,6 +299,44 @@ mod tests {
             "token_count: 1234, max_token=400, session_id=abc-123, token: 400",
             "pwd: /home/x and sk-learning",
             "Tests pass: 33/33 and pw: none",
+        ] {
+            assert_eq!(clean(keep), keep, "changed");
+        }
+    }
+
+    #[test] fn review_2_leaks_are_closed() {
+        for (input, expect) in [
+            ("the password is `hunter2`", format!("the password is `{SECRET}`")),
+            ("password: `Hunter2xyz` ok", format!("password: `{SECRET}` ok")),
+            ("password=`hunter2`", format!("password=`{SECRET}`")),
+            ("'password' => 'hunter2'", format!("'password' => '{SECRET}'")),
+            ("password => hunter2", format!("password => {SECRET}")),
+            ("PGPASSWORD=hunter2 psql", format!("PGPASSWORD={SECRET} psql")),
+            ("MYSQL_PWD=hunter2", format!("MYSQL_PWD={SECRET}")),
+            ("pwd=Hunter2xyz", format!("pwd={SECRET}")),
+            ("MINIO_SECRET_KEY=hunter2abc", format!("MINIO_SECRET_KEY={SECRET}")),
+            ("MINIO_ROOT_PASSWORD=hunter2abc", format!("MINIO_ROOT_PASSWORD={SECRET}")),
+            ("MAXMIND_LICENSE_KEY=abcdef123", format!("MAXMIND_LICENSE_KEY={SECRET}")),
+            ("redis://:p4ssw0rd@host:6379", format!("redis://:{SECRET}@host:6379")),
+            ("postgres://app:hun@ter2@db/app", format!("postgres://app:{SECRET}@db/app")),
+            ("Authorization: token abcdef123456", format!("Authorization: token {SECRET}")),
+            ("token=482913", format!("token={SECRET}")),
+            ("write to ünïcode@example.com", format!("write to {EMAIL}")),
+            ("PuTTY-User-Key-File-3: ssh-ed25519\nPrivate-Lines: 1\nAAAAIFAKE\nPrivate-MAC: 0123abcd\nafter", format!("{SECRET}\nafter")),
+            ("pa\u{34f}ssword=hunter2", format!("password={SECRET}")),
+        ] {
+            assert_eq!(public_text(input, 4000).unwrap(), expect, "{input}");
+        }
+    }
+
+    #[test] fn review_2_over_filtering_is_gone() {
+        for keep in [
+            "/home/drakestapleton/workspace/swarm09/Crates/HiveFeed2",
+            "TestVerifyHive2026FeedPublicationFiltersRedactionAgain",
+            "integrity sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+            "ssh drakestapleton@spark-b87b.local and git@interplane.io:drake/repo",
+            "Released basic 2026-11-14 build; the secret is out; Cookie: chocolate chip",
+            "token: 400 and token_count=12",
         ] {
             assert_eq!(clean(keep), keep, "changed");
         }
