@@ -271,7 +271,10 @@ fn repo_card(r: &Repo) -> Markup {
                 }
                 None => {
                     p class="agents-none" { "No AGENTS.md or CLAUDE.md yet: the shared rules apply, then the README." }
-                    (foot_labelled(&r.url, "README on Interplane", Target::Source))
+                    // A repository with no forge copy has no page to link to.
+                    @if !r.url.is_empty() {
+                        (foot_labelled(&r.url, "README on Interplane", Target::Source))
+                    }
                 }
             }
         }
@@ -587,6 +590,7 @@ mod tests {
         let page = render_agents_page(&repos).into_string();
         assert!(page.contains("Archived: read-only reference"));
         assert!(!page.contains("github.com"), "GitHub html_url is never published");
+        assert!(!page.contains("href=\"\""), "a repository with no forge copy gets no empty link");
         assert!(gather_from_pages(&pages, |_, _, _| Err("network failure".into())).is_err());
     }
 }
