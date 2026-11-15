@@ -72,8 +72,8 @@ use std::sync::{LazyLock, OnceLock};
 pub const SECRET: &str = "[secret withheld]";
 pub const EMAIL: &str = "[email withheld]";
 /// Internal stand-ins while rules run, so a later rule never re-reads a marker
-/// as a value. Control characters are removed from the input first, so these
-/// cannot occur in it.
+/// as a value. `redact` removes the stand-in byte from its input first, so
+/// these cannot be forged.
 const S: &str = "\u{1}S\u{1}";
 const E: &str = "\u{1}E\u{1}";
 /// Stand-ins for markers that were already in the input. Only these are looked
@@ -83,7 +83,7 @@ const IE: &str = "\u{1}e\u{1}";
 
 /// A secret label: password, api key, token and their compound names
 /// (DB_PASSWORD, github-token, client_secret, "api key", ...).
-const NAME: &str = r"(?:[a-z0-9]+[_-])*(?:[a-z0-9]*passwords?|[a-z0-9]*passwd|passphrases?|passcodes?|pass|pwd|pw|secrets?|keys?|auth|api[_ -]?key|apikey|private[_ -]?key|access[_ -]?key|secret[_ -]?key|signing[_ -]?key|licen[cs]e[_ -]?key|master[_ -]?key|encryption[_ -]?key|deploy[_ -]?key|webhook[_ -]?secret|access[_ -]?token|auth[_ -]?token|refresh[_ -]?token|id[_-]?token|bearer[_-]?token|tokens?|client[_ -]?secret|session[_-]?(?:key|token|secret)|credentials?|cookie|seed[_ -]?phrases?|mnemonics?|recovery[_ -]?(?:phrases?|codes?|keys?)|backup[_ -]?codes?|otp|totp|2fa[_ -]?codes?|mfa[_ -]?codes?|verification[_ -]?codes?)(?:[_-][a-z0-9]+)*";
+const NAME: &str = r"(?:[a-z0-9]+[_-])*(?:[a-z0-9]*passwords?|[a-z0-9]*passwd|passphrases?|pass[ ]phrases?|passcodes?|p[a4@]ssw[o0]rds?|psk|pass|pwd|pw|secrets?|keys?|auth|api[_ -]?key|apikey|private[_ -]?key|access[_ -]?key|secret[_ -]?key|signing[_ -]?key|licen[cs]e[_ -]?key|master[_ -]?key|encryption[_ -]?key|deploy[_ -]?key|webhook[_ -]?secret|access[_ -]?token|auth[_ -]?token|refresh[_ -]?token|id[_-]?token|bearer[_-]?token|tokens?|client[_ -]?secret|session[_-]?(?:key|token|secret)|credentials?|cookie|seed[_ -]?phrases?|mnemonics?|recovery[_ -]?(?:phrases?|codes?|keys?)|backup[_ -]?codes?|otp|totp|2fa[_ -]?codes?|mfa[_ -]?codes?|verification[_ -]?codes?)(?:[_-][a-z0-9]+)*";
 /// A value: a quoted string to its closing quote, or one unquoted run.
 const VALUE: &str = r#"(?:"((?:[^"\\\n\x01]|\\.)*)"|'([^'\n\x01]*)'|`([^`\n\x01]*)`|([^\s"'`\x01]+))"#;
 
@@ -106,9 +106,9 @@ struct Rules { private_key: Regex, prefixed: Regex, jwt: Regex, webhook: Regex, 
 static RULES: LazyLock<Rules> = LazyLock::new(|| Rules {
     // PEM, OpenSSH and PGP private key blocks, body included. An unterminated
     // block is withheld to the end of the text.
-    private_key: Regex::new(r"(?s)-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----.*?(?:-----END (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----|\z)|PuTTY-User-Key-File-\d+:.*?(?:Private-MAC:[ \t]*\S+|\z)").unwrap(),
+    private_key: Regex::new(r"(?s)-{3,}[ \t]*BEGIN[ \t]+(?:[A-Z0-9]+[ \t]+)*PRIVATE[ \t]+KEY(?:[ \t]+BLOCK)?[ \t]*-{3,}.*?(?:-{3,}[ \t]*END[ \t]+(?:[A-Z0-9]+[ \t]+)*PRIVATE[ \t]+KEY(?:[ \t]+BLOCK)?[ \t]*-{3,}|\z)|(?m:^[ \t]*BEGIN[ \t]+(?:[A-Z0-9]+[ \t]+)*PRIVATE[ \t]+KEY[ \t]*\n(?:[ \t]*[A-Za-z0-9+/=]{16,}[ \t]*(?:\n|\z))+)|PuTTY-User-Key-File-\d+:.*?(?:Private-MAC:[ \t]*\S+|\z)").unwrap(),
     // Keys and tokens whose issuer gives them a fixed prefix.
-    prefixed: Regex::new(r"\b(?:sk-[A-Za-z0-9_-]{6,}|sk_(?:live|test)_[A-Za-z0-9]{8,}|rk_(?:live|test)_[A-Za-z0-9]{8,}|gh[pousr]_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,}|glpat-[A-Za-z0-9_-]{8,}|xox[abposr]-[A-Za-z0-9-]{8,}|xapp-[A-Za-z0-9-]{8,}|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|hf_[A-Za-z0-9]{20,}|npm_[A-Za-z0-9]{20,}|pypi-[A-Za-z0-9_-]{20,}|tskey-[A-Za-z0-9-]{8,}|dop_v1_[a-f0-9]{20,}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|AGE-SECRET-KEY-1[0-9A-Z]{20,}|nsec1[02-9ac-hj-np-z]{20,}|key-[0-9a-f]{32}\b|whsec_[A-Za-z0-9+/=]{16,}|GOCSPX-[A-Za-z0-9_-]{16,}|glsa_[A-Za-z0-9_]{16,}|ya29\.[A-Za-z0-9_-]{20,})").unwrap(),
+    prefixed: Regex::new(r"\b(?:sk-[A-Za-z0-9_-]{6,}|sk_(?:live|test)_[A-Za-z0-9]{8,}|rk_(?:live|test)_[A-Za-z0-9]{8,}|gh[pousr]_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,}|glpat-[A-Za-z0-9_-]{8,}|xox[abposr]-[A-Za-z0-9-]{8,}|xapp-[A-Za-z0-9-]{8,}|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|hf_[A-Za-z0-9]{20,}|npm_[A-Za-z0-9]{20,}|pypi-[A-Za-z0-9_-]{20,}|tskey-[A-Za-z0-9-]{8,}|dop_v1_[a-f0-9]{20,}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|AGE-SECRET-KEY-1[0-9A-Z]{20,}|nsec1[02-9ac-hj-np-z]{20,}|key-[0-9a-f]{32}\b|whsec_[A-Za-z0-9+/=]{16,}|GOCSPX-[A-Za-z0-9_-]{16,}|glsa_[A-Za-z0-9_]{16,}|ya29\.[A-Za-z0-9_-]{20,}|shp(?:at|ss|ca|pa)_[a-fA-F0-9]{32}|dapi[a-f0-9]{32}|ntn_[A-Za-z0-9]{40,}|r8_[A-Za-z0-9]{30,}|glc_[A-Za-z0-9+/=_-]{16,}|sq0(?:atp|csp)-[A-Za-z0-9_-]{20,}|EAA[A-Za-z0-9]{20,})").unwrap(),
     // JSON web tokens: three base64url parts, the first a JSON object.
     jwt: Regex::new(r"\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*").unwrap(),
     // Webhook URLs carry their secret in the path.
@@ -185,7 +185,7 @@ pub fn redact(input: &str, own: &HashSet<String>) -> String {
     let r = &*RULES;
     // One line break form, so "value on the next line" rules see CRLF text too;
     // markers already in the text stay as written and are never read as values.
-    let input = input.replace("\r\n", "\n").replace('\r', "\n").replace(SECRET, IS).replace(EMAIL, IE);
+    let input = input.replace('\u{1}', "").replace("\r\n", "\n").replace('\r', "\n").replace(SECRET, IS).replace(EMAIL, IE);
     // No-break and other wide spaces read as a space, so a value after one is still seen.
     let input: String = input.chars().map(|c| if matches!(c, '\u{00A0}' | '\u{1680}' | '\u{2000}'..='\u{200A}' | '\u{202F}' | '\u{205F}' | '\u{3000}') { ' ' } else { c }).collect();
     let text = r.private_key.replace_all(&input, S);
@@ -452,6 +452,10 @@ fn label_value(name: &str, prev: &str, separator: &str, rest: &str, line_end: us
         return Some((lead, lead + body.len()));
     }
     if sep == "|" {
+        // A header row ("| Key | Value |" over "|---|---|") names columns; it holds no value.
+        let below = rest[line_end..].strip_prefix('\n').unwrap_or("");
+        let below = below[..below.find('\n').unwrap_or(below.len())].trim();
+        if below.starts_with('|') && below.contains("---") && below.bytes().all(|b| matches!(b, b'|' | b'-' | b':' | b' ' | b'\t')) { return None; }
         let cell = rest[..line_end].find('|').unwrap_or(line_end);
         let value = rest[..cell].trim_end();
         return (!value.is_empty()).then_some((0, value.len()));
@@ -909,6 +913,32 @@ mod tests {
         for keep in ["SSH key: ~/.ssh/id_ed25519", "bearer tokens are short-lived", "Tests pass: 33/33"] {
             assert_eq!(clean(keep), keep, "changed");
         }
+    }
+
+    #[test] fn review_11_leaks_are_closed() {
+        let hex32 = "0123456789abcdef0123456789abcdef";
+        for input in [
+            format!("shpat_{hex32}"), format!("shpss_{hex32}"), format!("dapi{hex32}"),
+            format!("ntn_{}", "A1b2".repeat(11)), format!("r8_{}", "A1b2".repeat(9)),
+            format!("glc_{}", "A1b2".repeat(6)), format!("sq0atp-{}", "A1b2".repeat(6)),
+            format!("sq0csp-{}", "A1b2".repeat(6)), format!("EAA{}", "A1b2".repeat(6)),
+        ] {
+            assert_eq!(public_text(&format!("use {input} now"), 4000).unwrap(), format!("use {SECRET} now"), "{input}");
+        }
+        for (input, expect) in [
+            ("PSK: hunter22", format!("PSK: {SECRET}")),
+            ("passw0rd: hunter22", format!("passw0rd: {SECRET}")),
+            ("p4ssword: hunter22", format!("p4ssword: {SECRET}")),
+            ("pass phrase: hunter22", format!("pass phrase: {SECRET}")),
+            ("-----BEGIN  RSA  PRIVATE KEY-----\nMIIEabc\n-----END  RSA  PRIVATE KEY-----", SECRET.to_string()),
+            ("BEGIN PRIVATE KEY\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASC\nAAAABBBBCCCCDDDD\nafter", format!("{SECRET}after")),
+            ("x\u{1}S\u{1}y", "xSy".to_string()),
+        ] {
+            assert_eq!(public_text(input, 4000).unwrap(), expect, "{input}");
+        }
+        // A Markdown table header names columns and holds no value; the rows below still do.
+        let table = "| Key | Value |\n|---|---|\n| password | hunter22 |";
+        assert_eq!(public_text(table, 4000).unwrap(), format!("| Key | Value |\n|---|---|\n| password | {SECRET} |"));
     }
 
     #[test] fn review_10_leaks_are_closed() {
