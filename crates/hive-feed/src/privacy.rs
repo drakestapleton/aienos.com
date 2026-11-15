@@ -12,6 +12,7 @@
 //!
 //! How a value is found:
 //! - Issuer-prefixed keys (sk-, ghp_, AKIA, ...), JSON web tokens, webhook URLs,
+//!   dotted base64url tokens judged whole (a Discord bot token),
 //!   private key blocks, `Bearer`/`Basic` credentials, `user:password@` in URLs,
 //!   secret query parameters, `--password value` flags and command-line
 //!   credentials (`curl -u user:pass`, `mysql -pPASS`, `sshpass -p`, `htpasswd -b`,
@@ -23,6 +24,8 @@
 //!   closing quote, a fenced or indented block on the next line, a table cell,
 //!   otherwise the rest of the line; a tight `NAME=value` stops at the first
 //!   space (`PGPASSWORD=x psql`). Typographic quotes count as quotes.
+//!   A label word in a path (`auth::login`) or after another colon
+//!   (`did:key:...`) is not a label.
 //! - After a narrated label ("the key is", "set the password to", "token abc1")
 //!   only the next word is withheld, when it reads as a secret, or when it is a
 //!   lone non-English-looking lower-case word that ends the clause after is, was
@@ -102,7 +105,7 @@ const PROSE: &[&str] = &["the", "a", "an", "to", "in", "on", "at", "of", "for", 
 /// "private key bytes: <hex>": these words after a label hand on to a value.
 const CHAIN: &[&str] = &["bytes", "material", "value", "hex", "string", "data", "contents", "text", "bits", "words"];
 
-struct Rules { private_key: Regex, prefixed: Regex, jwt: Regex, webhook: Regex, auth_header: Regex, cli: Regex, cli_quoted: Regex, html_cell: Regex, xml: Regex, label: Regex, flag: Regex, userinfo: Regex, query: Regex, long_token: Regex, email: Regex }
+struct Rules { private_key: Regex, prefixed: Regex, jwt: Regex, webhook: Regex, auth_header: Regex, cli: Regex, cli_quoted: Regex, html_cell: Regex, xml: Regex, label: Regex, flag: Regex, userinfo: Regex, query: Regex, long_token: Regex, dotted: Regex, email: Regex }
 static RULES: LazyLock<Rules> = LazyLock::new(|| Rules {
     // PEM, OpenSSH and PGP private key blocks, body included. An unterminated
     // block is withheld to the end of the text.
@@ -134,6 +137,7 @@ static RULES: LazyLock<Rules> = LazyLock::new(|| Rules {
     query: Regex::new(r"(?i)([?&](?:[a-z0-9]+[_-])*(?:token|key|apikey|secret|password|passwd|signature|sig|auth|credential)s?(?:[_-][a-z0-9]+)*=)([^&\s#]+)").unwrap(),
     // Candidates for unlabeled keys; screened by `random_looking`.
     long_token: Regex::new(r"[A-Za-z0-9_+/=-]{32,}").unwrap(),
+    dotted: Regex::new(r"\b[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{20,}\b").unwrap(),
     email: Regex::new(r"(?i)[\p{L}\p{N}._%+'\u{2024}\u{FE52}\u{FF0E}-]+(?:[@\u{FF20}\u{FE6B}]|%40)[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}(:[A-Za-z0-9._~-]+/)?").unwrap(),
 });
 
@@ -194,6 +198,12 @@ pub fn redact(input: &str, own: &HashSet<String>) -> String {
         if c[0].starts_with("sk-") && !c[0].bytes().any(|b| b.is_ascii_digit()) && c[0].len() < 23 { c[0].to_owned() } else { S.to_owned() }
     });
     let text = r.jwt.replace_all(&text, S);
+    // part.part.part base64url tokens (a Discord bot token): judged whole, since each part is short.
+    let text = r.dotted.replace_all(&text, |c: &Captures<'_>| {
+        let whole = c[0].replace('.', "");
+        if c[0].split('.').all(|p| CAMEL.is_match(p)) || !(mixed(&whole) && entropy(&whole) > 4.0) { return c[0].to_owned(); }
+        S.to_owned()
+    });
     let text = r.webhook.replace_all(&text, |c: &Captures<'_>| format!("{}{S}", &c[1]));
     let text = r.userinfo.replace_all(&text, |c: &Captures<'_>| format!("{}{S}{}", &c[1], &c[3]));
     let text = r.query.replace_all(&text, |c: &Captures<'_>| format!("{}{S}", &c[1]));
@@ -248,6 +258,8 @@ fn redact_labels(label: &Regex, text: &str) -> String {
     for c in label.captures_iter(text) {
         let m = c.get(0).expect("whole match");
         if m.start() < at { continue; }
+        // "auth::login", "keys::rotate" (a path separator) and "did:key:z6Mk" (an identifier) are not labels.
+        if (c[2].trim() == ":" && text[m.end()..].starts_with(':')) || text[..m.start()].strip_suffix(':').is_some_and(|b| b.ends_with(|ch: char| ch.is_ascii_alphanumeric())) { continue; }
         if m.end() > line_end || line_end == 0 { line_end = text[m.end()..].find('\n').map_or(text.len(), |n| m.end() + n); }
         // "primary key", "press key": the word before the label names its kind.
         let before = text[..m.start()].trim_end_matches([' ', '\t']);
@@ -429,7 +441,9 @@ fn label_value(name: &str, prev: &str, separator: &str, rest: &str, line_end: us
         if verb && matches!(first, '"' | '\'' | '`' | '“' | '‘') && !rest[..line_end].starts_with("```") {
             let close_quote = match first { '“' => '”', '‘' => '’', q => q };
             let open = first.len_utf8();
-            if let Some(close) = rest[open..line_end].find(close_quote).filter(|&n| n > 0) { return Some((open, open + close)); }
+            // The search ends at the next opening quote too, so a line of unclosed quotes stays linear.
+            let stop = rest[open..line_end].find([close_quote, first]);
+            if let Some(close) = stop.filter(|&n| n > 0 && rest[open + n..].starts_with(close_quote)) { return Some((open, open + close)); }
         }
         // "private key bytes: <value>": the value after the hand-on word is withheld whole.
         if bare.strip_suffix(':').is_some_and(|w| CHAIN.contains(&w.to_ascii_lowercase().as_str())) {
@@ -941,6 +955,24 @@ mod tests {
         assert_eq!(public_text(table, 4000).unwrap(), format!("| Key | Value |\n|---|---|\n| password | {SECRET} |"));
     }
 
+    #[test] fn review_12_leaks_are_closed() {
+        let discord = "MTk4NjIyNDgzNDcxOTI1MjQ4.Cl2FMQ.ZnCjm1XVW7vRze4b7Cq4se7kKWs";
+        assert_eq!(public_text(&format!("use {discord} for the bot"), 4000).unwrap(), format!("use {SECRET} for the bot"));
+        for kept in [
+            "Changed `auth::login` and `keys::rotate` in src/lib.rs",
+            "test auth::tests::login_ok ... ok",
+            "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK is the signer",
+            "www.example.com and TestVerifyHive2026Feed.methodName.anotherLongIdentifier",
+            "the password is \u{201C}unclosed and the token is \u{201C}also",
+        ] {
+            let out = public_text(kept, 4000).unwrap();
+            assert!(!out.contains(SECRET) || kept.starts_with("did:"), "{kept} -> {out}");
+        }
+        // did:key keeps its prose; the random-looking fingerprint itself is a documented withhold.
+        assert!(public_text("did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK is the signer", 4000).unwrap().ends_with(" is the signer"));
+        assert_eq!(public_text("the password is \u{201C}hunter22\u{201D}", 4000).unwrap(), format!("the password is \u{201C}{SECRET}\u{201D}"));
+    }
+
     #[test] fn review_10_leaks_are_closed() {
         for (input, expect) in [
             (r#"{\"password\":\"hunter22\"}"#, format!(r#"{{\"password\":\"{SECRET}\"}}"#)),
@@ -969,7 +1001,7 @@ mod tests {
     /// 2.2 s, review 4). Eight times the input must not take more than about
     /// eight times as long; the ratio allows 40 so a busy machine does not trip it.
     #[test] fn many_labels_on_one_line_stay_fast() {
-        for shape in ["token: $x ", "--token --x ", "password: \"a\" ", "the key is to ", "token for a b c d e f ", "mysql -p ", "password: [secret withheld] ", "token: see x ", "Token: check it ", "token: done ", "tokens: 12 ", "password: ``` ", "the key is \"a ", "password:\n\nnot a secret here\n", "PASSWORD=a ", "the keys are x ", "password = '' ", "password = \"\"\" ", "the mnemonic is a b "] {
+        for shape in ["token: $x ", "--token --x ", "password: \"a\" ", "the key is to ", "token for a b c d e f ", "mysql -p ", "password: [secret withheld] ", "token: see x ", "Token: check it ", "token: done ", "tokens: 12 ", "password: ``` ", "the key is \"a ", "password:\n\nnot a secret here\n", "PASSWORD=a ", "the keys are x ", "password = '' ", "password = \"\"\" ", "the mnemonic is a b ", "the password is \u{201C}x ", "the password is \u{2018}x ", "abcdefghijklmnopqrstu1.abcd.abcdefghijklmnopqrstu "] {
             let time = |bytes: usize| { let line = shape.repeat(bytes / shape.len()); let start = std::time::Instant::now(); let _ = clean(&line); start.elapsed() };
             let small = time(65_536);
             let big = time(524_288);
