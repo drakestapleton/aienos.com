@@ -302,6 +302,46 @@ impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.di
     assert_eq!(after.agents[0].status, "working");
     assert_eq!(c.nodes["private-root"].limit, None);
 }
+#[test] fn an_expired_limit_sentence_clears_while_the_host_is_busy() {
+    let f = Fixture::new();
+    let host = |busy: bool| json!({"version":1,"hosts":[{"sessionId":"private-root","sessionName":"Live coding","pid":1234567,"model":{"provider":"openai-codex","id":"gpt-6-astra"},"startedAt":1000,"busy":busy,"inputRequired":false}]});
+    fs::write(&f.hosts, host(false).to_string()).unwrap();
+    f.append(json!({"type":"message","timestamp":8_000_000,"message":{"role":"assistant","stopReason":"error","errorMessage":"You have hit your usage limit. Try again in 1 sec.","content":[]}}));
+    let mut c = Collector::new(vec![8;32],1000);
+    let shown = c.poll(&f.sessions, Some(&f.hosts), 8_000_200);
+    assert!(shown.agents[0].activity.starts_with(USAGE_PREFIX), "{}", shown.agents[0].activity);
+    assert_eq!(c.nodes["private-root"].limit.as_ref().and_then(|l| l.until), Some(8_001_000));
+    fs::write(&f.hosts, host(true).to_string()).unwrap();
+    let crossed = c.poll(&f.sessions, Some(&f.hosts), 8_001_001);
+    assert_eq!(crossed.agents[0].activity, "No action observed");
+    assert_eq!(c.nodes["private-root"].limit, None);
+    fs::write(&f.hosts, host(false).to_string()).unwrap();
+    let later = c.poll(&f.sessions, Some(&f.hosts), 8_001_800);
+    assert_eq!(later.agents[0].activity, "No action observed");
+}
+#[test] fn a_codex_count_under_the_limit_clears_the_idle_sentence() {
+    let f = Fixture::new();
+    let now = chrono::Utc::now().timestamp_millis();
+    let limit_at = now - 60_000;
+    let codex = f.dir.join("codex/sessions/2026/11/15"); fs::create_dir_all(&codex).unwrap();
+    let resets = now / 1000 + 3_600;
+    let count = |percent: f64, at: i64| json!({"type":"event_msg","timestamp":at,"payload":{"type":"token_count","rate_limits":{"primary":{"used_percent":percent,"window_minutes":300,"resets_at":resets},"secondary":null,"rate_limit_reached_type":null}}});
+    let path = codex.join("rollout-x.jsonl");
+    let lines = [
+        count(100.0, limit_at),
+        json!({"type":"event_msg","timestamp":now,"payload":{"type":"user_message","message":"Are you still there?"}}),
+    ];
+    fs::write(&path, lines.iter().map(|l| format!("{l}\n")).collect::<String>()).unwrap();
+    let mut c = Collector::new(run_salt(),0).with_transcripts(source::Transcript::Codex, f.dir.join("codex/sessions"));
+    let codex_agent = |feed: &Feed| feed.agents.iter().find(|a| a.runtime == "Codex").unwrap().activity.clone();
+    assert!(codex_agent(&c.poll(&f.sessions, Some(&f.hosts), now)).starts_with(USAGE_PREFIX));
+    let mut file = fs::OpenOptions::new().append(true).open(&path).unwrap();
+    writeln!(file, "{}", count(100.0, now + 400)).unwrap();
+    assert!(codex_agent(&c.poll(&f.sessions, Some(&f.hosts), now + 500)).starts_with(USAGE_PREFIX));
+    writeln!(file, "{}", count(40.0, now + 600)).unwrap();
+    let cleared = codex_agent(&c.poll(&f.sessions, Some(&f.hosts), now + 1000));
+    assert!(!cleared.starts_with(USAGE_PREFIX), "{cleared}");
+}
 #[test] fn codex_and_claude_limit_records() {
     assert_eq!(codex_limit(&json!({"primary":{"used_percent":69.0,"window_minutes":10080,"resets_at":1795149329},"secondary":null,"rate_limit_reached_type":null}),7), None);
     assert_eq!(codex_limit(&json!({"primary":{"used_percent":100.0,"window_minutes":300,"resets_at":1795149329},"rate_limit_reached_type":null}),7), Some(Limit { stop: Stop::Usage, until: Some(1_795_149_329_000), at: 7 }));

@@ -334,7 +334,11 @@ impl Collector {
         match (text(value,"type"), text(p,"type")) {
             ("session_meta", _) => if let Some(n) = self.nodes.get_mut(key) { n.public.provider = label(text(p,"model_provider"),"unknown"); },
             ("turn_context", _) => if let Some(n) = self.nodes.get_mut(key) { n.public.model = label(text(p,"model"),"unknown"); },
-            ("event_msg", "token_count") => if let Some(n) = self.nodes.get_mut(key) { n.limit = codex_limit(&p["rate_limits"], milliseconds(&value["timestamp"]).unwrap_or(0)); },
+            ("event_msg", "token_count") => if let Some(n) = self.nodes.get_mut(key) {
+                let at = milliseconds(&value["timestamp"]).unwrap_or(0);
+                if let Some(limit) = codex_limit(&p["rate_limits"], at) { n.limit = Some(limit); }
+                else { Self::lift_limit(n); }
+            },
             ("event_msg", "error") => if let Some(n) = self.nodes.get_mut(key) { if let Some(l) = classify(text(p,"message"), milliseconds(&value["timestamp"]).unwrap_or(0)) { n.limit = Some(l); } },
             ("event_msg", "user_message") => { let human = text(p,"message"); if !human.is_empty() { self.quotes.entry(key.to_owned()).or_default().add(human); } }
             ("response_item", "message") if text(p,"role") != "assistant" => { let human = joined_text(&p["content"]); if !human.is_empty() { self.quotes.entry(key.to_owned()).or_default().add(&human); } }
@@ -475,15 +479,15 @@ impl Collector {
             // the provider expects it to lift. A lifted limit stops being claimed.
             // File mtime is not an action: a later human line must not hide the
             // sentence. Only a tool or a non-limit assistant turn, recorded in
-            // `acted`, can. An expired limit leaves a running tool and a
-            // host-busy agent alone; the default text replaces the sentence only.
+            // `acted`, can. Once the reset has passed, the sentence comes down
+            // even if the host is busy, so a later idle poll cannot republish
+            // it. A running tool line stays.
             if let Some(limit) = node.limit {
                 if limit.until.is_some_and(|u| now > u) {
                     node.limit = None;
                     let showing = node.public.activity.starts_with(USAGE_PREFIX) || node.public.activity.starts_with(CAPACITY_PREFIX);
                     let running_tool = node.public.activity_state == "running" || !node.tools.is_empty();
-                    let host_busy = node.public.runtime == "OMP" && node.public.status == "working";
-                    if showing && !running_tool && !host_busy { node.public.activity = "No action observed".into(); }
+                    if showing && !running_tool { node.public.activity = "No action observed".into(); }
                 } else if node.terminal.is_none() && node.public.activity_state != "running" && !(node.public.runtime == "OMP" && node.public.status == "working")
                     && !node.acted.is_some_and(|u| u > limit.at + 5_000) {
                     node.public.activity = stop_sentence(&limit); node.public.activity_state = "finished".into();
