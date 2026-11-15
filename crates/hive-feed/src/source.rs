@@ -5,7 +5,7 @@ const MAX_LINE: usize = 8 * 1024 * 1024;
 #[derive(Default)]
 pub struct Cursor { offset: u64, identity: Option<(u64,u64)>, next_identity: Option<(u64,u64)>, pending: Vec<u8>, discarding: bool, pub damaged: bool }
 impl Cursor {
-    /// The file is gone. The next open, even at this same identity and length, is a new read.
+    /// Drop the offset and inode. The next open, even at this same identity and length, is a new read.
     pub fn forget(&mut self) { self.offset = 0; self.identity = None; self.next_identity = None; self.pending.clear(); self.discarding = false; self.damaged = false; }
     #[cfg(test)]
     pub fn stored_identity(&self) -> Option<(u64,u64)> { self.identity }
@@ -13,6 +13,14 @@ impl Cursor {
     #[cfg(test)]
     pub fn pretend_identity(&mut self, identity: (u64,u64)) { self.next_identity = Some(identity); }
     pub fn read(&mut self, path: &Path) -> io::Result<Vec<Value>> {
+        // poll forgets paths that are already missing. A path can vanish after that
+        // check, while hosts() blocks, and still reach this open. A failed open or
+        // read must forget, or the old offset and inode skip the rewind.
+        let result = self.read_open(path);
+        if result.is_err() { self.forget(); }
+        result
+    }
+    fn read_open(&mut self, path: &Path) -> io::Result<Vec<Value>> {
         let mut file = File::open(path)?;
         let meta = file.metadata()?;
         let identity = self.next_identity.take().unwrap_or((meta.dev(), meta.ino()));
@@ -176,6 +184,27 @@ mod tests {
         let v = c.read(&p).unwrap(); assert_eq!(v.len(), 2); assert_eq!(v[1]["a"], 1); assert!(c.damaged);
         fs::write(&p, b"{\"b\":2}\n").unwrap(); let v = c.read(&p).unwrap(); assert_eq!(v[0]["b"], 2);
         fs::rename(&p, dir.join("old")).unwrap(); fs::write(&p, b"{\"c\":3}\n").unwrap(); assert_eq!(c.read(&p).unwrap()[0]["c"], 3);
+        fs::remove_dir_all(dir).unwrap();
+    }
+    /// Mutant: File::open failure does not forget. The recreate keeps the old identity and length, so the record is not reread.
+    #[test] fn an_open_failure_forgets_before_the_same_identity_returns() {
+        let dir = std::env::temp_dir().join(format!("hive-cursor-open-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("session.jsonl");
+        let body = b"{\"type\":\"custom\",\"customType\":\"tool_execution_start\"}\n";
+        fs::write(&path, body).unwrap();
+        let mut cursor = Cursor::default();
+        assert_eq!(cursor.read(&path).unwrap().len(), 1);
+        let identity = cursor.stored_identity().unwrap();
+        assert!(cursor.read(&path).unwrap().is_empty());
+        fs::remove_file(&path).unwrap();
+        assert!(cursor.read(&path).is_err());
+        assert!(cursor.stored_identity().is_none());
+        fs::write(&path, body).unwrap();
+        cursor.pretend_identity(identity);
+        let again = cursor.read(&path).unwrap();
+        assert_eq!(again.len(), 1);
+        assert_eq!(again[0]["customType"], "tool_execution_start");
         fs::remove_dir_all(dir).unwrap();
     }
 }
