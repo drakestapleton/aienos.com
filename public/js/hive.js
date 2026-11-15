@@ -197,7 +197,7 @@
   section.id = 'hive-universe-section';
   section.className = 'hive-section hive-section-full hive-panel hive-universe';
   section.setAttribute('aria-labelledby', 'hive-universe-title');
-  section.innerHTML = `<div class="hive-panel-head"><p class="hive-eyebrow">Universe</p><h2 id="hive-universe-title">Every agent, as a world</h2><p class="hive-note">Each coding session is a star and the workers it started orbit it. Scroll or pinch to zoom, drag to move, select a world to open it. A red ring means the agent is idle because its provider's usage limit was reached.</p></div><div class="hive-universe-tools" role="group" aria-label="Universe zoom"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">&#8722;</button><button type="button" data-zoom="fit">Show all</button><span class="hive-universe-count" aria-live="polite"></span></div>`;
+  section.innerHTML = `<div class="hive-panel-head"><p class="hive-eyebrow">Universe</p><h2 id="hive-universe-title">Every agent, as a world</h2><p class="hive-note">Each coding session is a star and the workers it started orbit it. Scroll or pinch to zoom, drag to move, select a world to open it. A solid amber ring means the agent is idle because its provider's usage limit was reached; a dashed one means the provider was at capacity.</p></div><div class="hive-universe-tools" role="group" aria-label="Universe zoom"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">&#8722;</button><button type="button" data-zoom="fit">Show all</button><span class="hive-universe-count" aria-live="polite"></span></div>`;
   const sky = document.createElementNS(NS, 'svg');
   sky.setAttribute('class', 'hive-universe-sky');
   sky.setAttribute('role', 'group');
@@ -205,7 +205,6 @@
   section.append(sky);
   anchor.before(section);
   const count = section.querySelector('.hive-universe-count');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let view = null, bounds = { x: -200, y: -200, w: 400, h: 400 }, fitted = true;
 
   function read() {
@@ -251,8 +250,6 @@
       const ring = own + 12 + n.kids.length * (depth ? 2 : 4);
       el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: ring.toFixed(1), class: 'hive-orbit-path' }, parent);
       const g = el('g', { class: 'hive-orbit' }, parent);
-      g.style.transformOrigin = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
-      g.style.animationDuration = `${120 + depth * 60}s`;
       n.kids.forEach((k, i) => {
         const t = 2 * Math.PI * i / n.kids.length;
         system(k, x + ring * Math.cos(t), y + ring * Math.sin(t), depth + 1, g);
@@ -278,7 +275,6 @@
       hi = [Math.max(hi[0], x + m), Math.max(hi[1], y + m)];
     });
     bounds = { x: lo[0], y: lo[1], w: hi[0] - lo[0], h: hi[1] - lo[1] };
-    sky.classList.toggle('still', motion.matches);
     apply();
   }
   function apply() {
@@ -330,7 +326,6 @@
   sky.addEventListener('pointerup', up);
   sky.addEventListener('pointercancel', up);
   sky.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; } }, true);
-  motion.addEventListener('change', draw);
   let queued = false;
   new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; draw(); }); } })
     .observe(tree, { childList: true, subtree: true, characterData: true });
