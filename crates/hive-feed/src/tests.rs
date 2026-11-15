@@ -249,7 +249,8 @@ impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.di
 #[test] fn usage_limit_is_the_stated_idle_reason_and_lifts() {
     let at = 1_793_000_000_000i64;
     let mut c = Collector::new(vec![7;32],1000); c.ensure("private-root","private-root",None,"Root",at);
-    // A side job (caption) hitting a limit does not stop the agent: never claimed.
+    // A side job (caption) hitting a limit does not stop the agent: never claimed. This first record is
+    // the real OMP shape (model_usage, seen 73 times in 10 days); the next one exercises the purpose guard.
     c.event("private-root",&json!({"type":"model_usage","timestamp":at,"purpose":"job-caption","stopReason":"error","errorMessage":"You have hit your ChatGPT usage limit (promax plan). Try again in ~7796 min."}),at);
     assert_eq!(c.nodes["private-root"].limit, None);
     // The same side job written as an assistant message must not count either.
@@ -276,7 +277,7 @@ impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.di
     c.nodes.get_mut("private-root").unwrap().public.activity = "old".into();
     let feed = serde_json::to_value(c.poll(Path::new("/nonexistent-hive-sessions"),None,6000)).unwrap();
     let id = c.nodes["private-root"].public.id.clone(); let root = feed["agents"].as_array().unwrap().iter().find(|a| a["id"] == id.as_str()).unwrap().clone();
-    assert_eq!(root["activity"], ""); assert_eq!(c.nodes["private-root"].limit, None);
+    assert_eq!(root["activity"], "No action observed"); assert_eq!(c.nodes["private-root"].limit, None);
 }
 #[test] fn codex_and_claude_limit_records() {
     assert_eq!(codex_limit(&json!({"primary":{"used_percent":69.0,"window_minutes":10080,"resets_at":1795149329},"secondary":null,"rate_limit_reached_type":null}),7), None);

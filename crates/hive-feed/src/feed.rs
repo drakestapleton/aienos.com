@@ -462,8 +462,8 @@ impl Collector {
             // A provider limit is the reason an agent is idle: say so, and say when
             // the provider expects it to lift. A lifted limit stops being claimed.
             if let Some(limit) = node.limit {
-                if limit.until.is_some_and(|u| now > u) { node.limit = None; node.public.activity.clear(); }
-                else if node.terminal.is_none() && node.public.activity_state != "running"
+                if limit.until.is_some_and(|u| now > u) { node.limit = None; node.public.activity = "No action observed".into(); }
+                else if node.terminal.is_none() && node.public.activity_state != "running" && !(node.public.runtime == "OMP" && node.public.status == "working")
                     && !node.public.updated_at.as_ref().and_then(|u| milliseconds(&Value::from(u.as_str()))).is_some_and(|u| u > limit.at + 5_000) {
                     node.public.activity = stop_sentence(&limit); node.public.activity_state = "finished".into();
                     if matches!(node.public.status.as_str(), "working" | "unknown") { node.public.status = "idle".into(); }

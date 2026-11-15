@@ -406,7 +406,7 @@ details[open] > summary.hive-record::before { transform: rotate(45deg); }
 .hive-universe-tools button { font: inherit; font-size: var(--hive-micro); min-width: 36px; min-height: 32px; color: var(--text-primary); background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 2px 12px; cursor: pointer; }
 .hive-universe-tools button:hover, .hive-universe-tools button:focus-visible { border-color: var(--accent-blue); outline: none; }
 .hive-universe-count { font-family: var(--font-mono); font-size: var(--hive-micro); color: var(--text-muted); margin-left: auto; }
-.hive-universe-sky { display: block; width: 100%; height: min(70vh, 560px); border: 1px solid var(--border-subtle); border-radius: 12px; touch-action: none; cursor: grab;
+.hive-universe-sky { display: block; width: 100%; height: min(70vh, 560px); border: 1px solid var(--border-subtle); border-radius: 12px; touch-action: pan-y; cursor: grab;
   background: radial-gradient(ellipse at 30% 20%, var(--accent-blue-glow), transparent 60%), var(--bg-base); }
 .hive-universe-sky:active { cursor: grabbing; }
 .hive-orbit-path { fill: none; stroke: var(--border-subtle); stroke-width: 0.6; stroke-dasharray: 2 4; }
@@ -417,7 +417,7 @@ details[open] > summary.hive-record::before { transform: rotate(45deg); }
 .hive-world.st-waiting circle { fill: var(--text-primary); }
 .hive-world.st-idle circle { fill: var(--text-secondary); }
 .hive-world.st-completed circle { fill: var(--accent-green); }
-.hive-world.st-failed circle, .hive-world.st-cancelled circle { fill: var(--bg-card); stroke: var(--text-muted); stroke-dasharray: 2 2; }
+.hive-world.st-failed circle { fill: var(--bg-card); stroke: var(--text-muted); stroke-dasharray: 2 2; }
 .hive-world.is-limited circle { stroke: var(--accent-amber); stroke-width: 3; }
 .hive-world.is-capacity circle { stroke: var(--accent-amber); stroke-width: 3; stroke-dasharray: 3 2; }
 .hive-world-label { fill: var(--text-secondary); font-family: var(--font-mono); font-size: 9px; text-anchor: middle; pointer-events: none; }

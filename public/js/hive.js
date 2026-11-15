@@ -284,7 +284,12 @@
     if (held) { const again = [...sky.querySelectorAll('a')].find(a => a.getAttribute('href') === held); if (again) again.focus({ preventScroll: true }); }
   }
   function apply() {
-    if (fitted || !view) view = { ...bounds };
+    const r = sky.getBoundingClientRect();
+    const aspect = r.width > 0 && r.height > 0 ? r.height / r.width : 1;
+    if (fitted || !view) {
+      const w = Math.max(bounds.w, bounds.h / aspect);
+      view = { x: bounds.x + bounds.w / 2 - w / 2, y: bounds.y + bounds.h / 2 - w * aspect / 2, w, h: w * aspect };
+    } else view.h = view.w * aspect;
     sky.setAttribute('viewBox', [view.x, view.y, view.w, view.h].map(v => v.toFixed(1)).join(' '));
   }
   function zoom(f, cx, cy) {
@@ -335,5 +340,6 @@
   let queued = false;
   new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; draw(); }); } })
     .observe(tree, { childList: true, subtree: true, characterData: true });
+  if (window.ResizeObserver) new ResizeObserver(() => apply()).observe(sky);
   draw();
 })();
