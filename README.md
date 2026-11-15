@@ -1,7 +1,7 @@
 # AienOS Web Platform (aienos.com)
 
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/License-Apache--2.0%20WITH%20LLVM--exception-blue.svg)](LICENSE)
-Source: this repository, `aienos.com`, moving to [Interplane](https://interplane.io/), my own forge; there is no public download yet. Report issues by email to drake@aienos.com, not GitHub issues.
+Source: this repository, `aienos.com`, moving to [Interplane](https://interplane.io/), my own forge, where the source can be read; there is no one-command download yet. Report issues by email to drake@aienos.com, not GitHub issues.
 
 The source of the AienOS website. A Rust program builds the pages, SiteHub on my own hardware serves them, and the nginx edge adds Markdown negotiation and the opt-in live Hive feed. Deploys never use GitHub Pages.
 

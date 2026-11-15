@@ -20,7 +20,7 @@ them); this statement and NOTICE carry the licence. Exceptions: native/flow.c
 and flow.h are a fixed-point port of Jos Stam's published stable-fluids code
 ("Real-Time Fluid Dynamics for Games", GDC 2003; we found no licence grant
 with it) and keep their previous AGPL-3.0-or-later terms; scene.wasm is built
-from them too, so the built scene.wasm as a whole stays AGPL-3.0-or-later;
+from them too, so the code in the built scene.wasm stays AGPL-3.0-or-later and the data in it keeps its own terms;
 the star, Gaia, OpenNGC and GW150914 data below keep their own terms.
 
 The browser controller is authored in scene.om and emitted by the pinned

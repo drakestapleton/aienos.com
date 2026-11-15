@@ -33,7 +33,7 @@ The native `om/site/build.om` conductor composes a source manifest and invokes t
 
 ## Installation
 
-This repository is moving to Interplane, Drake's own forge; there is no public download yet. From a copy of the repository:
+This repository is moving to Interplane, Drake's own forge, where the source can be read; there is no one-command download yet. From a copy of the repository:
 
 ```bash
 cd aienos.com
