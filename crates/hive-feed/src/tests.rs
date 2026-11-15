@@ -1,6 +1,6 @@
 use super::*;
 use serde_json::json;
-use std::{fs, io::Write, os::unix::fs::MetadataExt, sync::atomic::{AtomicU64, Ordering}};
+use std::{fs, io::Write, sync::atomic::{AtomicU64, Ordering}};
 
 fn collector() -> Collector { let mut c = Collector::new(vec![7;32],1000); c.ensure("private-root","private-root",None,"Root",2000); c }
 /// A per-run salt: the identifiers only need to be stable within one test.
@@ -505,27 +505,21 @@ fn running_bash(f: &Fixture) {
     assert_eq!(back.agents[0].activity, "bash: Running operation");
     assert_eq!(back.agents[0].activity_state, "running");
 }
-/// Mutant: rewriting onto a reused inode skips the cursor rewind, same failure as the rename.
-#[test] fn a_rewritten_transcript_on_a_reused_inode_publishes_its_running_tool() {
+/// Mutant: skip `forget` for a missing path. The rewrite keeps the cursor's old identity and length, so nothing is reread.
+#[test] fn a_rewritten_transcript_with_the_same_cursor_identity_is_reread() {
     let f = Fixture::new();
     idle_host(&f.hosts);
     running_bash(&f);
     let mut c = Collector::new(vec![8;32],1000);
     assert_eq!(c.poll(&f.sessions, Some(&f.hosts), 8_000_200).agents[0].activity, "bash: Running operation");
-    let kept = fs::metadata(&f.root).unwrap();
-    let (dev, ino) = (kept.dev(), kept.ino());
+    let identity = c.cursors[&f.root].stored_identity().unwrap();
     let bytes = fs::read(&f.root).unwrap();
     fs::remove_file(&f.root).unwrap();
     let gone = c.poll(&f.sessions, Some(&f.hosts), 8_000_400);
     assert!(gone.agents[0].activity.starts_with(USAGE_PREFIX), "{}", gone.agents[0].activity);
-    let mut reused = false;
-    for _ in 0..10_000 {
-        fs::write(&f.root, &bytes).unwrap();
-        let meta = fs::metadata(&f.root).unwrap();
-        if meta.dev() == dev && meta.ino() == ino && meta.len() == bytes.len() as u64 { reused = true; break; }
-        fs::remove_file(&f.root).unwrap();
-    }
-    assert!(reused, "this filesystem did not hand the inode back");
+    assert!(c.cursors[&f.root].stored_identity().is_none());
+    fs::write(&f.root, bytes).unwrap();
+    c.cursors.get_mut(&f.root).unwrap().pretend_identity(identity);
     let back = c.poll(&f.sessions, Some(&f.hosts), 8_000_600);
     assert_eq!(back.agents[0].activity, "bash: Running operation");
     assert_eq!(back.agents[0].activity_state, "running");

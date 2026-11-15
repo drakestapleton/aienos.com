@@ -3,14 +3,19 @@ use std::{collections::HashSet, fs::{self, File}, io::{self, BufRead, BufReader,
 
 const MAX_LINE: usize = 8 * 1024 * 1024;
 #[derive(Default)]
-pub struct Cursor { offset: u64, identity: Option<(u64,u64)>, pending: Vec<u8>, discarding: bool, pub damaged: bool }
+pub struct Cursor { offset: u64, identity: Option<(u64,u64)>, next_identity: Option<(u64,u64)>, pending: Vec<u8>, discarding: bool, pub damaged: bool }
 impl Cursor {
-    /// The file is gone. The next open, even at this same inode and length, is a new read.
-    pub fn forget(&mut self) { self.offset = 0; self.identity = None; self.pending.clear(); self.discarding = false; self.damaged = false; }
+    /// The file is gone. The next open, even at this same identity and length, is a new read.
+    pub fn forget(&mut self) { self.offset = 0; self.identity = None; self.next_identity = None; self.pending.clear(); self.discarding = false; self.damaged = false; }
+    #[cfg(test)]
+    pub fn stored_identity(&self) -> Option<(u64,u64)> { self.identity }
+    /// Test seam. The next read reports this identity instead of the file's dev and inode.
+    #[cfg(test)]
+    pub fn pretend_identity(&mut self, identity: (u64,u64)) { self.next_identity = Some(identity); }
     pub fn read(&mut self, path: &Path) -> io::Result<Vec<Value>> {
-        let mut file = match File::open(path) { Ok(file) => file, Err(e) => { self.forget(); return Err(e); } };
+        let mut file = File::open(path)?;
         let meta = file.metadata()?;
-        let identity = (meta.dev(), meta.ino());
+        let identity = self.next_identity.take().unwrap_or((meta.dev(), meta.ino()));
         if self.identity != Some(identity) || meta.len() < self.offset {
             self.offset = 0; self.pending.clear(); self.discarding = false; self.damaged = false;
         }
