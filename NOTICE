@@ -13,3 +13,12 @@ Creator plan; their terms are recorded per clip in public/aien/voice/catalog.jso
 and in README.md ("Aien's voice clips"). They must not be used to train,
 fine-tune or improve any AI model, or be included in a training dataset.
 The clip script text in catalog.json is under the Apache License above.
+
+The black-hole intro (the Allen scene: om/allen-scene/, its native/ C copies
+from aienux da55660, and the public/allen/scene.wasm built from them) is
+licensed under the plain Apache License, Version 2.0, the same text as the
+Omega repository's LICENSE (Drake, 2026-11-14). The astronomical data it
+draws (Yale Bright Star Catalogue, ESA Gaia under CC BY-NC 3.0 IGO, OpenNGC
+under CC BY-SA 4.0, LIGO/Virgo GW150914 sky map) is not covered by the
+Apache License and keeps its own terms; see om/allen-scene/provenance.txt.
+
