@@ -59,10 +59,10 @@ expected values used by the replay, not timings measured from the program.
 ## Limits
 
 This checks source and isolated host behavior. It does not activate the live
-collector, remove previously published material, or promise perfect secret or
-quotation detection. Quote matching is bounded and heuristic. Unlisted private
-repository names cannot be identified by the configured-name filter.
-
-Before any separate live deployment, provide and review the private repository
-list. The collector now refuses a missing list; an explicit empty file is the
-operator's declaration that no private names are configured.
+collector, remove previously published material, or promise perfect
+secret detection. Since 2026-11-14 (Drake: "everything I am doing is public")
+the collector has one filter: passwords, API keys, private keys, tokens and
+other people's email addresses are redacted, and nothing else is. There is no
+quote matching and no private repository list. The operator's own addresses
+come from `--own-emails`; a missing list is accepted (every address is then
+withheld) and an unreadable one refuses before publication.
