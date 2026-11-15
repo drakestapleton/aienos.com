@@ -202,6 +202,8 @@
   sky.setAttribute('class', 'hive-universe-sky');
   sky.setAttribute('role', 'group');
   sky.setAttribute('aria-label', 'Agent universe');
+  sky.setAttribute('height', '560');
+  sky.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   section.append(sky);
   anchor.before(section);
   const count = section.querySelector('.hive-universe-count');
@@ -340,6 +342,8 @@
   let queued = false;
   new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; draw(); }); } })
     .observe(tree, { childList: true, subtree: true, characterData: true });
-  if (window.ResizeObserver) new ResizeObserver(() => apply()).observe(sky);
+  // Refit only when the element's box really changed: the viewBox never feeds back into its size.
+  let box = '';
+  if (window.ResizeObserver) new ResizeObserver(() => { const r = sky.getBoundingClientRect(); const now = Math.round(r.width) + 'x' + Math.round(r.height); if (now !== box) { box = now; apply(); } }).observe(sky);
   draw();
 })();
