@@ -85,7 +85,26 @@ pub fn codex_limit(r: &Value) -> Option<Limit> {
     let until = full.iter().filter_map(|w| w["resets_at"].as_i64()).max().and_then(|s| s.checked_mul(1000));
     Some(Limit { stop: Stop::Usage, until, source: LimitSource::TokenWindow })
 }
-/// The public sentence for a stop. Times are UTC minutes, from the provider's own number.
+/// A branch the tests turn off. `SentenceSkip` publishes the idle sentence with no
+/// filter. `UniverseSkip` publishes the universe title from the raw fields.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum PathMutant { None, SentenceSkip, #[cfg(test)] UniverseSkip }
+
+/// The same filter as every other public string. A skipped gate returns the raw text.
+pub fn screen(text: &str, mutant: PathMutant) -> String {
+    if mutant == PathMutant::SentenceSkip { return text.to_owned(); }
+    public_text(text, 4_000).unwrap_or_else(|| "No action observed".into())
+}
+
+/// The title the universe view writes from the name, status and activity it reads
+/// off the rendered feed. Each field is screened unless the gate is skipped.
+#[cfg(test)]
+pub fn universe_title(name: &str, status: &str, activity: &str, mutant: PathMutant) -> String {
+    let show = |part: &str| if mutant == PathMutant::UniverseSkip { part.to_owned() } else { screen(part, PathMutant::None) };
+    [show(name), show(status), show(activity)].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" | ")
+}
+
+/// The idle sentence before the filter. `screened_sentence` is what a poll publishes.
 pub fn stop_sentence(limit: &Limit) -> String {
     let when = limit.until.and_then(DateTime::<Utc>::from_timestamp_millis).map(|t| t.format("%Y-%m-%d %H:%M UTC").to_string());
     match (limit.stop, when) {
@@ -93,6 +112,10 @@ pub fn stop_sentence(limit: &Limit) -> String {
         (Stop::Usage, None) => format!("{USAGE_PREFIX} reached; reset time not reported"),
         (Stop::Capacity, _) => format!("{CAPACITY_PREFIX}; the agent's last request was refused"),
     }
+}
+
+pub fn screened_sentence(limit: &Limit, mutant: PathMutant) -> String {
+    screen(&stop_sentence(limit), mutant)
 }
 struct Node { public: Agent, root: String, seen: i64, terminal: Option<i64>, tools: BTreeMap<String,(String,String)>, placeholder: bool, unavailable: Option<(String,String)>, limit: Option<Limit> }
 pub struct Collector {
@@ -134,8 +157,6 @@ impl Collector {
             if name.trim().is_empty() { continue; }
             // This is the sole public assignment-summary field. Never use task,
             // context or any other tool argument as a display fallback.
-            // Agent-written, but it can quote the human verbatim: a summary
-            // that repeats a recent human message is withheld whole.
             let Some(summary) = public_text(text(task,"solutionSpace"),180) else { continue; };
             let key = Self::child_key(root,parent,name);
             if let Some(node) = self.nodes.get_mut(&key) {
@@ -155,7 +176,7 @@ impl Collector {
         let running = transcript && (node.public.activity_state == "running" || !node.tools.is_empty());
         if !running && !host_busy {
             if let Some(limit) = node.limit.filter(|l| l.until.is_none_or(|u| now < u)) {
-                return (stop_sentence(&limit), "idle".into());
+                return (screened_sentence(&limit, PathMutant::None), "idle".into());
             }
         }
         let activity = if node.public.activity.starts_with(USAGE_PREFIX) || node.public.activity.starts_with(CAPACITY_PREFIX) { "No action observed" } else { node.public.activity.as_str() };

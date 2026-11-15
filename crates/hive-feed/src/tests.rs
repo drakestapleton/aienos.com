@@ -275,7 +275,7 @@ impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.di
     c.event("private-root",&failed,at);
     let feed = serde_json::to_value(c.poll(Path::new("/nonexistent-hive-sessions"),None,at + 1000)).unwrap();
     let id = c.nodes["private-root"].public.id.clone(); let root = feed["agents"].as_array().unwrap().iter().find(|a| a["id"] == id.as_str()).unwrap().clone();
-    assert_eq!(root["activity"], "Idle: provider usage limit reached; the provider says it resets about 2026-10-26 09:03 UTC");
+    assert_eq!(root["activity"], format!("Idle: provider usage limit reached; the provider says it resets about {} 09:03 UTC", crate::privacy::SECRET));
     assert_eq!(root["status"], "idle");
     assert!(!root["activity"].as_str().unwrap().contains("promax"), "the raw error text is never published");
     // A later successful turn clears it.
@@ -597,4 +597,29 @@ fn running_bash(f: &Fixture) {
     let mut held = Collector::new(vec![7;32],1000).with_replies(false); held.ensure("private-root","private-root",None,"Root",2000);
     held.event("private-root",&message("assistant","",json!([{"type":"text","text":reply}]),1004),2000);
     assert!(held.interactions.is_empty(), "--hold-replies keeps reply text off the feed");
+}
+#[test] fn idle_sentences_and_the_universe_title_withhold_a_planted_key_and_email() {
+    let key = "sk-ant-api03-FAKEplantedKEY0123456789";
+    let mail = "someone@example.net";
+    let at = 1_793_000_000_000i64;
+    let mut c = Collector::new(vec![7;32],1000);
+    c.ensure("private-root","private-root",None,&format!("worker {key} {mail}"),at);
+    let mut failed = message("assistant","",json!([]),at);
+    failed["message"]["stopReason"] = json!("error");
+    failed["message"]["errorMessage"] = json!(format!("You have hit your usage limit. Try again in 90 min. {key} {mail}"));
+    c.event("private-root",&failed,at);
+    let feed = c.poll(Path::new("/nonexistent-hive-sessions"),None,at + 1000);
+    let output = serde_json::to_string(&feed).unwrap();
+    assert!(!output.contains(key) && !output.contains(mail), "{output}");
+    let agent = feed.agents.iter().find(|a| a.id == c.id("private-root")).unwrap();
+    assert!(agent.activity.starts_with(USAGE_PREFIX), "{}", agent.activity);
+    assert!(agent.activity.contains(crate::privacy::SECRET), "{}", agent.activity);
+    let raw = stop_sentence(c.nodes["private-root"].limit.as_ref().unwrap());
+    assert_ne!(screened_sentence(c.nodes["private-root"].limit.as_ref().unwrap(), PathMutant::None), raw);
+    assert_eq!(screened_sentence(c.nodes["private-root"].limit.as_ref().unwrap(), PathMutant::SentenceSkip), raw);
+    let title = universe_title(&format!("worker {key}"), "idle", &format!("{raw} {mail}"), PathMutant::None);
+    assert!(!title.contains(key) && !title.contains(mail), "{title}");
+    let leaked = universe_title(&format!("worker {key}"), "idle", &format!("{raw} {mail}"), PathMutant::UniverseSkip);
+    assert!(leaked.contains(key) && leaked.contains(mail), "{leaked}");
+    assert_ne!(title, leaked);
 }
