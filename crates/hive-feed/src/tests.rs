@@ -1,6 +1,6 @@
 use super::*;
 use serde_json::json;
-use std::{fs, io::Write, sync::atomic::{AtomicU64, Ordering}};
+use std::{fs, io::Write, os::unix::fs::MetadataExt, sync::atomic::{AtomicU64, Ordering}};
 
 fn collector() -> Collector { let mut c = Collector::new(vec![7;32],1000); c.ensure("private-root","private-root",None,"Root",2000); c }
 /// A per-run salt: the identifiers only need to be stable within one test.
@@ -466,7 +466,7 @@ fn idle_host(path: &std::path::Path) {
     let lifted = activity(&c.poll(&f.sessions, Some(&f.hosts), now+1000));
     assert!(!lifted.starts_with(CAPACITY_PREFIX), "{lifted}");
 }
-/// Mutant: a tool left in the map counts as running after its transcript is gone, so the sentence outlives until.
+/// Mutant: drop `&& transcript` in `shown` and this fails. The tool is still in the map, and the file is not.
 #[test] fn a_missing_transcript_is_not_a_running_tool() {
     let f = Fixture::new();
     idle_host(&f.hosts);
@@ -483,6 +483,86 @@ fn idle_host(path: &std::path::Path) {
     let later = c.poll(&f.sessions, Some(&f.hosts), 1_001_001);
     assert!(!later.agents[0].activity.starts_with(USAGE_PREFIX), "{}", later.agents[0].activity);
     assert_eq!(c.nodes["private-root"].limit, None);
+}
+fn running_bash(f: &Fixture) {
+    f.append(json!({"type":"custom","customType":"tool_execution_start","timestamp":8_000_000,"data":{"toolCallId":"t","toolName":"bash","intent":"Running operation","startedAt":8_000_000}}));
+    f.append(json!({"type":"message","timestamp":8_000_000,"message":{"role":"assistant","stopReason":"error","errorMessage":"You have hit your usage limit. Try again in 90 min.","content":[]}}));
+}
+/// Mutant: a returning file at the same inode and length is not reread, so activity_state stays unknown and the sentence wins.
+#[test] fn a_renamed_transcript_publishes_its_running_tool_again() {
+    let f = Fixture::new();
+    idle_host(&f.hosts);
+    running_bash(&f);
+    let mut c = Collector::new(vec![8;32],1000);
+    assert_eq!(c.poll(&f.sessions, Some(&f.hosts), 8_000_200).agents[0].activity, "bash: Running operation");
+    let away = f.dir.join("held.jsonl");
+    fs::rename(&f.root, &away).unwrap();
+    let gone = c.poll(&f.sessions, Some(&f.hosts), 8_000_400);
+    assert!(gone.agents[0].activity.starts_with(USAGE_PREFIX), "{}", gone.agents[0].activity);
+    assert!(!c.nodes["private-root"].tools.is_empty());
+    fs::rename(&away, &f.root).unwrap();
+    let back = c.poll(&f.sessions, Some(&f.hosts), 8_000_600);
+    assert_eq!(back.agents[0].activity, "bash: Running operation");
+    assert_eq!(back.agents[0].activity_state, "running");
+}
+/// Mutant: rewriting onto a reused inode skips the cursor rewind, same failure as the rename.
+#[test] fn a_rewritten_transcript_on_a_reused_inode_publishes_its_running_tool() {
+    let f = Fixture::new();
+    idle_host(&f.hosts);
+    running_bash(&f);
+    let mut c = Collector::new(vec![8;32],1000);
+    assert_eq!(c.poll(&f.sessions, Some(&f.hosts), 8_000_200).agents[0].activity, "bash: Running operation");
+    let kept = fs::metadata(&f.root).unwrap();
+    let (dev, ino) = (kept.dev(), kept.ino());
+    let bytes = fs::read(&f.root).unwrap();
+    fs::remove_file(&f.root).unwrap();
+    let gone = c.poll(&f.sessions, Some(&f.hosts), 8_000_400);
+    assert!(gone.agents[0].activity.starts_with(USAGE_PREFIX), "{}", gone.agents[0].activity);
+    let mut reused = false;
+    for _ in 0..10_000 {
+        fs::write(&f.root, &bytes).unwrap();
+        let meta = fs::metadata(&f.root).unwrap();
+        if meta.dev() == dev && meta.ino() == ino && meta.len() == bytes.len() as u64 { reused = true; break; }
+        fs::remove_file(&f.root).unwrap();
+    }
+    assert!(reused, "this filesystem did not hand the inode back");
+    let back = c.poll(&f.sessions, Some(&f.hosts), 8_000_600);
+    assert_eq!(back.agents[0].activity, "bash: Running operation");
+    assert_eq!(back.agents[0].activity_state, "running");
+}
+/// Mutant: a 100% token_count overwrites a Turn capacity record, and the next under-100 count clears it.
+#[test] fn a_full_token_window_does_not_replace_turn_capacity() {
+    let f = Fixture::new();
+    let now = chrono::Utc::now().timestamp_millis();
+    let codex = f.dir.join("codex/sessions/2026/11/15"); fs::create_dir_all(&codex).unwrap();
+    let path = codex.join("rollout-x.jsonl");
+    let resets = now / 1000 + 3_600;
+    let count = |percent: f64, at: i64| json!({"type":"event_msg","timestamp":at,"payload":{"type":"token_count","rate_limits":{"primary":{"used_percent":percent,"window_minutes":300,"resets_at":resets},"secondary":null,"rate_limit_reached_type":null}}});
+    let lines = [
+        json!({"type":"event_msg","timestamp":now-60_000,"payload":{"type":"error","message":"The model is currently at capacity due to high demand."}}),
+        json!({"type":"event_msg","timestamp":now,"payload":{"type":"user_message","message":"Are you still there?"}}),
+    ];
+    fs::write(&path, lines.iter().map(|l| format!("{l}\n")).collect::<String>()).unwrap();
+    let mut c = Collector::new(run_salt(),0).with_transcripts(source::Transcript::Codex, f.dir.join("codex/sessions"));
+    let activity = |feed: &Feed| feed.agents.iter().find(|a| a.runtime == "Codex").unwrap().activity.clone();
+    let shown = c.poll(&f.sessions, Some(&f.hosts), now);
+    assert!(activity(&shown).starts_with(CAPACITY_PREFIX), "{}", activity(&shown));
+    assert!(!serde_json::to_string(&shown).unwrap().contains("high demand"));
+    assert!(!serde_json::to_string(&shown).unwrap().contains("Are you still there"));
+    let mut file = fs::OpenOptions::new().append(true).open(&path).unwrap();
+    writeln!(file, "{}", count(100.0, now + 400)).unwrap();
+    let full = c.poll(&f.sessions, Some(&f.hosts), now + 500);
+    assert!(activity(&full).starts_with(CAPACITY_PREFIX), "{}", activity(&full));
+    let limit = c.nodes.values().find(|n| n.public.runtime == "Codex").unwrap().limit.unwrap();
+    assert_eq!(limit.stop, Stop::Capacity);
+    assert_eq!(limit.source, LimitSource::Turn);
+    writeln!(file, "{}", count(40.0, now + 600)).unwrap();
+    let under = activity(&c.poll(&f.sessions, Some(&f.hosts), now + 700));
+    assert!(under.starts_with(CAPACITY_PREFIX), "{under}");
+    writeln!(file, "{}", json!({"type":"event_msg","timestamp":now+800,"payload":{"type":"task_complete","turn_id":"t1","last_agent_message":"Back to work."}})).unwrap();
+    let lifted = activity(&c.poll(&f.sessions, Some(&f.hosts), now + 1000));
+    assert!(!lifted.starts_with(CAPACITY_PREFIX), "{lifted}");
+    assert!(c.nodes.values().filter(|n| n.public.runtime == "Codex").all(|n| n.limit.is_none()));
 }
 #[test] fn agent_replies_are_public_by_default() {
     let mut c = Collector::new(vec![7;32],1000); c.ensure("private-root","private-root",None,"Root",2000);

@@ -5,8 +5,10 @@ const MAX_LINE: usize = 8 * 1024 * 1024;
 #[derive(Default)]
 pub struct Cursor { offset: u64, identity: Option<(u64,u64)>, pending: Vec<u8>, discarding: bool, pub damaged: bool }
 impl Cursor {
+    /// The file is gone. The next open, even at this same inode and length, is a new read.
+    pub fn forget(&mut self) { self.offset = 0; self.identity = None; self.pending.clear(); self.discarding = false; self.damaged = false; }
     pub fn read(&mut self, path: &Path) -> io::Result<Vec<Value>> {
-        let mut file = File::open(path)?;
+        let mut file = match File::open(path) { Ok(file) => file, Err(e) => { self.forget(); return Err(e); } };
         let meta = file.metadata()?;
         let identity = (meta.dev(), meta.ino());
         if self.identity != Some(identity) || meta.len() < self.offset {

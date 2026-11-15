@@ -149,11 +149,12 @@ impl Collector {
     }
     /// A finished turn lifts whatever limit is recorded. The sentence was never stored.
     fn finish_turn(node: &mut Node) { node.limit = None; }
-    /// Activity and status for this poll. A running tool needs its transcript on disk.
-    /// Host busy hides the sentence on that host session only. Anything else with a
-    /// live limit (now before until, or no until) is the sentence and idle.
+    /// Activity and status for this poll. A tool still in the map counts only while its
+    /// transcript is readable; a missing file is not a running tool. Host busy hides
+    /// the sentence on that host session only. Anything else with a live limit is the
+    /// sentence and idle.
     fn shown(node: &Node, now: i64, transcript: bool, host_busy: bool) -> (String, String) {
-        let running = node.public.activity_state == "running" && transcript;
+        let running = transcript && (node.public.activity_state == "running" || !node.tools.is_empty());
         if !running && !host_busy {
             if let Some(limit) = node.limit.filter(|l| l.until.is_none_or(|u| now < u)) {
                 return (stop_sentence(&limit), "idle".into());
@@ -344,8 +345,11 @@ impl Collector {
             ("session_meta", _) => if let Some(n) = self.nodes.get_mut(key) { n.public.provider = label(text(p,"model_provider"),"unknown"); },
             ("turn_context", _) => if let Some(n) = self.nodes.get_mut(key) { n.public.model = label(text(p,"model"),"unknown"); },
             ("event_msg", "token_count") => if let Some(n) = self.nodes.get_mut(key) {
-                if let Some(limit) = codex_limit(&p["rate_limits"]) { n.limit = Some(limit); }
-                else if n.limit.is_some_and(|l| l.source == LimitSource::TokenWindow) { n.limit = None; }
+                // A full window must not replace a turn's capacity record.
+                if !n.limit.is_some_and(|l| l.stop == Stop::Capacity && l.source == LimitSource::Turn) {
+                    if let Some(limit) = codex_limit(&p["rate_limits"]) { n.limit = Some(limit); }
+                    else if n.limit.is_some_and(|l| l.source == LimitSource::TokenWindow) { n.limit = None; }
+                }
             },
             ("event_msg", "error") => if let Some(n) = self.nodes.get_mut(key) { if let Some(l) = classify(text(p,"message"), milliseconds(&value["timestamp"]).unwrap_or(0)) { n.limit = Some(l); } },
             ("event_msg", "user_message") => { let human = text(p,"message"); if !human.is_empty() { self.quotes.entry(key.to_owned()).or_default().add(human); } }
@@ -379,6 +383,8 @@ impl Collector {
     }
     pub fn poll(&mut self, sessions: &Path, fixture: Option<&Path>, now: i64) -> Feed {
         self.sequence += 1;
+        let absent: Vec<_> = self.cursors.keys().filter(|p| !p.exists()).cloned().collect();
+        for path in absent { if let Some(cursor) = self.cursors.get_mut(&path) { cursor.forget(); } }
         let mut faults = 0usize; let mut roots = HashSet::new(); let mut host_pids = HashMap::new(); let mut authoritative = HashMap::new();
         let mut observed = HashSet::new(); let mut readable = HashSet::new(); let mut host_busy = HashSet::new();
         let result = source::hosts(fixture);
