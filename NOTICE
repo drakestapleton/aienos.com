@@ -14,8 +14,9 @@ and in README.md ("Aien's voice clips"). They must not be used to train,
 fine-tune or improve any AI model, or be included in a training dataset.
 The clip script text in catalog.json is under the Apache License above.
 
-The black-hole intro (the Allen scene: om/allen-scene/ and its native/ C
-copies from aienux da55660) is licensed under the plain Apache License,
+The black-hole intro (the Allen scene engine: om/allen-scene/, its native/ C
+copies from aienux da55660, and public/allen/scene.om and
+public/js/allen-scene.js emitted from it) is licensed under the plain Apache License,
 Version 2.0 (Drake, 2026-11-14): the Apache License 2.0 text at the top of
 LICENSE, without the LLVM Exceptions section that follows it. That text is
 byte-identical to the Omega repository's LICENSE. Exceptions:
@@ -31,3 +32,5 @@ byte-identical to the Omega repository's LICENSE. Exceptions:
   CC BY-NC 3.0 IGO, OpenNGC under CC BY-SA 4.0, LIGO/Virgo GW150914 sky map)
   keeps its own terms; the Gaia part may not be used commercially and the
   OpenNGC part is ShareAlike. See om/allen-scene/provenance.txt.
+The startup sound (om/allen-audio/) and the pages that mount the scene stay
+under this repository's Apache-2.0 WITH LLVM-exception above.

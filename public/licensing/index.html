@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Licensing · AienOS</title>
-<meta name="description" content="The one canonical licensing statement for AienOS: Apache-2.0 WITH LLVM-exception for compiler/runtime repositories. Older SRCL-1.0 or AGPL references are stale.">
+<meta name="description" content="The one canonical licensing statement for AienOS: Apache-2.0 WITH LLVM-exception for compiler/runtime repositories. Older SRCL-1.0 or AGPL references are stale, apart from the listed parts of the black-hole animation.">
 <link rel="canonical" href="https://aienos.com/licensing/">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/assets/site-nav.css">
@@ -63,8 +63,8 @@
         <span class="lic">Apache-2.0</span>
       </div>
       <div class="row">
-        <span class="repo">The black-hole intro that opens this website. Its fluid motion follows code Jos Stam published without a licence that we could find, so that part, and the built animation file that contains it, stay under the earlier AGPL licence. Part of its star map data may not be used commercially. The NOTICE file in this website's source has the details.</span>
-        <span class="lic">Apache-2.0, with listed exceptions</span>
+        <span class="repo">The black-hole animation that opens this website (its scene engine). Its fluid motion follows code Jos Stam published without a licence that we could find, so that part, and the built animation file that contains it, stay under the earlier AGPL licence. Part of its star map data may not be used commercially. Details: <a href="https://interplane.io/drakestapleton/aienos.com/blob/main/NOTICE" style="color: inherit;">NOTICE</a>; full source of the animation: <a href="https://interplane.io/drakestapleton/aienos.com/tree/main/om/allen-scene" style="color: inherit;">om/allen-scene</a>.</span>
+        <span class="lic">Apache-2.0 (no LLVM exception), with listed exceptions</span>
       </div>
       <div class="row">
         <span class="repo">aien-dev/aienos.com (this website)</span>
@@ -78,7 +78,7 @@
     <p class="note">The LICENSE file inside each repository is the controlling text. The LLVM exception lets a developer compile proprietary models or GPU kernels with Omega or CUDA++ and distribute the resulting object code under terms of their choosing; it also resolves the Apache-2.0/GPLv2 patent and indemnity conflict at the kernel boundary. The compiler source itself remains under Apache-2.0, including NOTICE and trademark terms.</p>
 
     <h2>What changed, and when</h2>
-    <p>Before 2026-09-23 the project used the Sovereign Reciprocal Commons License (SRCL-1.0). It was replaced by Apache-2.0 WITH LLVM-exception on 2026-09-23. On 2026-10-04 the repositories moved to AGPL-3.0-or-later. On 2026-10-23 the compiler, language and runtime repositories returned to Apache-2.0 WITH LLVM-exception, while interplane-mv and benchmarks-mv stay plain Apache-2.0. Since 2026-11-14 this website's black-hole intro is licensed under plain Apache-2.0, the same licence text as the Omega repository, with the exceptions listed above. Any page, PDF, or badge that still cites SRCL-1.0 or AGPL for these repositories is stale.</p>
+    <p>Before 2026-09-23 the project used the Sovereign Reciprocal Commons License (SRCL-1.0). It was replaced by Apache-2.0 WITH LLVM-exception on 2026-09-23. On 2026-10-04 the repositories moved to AGPL-3.0-or-later. On 2026-10-23 the compiler, language and runtime repositories returned to Apache-2.0 WITH LLVM-exception, while interplane-mv and benchmarks-mv stay plain Apache-2.0. Since 2026-11-14 this website's black-hole animation is licensed under plain Apache-2.0 (without the LLVM exception), with the exceptions listed above. Any page, PDF, or badge that still cites SRCL-1.0 or AGPL for these repositories is stale, except the AGPL parts of the black-hole animation listed above.</p>
 
     <h2>What the LLVM exception means</h2>
     <p>Apache-2.0 permits use, modification and redistribution with attribution and NOTICE preservation. The LLVM exception waives Sections 4(a), 4(b) and 4(d) for portions embedded in compiled object code, so binaries built with Omega or CUDA++ are not required to carry the compiler's license. It also waives conflicting Apache-2.0 patent or indemnity terms when the compiled form is combined with GPLv2 software. The controlling text is the LICENSE file in each repository, for example the <a href="https://interplane.io/drakestapleton/omega-mv" target="_blank" rel="noopener noreferrer">Omega repository</a>.</p>
