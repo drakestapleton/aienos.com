@@ -8,8 +8,10 @@ use std::{fs::{self, File, OpenOptions}, io::{self, Read, Write}, os::unix::fs::
 struct Options { replies: bool, once: bool, out: PathBuf, sessions: PathBuf, hosts: Option<PathBuf>, since: i64, salt: PathBuf, claude: PathBuf, codex: PathBuf, own_emails: PathBuf }
 fn options() -> Result<Options, &'static str> {
     let home = std::env::var_os("HOME").map(PathBuf::from).ok_or("HOME is unavailable")?;
+    parse(std::env::args().skip(1), &home)
+}
+fn parse(mut args: impl Iterator<Item = String>, home: &Path) -> Result<Options, &'static str> {
     let mut opts = Options { replies: true, once: false, out: PathBuf::new(), sessions: home.join(".omp/agent/sessions"), hosts: None, since: Utc::now().timestamp_millis(), salt: home.join(".local/state/hive-feed/salt"), claude: home.join(".claude/projects"), codex: home.join(".codex/sessions"), own_emails: home.join(".local/state/aienos-hive/own-emails.txt") };
-    let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
         if arg == "--once" { opts.once = true; continue; }
         if arg == "--hold-replies" { opts.replies = false; continue; }
@@ -60,7 +62,9 @@ fn publish(path: &Path, bytes: &[u8]) -> io::Result<()> {
 fn run() -> Result<(), &'static str> {
     let opts = options()?;
     let key = salt(&opts.salt).map_err(|_| "private salt unavailable or unsafe")?;
-    privacy::set_own_emails(own_emails(&opts.own_emails).map_err(|_| "own email list unreadable")?)?;
+    let own = own_emails(&opts.own_emails).map_err(|_| "own email list unreadable")?;
+    if own.is_empty() { eprintln!("hive-feed: the own email list is missing or empty, so every address is withheld"); }
+    privacy::set_own_emails(own)?;
     let mut collector = feed::Collector::new(key,opts.since).with_replies(opts.replies);
     if opts.hosts.is_none() {
         collector = collector.with_transcripts(source::Transcript::Claude, opts.claude).with_transcripts(source::Transcript::Codex, opts.codex);
@@ -100,5 +104,17 @@ mod config_tests {
         let result = own_emails(&dir);
         fs::remove_dir(&dir).unwrap();
         assert!(result.is_err());
+    }
+    fn args(list: &[&str]) -> impl Iterator<Item = String> { list.iter().map(|a| a.to_string()).collect::<Vec<_>>().into_iter() }
+    #[test]
+    fn replies_are_on_unless_held() {
+        let home = Path::new("/home/test");
+        let opts = parse(args(&["--out", "/tmp/live.json"]), home).unwrap();
+        assert!(opts.replies);
+        assert_eq!(opts.own_emails, home.join(".local/state/aienos-hive/own-emails.txt"));
+        assert!(!parse(args(&["--hold-replies", "--out", "/tmp/live.json"]), home).unwrap().replies);
+        assert_eq!(parse(args(&["--own-emails", "/tmp/o.txt", "--out", "/tmp/l.json"]), home).unwrap().own_emails, PathBuf::from("/tmp/o.txt"));
+        assert!(parse(args(&["--replies"]), home).is_err());
+        assert!(parse(args(&[]), home).is_err());
     }
 }

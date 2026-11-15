@@ -9,6 +9,32 @@
 //!
 //! The whole input is redacted before it is cut to the display bound, so a secret
 //! that crosses the bound cannot leak a prefix.
+//!
+//! How a value is found:
+//! - Issuer-prefixed keys (sk-, ghp_, AKIA, ...), JSON web tokens, webhook URLs,
+//!   private key blocks, `Bearer`/`Basic` credentials, `user:password@` in URLs,
+//!   secret query parameters and `--password value` flags are withheld wherever
+//!   they appear.
+//! - After a structured label (`password:`, `KEY=value`, `=>`, `is:`, a table
+//!   cell, `<password>`) the whole value is withheld: a quoted value to its
+//!   closing quote, a fenced or indented block on the next line, a table cell,
+//!   otherwise the rest of the line; a tight `NAME=value` stops at the first space.
+//! - After a narrated label ("the key is", "set the password to", "token abc1")
+//!   only the next word is withheld, when it reads as a secret, or when it is a
+//!   lone non-English-looking lower-case word that ends the clause after is, was
+//!   or to ("the password is letmein.").
+//! - A long mixed-case run with high entropy is withheld as an unlabeled key; in
+//!   a path or branch name only the part that looks like a key is withheld.
+//! - Email addresses are withheld except the operator's own list (plus-tags
+//!   folded), `git@host` targets and noreply addresses.
+//!
+//! Known limits, each chosen: unlabeled lower-case hex is published, because
+//! commit and file digests are published evidence; a lower-case password in the
+//! middle of a sentence ("the password is hunter for root") or after a bare
+//! space ("use key abcdefgh") is published; labels are English only; other SSH
+//! targets (`ubuntu@host.example`) are withheld as addresses; a bare `key:` or
+//! `secret:` value is withheld even when it is prose ("key: value"), and a
+//! random-looking identifier or base64 text can be withheld.
 use regex::{Captures, Regex};
 use std::collections::HashSet;
 use std::sync::{LazyLock, OnceLock};
@@ -23,32 +49,43 @@ const E: &str = "\u{1}E\u{1}";
 
 /// A secret label: password, api key, token and their compound names
 /// (DB_PASSWORD, github-token, client_secret, "api key", ...).
-const NAME: &str = r"(?:[a-z0-9]+[_-])*(?:[a-z0-9]*passwords?|[a-z0-9]*passwd|passphrases?|pass|pwd|pw|secrets?|keys?|auth|api[_ -]?key|apikey|private[_ -]?key|access[_ -]?key|secret[_ -]?key|signing[_ -]?key|licen[cs]e[_ -]?key|master[_ -]?key|encryption[_ -]?key|deploy[_ -]?key|webhook[_ -]?secret|access[_ -]?token|auth[_ -]?token|refresh[_ -]?token|id[_-]?token|bearer[_-]?token|tokens?|client[_ -]?secret|session[_-]?(?:key|token|secret)|credentials?|cookie)(?:[_-][a-z0-9]+)*";
+const NAME: &str = r"(?:[a-z0-9]+[_-])*(?:[a-z0-9]*passwords?|[a-z0-9]*passwd|passphrases?|pass|pwd|pw|secrets?|keys?|auth|api[_ -]?key|apikey|private[_ -]?key|access[_ -]?key|secret[_ -]?key|signing[_ -]?key|licen[cs]e[_ -]?key|master[_ -]?key|encryption[_ -]?key|deploy[_ -]?key|webhook[_ -]?secret|access[_ -]?token|auth[_ -]?token|refresh[_ -]?token|id[_-]?token|bearer[_-]?token|tokens?|client[_ -]?secret|session[_-]?(?:key|token|secret)|credentials?|cookie|seed[_ -]?phrases?|mnemonics?|recovery[_ -]?(?:phrases?|codes?|keys?)|backup[_ -]?codes?)(?:[_-][a-z0-9]+)*";
 /// A value: a quoted string to its closing quote, or one unquoted run.
 const VALUE: &str = r#"(?:"((?:[^"\\\n\x01]|\\.)*)"|'([^'\n\x01]*)'|`([^`\n\x01]*)`|([^\s"'`\x01]+))"#;
 
 /// A label followed only by one of these status words is prose ("the password
 /// is required."), so nothing is withheld. Any other value is withheld whole.
-const STATUS: &[&str] = &["required", "set", "needed", "missing", "empty", "invalid", "wrong", "incorrect", "expired", "unset", "none", "null", "rotated", "revoked", "changed", "below", "above", "here", "done", "pending", "broken", "ok", "fixed", "working", "enabled", "disabled", "true", "false", "yes", "no", "n/a"];
+const STATUS: &[&str] = &["required", "set", "needed", "missing", "empty", "invalid", "wrong", "incorrect", "expired", "unset", "none", "null", "rotated", "revoked", "changed", "below", "above", "here", "done", "pending", "broken", "ok", "fixed", "working", "enabled", "disabled", "true", "false", "yes", "no", "on", "off", "n/a"];
 /// Label suffixes that name a quantity, not a secret (token_count, max_token).
 const COUNTS: &[&str] = &["count", "counts", "limit", "limits", "usage", "budget", "len", "length", "size", "type", "kind", "name", "names", "ttl", "expiry", "expires"];
+/// A key or token named by one of these words is a database, keyboard or
+/// model-usage term, not a secret ("primary key: id", "input_tokens: 1234").
+const NOT_SECRET: &[&str] = &["primary", "foreign", "sort", "cache", "cached", "partition", "composite", "unique", "map", "dict", "hash", "lookup", "row", "index", "press", "hot", "shortcut", "keyboard", "modifier", "input", "output", "prompt", "completion", "total", "context", "reasoning", "max", "min"];
+/// After "is", "was" or "to", a lone lower-case word that ends the clause
+/// is withheld as a password ("the password is letmein.") unless it is one of
+/// these prose words or carries an English word ending (see `prose_word`).
+const PROSE: &[&str] = &["the", "a", "an", "to", "in", "on", "at", "of", "for", "from", "by", "with", "into", "not", "now", "still", "also", "only", "just", "what", "that", "this", "these", "those", "there", "here", "my", "your", "our", "their", "his", "her", "its", "it", "them", "they", "you", "one", "two", "all", "both", "each", "any", "some", "like", "about", "more", "less", "very", "too", "so", "how", "why", "where", "when", "which", "who", "then", "than", "fine", "good", "bad", "safe", "unsafe", "secure", "insecure", "valid", "correct", "right", "gone", "back", "out", "new", "old", "long", "short", "same", "simple", "easy", "hard", "weak", "strong", "stale", "fresh", "live", "real", "fake", "random", "public", "private", "secret", "known", "unknown", "shown", "hidden", "visible", "lost", "blank", "local", "global", "static", "dynamic", "optional", "mandatory", "ready", "free", "open", "closed", "active", "inactive", "current", "default", "plain", "clear", "kept", "held", "read", "written", "given", "taken", "made", "sent", "left", "found", "built", "bound", "stolen", "frozen", "chosen", "seen", "put", "okay", "great", "nice", "perfect", "key", "case", "obvious", "simple", "unique", "secure", "different", "important", "crucial", "necessary", "useless", "useful"];
+/// "private key bytes: <hex>": these words after a label hand on to a value.
+const CHAIN: &[&str] = &["bytes", "material", "value", "hex", "string", "data", "contents", "text", "bits", "words"];
 
-struct Rules { private_key: Regex, prefixed: Regex, jwt: Regex, webhook: Regex, auth_header: Regex, label: Regex, flag: Regex, userinfo: Regex, query: Regex, long_token: Regex, email: Regex }
+struct Rules { private_key: Regex, prefixed: Regex, jwt: Regex, webhook: Regex, auth_header: Regex, xml: Regex, label: Regex, flag: Regex, userinfo: Regex, query: Regex, long_token: Regex, email: Regex }
 static RULES: LazyLock<Rules> = LazyLock::new(|| Rules {
     // PEM, OpenSSH and PGP private key blocks, body included. An unterminated
     // block is withheld to the end of the text.
     private_key: Regex::new(r"(?s)-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----.*?(?:-----END (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----|\z)|PuTTY-User-Key-File-\d+:.*?(?:Private-MAC:[ \t]*\S+|\z)").unwrap(),
     // Keys and tokens whose issuer gives them a fixed prefix.
-    prefixed: Regex::new(r"\b(?:sk-[A-Za-z0-9_-]{6,}|sk_(?:live|test)_[A-Za-z0-9]{8,}|rk_(?:live|test)_[A-Za-z0-9]{8,}|gh[pousr]_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,}|glpat-[A-Za-z0-9_-]{8,}|xox[abposr]-[A-Za-z0-9-]{8,}|xapp-[A-Za-z0-9-]{8,}|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|hf_[A-Za-z0-9]{20,}|npm_[A-Za-z0-9]{20,}|pypi-[A-Za-z0-9_-]{20,}|tskey-[A-Za-z0-9-]{8,}|dop_v1_[a-f0-9]{20,}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|AGE-SECRET-KEY-1[0-9A-Z]{20,})").unwrap(),
+    prefixed: Regex::new(r"\b(?:sk-[A-Za-z0-9_-]{6,}|sk_(?:live|test)_[A-Za-z0-9]{8,}|rk_(?:live|test)_[A-Za-z0-9]{8,}|gh[pousr]_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,}|glpat-[A-Za-z0-9_-]{8,}|xox[abposr]-[A-Za-z0-9-]{8,}|xapp-[A-Za-z0-9-]{8,}|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|hf_[A-Za-z0-9]{20,}|npm_[A-Za-z0-9]{20,}|pypi-[A-Za-z0-9_-]{20,}|tskey-[A-Za-z0-9-]{8,}|dop_v1_[a-f0-9]{20,}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|AGE-SECRET-KEY-1[0-9A-Z]{20,}|nsec1[02-9ac-hj-np-z]{20,})").unwrap(),
     // JSON web tokens: three base64url parts, the first a JSON object.
     jwt: Regex::new(r"\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*").unwrap(),
     // Webhook URLs carry their secret in the path.
     webhook: Regex::new(r"(?i)\b(https://(?:hooks\.slack\.com/services|(?:discord|discordapp)\.com/api/webhooks)/)[^\s<>]+").unwrap(),
     // Authorization: Bearer <token> / Basic <base64>.
     auth_header: Regex::new(r"(?i)\b(bearer:?|basic:?|authorization:\s*token)(\s+)([A-Za-z0-9._~+/=-]{6,})").unwrap(),
+    // <password>value</password> (settings.xml, app.config).
+    xml: Regex::new(&format!(r"(?i)(<{NAME}>)([^<\n\x01]+)(</)")).unwrap(),
     // name = value, name: value, "name": "value", the name is value.
     // A label and its separator; `label_value` decides where the value ends.
-    label: Regex::new(&format!(r#"(?i)\b({NAME})(["']?[ \t]*(?:=>|->|:|=|\||[ \t]-[ \t]|\b(?:is|was)\b(?:[ \t]+(?:now|still|set[ \t]+to|changed[ \t]+to))?[ \t]*:?|\b(?:set[ \t]+)?to\b|\bas\b|[ \t])[ \t]*)"#)).unwrap(),
+    label: Regex::new(&format!(r#"(?i)\b({NAME})(["']?[ \t]*(?:=>|->|:|：|=|\||[ \t]-[ \t]|\b(?:is|was)\b(?:[ \t]+(?:now|still|set[ \t]+to|changed[ \t]+to))?[ \t]*:?|\b(?:set[ \t]+)?to\b|\bas\b|[ \t])[ \t]*)"#)).unwrap(),
     // --password value, --api-key=value.
     flag: Regex::new(&format!(r"(?i)(--{NAME})(=|\s+){VALUE}")).unwrap(),
     // scheme://user:password@host
@@ -57,7 +94,7 @@ static RULES: LazyLock<Rules> = LazyLock::new(|| Rules {
     query: Regex::new(r"(?i)([?&](?:[a-z0-9]+[_-])*(?:token|key|apikey|secret|password|passwd|signature|sig|auth|credential)s?(?:[_-][a-z0-9]+)*=)([^&\s#]+)").unwrap(),
     // Candidates for unlabeled keys; screened by `random_looking`.
     long_token: Regex::new(r"[A-Za-z0-9_+/=-]{32,}").unwrap(),
-    email: Regex::new(r"(?i)[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}").unwrap(),
+    email: Regex::new(r"(?i)[\p{L}\p{N}._%+\u{2024}\u{FE52}\u{FF0E}-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}").unwrap(),
 });
 
 static OWN_EMAILS: OnceLock<HashSet<String>> = OnceLock::new();
@@ -76,15 +113,19 @@ pub fn set_own_emails(addresses: Vec<String>) -> Result<(), &'static str> {
 fn random_looking(s: &str) -> bool {
     // Subresource-integrity digests are published evidence.
     if ["sha256-", "sha384-", "sha512-"].iter().any(|p| s.starts_with(p)) { return false; }
-    // A path is published as written unless one of its parts looks like a key.
-    if (s.starts_with('/') || s.starts_with('~')) && !s.starts_with("//") {
-        return s.split('/').any(|part| part.len() >= 20 && mixed(part) && entropy(part) > 3.9);
-    }
     // CamelCase words and numbers (TestVerifyHive2026Feed) are identifiers.
     if CAMEL.is_match(s) { return false; }
     mixed(s) && entropy(s) > 4.0
 }
-static CAMEL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(?:[A-Z][a-z]{2,}|[0-9]+|[_-])+$").unwrap());
+static CAMEL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[a-z]*(?:[A-Z][a-z]{2,}|[A-Z][0-9]+|[0-9]+|[_-])+$").unwrap());
+/// A path or branch name (`/home/x/...`, `feature/AddThing`) is judged part by
+/// part, so only a part that looks like a key is withheld.
+fn redact_token(s: &str) -> String {
+    let first = s.split('/').next().unwrap_or("");
+    let path = s.contains('/') && (s.starts_with('/') || s.starts_with('~') || (first.len() >= 3 && first.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b'_' || b == b'.')));
+    if !path { return if random_looking(s) { S.to_owned() } else { s.to_owned() }; }
+    s.split('/').map(|part| if part.len() >= 20 && !CAMEL.is_match(part) && mixed(part) && entropy(part) > 3.9 { S } else { part }).collect::<Vec<_>>().join("/")
+}
 fn mixed(s: &str) -> bool { let b = s.as_bytes(); b.iter().any(u8::is_ascii_uppercase) && b.iter().any(u8::is_ascii_lowercase) && b.iter().any(u8::is_ascii_digit) }
 fn entropy(s: &str) -> f64 {
     let b = s.as_bytes();
@@ -102,7 +143,10 @@ fn value<'a>(c: &'a Captures<'_>, first: usize) -> (&'static str, &'a str) {
 /// Redact secrets and other people's email addresses from `input`.
 pub fn redact(input: &str, own: &HashSet<String>) -> String {
     let r = &*RULES;
-    let text = r.private_key.replace_all(input, S);
+    // One line break form, so "value on the next line" rules see CRLF text too;
+    // markers already in the text stay as written and are never read as values.
+    let input = input.replace("\r\n", "\n").replace('\r', "\n").replace(SECRET, S).replace(EMAIL, E);
+    let text = r.private_key.replace_all(&input, S);
     let text = r.prefixed.replace_all(&text, |c: &Captures<'_>| {
         // sk-learning is a word; issued keys carry digits.
         if c[0].starts_with("sk-") && !c[0].bytes().any(|b| b.is_ascii_digit()) && c[0].len() < 23 { c[0].to_owned() } else { S.to_owned() }
@@ -123,8 +167,9 @@ pub fn redact(input: &str, own: &HashSet<String>) -> String {
         if c[1].eq_ignore_ascii_case("basic") && (c[3].len() < 8 || c[3].bytes().any(|b| matches!(b, b'-' | b'.' | b'_' | b'~'))) { return c[0].to_owned(); }
         format!("{}{}{S}", &c[1], &c[2])
     });
+    let text = r.xml.replace_all(&text, |c: &Captures<'_>| format!("{}{S}{}", &c[1], &c[3]));
     let text = redact_labels(&r.label, &text);
-    let text = r.long_token.replace_all(&text, |c: &Captures<'_>| if random_looking(&c[0]) { S.to_owned() } else { c[0].to_owned() });
+    let text = r.long_token.replace_all(&text, |c: &Captures<'_>| redact_token(&c[0]));
     let text = r.email.replace_all(&text, |c: &Captures<'_>| {
         let address = c[0].to_lowercase();
         // SSH and git targets on private or forge hosts are hosts, not people's mail.
@@ -132,7 +177,9 @@ pub fn redact(input: &str, own: &HashSet<String>) -> String {
         let host = user == "git" && !domain.is_empty();
         // A vendor no-reply address (Co-Authored-By trailers) is not a person.
         let noreply = matches!(user, "noreply" | "no-reply") || domain == "users.noreply.github.com";
-        if host || noreply || own.contains(&address) { c[0].to_owned() } else { E.to_owned() }
+        // The operator's plus-addresses (drake+x@) are the operator's too.
+        let folded = format!("{}@{domain}", user.split('+').next().unwrap_or(user));
+        if host || noreply || own.contains(&address) || own.contains(&folded) { c[0].to_owned() } else { E.to_owned() }
     });
     text.replace(S, SECRET).replace(E, EMAIL)
 }
@@ -147,7 +194,11 @@ fn redact_labels(label: &Regex, text: &str) -> String {
         let m = c.get(0).expect("whole match");
         if m.start() < at { continue; }
         if m.end() > line_end || line_end == 0 { line_end = text[m.end()..].find('\n').map_or(text.len(), |n| m.end() + n); }
-        let Some((start, end)) = label_value(&c[1].to_ascii_lowercase(), &c[2], &text[m.end()..], line_end - m.end()) else { continue; };
+        // "primary key", "press key": the word before the label names its kind.
+        let before = text[..m.start()].trim_end_matches([' ', '\t']);
+        let joined = before.len() < m.start();
+        let prev = if joined { before.rsplit(|ch: char| !ch.is_alphanumeric()).next().unwrap_or("").to_ascii_lowercase() } else { String::new() };
+        let Some((start, end)) = label_value(&c[1].to_ascii_lowercase(), &prev, &c[2], &text[m.end()..], line_end - m.end()) else { continue; };
         out.push_str(&text[at..m.end() + start]);
         out.push_str(S);
         at = m.end() + end;
@@ -161,6 +212,15 @@ fn redact_labels(label: &Regex, text: &str) -> String {
 fn secret_like(word: &str) -> bool {
     let w = word.trim_end_matches(['.', ',', ';', ':', '!', '?', ')']);
     !w.is_empty() && (w.bytes().any(|b| b.is_ascii_digit()) || w.bytes().any(|b| !b.is_ascii_alphanumeric() && b < 128) || w.chars().skip(1).any(char::is_uppercase) || w.chars().count() >= 12)
+}
+
+/// A lone lower-case word that is not an English prose word: "letmein",
+/// "hunter", "abcdefgh". Common words and English word endings are prose.
+fn bare_password(word: &str) -> bool {
+    let w = word.trim_end_matches(['.', ',', ';', '!', '?', ')']);
+    let n = w.len();
+    (4..=11).contains(&n) && w.bytes().all(|b| b.is_ascii_lowercase()) && !PROSE.contains(&w) && !STATUS.contains(&w)
+        && !["ed", "ing", "ly", "ble", "ful", "ive", "ous", "al", "ent", "ant", "ary", "ory", "ion", "ness", "ment", "less", "ic", "ate", "ure", "ise", "ize"].iter().any(|e| w.ends_with(e))
 }
 
 /// A shell or template reference, not a value: $NAME, ${...}, $(...).
@@ -182,14 +242,16 @@ fn reference(word: &str) -> bool {
 /// line (a tight `NAME=value` stops at whitespace). Narrated labels ("the key
 /// is ...", "set the password to ...", "token abc123") withhold the next word
 /// only when it reads as a secret, so prose stays as written.
-fn label_value(name: &str, separator: &str, rest: &str, line_end: usize) -> Option<(usize, usize)> {
-    let sep = separator.trim().trim_matches(['"', '\'']).to_ascii_lowercase();
+fn label_value(name: &str, prev: &str, separator: &str, rest: &str, line_end: usize) -> Option<(usize, usize)> {
+    let sep = separator.trim().trim_matches(['"', '\'']).to_ascii_lowercase().replace('：', ":");
     let tight = !separator.chars().any(char::is_whitespace) && sep.starts_with('=');
     let narrated = sep.is_empty() || ((sep.starts_with("is") || sep.starts_with("was")) && !sep.ends_with(':')) || sep.ends_with("to") || sep == "as" || sep == "-" || sep == "->";
     if matches!(name, "pass" | "pwd") && !sep.starts_with('=') { return None; }
     // Quantities, not secrets: token_count, max_token (whole segments only).
     let segments: Vec<&str> = name.split(['_', '-', ' ']).filter(|s| !s.is_empty()).collect();
     if segments.last().is_some_and(|l| COUNTS.contains(l)) || segments.first().is_some_and(|f| matches!(*f, "max" | "min")) { return None; }
+    let keyish = segments.last().is_some_and(|l| matches!(*l, "key" | "keys" | "token" | "tokens"));
+    if keyish && (NOT_SECRET.contains(&prev) || (segments.len() > 1 && segments.first().is_some_and(|f| NOT_SECRET.contains(f)))) { return None; }
     if rest.is_empty() { return None; }
     // The value starts on a later line: a fenced block, or an indented line (YAML).
     if line_end == 0 {
@@ -228,7 +290,18 @@ fn label_value(name: &str, separator: &str, rest: &str, line_end: usize) -> Opti
     if narrated {
         // A quoted or plain word that reads as a secret; prose is left alone.
         let bare = word.trim_matches(['"', '\'', '`']);
-        if !secret_like(bare) { return None; }
+        // "private key bytes: <value>": the value after the hand-on word is withheld whole.
+        if bare.strip_suffix(':').is_some_and(|w| CHAIN.contains(&w.to_ascii_lowercase().as_str())) {
+            let after = &rest[word_end..line_end];
+            let lead = after.len() - after.trim_start().len();
+            let value = after.trim();
+            if value.is_empty() || STATUS.contains(&value.to_ascii_lowercase().as_str()) { return None; }
+            return Some((word_end + lead, word_end + lead + value.len()));
+        }
+        // Not after "as": "log in as admin" names a role.
+        let verb = sep.starts_with("is") || sep.starts_with("was") || sep.ends_with("to");
+        let clause_end = bare.ends_with(['.', ',', ';', '!', '?', ')']) || rest[word_end..line_end].trim().is_empty();
+        if !secret_like(bare) && !(verb && clause_end && bare_password(bare)) { return None; }
         let lead = word.len() - word.trim_start_matches(['"', '\'', '`']).len();
         let body = bare.trim_end_matches(['.', ',', ';', ':', '!', '?', ')']);
         return Some((lead, lead + body.len()));
@@ -241,7 +314,10 @@ fn label_value(name: &str, separator: &str, rest: &str, line_end: usize) -> Opti
     let end = if tight { word_end } else { line_end };
     let value = rest[..end].trim_end();
     if value.is_empty() { return None; }
-    if !tight && STATUS.contains(&value.trim_end_matches(['.', ',', ';', ':', '!', '?']).to_ascii_lowercase().as_str()) { return None; }
+    // A status word is prose; "auth=on" is a switch, not a credential.
+    if (!tight || name == "auth") && STATUS.contains(&value.trim_end_matches(['.', ',', ';', ':', '!', '?']).to_ascii_lowercase().as_str()) { return None; }
+    // "tokens: 1234" counts model tokens.
+    if segments.last() == Some(&"tokens") && value.bytes().all(|b| b.is_ascii_digit() || b == b',') { return None; }
     Some((0, value.len()))
 }
 
@@ -519,16 +595,54 @@ mod tests {
         }
     }
 
+    #[test] fn review_5_leaks_are_closed() {
+        for (input, expect) in [
+            ("password:\r\n  hunter2", format!("password:\n  {SECRET}")),
+            ("The password is:\r\n```\r\nhunter2\r\n```", format!("The password is:\n```\n{SECRET}```")),
+            ("the password is letmein", format!("the password is {SECRET}")),
+            ("the password is hunter.", format!("the password is {SECRET}.")),
+            ("the api key is abcdefgh", format!("the api key is {SECRET}")),
+            ("token is abcdefgh", format!("token is {SECRET}")),
+            ("<password>hunter2</password>", format!("<password>{SECRET}</password>")),
+            ("password：hunter2", format!("password：{SECRET}")),
+            ("ed25519 private key bytes: 9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60", format!("ed25519 private key bytes: {SECRET}")),
+            ("seed phrase: abandon abandon abandon about", format!("seed phrase: {SECRET}")),
+            ("mnemonic: zoo zoo zoo wrong", format!("mnemonic: {SECRET}")),
+            ("nsec1vl029mgpspedva04g90vltkh6fvh240zqtv9k0t9af8935ke9laqsnlfe5", SECRET.to_owned()),
+            ("ali\u{2024}ce@example.com", EMAIL.to_owned()),
+        ] {
+            assert_eq!(public_text(input, 4000).unwrap(), expect, "{input}");
+        }
+    }
+
+    #[test] fn review_5_over_filtering_is_gone() {
+        for keep in [
+            "primary key: id", "foreign key: user_id", "primary_key=user_id", "sort key: date_created",
+            "cache key: v2:/home", "Press key: Enter", "Tokens: 1234", "tokens: 1,234", "input_tokens: 1234",
+            "prompt_tokens=50", "auth=on", "Merged branch feature/AddHiveFeed2026PublicRepliesV2Final",
+            "The filter prints [secret withheld] in place of the value.", "[email withheld] wrote",
+            "the token is generated per request.", "the password is stored.", "the key is clarity of thought",
+            "token count: 1234", "owner+hive@example.org",
+        ] {
+            assert_eq!(clean(keep), keep, "changed");
+        }
+        assert_eq!(clean("/home/x/workspace/Swarm09AbCdEfGhIjKlMnOp/notes"), format!("/home/x/workspace/{SECRET}/notes"));
+        // The activity line is filtered once, so its marker is not read again.
+        assert_eq!(public_text("bash: rotate the token abc123x", 180).unwrap(), format!("bash: rotate the token {SECRET}"));
+    }
+
     /// Alarm, not a cap: the filter must stay linear on one long line of labels.
-    /// 1 MiB of "token: $x " took 2.2 s with the old per-label line scan
+    /// 1 MiB of "token: $x " took 2.2 s with the old per-label line scan; each shape here is 512 KiB
     /// (review 4, release build); the threshold is far above a linear run.
     #[test] fn many_labels_on_one_line_stay_fast() {
-        let line = "token: $x ".repeat(100_000);
-        let start = std::time::Instant::now();
-        let out = clean(&line);
-        let took = start.elapsed();
-        assert_eq!(out.len(), line.len());
-        assert!(took < std::time::Duration::from_secs(5), "redact took {took:?} on {} bytes of labels", line.len());
+        for shape in ["token: $x ", "--token --x ", "password: \"a\" ", "the key is to "] {
+            let line = shape.repeat(524_288 / shape.len());
+            let start = std::time::Instant::now();
+            let _ = clean(&line);
+            let took = start.elapsed();
+            assert!(took < std::time::Duration::from_secs(5), "redact took {took:?} on {} bytes of {shape:?}", line.len());
+        }
+        assert_eq!(clean(&"token: $x ".repeat(1000)), "token: $x ".repeat(1000));
     }
 
     #[test] fn control_characters_are_dropped_not_the_reply() {

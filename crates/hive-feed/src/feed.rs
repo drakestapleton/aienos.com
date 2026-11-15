@@ -187,7 +187,9 @@ impl Collector {
             }
             if custom == "tool_execution_start" {
                 let d = &value["data"]; let tool = label(text(d,"toolName"), "tool");
-                let action = public_text(text(d,"intent"), 180).and_then(|i| public_text(&format!("{tool}: {i}"), 180)).unwrap_or_else(|| tool.clone());
+                let intent = text(d,"intent");
+                // Filtered once: a second pass would read its own marker as a value.
+                let action = if intent.trim().is_empty() { None } else { public_text(&format!("{tool}: {intent}"), 180) }.unwrap_or_else(|| tool.clone());
                 let date = safe_date(&d["startedAt"]).or(at.clone());
                 node.tools.insert(text(d,"toolCallId").to_owned(), (action.clone(), date.clone().unwrap_or_default()));
                 node.public.activity = action; node.public.activity_state = "running".into(); node.public.status = "working".into(); node.public.updated_at = date; node.terminal = None;
