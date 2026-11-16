@@ -168,7 +168,7 @@
   ],
   "below": {
     "name": "Below Omega, and not part of it: the driver",
-    "what": "Omega reaches the GPU through the physics repository's driver client (nvrm/nvrm.c, m16/m16_native.c). The client talks to the open-source GPU kernel module installed on the Spark (nvidia.ko, nvidia-uvm.ko, version 580.173.02), and the module boots the GPU's signed GSP firmware. My own kernel driver is a separate job, L332. The firmware runs as shipped: the GPU checks its signature and boots nothing else.",
+    "what": "Omega's GPU stack talks to the GPU through the physics repository's driver client (nvrm/nvrm.c, m16/m16_native.c). The client talks to the open-source GPU kernel module installed on the Spark (nvidia.ko, nvidia-uvm.ko, version 580.173.02), and the module boots the GPU's signed GSP firmware. My own kernel driver is a separate job, L332. The firmware runs as shipped: the GPU checks its signature and boots nothing else.",
     "links": [
       [
         "nvrm/nvrm.c",
@@ -423,7 +423,7 @@
     },
     {
       "title": "The kernel driver is the open kernel module",
-      "text": "Omega reaches the GPU through the physics driver client, which talks to nvidia.ko and nvidia-uvm.ko, version 580.173.02. Aien's own GB10 driver is a separate job, L332.",
+      "text": "Omega's GPU stack talks to the GPU through the physics repository's driver client, which talks to nvidia.ko and nvidia-uvm.ko, version 580.173.02. Aien's own GB10 driver is a separate job, L332.",
       "links": [
         [
           "nvrm/nvrm.c",
