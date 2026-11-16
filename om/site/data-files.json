@@ -109,7 +109,8 @@
     "schema": "checked, utc; then limit, provider, account, plan, window, label, percent used, resets utc, ok|exhausted.",
     "cadence": "with the ledger, at most every 30 minutes on its own",
     "media_type": "text/tab-separated-values",
-    "url": "https://www.aienos.com/data/accounts.tsv"
+    "url": "https://www.aienos.com/data/accounts.tsv",
+    "optional": true
   },
   {
     "path": "/data/routing.tsv",
@@ -117,7 +118,8 @@
     "schema": "role|agent|seat, name, model selector.",
     "cadence": "when the configuration changes",
     "media_type": "text/tab-separated-values",
-    "url": "https://www.aienos.com/data/routing.tsv"
+    "url": "https://www.aienos.com/data/routing.tsv",
+    "optional": true
   },
   {
     "path": "/feed.xml",
