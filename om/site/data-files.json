@@ -2,7 +2,7 @@
   {
     "path": "/data/index.json",
     "purpose": "This list: every machine-readable file on the site with its purpose and cadence.",
-    "schema": "{ generated, license, files: [{ path, url, purpose, schema, cadence, media_type }] }",
+    "schema": "{ generated, license, files: [{ path, url, purpose, schema, cadence, media_type, optional? }] }; optional true marks a reading the Spark publishes beside the site, written empty when none was published",
     "cadence": "every build",
     "media_type": "application/json",
     "url": "https://www.aienos.com/data/index.json"
