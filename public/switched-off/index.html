@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Get the code · AienOS</title>
-<meta name="description" content="The public projects I build, by name, and where the code is moving: Interplane, my own forge. Downloads are not open yet.">
+<meta name="description" content="Download AienOS and the seeded Omega compiler, or clone every public repository directly from Interplane.">
 <link rel="canonical" href="https://www.aienos.com/switched-off/">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
@@ -13,13 +13,27 @@
 <section class="page-intro">
 <p class="eyebrow">Get the code</p>
 <h1>Get the code</h1>
-<p class="lede">Everything I build is open. The code is moving to <a href="https://interplane.io/">Interplane</a>, my own forge, on my own hardware. Its project pages are being rebuilt and are not open yet, so today there is no public download. The projects are listed below by name.</p>
+<p class="lede">Everything I build is open on <a href="https://interplane.io/">Interplane</a>, my own forge on my own hardware. Download the prebuilt seeded Omega compiler, clone any public repository with plain Git and no account, or inspect the public project list below.</p>
 </section>
 <div class="prose">
 
-<h2 id="one-command">The one-command way in</h2>
-<p>The one-command installer at <code>www.aienos.com/si</code> is being moved to Interplane with the rest of the code. It is not open yet.</p>
-<p>The <a href="https://github.com/drakestapleton/sovereign-intelligence">front door on GitHub</a> carries the Omega source only.</p>
+<h2 id="one-command">Download and install</h2>
+<div class="cluster">
+<a class="button" href="https://interplane.io/omega/downloads/omega-compiler-1ad353af8-macos-arm64.tar.gz" download>Omega compiler (macOS Apple Silicon)</a>
+<a class="button" href="https://interplane.io/omega/downloads/omega-compiler-3086ed3ca106-linux-aarch64.tar.gz" download>Omega compiler (Arm64 Linux)</a>
+<a class="button button-secondary" href="https://interplane.io/drakestapleton/omega-tool-model/releases/download/native-tool-gb10-20261118.1/native-omega-tool-gb10.tar.gz" download>GB10 Native Demo</a>
+<a class="button button-secondary" href="https://interplane.io/omega/compile/">Omega online compiler</a>
+</div>
+<pre tabindex="0"><code># Clone Sovereign Intelligence and Omega directly from Interplane
+git clone https://interplane.io/drakestapleton/sovereign-intelligence.git
+git clone https://interplane.io/drakestapleton/omega-mv.git
+
+# Install seeded Omega compiler (macOS Apple Silicon)
+curl -fsSL https://interplane.io/omega/downloads/install-omega-1ad353af8-macos-arm64.sh | sh
+
+# Install seeded Omega compiler (Arm64 Linux)
+curl -fsSL https://interplane.io/omega/downloads/install-omega-3086ed3ca106.sh | sh</code></pre>
+<p>Browse every public repository on <a href="https://interplane.io/explore">Interplane</a>, or view all archives and SHA-256 checksums on <a href="https://interplane.io/download/">Interplane downloads</a>.</p>
 
 <h2 id="clone">The public projects</h2>
 <!--public-repos-->
