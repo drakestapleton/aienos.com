@@ -12,17 +12,21 @@ Every card is listed in CARDS; the Rust builder maps pages to these files
 in crates/site-builder/src/seo.rs (fn image_for). Keep the two in step.
 """
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
-import os, sys
+import math, os, sys
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "public")
 W, H = 1200, 630
-BG = (8, 9, 12)
-GRID = (28, 37, 54)
-BLUE = (45, 127, 249)
-GREEN = (0, 229, 153)
-TEXT = (241, 245, 249)
-MUTED = (148, 163, 184)
-DIM = (100, 116, 139)
+BG = (6, 10, 18)
+CARD_BG = (12, 19, 32)
+GRID = (26, 37, 54)
+CYAN = (34, 211, 238)
+AMBER = (251, 191, 36)
+BLUE = (59, 130, 246)
+GREEN = (52, 211, 153)
+VIOLET = (168, 85, 247)
+TEXT = (243, 246, 251)
+MUTED = (163, 177, 198)
+DIM = (126, 145, 171)
 
 CARDS = [
     # file, kicker, claim (two lines max), sub line, address
@@ -110,43 +114,71 @@ def wrap(draw, text, f, width):
         lines.append(cur)
     return lines
 
+def draw_top_ribbon(d, w, h=6):
+    stops = [CYAN, BLUE, AMBER, GREEN, CYAN]
+    segs = len(stops) - 1
+    for x in range(w):
+        t = (x / max(1, w - 1)) * segs
+        i = min(segs - 1, int(t))
+        f = t - i
+        c = tuple(int(stops[i][k] * (1 - f) + stops[i + 1][k] * f) for k in range(3))
+        d.line((x, 0, x, h - 1), fill=c + (255,))
+
+def draw_strands(base):
+    layer = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    strands = [(CYAN, 0.0), (AMBER, 1.57), (BLUE, 3.14), (GREEN, 4.71)]
+    cy = 585
+    for col, phase in strands:
+        pts = []
+        for x in range(0, W + 8, 8):
+            y = cy + math.sin((x / 180.0) * math.pi + phase) * 18.0
+            pts.append((x, y))
+        d.line(pts, fill=col + (185,), width=4, joint="curve")
+    glow_layer = layer.filter(ImageFilter.GaussianBlur(6))
+    base.alpha_composite(glow_layer)
+    base.alpha_composite(layer)
+
 def card(file, kicker, claim, sub, address):
     im = Image.new("RGBA", (W, H), BG + (255,))
     d = ImageDraw.Draw(im)
-    for x in range(0, W, 60):
-        d.line((x, 0, x, H), fill=GRID + (40,), width=1)
-    for y in range(0, H, 60):
-        d.line((0, y, W, y), fill=GRID + (40,), width=1)
-    glow(im, (1040, 120), 300, BLUE, 70)
-    glow(im, (160, 600), 260, GREEN, 45)
+    for x in range(0, W, 64):
+        d.line((x, 0, x, H), fill=GRID + (32,), width=1)
+    for y in range(0, H, 64):
+        d.line((0, y, W, y), fill=GRID + (32,), width=1)
+    glow(im, (1040, 90), 340, CYAN, 55)
+    glow(im, (140, 560), 300, VIOLET, 50)
+    glow(im, (620, 620), 260, BLUE, 35)
+    draw_strands(im)
     d = ImageDraw.Draw(im)
-    # Brand mark: a small bracket in a blue box, like the site header.
-    d.rounded_rectangle((80, 72, 134, 126), radius=8, outline=BLUE, width=2, fill=(14, 18, 25, 255))
-    d.line((96, 112, 112, 99, 96, 86), fill=GREEN, width=3)
-    d.line((112, 112, 122, 112), fill=GREEN, width=3)
-    fk = font(BOLD, 28)
-    d.text((152, 80), kicker, font=fk, fill=TEXT)
-    fm = font(MONO, 22)
+    draw_top_ribbon(d, W, 6)
+    # Brand mark: geometric AienOS badge in Interplane deep-navy card.
+    d.rounded_rectangle((80, 68, 134, 122), radius=10, outline=CYAN, width=2, fill=CARD_BG + (255,))
+    d.polygon([(107, 80), (122, 110), (92, 110)], outline=CYAN, width=2)
+    d.ellipse((103, 97, 111, 105), fill=GREEN)
+    fk = font(MONO, 24)
+    d.text((154, 82), kicker, font=fk, fill=CYAN)
+    fm = font(MONO, 20)
     aw = d.textlength(address, font=fm)
-    d.text((W - 80 - aw, 86), address, font=fm, fill=DIM)
-    fc = font(BOLD, 64)
+    d.text((W - 80 - aw, 84), address, font=fm, fill=DIM)
+    fc = font(BOLD, 62)
     lines = wrap(d, claim, fc, 1040)
-    y = 200
+    y = 178
     for ln in lines[:3]:
         d.text((80, y), ln, font=fc, fill=TEXT)
-        y += 74
-    fs = font(REG, 28)
+        y += 72
+    fs = font(REG, 27)
     y += 18
     for ln in wrap(d, sub, fs, 1000)[:2]:
         d.text((80, y), ln, font=fs, fill=MUTED)
         y += 38
-    # Badges along the bottom.
+    # Badges above the 4-strand wave.
     bx = 80
-    for label, col in (("Open source, Apache-2.0", GREEN), ("Alpha testing", (245, 166, 35)), ("Receipts over claims", BLUE)):
+    for label, col in (("Open source, Apache-2.0", GREEN), ("Alpha testing", AMBER), ("Receipts over claims", CYAN)):
         tw = d.textlength(label, font=fm)
-        d.rounded_rectangle((bx, 518, bx + tw + 30, 558), radius=6, outline=col, width=1, fill=(14, 18, 25, 255))
-        d.text((bx + 15, 526), label, font=fm, fill=col)
-        bx += tw + 46
+        d.rounded_rectangle((bx, 482, bx + tw + 28, 520), radius=6, outline=col, width=1, fill=CARD_BG + (255,))
+        d.text((bx + 14, 490), label, font=fm, fill=col)
+        bx += tw + 42
     im.convert("RGB").save(os.path.join(OUT, file), optimize=True)
     print("wrote", file)
 
@@ -158,12 +190,13 @@ def logo():
     """A 512 x 512 mark for structured data (Organization.logo wants a raster)."""
     s = 512
     im = Image.new("RGBA", (s, s), BG + (255,))
-    glow(im, (420, 90), 160, BLUE, 80)
-    glow(im, (90, 430), 140, GREEN, 50)
+    glow(im, (420, 90), 180, CYAN, 70)
+    glow(im, (90, 430), 160, VIOLET, 55)
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle((96, 96, 416, 416), radius=48, outline=BLUE, width=10, fill=(14, 18, 25, 255))
-    d.line((176, 328, 268, 256, 176, 184), fill=GREEN, width=22, joint="curve")
-    d.line((268, 328, 336, 328), fill=GREEN, width=22)
+    draw_top_ribbon(d, s, 14)
+    d.rounded_rectangle((88, 88, 424, 424), radius=48, outline=CYAN, width=10, fill=CARD_BG + (255,))
+    d.polygon([(256, 148), (352, 344), (160, 344)], outline=CYAN, width=14)
+    d.ellipse((232, 266, 280, 314), fill=GREEN)
     im.convert("RGB").save(os.path.join(OUT, "logo.png"), optimize=True)
     print("wrote logo.png")
 
