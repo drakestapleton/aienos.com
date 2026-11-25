@@ -20,10 +20,11 @@
 <h2 id="one-command">Download and install</h2>
 <div class="cluster">
 <a class="button" href="https://interplane.io/omega/compile/">Try Omega online</a>
+<a class="button button-secondary" href="https://interplane.io/omega/downloads/omega-compiler-bb1f6ccb-linux-x86_64.tar.gz" download>Windows WSL 2 / x86-64 (.tar.gz)</a>
 <a class="button button-secondary" href="https://interplane.io/omega/downloads/omega-compiler-3086ed3ca106-linux-aarch64.tar.gz" download>Omega compiler (Arm64 Linux)</a>
 <a class="button button-secondary" href="https://interplane.io/drakestapleton/omega-tool-model/releases/download/native-tool-gb10-20261118.1/native-omega-tool-gb10.tar.gz" download>GB10 Native Demo</a>
 </div>
-<p>No Apple developer tax: on macOS Apple Silicon, install via Homebrew or Terminal so macOS does not attach a browser quarantine warning. Every installer verifies SHA-256 digests before linking <code>omc</code>.</p>
+<p>No Apple or Microsoft signing tax: on macOS Apple Silicon, install via Homebrew or Terminal so macOS does not attach a browser quarantine warning. On Windows 10/11, install inside WSL 2 (<code>wsl</code>; run <code>wsl --install</code> once in PowerShell if needed) so Windows SmartScreen never blocks the binary. Every installer verifies SHA-256 digests before linking <code>omc</code>.</p>
 <pre tabindex="0"><code># macOS Apple Silicon via Homebrew (SHA-256 verified, zero Gatekeeper warning)
 brew tap drakestapleton/omega https://interplane.io/drakestapleton/homebrew-omega.git
 brew install drakestapleton/omega/omc
@@ -32,6 +33,11 @@ brew install drakestapleton/omega/omc
 curl -fsSLO https://interplane.io/omega/downloads/omega-compiler-1ad353af8-macos-arm64.tar.gz
 curl -fsSLO https://interplane.io/omega/downloads/install-omega-1ad353af8-macos-arm64.sh
 sh install-omega-1ad353af8-macos-arm64.sh omega-compiler-1ad353af8-macos-arm64.tar.gz
+
+# Windows 10/11 (inside WSL 2) or x86-64 Linux (zero SmartScreen warning)
+curl -fsSLO https://interplane.io/omega/downloads/omega-compiler-bb1f6ccb-linux-x86_64.tar.gz
+curl -fsSLO https://interplane.io/omega/downloads/install-omega-bb1f6ccb-x86_64.sh
+sh install-omega-bb1f6ccb-x86_64.sh omega-compiler-bb1f6ccb-linux-x86_64.tar.gz
 
 # Arm64 Linux via Terminal curl (installs ~/.local/bin/omc)
 curl -fsSLO https://interplane.io/omega/downloads/omega-compiler-3086ed3ca106-linux-aarch64.tar.gz
