@@ -68,11 +68,11 @@
     "links": [
       [
         "The full walkthrough, with reproduction commands",
-        "o:docs/SEED_BIRTH.md"
+        "o:seed/README.md"
       ],
       [
         "Root and full-chain replay evidence",
-        "o/:evidence/seed-birth-20261022"
+        "o/:evidence/HELIX-BRAID4-RSI-JIT-20261121"
       ]
     ]
   },
@@ -94,8 +94,8 @@
           "o/:tools/omegese"
         ],
         [
-          "src/compiler",
-          "o/:src/compiler"
+          "seed/omc",
+          "o/:seed/omc"
         ],
         [
           "src/checker2",
