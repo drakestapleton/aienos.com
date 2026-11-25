@@ -24,15 +24,21 @@
 <a class="button button-secondary" href="https://interplane.io/drakestapleton/omega-tool-model/releases/download/native-tool-gb10-20261118.1/native-omega-tool-gb10.tar.gz" download>GB10 Native Demo</a>
 <a class="button button-secondary" href="https://interplane.io/omega/compile/">Omega online compiler</a>
 </div>
-<pre tabindex="0"><code># Clone Sovereign Intelligence and Omega directly from Interplane
+<pre tabindex="0"><code># macOS Apple Silicon: download, verify SHA-256 &amp; install ~/.local/bin/omc
+curl -fsSLO https://interplane.io/omega/downloads/omega-compiler-1ad353af8-macos-arm64.tar.gz
+curl -fsSLO https://interplane.io/omega/downloads/install-omega-1ad353af8-macos-arm64.sh
+sh install-omega-1ad353af8-macos-arm64.sh omega-compiler-1ad353af8-macos-arm64.tar.gz
+
+# Arm64 Linux: download, verify SHA-256 &amp; install ~/.local/bin/omc
+curl -fsSLO https://interplane.io/omega/downloads/omega-compiler-3086ed3ca106-linux-aarch64.tar.gz
+curl -fsSLO https://interplane.io/omega/downloads/install-omega-3086ed3ca106.sh
+sh install-omega-3086ed3ca106.sh omega-compiler-3086ed3ca106-linux-aarch64.tar.gz
+
+# Clone Sovereign Intelligence, Omega, Aienux kernel, and CUDA++ directly from Interplane
 git clone https://interplane.io/drakestapleton/sovereign-intelligence.git
 git clone https://interplane.io/drakestapleton/omega-mv.git
-
-# Install seeded Omega compiler (macOS Apple Silicon)
-curl -fsSL https://interplane.io/omega/downloads/install-omega-1ad353af8-macos-arm64.sh | sh
-
-# Install seeded Omega compiler (Arm64 Linux)
-curl -fsSL https://interplane.io/omega/downloads/install-omega-3086ed3ca106.sh | sh</code></pre>
+git clone https://interplane.io/drakestapleton/aienux.git
+git clone https://interplane.io/drakestapleton/CUDApp.git</code></pre>
 <p>Browse every public repository on <a href="https://interplane.io/explore">Interplane</a>, or view all archives and SHA-256 checksums on <a href="https://interplane.io/download/">Interplane downloads</a>.</p>
 
 <h2 id="clone">The public projects</h2>
