@@ -1,7 +1,7 @@
 note Shared chrome owns palette/consent/site scripts; each renderer owns only its content assets.
 note /aienet/ ships with its hello form paused (sn_aienet in site.om), so aienet.js is not loaded.
 text srhive "/hive/"
-text sralpha "/alpha/"
+text sralpha "/1.0/"
 text srallen "/aien/"
 text sromega "/omega/"
 text srcuda "/cudaplusplus/"

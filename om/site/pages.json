@@ -546,17 +546,17 @@
     "english": "/aien/"
   },
   {
-    "path": "/alpha/",
-    "title": "Sovereign Intelligence Alpha",
-    "description": "The downloadable Sovereign Intelligence package, built on AienOS: release, installer and evidence.",
+    "path": "/1.0/",
+    "title": "Sovereign Intelligence 1.0",
+    "description": "Sovereign Intelligence 1.0, built on AienOS: 408 bytes to silicon, Omega NG + Lean 4 verification, 1-command installer, and live GB10 receipts.",
     "area": "SI",
     "mode": "artifact",
     "source": "om/alpha-page/main.html",
     "kind": "Collection",
-    "published": "2026-10-26",
-    "image": "/og.png",
+    "published": "2026-11-26",
+    "image": "/assets/si-1-0-prism.jpg",
     "doi": "",
-    "english": "/alpha/"
+    "english": "/1.0/"
   },
   {
     "path": "/agora/",

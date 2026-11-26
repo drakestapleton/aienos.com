@@ -363,6 +363,7 @@ note ---------------------------------------------------------------- paths
 note sv_ppath: the site path of index file q ("index.html" -> "/", "a/b/index.html" -> "/a/b/") as
 note a new slot; 0 when q is not an index.html.
 text vredold "/allen/"
+text vredold2 "/alpha/"
 fn sv_ppath q ulong to ulong
 wo = get vfo q
 wl = get vfl q
@@ -385,26 +386,32 @@ sv_push 47
 for wj ulong wb
 sv_push get vfp add wo wj
 end
-if and eq sv_n ws len vredold sv_eqat ws 0 vredold
+if or and eq sv_n ws len vredold sv_eqat ws 0 vredold and eq sv_n ws len vredold2 sv_eqat ws 0 vredold2
 sv_drop ws
 ret 0
 end
 ret ws
 end
 note ---------------------------------------------------------------- redirect stubs
-note main's seo::REDIRECTS: /allen/ forwards to /aien/. The stub is not a page (sv_ppath skips it);
-note it must exist, stay out of search and forward with and without scripts.
+note main's seo::REDIRECTS: /allen/ -> /aien/ and /alpha/ -> /1.0/. Stubs are not pages (sv_ppath skips them);
+note each must exist, stay out of search and forward with and without scripts.
 text vredrel "allen/index.html"
+text vredrel2 "alpha/index.html"
 note seo.rs consent boundary: the program runner (csp::RUNNER_PATH) is replaced by what it runs in an
 note opaque origin, so like a redirect stub it loads no consent dialog and no pixel.
 text vrunrel "aien/run.html"
 text vrrd "R1"
 text vtrdmiss "redirect stub /allen/ was not written"
 text vtrdlack "redirect stub /allen/ lacks noindex, the refresh or the scripted forward to /aien/"
+text vtrd2miss "redirect stub /alpha/ was not written"
+text vtrd2lack "redirect stub /alpha/ lacks noindex, the refresh or the scripted forward to /1.0/"
 text vrdn1 "<meta name=\"robots\" content=\"noindex\">"
 text vrdn2 "<meta http-equiv=\"refresh\" content=\"0; url=/aien/\">"
 text vrdn3 "<script src=\"/js/redirect.js\" data-to=\"/aien/\"></script>"
 text vrdn4 "<a href=\"/aien/\">"
+text vrd2n2 "<meta http-equiv=\"refresh\" content=\"0; url=/1.0/\">"
+text vrd2n3 "<script src=\"/js/redirect.js\" data-to=\"/1.0/\"></script>"
+text vrd2n4 "<a href=\"/1.0/\">"
 fn sv_rdhas s ulong pat view uchar * to bool
 ret ne sv_findx s pat 0 sv_n s false VNONE
 end
@@ -413,10 +420,20 @@ sv_prel vredrel
 ws = sv_load
 if eq ws 0
 sv_fail vrrd vtrdmiss
-ret
-end
+else
 if not and and sv_rdhas ws vrdn1 sv_rdhas ws vrdn2 and sv_rdhas ws vrdn3 sv_rdhas ws vrdn4
 sv_fail vrrd vtrdlack
+end
+sv_drop ws
+end
+sv_prel vredrel2
+ws = sv_load
+if eq ws 0
+sv_fail vrrd vtrd2miss
+ret
+end
+if not and and sv_rdhas ws vrdn1 sv_rdhas ws vrd2n2 and sv_rdhas ws vrd2n3 sv_rdhas ws vrd2n4
+sv_fail vrrd vtrd2lack
 end
 sv_drop ws
 end

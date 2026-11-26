@@ -1,16 +1,16 @@
-//! Seeded Omega owns the page structure and browser client.
+//! Seeded Omega owns the Sovereign Intelligence 1.0 page structure and browser client.
 use maud::{html, Markup, PreEscaped};
-pub const TITLE: &str = "Sovereign Intelligence: alpha testing is open | AienOS";
-pub const DESCRIPTION: &str = "The downloadable Sovereign Intelligence package, built on AienOS: release, installer and evidence.";
-pub const URL: &str = "https://www.aienos.com/alpha/";
+pub const TITLE: &str = "Sovereign Intelligence 1.0 | AienOS";
+pub const DESCRIPTION: &str = "Sovereign Intelligence 1.0, built on AienOS: 408 bytes to silicon, Omega NG + Lean 4 verification, 1-command installer, and live GB10 receipts.";
+pub const URL: &str = "https://www.aienos.com/1.0/";
 pub const PAGE: &str = include_str!("../../../../om/alpha-page/main.html");
 pub fn render_alpha_page() -> Markup { html! { (PreEscaped(PAGE)) } }
 pub fn render_alpha_entry() -> Markup {
     html! {
-        a href="/alpha/" style="display:block;padding:24px;text-align:center;background:var(--bg-surface);border-bottom:1px solid var(--accent-green);color:var(--text-primary);" {
-            strong style="color:var(--accent-green);font-family:var(--font-mono);" { "SOVEREIGN INTELLIGENCE · ALPHA TESTING IS OPEN" }
-            " · Built on AienOS. Read the release scope and receipts. "
-            span style="text-decoration:underline;text-underline-offset:4px;" { "Get the installer →" }
+        a href="/1.0/" style="display:block;padding:24px;text-align:center;background:var(--bg-surface);border-bottom:1px solid var(--accent-green);color:var(--text-primary);" {
+            strong style="color:var(--accent-green);font-family:var(--font-mono);" { "SOVEREIGN INTELLIGENCE 1.0 · LIVE" }
+            " · Built on AienOS. Read the 1.0 architecture, Lean 4 proofs, and receipts. "
+            span style="text-decoration:underline;text-underline-offset:4px;" { "Get the 1.0 installer →" }
         }
     }
 }
@@ -30,11 +30,11 @@ mod tests {
     }
     #[test]
     fn alpha_preserves_install_and_evidence_boundaries() {
-        for text in ["git clone --branch alpha-20261026.2 https://interplane.io/drakestapleton/sovereign-intelligence &amp;&amp; cd sovereign-intelligence &amp;&amp; sh installer/install.sh", "Everything comes from the public GitHub repo", "NOT_RUN", "GB10", "kernel driver stay", "alpha-uninstall", "<code>sovereign-intelligence release alpha-20261026.2/aienos.om</code>", "id=\"alpha-motion\""] {
+        for text in ["git clone https://interplane.io/drakestapleton/sovereign-intelligence &amp;&amp; cd sovereign-intelligence &amp;&amp; sh install-si-1.0.sh", "SOVEREIGN INTELLIGENCE 1.0", "PHYSICAL_SILICON=NOT_RUN", "GB10", "Omega NG", "Lean 4", "id=\"alpha-motion\""] {
             assert!(PAGE.contains(text), "missing {text}");
         }
-        for banned in ["curl -fsSL", "| sh", "href=\"/install.sh\""] {
-            assert!(!PAGE.contains(banned), "/alpha/ must not ask visitors to fetch a script from this site: {banned}");
+        for banned in ["curl -fsSL", "| sh", "href=\"/install.sh\"", "alpha-20261026.2"] {
+            assert!(!PAGE.contains(banned), "/1.0/ must not carry stale alpha or remote-pipe install commands: {banned}");
         }
         let css = include_str!("../../../../public/assets/alpha.css");
         assert!(css.contains("prefers-reduced-motion:no-preference"));

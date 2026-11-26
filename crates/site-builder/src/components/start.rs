@@ -62,8 +62,8 @@ pub fn render_start_page() -> Markup {
                         "."
                     }
                     p {
-                        "Sovereign Intelligence release state: alpha testing for Linux arm64 and NVIDIA GB10. The installer and its evidence boundaries are at "
-                        a href="/alpha/" { "/alpha/" }
+                        "Sovereign Intelligence 1.0 release state: 5-topology pure-Omega stack, Omega NG + Lean 4 verification, and live GB10 receipts at "
+                        a href="/1.0/" { "/1.0/" }
                         ". The canonical layer record remains "
                         a href="/status.json" { "status.json" }
                         "."
