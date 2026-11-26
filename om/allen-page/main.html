@@ -1,45 +1,48 @@
-<div class="allen" id="allen" data-ready="false" data-busy="false" data-mode="grounded">
+<div class="allen" id="allen" data-ready="false" data-busy="false" data-mode="grounded" data-pane="split">
 <div class="aien-shell">
-<header class="aien-topbar" aria-label="Aien chat header">
+<header class="aien-topbar" aria-label="Aien Omega Observer header">
 <div class="aien-brand-bar">
-<a class="aien-home-link" href="/"><span class="aien-dot" aria-hidden="true"></span><span class="aien-title">Aien</span></a>
+<a class="aien-home-link" href="/"><span class="aien-dot" aria-hidden="true"></span><span class="aien-title">Aien · Omega Observer</span></a>
 <span class="aien-badge" id="allen-model">Pure Omega</span>
 </div>
-<nav class="aien-quick-links" aria-label="Quick links">
-<a href="/">Home</a>
-<a href="/omega/">Omega</a>
-<a href="https://interplane.io/omega/compile/">Online Compiler</a>
-<a href="https://interplane.io/strands/">Strand Exchange</a>
-<a href="/classic/">Classic</a>
+<nav class="aien-quick-links" aria-label="Workbench views">
+<button type="button" class="wb-nav-btn wb-on" data-wb-tab="arena">Game Arena</button>
+<button type="button" class="wb-nav-btn" data-wb-tab="merkle">4K Merkle</button>
+<button type="button" class="wb-nav-btn" data-wb-tab="uor">UOR Matmul</button>
+<a href="/assets/omega-play-observer.holo" download="omega-play-observer.holo">Download .holo</a>
+<a href="https://afflom.github.io/VerdantUI/" target="_blank" rel="noopener noreferrer">VerdantUI</a>
+<a href="/v1/">1.0 Download</a>
 </nav>
 <div class="aien-actions">
 <button type="button" class="aien-btn-ghost" id="allen-new">New chat</button>
 <a class="aien-btn-x" href="https://x.com/drakestapleton" target="_blank" rel="noopener noreferrer">Ask Drake on X</a>
 </div>
 </header>
+<div class="aien-wb">
+<section class="aien-wb-chat" aria-label="Aien chat and observer command stream">
 <div class="aien-stage">
 <div class="aien-stage-in">
 <section class="aien-welcome" id="aien-welcome" aria-labelledby="aien-welcome-title">
-<p class="aien-eyebrow">Pure Seeded Omega Chat</p>
-<h1 id="aien-welcome-title">Ask what AienOS &amp; Omega actually are.</h1>
-<p class="aien-welcome-copy">Not sure what this project does, what works today versus pre-alpha, or whether I have built what you need? Ask in plain English below. Zero logins, zero prompt logging.</p>
-<div class="allen-examples" id="allen-examples" role="group" aria-label="Starter questions">
-<button type="button" class="allen-example">WTF is AienOS and how do the pieces fit together?</button>
-<button type="button" class="allen-example">What actually works today vs. what is pre-alpha?</button>
-<button type="button" class="allen-example">How do I install Omega on macOS, Linux, or Windows?</button>
-<button type="button" class="allen-example">Show me a runnable Pure Omega code example</button>
+<p class="aien-eyebrow">Pure Seeded Omega Observer + Live Chat</p>
+<h1 id="aien-welcome-title">Chat with Aien or drive live Omega silicon engines.</h1>
+<p class="aien-welcome-copy">Ask plain-English questions about AienOS and Omega (streamed from my pure-Omega gateway), or run live zero-allocation browser game benchmarks, 60-scene WebCrypto 4K Merkle proofs, and UOR-Matmul CD-22 exact checks right in this tab. Zero logins, zero prompt logging.</p>
+<div class="allen-examples" id="allen-examples" role="group" aria-label="Starter actions and questions">
+<button type="button" class="allen-example">Run 6s Paired A/B Game Arena Benchmark</button>
+<button type="button" class="allen-example">Run UOR-Matmul E8_I8 CD-22 Exact Check</button>
+<button type="button" class="allen-example">Run 60-Scene 4K Merkle Surgical Revision</button>
+<button type="button" class="allen-example">WTF is AienOS and how do I install Sovereign Intelligence 1.0?</button>
 </div>
 </section>
 <ol class="allen-log" id="allen-log" aria-live="polite" aria-label="Conversation with Aien"></ol>
-<noscript><div class="aien-noscript"><p>This chat interface streams live replies from the pure-Omega gateway and needs JavaScript. Every page on the site works without JavaScript: start at the <a href="/classic/">classic overview</a>, <a href="/omega/">Omega</a>, or <a href="/v1/">Sovereign Intelligence 1.0</a>.</p><p>Need something specific? Reach Drake on <a href="https://x.com/drakestapleton">X (@drakestapleton)</a> or email <a href="mailto:drake@aienos.com">drake@aienos.com</a>.</p></div></noscript>
+<noscript><div class="aien-noscript"><p>This Omega Observer workbench streams live replies from the pure-Omega gateway and runs live WebCrypto proofs in JavaScript. Every documentation page works without JavaScript: start at the <a href="/classic/">classic overview</a>, <a href="/omega/">Omega</a>, or <a href="/v1/">Sovereign Intelligence 1.0</a>.</p><p>Need something specific? Reach Drake on <a href="https://x.com/drakestapleton">X (@drakestapleton)</a> or email <a href="mailto:drake@aienos.com">drake@aienos.com</a>.</p></div></noscript>
 </div>
 </div>
 <div class="aien-dock">
 <div class="aien-dock-in">
 <p class="allen-status" id="allen-status" role="status" aria-live="polite"></p>
 <form class="allen-form" id="allen-form">
-<label class="allen-sr" for="allen-input">Message to Aien</label>
-<textarea class="aien-input" id="allen-input" rows="1" maxlength="4000" placeholder="Ask what AienOS is, how to install Omega, or what works today..." autocomplete="off" enterkeyhint="send"></textarea>
+<label class="allen-sr" for="allen-input">Message or command for Aien Observer</label>
+<textarea class="aien-input" id="allen-input" rows="1" maxlength="4000" placeholder="Ask Aien anything, or type /ab, /uor, /merkle, /status..." autocomplete="off" enterkeyhint="send"></textarea>
 <div class="aien-form-btns">
 <button type="submit" class="allen-send" id="allen-send" aria-label="Send message">Send</button>
 <button type="button" class="allen-stop" id="allen-stop" aria-label="Stop streaming" hidden disabled>Stop</button>
@@ -47,9 +50,66 @@
 </form>
 <div class="aien-foot-bar">
 <p class="aien-foot-note">Powered by pure seeded Omega (<code>om2</code>) on Drake&#39;s hardware. Zero prompts or IP addresses are logged. <a href="/privacy/">Privacy</a></p>
-<p class="aien-reach-foot">Not finding what you need? <a href="https://x.com/drakestapleton" target="_blank" rel="noopener noreferrer">Ask Drake on X (@drakestapleton)</a> · <a href="mailto:drake@aienos.com">drake@aienos.com</a></p>
+<p class="aien-reach-foot">Need direct help? <a href="https://x.com/drakestapleton" target="_blank" rel="noopener noreferrer">Ask Drake on X (@drakestapleton)</a> · <a href="mailto:drake@aienos.com">drake@aienos.com</a></p>
 </div>
 </div>
+</div>
+</section>
+<aside class="aien-wb-obs" aria-label="Live Omega Observer Workbench">
+<div class="wb-panel" id="wb-panel-arena">
+<div class="wb-head">
+<span class="wb-kicker">OMEGA PLAY / ZERO-ALLOC SOA ARENA</span>
+<span class="wb-pill" id="wb-mode-pill">OMEGA ZERO-ALLOC</span>
+</div>
+<div class="wb-bar">
+<button type="button" class="wb-btn wb-primary" id="wb-play-toggle">Pause Arena</button>
+<button type="button" class="wb-btn wb-primary" id="wb-mode-omega">Omega Zero-Alloc</button>
+<button type="button" class="wb-btn" id="wb-mode-churn">Heap-Churn Stress</button>
+<button type="button" class="wb-btn" id="wb-run-ab">6s Paired A/B</button>
+<label class="wb-slider"><span>Entities: <strong id="wb-ent-val">12,000</strong></span><input id="wb-ent-range" type="range" min="2000" max="32000" step="2000" value="12000"></label>
+</div>
+<div class="wb-stage"><canvas id="wb-cv" width="760" height="290" aria-label="Live Omega zero-allocation particle arena and adaptive frame-time oscilloscope"></canvas></div>
+<div class="wb-kpis">
+<div class="wb-kpi"><span>AVG FPS</span><strong id="wb-k-fps">--</strong></div>
+<div class="wb-kpi"><span>1% LOW</span><strong id="wb-k-1p">--</strong></div>
+<div class="wb-kpi"><span>P99 DT</span><strong id="wb-k-p99">--</strong></div>
+<div class="wb-kpi"><span>WORK / MISSED</span><strong id="wb-k-work">--</strong></div>
+</div>
+<pre class="wb-log" id="wb-arena-log">Booting Omega Zero-Alloc SoA arena...</pre>
+</div>
+<div class="wb-panel" id="wb-panel-merkle" hidden>
+<div class="wb-head">
+<span class="wb-kicker">60-SCENE 4K CLOSED-GOP MERKLE STUDIO</span>
+<span class="wb-pill" id="wb-mkl-pill">WEBCRYPTO SHA-256</span>
+</div>
+<div class="wb-bar">
+<button type="button" class="wb-btn wb-primary" id="wb-mkl-cold">1. Seal 60 Scenes</button>
+<button type="button" class="wb-btn" id="wb-mkl-edit">2. Edit 3 Scenes (15s)</button>
+<button type="button" class="wb-btn" id="wb-mkl-rev">3. Surgical Re-Render</button>
+</div>
+<div class="wb-grid" id="wb-mkl-grid" aria-label="60-scene 4K Closed-GOP timeline"></div>
+<pre class="wb-log" id="wb-mkl-log">Click any tile to edit, or press button 1 to seal a 60-scene FIPS 180-4 SHA-256 Merkle root locally.</pre>
+</div>
+<div class="wb-panel" id="wb-panel-uor" hidden>
+<div class="wb-head">
+<span class="wb-kicker">UOR-FOUNDATION / UOR-MATMUL EXACT CD-22</span>
+<span class="wb-pill" id="wb-uor-pill">CD-22 READY</span>
+</div>
+<div class="wb-bar">
+<button type="button" class="wb-btn wb-primary" id="wb-uor-e8">E8_I8 Tabulated (8x512x1024)</button>
+<button type="button" class="wb-btn" id="wb-uor-i8">i8 Exact (64x128x64)</button>
+<button type="button" class="wb-btn" id="wb-uor-trop">Trop&lt;i8&gt; Max-Plus (-inf)</button>
+</div>
+<pre class="wb-log" id="wb-uor-log">Run zero-multiply E8_I8 lattice tabulation, exact i8 GEMM, or Trop&lt;i8&gt; max-plus semiring with live CD-22 bit-parity verification and WebCrypto SHA-256 sealing.</pre>
+</div>
+<div class="wb-bus">
+<div class="wb-head">
+<span class="wb-kicker">OBSERVER STREAM BUS (LOCAL OTEL RING)</span>
+<span class="wb-pill" id="wb-bus-cnt">0 events</span>
+</div>
+<pre class="wb-log wb-bus-log" id="wb-bus-log">Observer ready. All telemetry stays local in this tab.</pre>
+</div>
+</aside>
 </div>
 </div>
 </div>

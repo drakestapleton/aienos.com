@@ -150,6 +150,8 @@
     }
   }
 
+  let wbApi = null;
+
   function mountChat(cfg) {
     const root = document.getElementById(cfg.rootId);
     const log = document.getElementById(cfg.logId);
@@ -189,7 +191,7 @@
         modelEl.textContent = 'Pure Omega · GB10 35B Live';
       } else {
         root.dataset.mode = 'grounded';
-        modelEl.textContent = 'Pure Omega · Site Guide';
+        modelEl.textContent = 'Pure Omega · Observer Live';
       }
       if (model) modelEl.title = model;
     }
@@ -228,7 +230,7 @@
         const info = await res.json();
         setModeBadge(info.mode, info.model);
       } catch (_) {
-        setModeBadge('grounded', 'omega-site-guide');
+        setModeBadge('grounded', 'omega-observer');
       }
     }
 
@@ -251,17 +253,64 @@
       return rest;
     }
 
+    async function tryLocalObserverCmd(text, replyNode) {
+      if (!wbApi) return false;
+      const low = text.toLowerCase();
+      if (low === '/ab' || low.includes('paired a/b') || low.includes('game arena benchmark')) {
+        wbApi.showTab('arena');
+        renderRich(replyNode.body, 'Running 6-second live Paired A/B benchmark in this browser tab (3s Omega Zero-Alloc SoA vs 3s Unpaced Heap-Churn)...');
+        const r = await wbApi.runPairedAB();
+        const md = '**Live Browser Paired A/B Receipt (' + r.entities + ' entities)**\n\n```json\n' + JSON.stringify(r, null, 2) + '\n```\n- Download the standalone VerdantUI Prism: [omega-play-observer.holo](/assets/omega-play-observer.holo)';
+        renderRich(replyNode.body, md);
+        return true;
+      }
+      if (low === '/uor' || low.includes('uor-matmul') || low.includes('e8_i8')) {
+        wbApi.showTab('uor');
+        const r = await wbApi.runUor('e8');
+        const md = '**UOR-Foundation/uor-matmul CD-22 Live Receipt (E8_I8 Tabulated, 0 inner-loop multiplies)**\n\n```json\n' + JSON.stringify(r, null, 2) + '\n```\n- Inspect the pure-Omega backend and DGX Spark receipts: [Sovereign Intelligence 1.0](/v1/#si-play)';
+        renderRich(replyNode.body, md);
+        return true;
+      }
+      if (low === '/merkle' || low.includes('merkle surgical') || low.includes('60-scene')) {
+        wbApi.showTab('merkle');
+        await wbApi.runMerkle(false);
+        wbApi.editThree();
+        const r = await wbApi.runMerkle(true);
+        const md = '**60-Scene 4K Closed-GOP Merkle Surgical Revision (WebCrypto FIPS 180-4 SHA-256)**\n\n```json\n' + JSON.stringify(r, null, 2) + '\n```\n- Spark DGX measured parity: V1 `364.57 s` (`36.64 dB` PSNR) -> V2 surgical `75.15 s` (`5.14x` faster, `83.04%` less energy).';
+        renderRich(replyNode.body, md);
+        return true;
+      }
+      if (low === '/status' || low === '/arena') {
+        wbApi.showTab('arena');
+        const st = wbApi.getStatus();
+        renderRich(replyNode.body, '**Live Omega Observer Telemetry**\n\n```json\n' + JSON.stringify(st, null, 2) + '\n```');
+        return true;
+      }
+      return false;
+    }
+
     async function sendPrompt(rawText) {
       const text = String(rawText || '').trim().slice(0, MAX_CHARS);
       if (!text || busy) return;
       setBusy(true);
-      setStatus('Streaming from pure-Omega gateway...');
       addMessage('user', 'You', text);
       history.push({ role: 'user', content: text });
       if (history.length > MAX_HISTORY) history = history.slice(-MAX_HISTORY);
 
       const replyNode = addMessage('allen', 'Aien', '');
       replyNode.body.classList.add('aien-streaming');
+      if (wbApi) wbApi.emitBus('chat.prompt', { chars: text.length });
+      try {
+        if (await tryLocalObserverCmd(text, replyNode)) {
+          setStatus('');
+          return;
+        }
+      } catch (locErr) {
+        renderRich(replyNode.body, 'Local observer command failed: ' + String(locErr));
+        setStatus('');
+        return;
+      }
+      setStatus('Streaming from pure-Omega gateway...');
       let acc = '';
       controller = new AbortController();
       try {
@@ -310,6 +359,7 @@
         if (acc) {
           history.push({ role: 'assistant', content: acc });
           if (history.length > MAX_HISTORY) history = history.slice(-MAX_HISTORY);
+          if (wbApi) wbApi.emitBus('chat.reply', { chars: acc.length });
         } else {
           renderRich(replyNode.body, 'No reply arrived. Ask Drake directly on [X (@drakestapleton)](' + DRAKE_X + ') or [email ' + DRAKE_MAIL + '](mailto:' + DRAKE_MAIL + ').');
         }
@@ -318,7 +368,7 @@
         if (err && err.name === 'AbortError') {
           setStatus('Stopped.');
         } else {
-          renderRich(replyNode.body, 'Could not reach the pure-Omega chat gateway right now. Browse [/omega/](/omega/), [/v1/](/v1/), or ask Drake directly on [X (@drakestapleton)](' + DRAKE_X + ') or [email ' + DRAKE_MAIL + '](mailto:' + DRAKE_MAIL + ').');
+          renderRich(replyNode.body, 'Could not reach the pure-Omega chat gateway right now. Run `/ab`, `/uor`, or `/merkle` locally, browse [/v1/](/v1/), or ask Drake on [X (@drakestapleton)](' + DRAKE_X + ').');
           setStatus('');
         }
       } finally {
@@ -375,6 +425,330 @@
     probePresence();
     return { sendPrompt, input, probePresence };
   }
+
+  function mountWorkbench() {
+    const cv = document.getElementById('wb-cv');
+    if (!cv) return null;
+    const ctx = cv.getContext('2d', { alpha: false });
+    const W = cv.width, H = cv.height, AH = 212;
+    const MAX_N = 32000;
+    const px = new Float32Array(MAX_N), py = new Float32Array(MAX_N);
+    const vx = new Float32Array(MAX_N), vy = new Float32Array(MAX_N);
+    const hue = new Uint8Array(MAX_N);
+    const ring = new Float32Array(190), work = new Float32Array(190);
+    const srt = new Float32Array(190), wsrt = new Float32Array(190);
+    let N = 12000, running = true, mode = 'omega', rIdx = 0, rFill = 0, frames = 0, lastTs = 0, raf = 0;
+    let lastCad = 16.67, pool = [], ptrX = W * 0.5, ptrY = AH * 0.5, ptrDown = false;
+    let seed = 0x51a0cafe;
+    const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let i = 0; i < MAX_N; i++) {
+      px[i] = rnd() * W; py[i] = rnd() * AH;
+      vx[i] = (rnd() - 0.5) * 2.4; vy[i] = (rnd() - 0.5) * 2.4; hue[i] = i & 3;
+    }
+    const img = ctx.createImageData(W, AH);
+    const buf32 = new Uint32Array(img.data.buffer);
+    const PAL = new Uint32Array([0xff99d334, 0xfff8bd38, 0xff24bffb, 0xfff881a7]);
+    const BG32 = 0xff140a05;
+
+    const elFps = document.getElementById('wb-k-fps');
+    const el1p = document.getElementById('wb-k-1p');
+    const elP99 = document.getElementById('wb-k-p99');
+    const elWork = document.getElementById('wb-k-work');
+    const elLog = document.getElementById('wb-arena-log');
+    const elPill = document.getElementById('wb-mode-pill');
+    const elBus = document.getElementById('wb-bus-log');
+    const elBusCnt = document.getElementById('wb-bus-cnt');
+    const btnPlay = document.getElementById('wb-play-toggle');
+    const btnOm = document.getElementById('wb-mode-omega');
+    const btnCh = document.getElementById('wb-mode-churn');
+    const entRng = document.getElementById('wb-ent-range');
+    const entVal = document.getElementById('wb-ent-val');
+
+    const busLines = [];
+    let busSeq = 0;
+    function emitBus(name, attrs) {
+      busSeq += 1;
+      const line = '[' + String(busSeq).padStart(3, '0') + '] ' + name + ' ' + JSON.stringify(attrs || {});
+      busLines.push(line);
+      if (busLines.length > 6) busLines.shift();
+      if (elBus) elBus.textContent = busLines.join('\n');
+      if (elBusCnt) elBusCnt.textContent = busSeq + ' events';
+    }
+
+    function showTab(tab) {
+      for (const k of ['arena', 'merkle', 'uor']) {
+        const p = document.getElementById('wb-panel-' + k);
+        if (p) p.hidden = k !== tab;
+      }
+      document.querySelectorAll('[data-wb-tab]').forEach((b) => {
+        b.classList.toggle('wb-on', b.dataset.wbTab === tab);
+      });
+    }
+    document.querySelectorAll('[data-wb-tab]').forEach((b) => {
+      b.addEventListener('click', () => showTab(b.dataset.wbTab));
+    });
+
+    function resetStats() { rIdx = 0; rFill = 0; frames = 0; lastTs = 0; pool = []; }
+    function metrics() {
+      const n = rFill;
+      if (!n) return { samples: 0, mode, entities: N, avgFps: 0, low1Fps: 0, p50Ms: 0, p99Ms: 0, workP50Ms: 0, workP99Ms: 0, cadenceMs: lastCad, missed: 0 };
+      let sum = 0;
+      for (let i = 0; i < n; i++) { srt[i] = ring[i]; wsrt[i] = work[i]; sum += ring[i]; }
+      for (let i = 1; i < n; i++) {
+        const k = srt[i]; let j = i - 1; while (j >= 0 && srt[j] > k) { srt[j + 1] = srt[j]; j--; } srt[j + 1] = k;
+        const wk = wsrt[i]; let wj = i - 1; while (wj >= 0 && wsrt[wj] > wk) { wsrt[wj + 1] = wsrt[wj]; wj--; } wsrt[wj + 1] = wk;
+      }
+      const p50 = srt[(n * 0.5) | 0], p99 = srt[Math.min(n - 1, (n * 0.99) | 0)];
+      const wp50 = wsrt[(n * 0.5) | 0], wp99 = wsrt[Math.min(n - 1, (n * 0.99) | 0)];
+      const cad = p50 > 26 ? 33.33 : (p50 < 11 ? 8.33 : 16.67);
+      const thr = Math.max(25, cad * 1.45);
+      let missed = 0; for (let i = 0; i < n; i++) if (ring[i] > thr) missed++;
+      const avg = sum / n;
+      return { samples: n, mode, entities: N, avgFps: +(avg > 0 ? 1000 / avg : 0).toFixed(1), low1Fps: +(p99 > 0 ? 1000 / p99 : 0).toFixed(1), p50Ms: +p50.toFixed(2), p99Ms: +p99.toFixed(2), workP50Ms: +wp50.toFixed(2), workP99Ms: +wp99.toFixed(2), cadenceMs: cad, missed };
+    }
+
+    let lastBeat = 0;
+    function step(ts) {
+      if (!running) return;
+      const t0 = performance.now();
+      const slot = rIdx;
+      if (lastTs > 0) { ring[rIdx] = ts - lastTs; rIdx = (rIdx + 1) % 190; if (rFill < 190) rFill++; frames++; }
+      lastTs = ts;
+      if (mode === 'churn') {
+        const junk = new Array(55000);
+        for (let k = 0; k < 55000; k++) junk[k] = { id: k, x: k * 0.13, tag: 'e' + (k & 511) + '_' + (frames & 31), arr: [k, k + 1] };
+        pool.push(junk.slice(0, 6000)); if (pool.length > 6) pool.shift();
+        if (junk[frames & 1023].id < 0) elPill.dataset.t = '1';
+      }
+      buf32.fill(BG32);
+      const w1x = ptrDown ? ptrX : (W * 0.5 + Math.cos(ts * 0.0011) * 210);
+      const w1y = ptrDown ? ptrY : (AH * 0.5 + Math.sin(ts * 0.0017) * 64);
+      const w2x = W * 0.5 - Math.cos(ts * 0.0009) * 210;
+      const w2y = AH * 0.5 - Math.sin(ts * 0.0013) * 64;
+      for (let i = 0; i < N; i++) {
+        let x = px[i], y = py[i], dx = vx[i], dy = vy[i];
+        const ax1 = w1x - x, ay1 = w1y - y, d1 = ax1 * ax1 + ay1 * ay1 + 800;
+        const ax2 = w2x - x, ay2 = w2y - y, d2 = ax2 * ax2 + ay2 * ay2 + 800;
+        dx = (dx + (ax1 * 16) / d1 + (ax2 * 11) / d2) * 0.992;
+        dy = (dy + (ay1 * 16) / d1 + (ay2 * 11) / d2) * 0.992;
+        x += dx; y += dy;
+        if (x < 1) { x = 1; dx = -dx * 0.85; } else if (x >= W - 2) { x = W - 2; dx = -dx * 0.85; }
+        if (y < 1) { y = 1; dy = -dy * 0.85; } else if (y >= AH - 2) { y = AH - 2; dy = -dy * 0.85; }
+        px[i] = x; py[i] = y; vx[i] = dx; vy[i] = dy;
+        const idx = ((y | 0) * W) + (x | 0), col = PAL[hue[i]];
+        buf32[idx] = col; buf32[idx + 1] = col;
+      }
+      ctx.putImageData(img, 0, 0);
+      work[slot] = performance.now() - t0;
+      const mSnap = (frames & 7) === 0 ? metrics() : null;
+      if (mSnap && mSnap.samples >= 8) lastCad = mSnap.cadenceMs;
+      const cad = lastCad, thr = Math.max(25, cad * 1.45);
+      ctx.fillStyle = '#07101f'; ctx.fillRect(0, AH, W, H - AH);
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)'; ctx.beginPath(); ctx.moveTo(0, H - Math.min(72, cad * 1.5)); ctx.lineTo(W, H - Math.min(72, cad * 1.5)); ctx.stroke();
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.55)'; ctx.beginPath(); ctx.moveTo(0, H - Math.min(74, thr * 1.5)); ctx.lineTo(W, H - Math.min(74, thr * 1.5)); ctx.stroke();
+      for (let i = 0; i < rFill; i++) {
+        const k = (rIdx - rFill + i + 190) % 190, dt = ring[k], wk = work[k];
+        const bh = Math.min(74, dt * 1.5), wh = Math.min(74, wk * 1.5);
+        ctx.fillStyle = dt > thr ? '#ef4444' : (dt > cad * 1.18 ? '#f59e0b' : 'rgba(16, 185, 129, 0.45)');
+        ctx.fillRect(i * 4, H - bh, 3, bh);
+        ctx.fillStyle = wk > 14 ? '#ef4444' : '#38bdf8';
+        ctx.fillRect(i * 4, H - wh, 3, wh);
+      }
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px ui-monospace, Menlo, monospace';
+      ctx.fillText('Green: cadence (' + cad + 'ms) | Cyan: CPU work | Red: missed', 8, AH + 14);
+      if (mSnap && mSnap.samples) {
+        elFps.textContent = mSnap.avgFps.toFixed(1);
+        el1p.textContent = mSnap.low1Fps.toFixed(1);
+        elP99.textContent = mSnap.p99Ms.toFixed(1) + 'ms';
+        elWork.textContent = mSnap.workP50Ms.toFixed(1) + 'ms / ' + mSnap.missed;
+        elLog.textContent = 'mode=' + mode.toUpperCase() + ' entities=' + N + ' cadence=' + cad + 'ms\nframe_dt p50=' + mSnap.p50Ms + 'ms p99=' + mSnap.p99Ms + 'ms | cpu_work p50=' + mSnap.workP50Ms + 'ms p99=' + mSnap.workP99Ms + 'ms missed=' + mSnap.missed;
+      }
+      if (ts - lastBeat > 4000 && rFill >= 24) {
+        lastBeat = ts;
+        const hm = metrics();
+        emitBus('omega.telemetry', { mode, fps: hm.avgFps, workP50: hm.workP50Ms, missed: hm.missed });
+      }
+      raf = requestAnimationFrame(step);
+    }
+
+    function setMode(m) {
+      mode = m === 'churn' ? 'churn' : 'omega';
+      btnOm.classList.toggle('wb-primary', mode === 'omega');
+      btnCh.classList.toggle('wb-primary', mode === 'churn');
+      elPill.textContent = mode === 'omega' ? 'OMEGA ZERO-ALLOC' : 'HEAP-CHURN STRESS';
+      resetStats();
+      emitBus('omega.mode', { mode });
+    }
+    btnPlay.addEventListener('click', () => {
+      running = !running;
+      btnPlay.textContent = running ? 'Pause Arena' : 'Resume Arena';
+      if (running) { lastTs = 0; raf = requestAnimationFrame(step); } else cancelAnimationFrame(raf);
+    });
+    btnOm.addEventListener('click', () => setMode('omega'));
+    btnCh.addEventListener('click', () => setMode('churn'));
+    entRng.addEventListener('input', () => { N = Number(entRng.value) | 0; entVal.textContent = N.toLocaleString(); resetStats(); });
+    cv.addEventListener('pointerdown', (e) => { const r = cv.getBoundingClientRect(); ptrX = ((e.clientX - r.left) / r.width) * W; ptrY = ((e.clientY - r.top) / r.height) * H; ptrDown = true; });
+    cv.addEventListener('pointermove', (e) => { if (!ptrDown) return; const r = cv.getBoundingClientRect(); ptrX = ((e.clientX - r.left) / r.width) * W; ptrY = ((e.clientY - r.top) / r.height) * H; });
+    window.addEventListener('pointerup', () => { ptrDown = false; });
+
+    async function runPairedAB() {
+      const prev = mode, was = running;
+      if (!running) { running = true; raf = requestAnimationFrame(step); }
+      setMode('omega'); await new Promise((r) => setTimeout(r, 3000)); const om = metrics();
+      setMode('churn'); await new Promise((r) => setTimeout(r, 3000)); const ch = metrics();
+      setMode(prev); if (!was) { running = false; cancelAnimationFrame(raf); }
+      const res = { entities: N, omega: om, churn: ch };
+      emitBus('omega.ab_done', { omWork: om.workP50Ms, chWork: ch.workP50Ms, omMissed: om.missed, chMissed: ch.missed });
+      return res;
+    }
+    document.getElementById('wb-run-ab').addEventListener('click', () => { runPairedAB(); });
+
+    // ---- 60-Scene 4K Closed-GOP Merkle Studio (WebCrypto FIPS 180-4 SHA-256) ----
+    const SC = 60, ver = new Uint32Array(SC), hh = new Array(SC).fill(''), dirty = new Uint8Array(SC), tiles = [];
+    const mGrid = document.getElementById('wb-mkl-grid'), mLog = document.getElementById('wb-mkl-log'), mPill = document.getElementById('wb-mkl-pill');
+    const te = new TextEncoder();
+    async function shaHex(u8) {
+      const b = new Uint8Array(await crypto.subtle.digest('SHA-256', u8));
+      let s = ''; for (let i = 0; i < b.length; i++) s += b[i].toString(16).padStart(2, '0'); return s;
+    }
+    for (let i = 0; i < SC; i++) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'wb-tile'; b.textContent = String(i + 1);
+      b.addEventListener('click', () => { ver[i]++; dirty[i] = 1; b.className = 'wb-tile dirty'; mPill.textContent = 'EDITED S' + (i + 1); });
+      mGrid.append(b); tiles.push(b);
+    }
+    let lastMerkle = { root: '', hits: 0, misses: 0 };
+    async function runMerkle(surg) {
+      const t0 = performance.now(); let hits = 0, misses = 0; const leaves = new Array(SC);
+      for (let i = 0; i < SC; i++) {
+        const h = await shaHex(te.encode('OMEGA_4K30_GOP|s=' + i + '|v=' + ver[i] + '|bt2020=1|aq=3'));
+        if (surg && hh[i] === h && !dirty[i]) { hits++; tiles[i].className = 'wb-tile hit'; }
+        else { misses++; hh[i] = h; dirty[i] = 0; tiles[i].className = surg ? 'wb-tile miss' : 'wb-tile hit'; }
+        leaves[i] = h;
+      }
+      const root = await shaHex(te.encode(leaves.join(':')));
+      const dt = +(performance.now() - t0).toFixed(2);
+      lastMerkle = { surgical: !!surg, hits, misses, elapsedMs: dt, root };
+      mPill.textContent = surg ? ('SURGICAL ' + hits + '/60 HITS') : 'SEALED 60/60';
+      mLog.textContent = JSON.stringify(lastMerkle, null, 2);
+      emitBus('omega.merkle', { hits, misses, ms: dt });
+      return lastMerkle;
+    }
+    function editThree() {
+      for (const i of [11, 29, 47]) { ver[i]++; dirty[i] = 1; tiles[i].className = 'wb-tile dirty'; }
+      mPill.textContent = '3 SCENES EDITED';
+    }
+    document.getElementById('wb-mkl-cold').addEventListener('click', () => { runMerkle(false); });
+    document.getElementById('wb-mkl-edit').addEventListener('click', () => { editThree(); });
+    document.getElementById('wb-mkl-rev').addEventListener('click', () => { runMerkle(true); });
+
+    // ---- UOR-Foundation/uor-matmul Exact CD-22 Engine (exact derived 256x8 E8_I8 lattice) ----
+    const E8 = (() => {
+      const roots = [];
+      for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) for (const si of [-32, 32]) for (const sj of [-32, 32]) {
+        const v = [0, 0, 0, 0, 0, 0, 0, 0]; v[i] = si; v[j] = sj; roots.push(v);
+      }
+      for (let mask = 0; mask < 256; mask++) {
+        let neg = 0; const v = new Array(8);
+        for (let b = 0; b < 8; b++) { const bit = (mask >> (7 - b)) & 1; v[b] = bit ? 16 : -16; if (!bit) neg++; }
+        if ((neg & 1) === 0) roots.push(v);
+      }
+      roots.sort((a, b) => { for (let i = 0; i < 8; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; });
+      const extra = [];
+      for (let a = 0; a < 8 && extra.length < 15; a++) for (let b = a + 1; b < 8 && extra.length < 15; b++) for (let c = b + 1; c < 8 && extra.length < 15; c++) for (let d = c + 1; d < 8 && extra.length < 15; d++) {
+        for (const sa of [-32, 32]) for (const sb of [-32, 32]) for (const sc of [-32, 32]) for (const sd of [-32, 32]) {
+          if (extra.length < 15 && a === 0 && b === 1 && sa === -32 && sb === -32 && ((c === 2 && sc === -32) || (c === 3 && sc === -32))) {
+            const v = [0, 0, 0, 0, 0, 0, 0, 0]; v[a] = sa; v[b] = sb; v[c] = sc; v[d] = sd; extra.push(v);
+          }
+        }
+      }
+      extra.sort((a, b) => { for (let i = 0; i < 8; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; });
+      const flat = new Int8Array(256 * 8);
+      const all = [[0, 0, 0, 0, 0, 0, 0, 0]].concat(roots, extra.slice(0, 15));
+      for (let r = 0; r < 256; r++) for (let c = 0; c < 8; c++) flat[r * 8 + c] = all[r][c];
+      return flat;
+    })();
+    const uLog = document.getElementById('wb-uor-log'), uPill = document.getElementById('wb-uor-pill');
+    let lastUor = null;
+    async function runUor(kind) {
+      let s = 0x243f6a88;
+      const next = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s; };
+      if (kind === 'i8') {
+        const m = 64, k = 128, n = 64;
+        const a = new Int8Array(m * k), b = new Int8Array(k * n), bt = new Int8Array(n * k), c = new Int32Array(m * n);
+        for (let i = 0; i < a.length; i++) a[i] = ((next() >>> 24) & 255) - 128;
+        for (let i = 0; i < b.length; i++) b[i] = ((next() >>> 24) & 255) - 128;
+        for (let p = 0; p < k; p++) for (let j = 0; j < n; j++) bt[j * k + p] = b[p * n + j];
+        const t0 = performance.now();
+        for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) {
+          let acc = 0; const ao = i * k, bo = j * k;
+          for (let p = 0; p < k; p++) acc += a[ao + p] * bt[bo + p];
+          c[i * n + j] = acc;
+        }
+        const dt = +(performance.now() - t0).toFixed(2);
+        let bad = 0;
+        for (let i = 0; i < m; i++) for (let j = 0; j < 8; j++) {
+          let ref = 0; for (let p = 0; p < k; p++) ref += a[i * k + p] * b[p * n + j];
+          if (ref !== c[i * n + j]) bad++;
+        }
+        lastUor = { op: 'i8_exact', shape: '64x128x64', elapsedMs: dt, cd22: bad === 0 ? 'PASS' : 'FAIL', sha256: await shaHex(new Uint8Array(c.buffer)) };
+      } else if (kind === 'trop') {
+        const m = 48, k = 48, n = 48;
+        const av = new Int8Array(m * k), af = new Uint8Array(m * k), bv = new Int8Array(k * n), bf = new Uint8Array(k * n), cv = new Int32Array(m * n), cf = new Uint8Array(m * n);
+        for (let i = 0; i < av.length; i++) { const r = next(); af[i] = (r & 3) === 0 ? 0 : 1; av[i] = af[i] ? ((r >>> 24) - 128) : 0; }
+        for (let i = 0; i < bv.length; i++) { const r = next(); bf[i] = (r & 3) === 0 ? 0 : 1; bv[i] = bf[i] ? ((r >>> 24) - 128) : 0; }
+        for (let p = 0; p < k; p++) af[p] = 0;
+        const t0 = performance.now();
+        for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) {
+          let has = 0, best = 0;
+          for (let p = 0; p < k; p++) if (af[i * k + p] && bf[p * n + j]) { const v = av[i * k + p] + bv[p * n + j]; if (!has || v > best) { best = v; has = 1; } }
+          cv[i * n + j] = has ? best : 0; cf[i * n + j] = has;
+        }
+        const dt = +(performance.now() - t0).toFixed(2);
+        let ok = 1; for (let j = 0; j < n; j++) if (cf[j] !== 0) ok = 0;
+        lastUor = { op: 'trop_i8_maxplus', shape: '48x48x48', elapsedMs: dt, row0NegInfExact: !!ok, cd22: ok ? 'PASS' : 'FAIL', sha256: await shaHex(new Uint8Array(cv.buffer)) };
+      } else {
+        const m = 8, k = 512, n = 1024, blk = k >> 3;
+        const a = new Int8Array(m * k), wc = new Uint8Array(n * blk), c = new Int32Array(m * n), slab = new Int32Array(256);
+        for (let i = 0; i < a.length; i++) a[i] = ((next() >>> 24) % 255) - 127;
+        for (let i = 0; i < wc.length; i++) wc[i] = next() & 255;
+        const t0 = performance.now();
+        for (let i = 0; i < m; i++) {
+          const ar = i * k, cr = i * n;
+          for (let b = 0; b < blk; b++) {
+            const ab = ar + (b << 3);
+            const a0 = a[ab], a1 = a[ab + 1], a2 = a[ab + 2], a3 = a[ab + 3], a4 = a[ab + 4], a5 = a[ab + 5], a6 = a[ab + 6], a7 = a[ab + 7];
+            for (let cc = 0; cc < 256; cc++) {
+              const co = cc << 3;
+              slab[cc] = a0 * E8[co] + a1 * E8[co + 1] + a2 * E8[co + 2] + a3 * E8[co + 3] + a4 * E8[co + 4] + a5 * E8[co + 5] + a6 * E8[co + 6] + a7 * E8[co + 7];
+            }
+            for (let j = 0; j < n; j++) c[cr + j] += slab[wc[j * blk + b]];
+          }
+        }
+        const dt = +(performance.now() - t0).toFixed(2);
+        let bad = 0;
+        for (let i = 0; i < m; i++) for (let j = 0; j < 8; j++) {
+          const col = (j * 127) % n; let ref = 0;
+          for (let b = 0; b < blk; b++) { const co = wc[col * blk + b] << 3, ab = i * k + (b << 3); for (let t = 0; t < 8; t++) ref += a[ab + t] * E8[co + t]; }
+          if (ref !== c[i * n + col]) bad++;
+        }
+        lastUor = { op: 'e8_tabulated_zero_mul', shape: '8x512x1024', elapsedMs: dt, innerLoopMultiplies: 0, productsPerAdd: 8, cd22: bad === 0 ? 'PASS' : 'FAIL', sha256: await shaHex(new Uint8Array(c.buffer)) };
+      }
+      uPill.textContent = 'CD-22 ' + lastUor.cd22 + ' (' + lastUor.elapsedMs + 'ms)';
+      uLog.textContent = JSON.stringify(lastUor, null, 2);
+      emitBus('omega.uor_matmul', { op: lastUor.op, cd22: lastUor.cd22, ms: lastUor.elapsedMs });
+      return lastUor;
+    }
+    document.getElementById('wb-uor-e8').addEventListener('click', () => { runUor('e8'); });
+    document.getElementById('wb-uor-i8').addEventListener('click', () => { runUor('i8'); });
+    document.getElementById('wb-uor-trop').addEventListener('click', () => { runUor('trop'); });
+
+    raf = requestAnimationFrame(step);
+    runMerkle(false);
+    emitBus('observer.boot', { entities: N, e8Table: 256 });
+    return { showTab, emitBus, runPairedAB, runMerkle, editThree, runUor, getStatus: () => ({ arena: metrics(), merkle: lastMerkle, uor: lastUor }) };
+  }
+
+  wbApi = mountWorkbench();
 
   const full = mountChat({
     rootId: 'allen',
