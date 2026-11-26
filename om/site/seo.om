@@ -347,14 +347,14 @@ note /js/redirect.js keeps any ?query and #hash; the refresh is the no-script pa
 text ssredir "allen/index.html"
 text ssredirh "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"color-scheme\" content=\"dark\"><title>Moved to /aien/ | AienOS</title><meta name=\"description\" content=\"This page moved to /aien/.\"><link rel=\"canonical\" href=\"https://www.aienos.com/aien/\"><meta name=\"robots\" content=\"noindex\"><meta http-equiv=\"refresh\" content=\"0; url=/aien/\"><script src=\"/js/redirect.js\" data-to=\"/aien/\"></script></head><body><p class=\"quiet-utility\"><a href=\"/\">Aien home</a> <a class=\"x-link\" href=\"https://x.com/drakestapleton\">Follow me on X</a></p><main id=\"main-content\"><p>This page moved to <a href=\"/aien/\">aienos.com/aien/</a>.</p></main><footer><p class=\"aien-reach-foot\"><a href=\"https://x.com/drakestapleton\">X @drakestapleton</a> <a href=\"mailto:drake@aienos.com\">drake@aienos.com</a> <a href=\"/contact/\">Contact</a></p></footer></body></html>\n"
 text ssredir2 "alpha/index.html"
-text ssredirh2 "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"color-scheme\" content=\"dark\"><title>Moved to /1.0/ | AienOS</title><meta name=\"description\" content=\"Sovereign Intelligence alpha has been replaced by Sovereign Intelligence 1.0 at /1.0/.\"><link rel=\"canonical\" href=\"https://www.aienos.com/1.0/\"><meta name=\"robots\" content=\"noindex\"><meta http-equiv=\"refresh\" content=\"0; url=/1.0/\"><script src=\"/js/redirect.js\" data-to=\"/1.0/\"></script></head><body><p class=\"quiet-utility\"><a href=\"/\">Aien home</a> <a class=\"x-link\" href=\"https://x.com/drakestapleton\">Follow me on X</a></p><main id=\"main-content\"><p>This page moved to <a href=\"/1.0/\">aienos.com/1.0/</a>.</p></main><footer><p class=\"aien-reach-foot\"><a href=\"https://x.com/drakestapleton\">X @drakestapleton</a> <a href=\"mailto:drake@aienos.com\">drake@aienos.com</a> <a href=\"/contact/\">Contact</a></p></footer></body></html>\n"
+text ssred2h "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"color-scheme\" content=\"dark\"><title>Moved to /1.0/ | AienOS</title><meta name=\"description\" content=\"This page moved to /1.0/.\"><link rel=\"canonical\" href=\"https://www.aienos.com/1.0/\"><meta name=\"robots\" content=\"noindex\"><meta http-equiv=\"refresh\" content=\"0; url=/1.0/\"><script src=\"/js/redirect.js\" data-to=\"/1.0/\"></script></head><body><p class=\"quiet-utility\"><a href=\"/\">Aien home</a> <a class=\"x-link\" href=\"https://x.com/drakestapleton\">Follow me on X</a></p><main id=\"main-content\"><p>This page moved to <a href=\"/1.0/\">aienos.com/1.0/</a>.</p></main><footer><p class=\"aien-reach-foot\"><a href=\"https://x.com/drakestapleton\">X @drakestapleton</a> <a href=\"mailto:drake@aienos.com\">drake@aienos.com</a> <a href=\"/contact/\">Contact</a></p></footer></body></html>\n"
 
 fn ss_redirects to void
 st_open ssredir
 sr_raw ssredirh
 sr_close
 st_open ssredir2
-sr_raw ssredirh2
+sr_raw ssred2h
 sr_close
 end
 

@@ -403,8 +403,8 @@ text vrunrel "aien/run.html"
 text vrrd "R1"
 text vtrdmiss "redirect stub /allen/ was not written"
 text vtrdlack "redirect stub /allen/ lacks noindex, the refresh or the scripted forward to /aien/"
-text vtrd2miss "redirect stub /alpha/ was not written"
-text vtrd2lack "redirect stub /alpha/ lacks noindex, the refresh or the scripted forward to /1.0/"
+text vtrd2ms "redirect stub /alpha/ was not written"
+text vtrd2lk "redirect stub /alpha/ lacks noindex, the refresh or the scripted forward to /1.0/"
 text vrdn1 "<meta name=\"robots\" content=\"noindex\">"
 text vrdn2 "<meta http-equiv=\"refresh\" content=\"0; url=/aien/\">"
 text vrdn3 "<script src=\"/js/redirect.js\" data-to=\"/aien/\"></script>"
@@ -429,11 +429,11 @@ end
 sv_prel vredrel2
 ws = sv_load
 if eq ws 0
-sv_fail vrrd vtrd2miss
+sv_fail vrrd vtrd2ms
 ret
 end
 if not and and sv_rdhas ws vrdn1 sv_rdhas ws vrd2n2 and sv_rdhas ws vrd2n3 sv_rdhas ws vrd2n4
-sv_fail vrrd vtrd2lack
+sv_fail vrrd vtrd2lk
 end
 sv_drop ws
 end
