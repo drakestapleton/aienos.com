@@ -546,7 +546,7 @@
     "english": "/aien/"
   },
   {
-    "path": "/1.0/",
+    "path": "/v1/",
     "title": "Sovereign Intelligence 1.0",
     "description": "Sovereign Intelligence 1.0, built on AienOS: 408 bytes to silicon, Omega NG + Lean 4 verification, 1-command installer, and live GB10 receipts.",
     "area": "SI",
@@ -556,7 +556,7 @@
     "published": "2026-11-26",
     "image": "/assets/si-1-0-prism.jpg",
     "doi": "",
-    "english": "/1.0/"
+    "english": "/v1/"
   },
   {
     "path": "/agora/",

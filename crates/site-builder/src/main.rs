@@ -321,8 +321,8 @@ fn build_pure_rust_site(dist: &Path, facts_path: &Path) {
         },
         components::alpha::render_alpha_page(),
     );
-    fs::create_dir_all(dist.join("1.0")).expect("Create 1.0 directory");
-    fs::write(dist.join("1.0/index.html"), alpha_page.into_string()).expect("Write 1.0 page");
+    fs::create_dir_all(dist.join("v1")).expect("Create v1 directory");
+    fs::write(dist.join("v1/index.html"), alpha_page.into_string()).expect("Write v1 page");
     let lab_page = render_page_layout(
         components::lab::TITLE,
         components::lab::DESCRIPTION,
@@ -950,7 +950,7 @@ const GENERATED_PAGES: &[(&str, usize)] = &[
     ("classic/index.html", 30),
     ("discoveries/index.html", 0),
     ("aien/index.html", 0),
-    ("1.0/index.html", 0),
+    ("v1/index.html", 0),
     ("research/computing-machinery-and-understanding/profiles/index.html", 0),
     ("support/index.html", 0),
     ("still-building/index.html", 0),
@@ -968,7 +968,7 @@ const GENERATED_PAGES: &[(&str, usize)] = &[
     ("dash/index.html", 0),
     ("hive/index.html", 0),
     ("aien/index.html", 0),
-    ("1.0/index.html", 0),
+    ("v1/index.html", 0),
     ("lab/index.html", 0),
     ("learn/index.html", 0),
     ("omega/index.html", 30),

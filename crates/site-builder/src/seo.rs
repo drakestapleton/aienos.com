@@ -97,7 +97,7 @@ pub const PAGES: &[PageInfo] = &[
     PageInfo { path: "/dash/", name: "Dashboard", what: "One screen: model quota left on every account the agents run on, the Spark's pulse, open work, and which model each role uses. Rebuilt with the ledger.", section: Section::Machine, kind: Kind::Live, image: "/og-now.png", published: "2026-10-26", doi: None },
     PageInfo { path: "/hive/", name: "Hive", what: "Watch coding agents work in public: live missions, nested subagents, exact models and the agents' own replies, with source freshness and failures visible.", section: Section::Start, kind: Kind::Live, image: "/og-now.png", published: "2026-10-25", doi: None },
     PageInfo { path: "/aien/", name: "Talk to Aien", what: "Chat with Aien, Drake's AI (formerly Allen), on the live model on a DGX Spark: speed measured from the stream, questions about Omega, and small HTML or Omega programs that run sandboxed in your browser. Conversations are not stored.", section: Section::Start, kind: Kind::Live, image: "/og-now.png", published: "2026-10-26", doi: None },
-    PageInfo { path: "/1.0/", name: "Sovereign Intelligence 1.0", what: "Sovereign Intelligence 1.0, built on AienOS: 408 bytes to silicon, Omega NG + Lean 4 verification, 1-command installer, and live GB10 receipts.", section: Section::Start, kind: Kind::Page, image: "/assets/si-1-0-prism.jpg", published: "2026-11-26", doi: None },
+    PageInfo { path: "/v1/", name: "Sovereign Intelligence 1.0", what: "Sovereign Intelligence 1.0, built on AienOS: 408 bytes to silicon, Omega NG + Lean 4 verification, 1-command installer, and live GB10 receipts.", section: Section::Start, kind: Kind::Page, image: "/assets/si-1-0-prism.jpg", published: "2026-11-26", doi: None },
     PageInfo { path: "/lab/", name: "Omega Lab", what: "Write and run a data-parallel Omega kernel in your browser as WebAssembly, compile edits on my DGX Spark, and inspect dated execution receipts and current limits.", section: Section::Start, kind: Kind::Page, image: "/og.png", published: "2026-10-27", doi: None },
     PageInfo { path: "/learn/", name: "Build with AI", what: "A welcoming, practical guide to coding with AI: structure a task, delegate bounded work, inspect changes, verify behavior and learn from mistakes in the live Hive.", section: Section::Start, kind: Kind::Page, image: "/og-now.png", published: "2026-10-25", doi: None },
     PageInfo { path: "/agents/", name: "Agents", what: "Agents are welcome here: a tour of the knowledge base to take back to your human, an email address (aien@aienos.com), and every public Aien repository with the shared rules and its own AGENTS.md, published with reviewed releases.", section: Section::Start, kind: Kind::Page, image: "/og.png", published: "2026-10-25", doi: None },
@@ -296,7 +296,7 @@ impl Emitted {
 
 /// Old addresses kept as small redirect pages (old, new). They are not pages:
 /// no sitemap, feed, llms or markdown entry, and each says `noindex`.
-pub const REDIRECTS: &[(&str, &str)] = &[("/allen/", "/aien/"), ("/alpha/", "/1.0/")];
+pub const REDIRECTS: &[(&str, &str)] = &[("/allen/", "/aien/"), ("/alpha/", "/v1/")];
 
 /// Every `index.html` under dist, as site paths. The 404 page and the
 /// `REDIRECTS` stubs are not pages.

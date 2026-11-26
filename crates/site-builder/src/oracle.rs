@@ -954,7 +954,7 @@ mod tests {
 
     #[test]
     fn registry_carries_the_six_dashboards_and_the_peer_pages() {
-        for p in ["/", "/classic/", "/omega/", "/machine/", "/discoveries/", "/learn/", "/aien/", "/1.0/"] {
+        for p in ["/", "/classic/", "/omega/", "/machine/", "/discoveries/", "/learn/", "/aien/", "/v1/"] {
             assert!(seo::info_for(p).is_some(), "{p} must be registered");
         }
     }

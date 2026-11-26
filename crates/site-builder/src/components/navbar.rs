@@ -18,7 +18,7 @@ pub const NAV_PRIMARY: [(&str, &str); 6] = [
 /// Secondary links: behind the "More" menu button at the end of the row.
 /// Omega is one of the six destinations, so it is not repeated here.
 pub const NAV_SECONDARY: [(&str, &str); 11] = [
-    ("Sovereign Intelligence 1.0", "/1.0/"),
+    ("Sovereign Intelligence 1.0", "/v1/"),
     ("Lab", "/lab/"),
     ("Start here", "/start/"),
     ("Agora", "/agora/"),

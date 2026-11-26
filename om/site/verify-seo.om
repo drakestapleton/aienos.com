@@ -404,14 +404,14 @@ text vrrd "R1"
 text vtrdmiss "redirect stub /allen/ was not written"
 text vtrdlack "redirect stub /allen/ lacks noindex, the refresh or the scripted forward to /aien/"
 text vtrd2ms "redirect stub /alpha/ was not written"
-text vtrd2lk "redirect stub /alpha/ lacks noindex, the refresh or the scripted forward to /1.0/"
+text vtrd2lk "redirect stub /alpha/ lacks noindex, the refresh or the scripted forward to /v1/"
 text vrdn1 "<meta name=\"robots\" content=\"noindex\">"
 text vrdn2 "<meta http-equiv=\"refresh\" content=\"0; url=/aien/\">"
 text vrdn3 "<script src=\"/js/redirect.js\" data-to=\"/aien/\"></script>"
 text vrdn4 "<a href=\"/aien/\">"
-text vrd2n2 "<meta http-equiv=\"refresh\" content=\"0; url=/1.0/\">"
-text vrd2n3 "<script src=\"/js/redirect.js\" data-to=\"/1.0/\"></script>"
-text vrd2n4 "<a href=\"/1.0/\">"
+text vrd2n2 "<meta http-equiv=\"refresh\" content=\"0; url=/v1/\">"
+text vrd2n3 "<script src=\"/js/redirect.js\" data-to=\"/v1/\"></script>"
+text vrd2n4 "<a href=\"/v1/\">"
 fn sv_rdhas s ulong pat view uchar * to bool
 ret ne sv_findx s pat 0 sv_n s false VNONE
 end

@@ -63,7 +63,7 @@ pub fn render_start_page() -> Markup {
                     }
                     p {
                         "Sovereign Intelligence 1.0 release state: 5-topology pure-Omega stack, Omega NG + Lean 4 verification, and live GB10 receipts at "
-                        a href="/1.0/" { "/1.0/" }
+                        a href="/v1/" { "/v1/" }
                         ". The canonical layer record remains "
                         a href="/status.json" { "status.json" }
                         "."

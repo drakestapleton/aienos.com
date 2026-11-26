@@ -2,12 +2,12 @@
 use maud::{html, Markup, PreEscaped};
 pub const TITLE: &str = "Sovereign Intelligence 1.0 | AienOS";
 pub const DESCRIPTION: &str = "Sovereign Intelligence 1.0, built on AienOS: 408 bytes to silicon, Omega NG + Lean 4 verification, 1-command installer, and live GB10 receipts.";
-pub const URL: &str = "https://www.aienos.com/1.0/";
+pub const URL: &str = "https://www.aienos.com/v1/";
 pub const PAGE: &str = include_str!("../../../../om/alpha-page/main.html");
 pub fn render_alpha_page() -> Markup { html! { (PreEscaped(PAGE)) } }
 pub fn render_alpha_entry() -> Markup {
     html! {
-        a href="/1.0/" style="display:block;padding:24px;text-align:center;background:var(--bg-surface);border-bottom:1px solid var(--accent-green);color:var(--text-primary);" {
+        a href="/v1/" style="display:block;padding:24px;text-align:center;background:var(--bg-surface);border-bottom:1px solid var(--accent-green);color:var(--text-primary);" {
             strong style="color:var(--accent-green);font-family:var(--font-mono);" { "SOVEREIGN INTELLIGENCE 1.0 · LIVE" }
             " · Built on AienOS. Read the 1.0 architecture, Lean 4 proofs, and receipts. "
             span style="text-decoration:underline;text-underline-offset:4px;" { "Get the 1.0 installer →" }

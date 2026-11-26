@@ -155,7 +155,7 @@ pub fn render_owned() -> Markup {
                         "Aien is my attempt to keep that other door open. Everything I and my agents write is public under a licence that keeps it public. The stack is built to run on machines you own, with no outside service in the trusted core. Speed is reported against what the hardware could do at its limit."
                     }
                     p {
-                        "Here is the evidence recorded with this manifesto, with its original limits beside it. The " a href="/1.0/" { "release page" } " carries the current release state. The receipt notes preserve whether each record was on an unmerged branch when this manifesto was written."
+                        "Here is the evidence recorded with this manifesto, with its original limits beside it. The " a href="/v1/" { "release page" } " carries the current release state. The receipt notes preserve whether each record was on an unmerged branch when this manifesto was written."
                     }
                     ul class="hub-cards" {
                         @for r in RECEIPTS {
