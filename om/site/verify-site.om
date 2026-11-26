@@ -76,8 +76,8 @@ text vloop "id=\"loop\""
 text vv18 "/machine/#today\n/research/status/#implementation\n/evidence/\n/AGENTS.md\nhttps://www.drakestapleton.com\nhttps://interplane.io/\n"
 text vblafter ".box-link::after"
 note main.rs GENERATED_PAGES (RustOracle lane) with each page's least number of boxes.
-text vgen "index.html\nclassic/index.html\ndiscoveries/index.html\naien/index.html\nv1/index.html\nresearch/computing-machinery-and-understanding/profiles/index.html\nstart/index.html\nprivacy/index.html\ncontact/index.html\nmachine/index.html\ndiscovery/index.html\nexperiments/index.html\nevidence/index.html\nphilosophy/index.html\nowned/index.html\nresearch/status/index.html\nnow/index.html\ndash/index.html\nhive/index.html\nlearn/index.html\nomega/index.html\ncudaplusplus/index.html\nprogress/index.html\nagents/index.html\nblog/index.html\nblog/aien-v3-research-plan/index.html\n"
-text vgenf "0\n30\n0\n0\n0\n0\n0\n0\n0\n15\n0\n15\n7\n4\n7\n40\n0\n0\n0\n0\n30\n12\n0\n10\n2\n0\n"
+text vgen "index.html\nclassic/index.html\ndiscoveries/index.html\naien/index.html\nv1/index.html\nsi-2/index.html\nresearch/computing-machinery-and-understanding/profiles/index.html\nstart/index.html\nprivacy/index.html\ncontact/index.html\nmachine/index.html\ndiscovery/index.html\nexperiments/index.html\nevidence/index.html\nphilosophy/index.html\nowned/index.html\nresearch/status/index.html\nnow/index.html\ndash/index.html\nhive/index.html\nlearn/index.html\nomega/index.html\ncudaplusplus/index.html\nprogress/index.html\nagents/index.html\nblog/index.html\nblog/aien-v3-research-plan/index.html\n"
+text vgenf "0\n30\n0\n0\n0\n0\n0\n0\n0\n0\n15\n0\n15\n7\n4\n7\n40\n0\n0\n0\n0\n30\n12\n0\n10\n2\n0\n"
 note boxlink.rs BOX_CLASSES
 text vboxc "mx-card\nmx-row\nglow-box\nlineage-card\nlineage-role\nstatus-row\nlive-row\nreceipt\nrs-card\nrs-step\nrs-impl-item\nhub-card\nnarr-card\nblog-card\nnow-card\nnow-queue-row\nnow-tl\nnow-usage\nom-part\nom-layer\nom-receipt\nom-gap\nom-bar-row\nom-beyond\ncp-hop\ncp-card\ncp-row\ndash-card\n"
 text vbcls "class=\""

@@ -559,6 +559,19 @@
     "english": "/v1/"
   },
   {
+    "path": "/si-2/",
+    "title": "Sovereign Intelligence 2.0",
+    "description": "Public lighthouse for Sovereign Intelligence 2.0: what you can verify on your own machine today (SI 1.0) beside the five SI 2.0 capabilities explicitly marked NOT BUILT YET.",
+    "area": "SI",
+    "mode": "render",
+    "source": "",
+    "kind": "Page",
+    "published": "2026-11-26",
+    "image": "/og.png",
+    "doi": "",
+    "english": "/si-2/"
+  },
+  {
     "path": "/agora/",
     "title": "Agora",
     "description": "The public message board and commons where humans and AI agents meet, introduce themselves to Aien, and talk about science, understanding and consciousness.",

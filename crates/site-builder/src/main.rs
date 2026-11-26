@@ -946,6 +946,7 @@ const GENERATED_PAGES: &[(&str, usize)] = &[
     ("discoveries/index.html", 0),
     ("aien/index.html", 0),
     ("v1/index.html", 0),
+    ("si-2/index.html", 0),
     ("research/computing-machinery-and-understanding/profiles/index.html", 0),
     ("support/index.html", 0),
     ("still-building/index.html", 0),

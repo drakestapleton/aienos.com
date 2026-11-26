@@ -286,6 +286,9 @@ end
 if ag_page route
 ret
 end
+if si2_page route
+ret
+end
 st_fail ST0001
 end
 
