@@ -109,17 +109,19 @@ body:has(.allen) > .site-index {
 .aien-quick-links {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  gap: 4px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
 }
 
 .aien-quick-links a {
-  padding: 6px 10px;
+  padding: 5px 8px;
   border-radius: 8px;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
@@ -752,6 +754,10 @@ body:has(.allen) > .site-index {
   border-radius: 12px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-card);
+}
+
+.wb-panel[hidden] {
+  display: none;
 }
 
 .wb-head {

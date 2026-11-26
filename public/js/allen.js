@@ -300,20 +300,14 @@
       const replyNode = addMessage('allen', 'Aien', '');
       replyNode.body.classList.add('aien-streaming');
       if (wbApi) wbApi.emitBus('chat.prompt', { chars: text.length });
+      let acc = '';
+      controller = new AbortController();
       try {
         if (await tryLocalObserverCmd(text, replyNode)) {
           setStatus('');
           return;
         }
-      } catch (locErr) {
-        renderRich(replyNode.body, 'Local observer command failed: ' + String(locErr));
-        setStatus('');
-        return;
-      }
-      setStatus('Streaming from pure-Omega gateway...');
-      let acc = '';
-      controller = new AbortController();
-      try {
+        setStatus('Streaming from pure-Omega gateway...');
         const res = await fetch(CHAT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
