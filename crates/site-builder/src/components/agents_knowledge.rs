@@ -121,7 +121,15 @@ pub fn render_agents_knowledge_page() -> Markup {
                         "Omega Helix trains pure-Omega models straight on GB10 silicon and packages portable "
                         code { "OLLMSP01" } " Merkle skill strands fused with " code { "spclip" } ". "
                         "Discover and share open-source strands on "
-                        a href="https://interplane.io/strands/" { "Interplane Strand Exchange" } ". "
+                        a href="https://interplane.io/strands/" { "Interplane Strand Exchange" }
+                        " (pure-Omega backend landed in " code { "omega-mv" } " at " code { "06824ff19" }
+                        ", " code { "STRAND_HUB_GATE pass=52 fail=0" } "; public cutover staged for 1.0): "
+                        a href="https://interplane.io/strands/clip" { "Clip Editor" } ", "
+                        code { "/strands/strand/<sha256>" } " receipts, and machine-readable agent feeds at "
+                        a href="https://interplane.io/strands/index.json" { "/strands/index.json" } ", "
+                        a href="https://interplane.io/strands/index.tsv" { "/strands/index.tsv" } ", "
+                        a href="https://interplane.io/strands/clips/index.json" { "/strands/clips/index.json" } ", and "
+                        a href="https://interplane.io/strands/clips/index.tsv" { "/strands/clips/index.tsv" } ". "
                         "Historical early GPU research receipts remain archived at "
                         a href="/cudaplusplus/" { "/cudaplusplus/" } " (superseded by pure Omega in " code { "omega-mv" } ")."
                     }

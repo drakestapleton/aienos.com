@@ -110,8 +110,8 @@ body:has(.allen) > .site-index[open] {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: var(--strand-d);
-  box-shadow: 0 0 12px var(--strand-d);
+  background: var(--strand-a);
+  box-shadow: 0 0 12px var(--strand-a);
   flex: none;
 }
 .aien-title {
@@ -219,14 +219,21 @@ body:has(.allen) > .site-index[open] {
 }
 .aien-menu-row { display: flex; flex-wrap: wrap; gap: 6px; }
 
-/* Panes host overlays the viewport; panes themselves take the pointer. */
+/* Panes host sits below the top bar; dock pill floats upper-left so it never overlaps right-aligned panes. */
 .aien-panes {
   position: fixed;
-  inset: 0;
+  top: 58px;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 60;
   pointer-events: none;
-  --allen-panes-dock-top: 66px;
+  --allen-panes-dock-top: 12px;
   --allen-panes-sheet-bottom: 140px;
+}
+.aien-panes .allen-panes-dock {
+  left: 16px;
+  transform: none;
 }
 .aien-panes .allen-panes-dock[data-empty="yes"] { display: none; }
 
@@ -523,8 +530,7 @@ body:has(.allen) > .site-index[open] {
   border-left: 3px solid var(--accent-amber);
   background: var(--bg-base);
 }
-.allen-agree { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
-.allen-agree input { margin-top: 3px; }
+.allen-agree { display: flex; gap: 6px; align-items: flex-start; font-size: 14px; line-height: 1.45; cursor: pointer; }
 .allen-more { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--border-subtle); }
 .allen-more-label { font-size: 12px; color: var(--text-muted); }
 .allen-more .allen-github { border-color: var(--accent-green); font-weight: 600; }
@@ -673,6 +679,8 @@ body:has(.allen) > .site-index[open] {
   height: 38px;
   max-height: 132px;
   resize: none;
+  overflow-y: auto;
+  scrollbar-width: none;
   padding: 8px 0 6px;
   font: inherit;
   font-size: 16px;
@@ -714,19 +722,47 @@ body:has(.allen) > .site-index[open] {
   justify-content: center;
   gap: 8px;
 }
-.aien-tools .aien-tool {
+.aien-tool,
+.aien-mathform button,
+.aien-speedpane > button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--bg-card) 86%, transparent);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+.aien-tool:hover,
+.aien-mathform button:hover,
+.aien-speedpane > button:hover {
+  color: var(--text-primary);
+  border-color: var(--strand-a);
+  background: var(--bg-card-hover);
+}
+.aien-mathform button[type="submit"] {
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+}
+.aien-mathform button[type="submit"]:hover {
+  background: var(--btn-primary-hover);
+  border-color: var(--strand-a);
+}
+.aien-tools .aien-tool {
   min-height: 34px;
   padding: 0 12px;
   font-size: 12.5px;
-  font-weight: 600;
   color: var(--text-secondary);
   background: color-mix(in srgb, var(--bg-surface) 80%, transparent);
-  border: 1px solid var(--border-subtle);
-  border-radius: 999px;
-  text-decoration: none;
-  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+  border-color: var(--border-subtle);
 }
 .aien-tools .aien-tool:hover {
   color: var(--text-primary);
@@ -763,9 +799,11 @@ body:has(.allen) > .site-index[open] {
 }
 
 @media (max-width: 720px) {
-  .aien-topbar { padding: 8px 12px; gap: 8px; }
+  .aien-topbar { padding: 8px 12px; gap: 6px; }
   .aien-subtitle { display: none; }
-  .aien-quick-links a:not(.aien-ql-strand) { display: none; }
+  .aien-quick-links a:not(.aien-ql-strand):not(.aien-ql-home) { display: none; }
+  .aien-quick-links a { padding: 0 9px; font-size: 12.5px; }
+  .aien-tools a[href*="strands"] { display: none; }
   .aien-stage { padding: 14px 10px 10px; }
   .allen-msg { max-width: 96%; padding: 12px 14px; }
   .aien-dock { width: calc(100% - 16px); }

@@ -392,10 +392,44 @@ body[data-site-area="Aien"] .allen-send {
   min-height: 44px;
 }
 body[data-site-area="Aien"] #allen-volunteer {
+  position: relative;
+  appearance: none;
+  -webkit-appearance: none;
   width: 44px;
   height: 44px;
-  margin: 0;
+  margin: -10px 0 0 -10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
   flex: none;
+}
+body[data-site-area="Aien"] #allen-volunteer::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-base);
+}
+body[data-site-area="Aien"] #allen-volunteer:checked::before {
+  border-color: var(--strand-a);
+  background: var(--strand-a);
+}
+body[data-site-area="Aien"] #allen-volunteer:checked::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 10px;
+  border-right: 2px solid var(--bg-base);
+  border-bottom: 2px solid var(--bg-base);
+  transform: rotate(42deg) translate(-1px, -1px);
+}
+@media (forced-colors: active) {
+  body[data-site-area="Aien"] #allen-volunteer { appearance: auto; -webkit-appearance: auto; margin: 0; }
+  body[data-site-area="Aien"] #allen-volunteer::before,
+  body[data-site-area="Aien"] #allen-volunteer::after { display: none; }
 }
 body[data-site-area="Aien"] .door-note,
 body[data-site-area="Aien"] .allen-where,

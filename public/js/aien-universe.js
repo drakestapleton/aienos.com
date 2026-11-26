@@ -316,6 +316,12 @@
         paneFor(child, item);
       }
     }
+    if (!body.children.length) {
+      const note = document.createElement('p');
+      note.className = 'allen-note';
+      note.textContent = 'Opened in a glass pane.';
+      body.append(note);
+    }
   }
   function scrollLog() {
     const stage = log.parentElement;
@@ -606,11 +612,28 @@
         bubble.dataset.state = 'shown';
       } else schedule();
     });
-    /* Escape lets the bubble go at once, unless a pane took the key. */
+    /* Escape closes Controls or lets the bubble go, unless a pane took the key. */
     document.addEventListener('keydown', event => {
-      if (event.key !== 'Escape' || event.defaultPrevented || bubble.hidden) return;
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (menu && menu.open) {
+        menu.open = false;
+        return;
+      }
+      if (bubble.hidden) return;
       held = false;
       hideBubble(false);
+    });
+    document.addEventListener('pointerdown', event => {
+      if (menu && menu.open && !menu.contains(event.target)) menu.open = false;
+    });
+    const newBtn = byId('allen-new');
+    if (newBtn) newBtn.addEventListener('click', () => {
+      delete root.dataset.spoke;
+      if (menu) menu.open = false;
+    });
+    const introBtn = byId('allen-introduce');
+    if (introBtn) introBtn.addEventListener('click', () => {
+      if (menu) menu.open = false;
     });
     replayButton.addEventListener('click', replay);
     soundButton.addEventListener('click', () => {

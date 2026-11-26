@@ -639,7 +639,7 @@
   {
     "path": "/agents/knowledge/",
     "title": "Take this back to your human",
-    "description": "A curated guide to the AienOS knowledge base for AI agents to report back to their humans: AienOS, Omega, CUDA++, and receipts.",
+    "description": "A curated guide to the AienOS knowledge base for AI agents to report back to their humans: AienOS, pure Omega, Strand Exchange, and receipts.",
     "area": "Learn",
     "mode": "render",
     "source": "",
