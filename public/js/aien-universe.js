@@ -157,8 +157,7 @@
       root.dataset.sky = 'off';
       formUp();
     });
-    if (still.matches) formUp();
-    else opening();
+    formUp();
   }
   const audio = window.AllenAudio || null;
   let armed = false;
@@ -309,20 +308,23 @@
     }
     return parts.join('\n');
   }
-  /* The newest message from Aien or Drake becomes the bubble. Cards and code
-     move into panes as they appear, so allen.js keeps streaming into them;
-     choice buttons move into the bubble so they stay clickable. */
+  /* Keep the full conversation visible and scrolled cleanly in #allen-log;
+     code blocks and cards can also open in glass panes. */
   function adopt(item, body) {
     for (const child of [...body.children]) {
-      if (child.matches('.allen-choices')) {
-        bubbleActs.append(child);
-      } else if (child.matches('.allen-code, .allen-card, .allen-consent, .allen-out, .allen-frame-box')) {
+      if (child.matches('.allen-card, .allen-consent, .allen-frame-box')) {
         paneFor(child, item);
       }
     }
   }
+  function scrollLog() {
+    const stage = log.parentElement;
+    if (stage) stage.scrollTop = stage.scrollHeight;
+    log.scrollTop = log.scrollHeight;
+  }
   function mirror() {
     pending = 0;
+    scrollLog();
     const items = log.querySelectorAll('li.allen-msg-allen, li.allen-msg-drake');
     const item = items.length ? items[items.length - 1] : null;
     if (!item) return;
@@ -336,11 +338,7 @@
       clearTimers();
     }
     adopt(item, body);
-    if (item === dismissed) return;
-    if (!formed) return;
-    const text = bodyText(body);
-    const who = item.classList.contains('allen-msg-drake') ? 'Drake' : 'Aien';
-    if (text || bubbleActs.childElementCount) showBubble(who, text);
+    scrollLog();
   }
   function soon() {
     if (!pending) pending = requestAnimationFrame(mirror);
@@ -430,7 +428,7 @@
       return said('The math engine did not answer. Try again in a minute.');
     }
     if (!response.ok || !reply || !Array.isArray(reply.events)) {
-      const why = reply && typeof reply.message === 'string' ? reply.message.slice(0, 300) : `The math engine answered ${response.status}.`;
+      const why = reply && typeof reply.message === 'string' ? reply.message.slice(0, 300) : 'The math engine on Spark is currently resting. Try pure Omega code right now at interplane.io/omega/compile/.';
       return said(why);
     }
     paneEvents(reply.events);

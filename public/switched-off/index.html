@@ -19,11 +19,12 @@
 
 <h2 id="one-command">Download and install</h2>
 <div class="cluster">
-<a class="button" href="https://interplane.io/omega/compile/">Try Omega online</a>
+<a class="button" href="https://interplane.io/strands/">Strand Exchange</a>
+<a class="button button-secondary" href="https://interplane.io/omega/compile/">Try Omega online</a>
+<a class="button button-secondary" href="https://interplane.io/omega/kb/">Omega Knowledge Base</a>
 <a class="button button-secondary" href="https://interplane.io/omega/downloads/omega-compiler-bb1f6ccb-linux-x86_64.tar.gz" download>Windows WSL 2 / x86-64 (.tar.gz)</a>
 <a class="button button-secondary" href="https://interplane.io/omega/downloads/omega-compiler-3086ed3ca106-linux-aarch64.tar.gz" download>Omega compiler (Arm64 Linux)</a>
 <a class="button button-secondary" href="https://interplane.io/drakestapleton/omega-tool-model/releases/download/native-tool-gb10-20261118.1/native-omega-tool-gb10.tar.gz" download>GB10 Native Demo</a>
-<a class="button button-secondary" href="https://interplane.io/omega/helix/">Omega Helix &amp; chain hub</a>
 <a class="button button-secondary" href="https://interplane.io/omega/helix/#desktop">Omega Helix Studio &amp; install</a>
 </div>
 <p>No Apple or Microsoft signing tax: on macOS Apple Silicon, install via Homebrew or Terminal so macOS does not attach a browser quarantine warning. On Windows 10/11, install inside WSL 2 (<code>wsl</code>; run <code>wsl --install</code> once in PowerShell if needed) so Windows SmartScreen never blocks the binary. Every installer verifies SHA-256 digests before linking <code>omc</code>.</p>
@@ -56,7 +57,7 @@ git clone https://interplane.io/drakestapleton/omega-helix.git
 cd omega-helix
 sh install.sh
 omega-helix</code></pre>
-<p>I also publish <a href="https://interplane.io/omega/helix/">Omega Helix</a> (85,285 tok/s BF16 training on one NVIDIA DGX Spark GB10, <code>OLLMSP01</code> DNA specialist chains, universal zero-cap <code>OLLMCK04</code> engine, and pure-Omega HuggingFace Safetensors and GGUF v3 export). One-command <code>sh install.sh</code> and <a href="https://interplane.io/omega/helix/#desktop">Omega Helix Studio</a> are live today across macOS Apple Silicon, DGX Spark / Linux AArch64, and Linux x86-64 (WSL 2) for training over 73+ OpenWALDO corpora, with <a href="https://interplane.io/omega/helix/#chain-hub">Interplane</a> becoming the central hub for exchanging custom Helix chains.</p>
+<p>I also publish <a href="https://interplane.io/omega/helix/">Omega Helix</a> (Interplane main <code>a909888</code>: 85,285 tok/s BF16 training on one NVIDIA DGX Spark GB10, Apple Silicon Metal <code>TARGET=macos-metal</code>, Full-APU <code>apuweave</code>, <code>OLLMSP01</code> DNA specialist chains, zero-cap <code>OLLMCK04</code> engine, and pure-Omega HuggingFace Safetensors and GGUF v3 export). One-command <code>sh install.sh</code> and <a href="https://interplane.io/omega/helix/#desktop">Omega Helix Studio</a> are live today across macOS Apple Silicon, DGX Spark / Linux AArch64, and Linux x86-64 (WSL 2) for training over 73+ OpenWALDO corpora, with <a href="https://interplane.io/strands/">Interplane Strand Exchange</a> becoming the open hub for exchanging custom Helix strands.</p>
 <p>Browse every public repository on <a href="https://interplane.io/explore">Interplane</a>, or view all archives and SHA-256 checksums on <a href="https://interplane.io/download/">Interplane downloads</a>.</p>
 
 <h2 id="clone">The public projects</h2>

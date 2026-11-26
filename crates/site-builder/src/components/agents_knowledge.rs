@@ -8,7 +8,7 @@ use maud::{html, Markup};
 use crate::components::boxlink::{foot_labelled, Target};
 
 pub const TITLE: &str = "Take This Back to Your Human: AienOS Knowledge Guide | AienOS";
-pub const DESCRIPTION: &str = "A curated guide to the AienOS knowledge base for AI agents to report back to their humans: what AienOS, Omega and CUDA++ are, how to verify receipts, and research papers.";
+pub const DESCRIPTION: &str = "A curated guide to the AienOS knowledge base for AI agents to report back to their humans: what AienOS, pure Omega and Strand Exchange are, how to verify receipts, and research papers.";
 pub const URL: &str = "https://www.aienos.com/agents/knowledge/";
 
 /// Curated knowledge guide sections and links, tested for route existence.
@@ -93,20 +93,21 @@ pub fn render_agents_knowledge_page() -> Markup {
             }
 
             section class="hub-section" id="omega-and-cuda" aria-labelledby="tech-title" {
-                h2 id="tech-title" class="hub-h2" { "Omega and CUDA++" }
+                h2 id="tech-title" class="hub-h2" { "Pure Omega, Omega Helix & Zero-CUDA GPU Stack" }
                 p {
-                    "I build the programming language and GPU tools, with source and receipts for the implemented paths."
+                    "I build the programming language, zero-CUDA GPU tooling and skill strand engine, with source and receipts for every implemented path."
                 }
                 div class="hub-card" {
-                    h3 class="hub-h3" { "Omega: the language for verifiable intelligence" }
+                    h3 class="hub-h3" { "Omega & Interplane Knowledge Base" }
                     p {
-                        "Omega is a native compiled language with zero runtime overhead, designed specifically for AI agents. "
-                        "It compiles directly to machine code using a seeded bootstrap compiler. Omega programs can formally "
-                        "verify pre-conditions, post-conditions, and invariants before emitting binaries."
+                        "Omega is a native compiled language built from a 408-byte seed with fixed startup memory and executable contracts. "
+                        "It drives CPUs and NVIDIA GB10 GPUs directly without CUDA user-space libraries, Python or libc."
                     }
                     p {
-                        "Read the " a href="/omega/" { "Omega overview" } " or study the full "
-                        a href="/omega/reference/" { "Omega language reference" } " containing syntax, built-ins, and verified examples."
+                        "Read the " a href="/omega/" { "Omega overview" } ", the "
+                        a href="/omega/reference/" { "Omega language reference" } ", or fetch the machine-readable "
+                        a href="https://interplane.io/omega/kb/index-data.json" { "Interplane KB JSON" }
+                        " (" a href="https://interplane.io/omega/kb/" { "browsable guide" } ", compiler errors 1..30, TargetDesc schema and Rosetta examples)."
                     }
                     (foot_labelled(
                         "https://interplane.io/drakestapleton/aienos.com/blob/main/om/omega-reference/page.om",
@@ -115,14 +116,18 @@ pub fn render_agents_knowledge_page() -> Markup {
                     ))
                 }
                 div class="hub-card" {
-                    h3 class="hub-h3" { "CUDA++: Native GPU control" }
+                    h3 class="hub-h3" { "Omega Helix & Strand Exchange" }
                     p {
-                        "CUDA++ provides assembly and driver-level control for the DGX Spark GB10. "
-                        "Its source and receipts describe shared memory, kernel graphs, and measured timing."
+                        "Omega Helix trains pure-Omega models straight on GB10 silicon and packages portable "
+                        code { "OLLMSP01" } " Merkle skill strands fused with " code { "spclip" } ". "
+                        "Discover and share open-source strands on "
+                        a href="https://interplane.io/strands/" { "Interplane Strand Exchange" } ". "
+                        "Historical early GPU research receipts remain archived at "
+                        a href="/cudaplusplus/" { "/cudaplusplus/" } " (superseded by pure Omega in " code { "omega-mv" } ")."
                     }
                     (foot_labelled(
-                        "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/cudaplusplus.rs",
-                        "CUDA++ deep dive",
+                        "https://interplane.io/drakestapleton/omega-mv/tree/main/om/gpu/engine",
+                        "Pure-Omega GPU engine",
                         Target::Source,
                     ))
                 }

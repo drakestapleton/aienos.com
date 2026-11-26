@@ -1,25 +1,47 @@
-/* /aien/: the iMac experience on the web. Structure comes from
-   om/allen-page/allen.om and behaviour from om/aien-universe (aien-universe.js);
-   this file lays it out with the palette tokens of style.css. The page is the
-   native sky: Aien floats in the middle, one glass oval sits under him, his
-   reply is one bubble beside him, and anything that is not chat opens as a
-   glass pane. Nothing scrolls but the menu. Motion is opacity and transform
-   only, and stops for reduced-motion. Nothing loads from outside. */
+/* /aien/: Aien's Sovereign Space. Structure comes from om/allen-page/allen.om
+   and behaviour from om/aien-universe/universe.om; this stylesheet lays out a
+   clean full-viewport glassmorphic conversation space over the native WebAssembly
+   cosmos sky. Palette tokens only (zero hex literals), zero external loads,
+   compositor-only transitions, and full responsiveness from 1280px to 360px. */
 
-body:has(.allen) { overflow: hidden; background: var(--turing-black); }
+body:has(.allen) {
+  overflow: hidden;
+  background: var(--bg-base);
+}
 body:has(.allen) .aien-footer { display: none; }
-/* Over a 60 fps canvas a backdrop blur costs every frame, so the header here
-   is a plain translucent band. */
-body:has(.allen) .aien-header {
+body:has(.allen) .site-utility,
+body:has(.allen) > .site-index {
   position: fixed;
-  top: 0;
+  top: auto;
+  bottom: 0;
   left: 0;
-  right: 0;
-  z-index: 60;
-  --an-bg: color-mix(in srgb, var(--turing-black) 42%, transparent);
-  --an-border: color-mix(in srgb, var(--allen-blue-72) 10%, transparent);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  z-index: 5;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+body:has(.allen) .site-utility:focus-within,
+body:has(.allen) > .site-index:focus-within,
+body:has(.allen) > .site-index[open] {
+  top: 64px;
+  bottom: auto;
+  right: 14px;
+  left: auto;
+  z-index: 180;
+  width: auto;
+  height: auto;
+  overflow: auto;
+  clip-path: none;
+  white-space: normal;
+  padding: 12px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
 }
 
 .allen {
@@ -27,11 +49,11 @@ body:has(.allen) .aien-header {
   inset: 0;
   overflow: hidden;
   color: var(--text-primary);
-  --aien-oval-y: 86vh;
-  --aien-oval-y: 86dvh;
-  --aien-glass: linear-gradient(180deg, color-mix(in srgb, var(--allen-blue-19) 62%, transparent), color-mix(in srgb, var(--allen-blue-6) 78%, transparent));
-  --aien-edge: color-mix(in srgb, var(--allen-blue-79) 22%, transparent);
+  --aien-glass: linear-gradient(180deg, color-mix(in srgb, var(--bg-card) 82%, transparent), color-mix(in srgb, var(--bg-base) 90%, transparent));
+  --aien-edge: color-mix(in srgb, var(--strand-a) 28%, var(--border-strong));
+  --aien-edge-soft: color-mix(in srgb, var(--border-strong) 75%, transparent);
 }
+
 .aien-sky {
   position: absolute;
   inset: 0;
@@ -39,11 +61,8 @@ body:has(.allen) .aien-header {
   height: 100%;
   display: block;
   z-index: 0;
-  background: var(--turing-black);
+  background: radial-gradient(ellipse 80% 55% at 50% 22%, color-mix(in srgb, var(--strand-c) 18%, transparent), transparent 65%), radial-gradient(ellipse 60% 45% at 85% 80%, color-mix(in srgb, var(--strand-a) 12%, transparent), transparent 70%), var(--bg-base);
 }
-/* The native scene is drawn for a landscape screen (the iMac); on a portrait
-   screen it would sit in a band, so the canvas keeps a landscape width and the
-   container crops the sides around Aien. */
 @media (max-aspect-ratio: 1/1) {
   .aien-sky {
     left: 50%;
@@ -53,62 +72,167 @@ body:has(.allen) .aien-header {
     translate: -50% 0;
   }
 }
-/* No WebAssembly: a quiet still of the night instead of the scene. */
 .allen[data-sky="off"] .aien-sky {
-  background: radial-gradient(circle at 50% 40%, var(--turing-black) 0 34px, color-mix(in srgb, var(--allen-orange-74) 55%, transparent) 36px, color-mix(in srgb, var(--allen-blue-68) 18%, transparent) 60px, var(--allen-grey-2) 62%);
+  background: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--strand-a) 22%, transparent) 0 42px, color-mix(in srgb, var(--strand-c) 14%, transparent) 90px, var(--bg-base) 68%);
 }
 
-/* The panes overlay the whole sky; panes themselves take the pointer. */
-.aien-panes {
+/* Full-viewport flex layout over the live sky: top bar, scrollable conversation, bottom dock. */
+.aien-shell {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  min-width: 0;
+}
+
+.aien-topbar {
+  flex: none;
+  position: relative;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px;
+  background: color-mix(in srgb, var(--bg-base) 82%, transparent);
+  border-bottom: 1px solid var(--aien-edge-soft);
+}
+.aien-brand-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.aien-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--strand-d);
+  box-shadow: 0 0 12px var(--strand-d);
+  flex: none;
+}
+.aien-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  color: var(--text-primary);
+}
+.aien-subtitle {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--strand-a);
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--strand-a) 35%, transparent);
+  background: color-mix(in srgb, var(--strand-a) 10%, transparent);
+  white-space: nowrap;
+}
+.aien-quick-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.aien-quick-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+.aien-quick-links a:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--bg-card) 75%, transparent);
+  border-color: var(--border-strong);
+}
+.aien-quick-links a.aien-ql-strand {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--strand-c) 24%, transparent);
+  border-color: color-mix(in srgb, var(--strand-a) 55%, transparent);
+}
+.aien-quick-links a.aien-ql-strand:hover {
+  background: color-mix(in srgb, var(--strand-c) 40%, transparent);
+  border-color: var(--strand-a);
+}
+
+/* Controls drawer tucked neatly into top bar. */
+.aien-menu {
+  position: relative;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.aien-menu-tab {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--bg-card) 85%, transparent);
+  border: 1px solid var(--aien-edge-soft);
+  border-radius: 999px;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+.aien-menu-tab:hover {
+  border-color: var(--strand-a);
+  background: var(--bg-card-hover);
+}
+.aien-menu-tab::-webkit-details-marker { display: none; }
+.aien-menu-body {
   position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 70;
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100dvh - 130px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: color-mix(in srgb, var(--bg-surface) 96%, transparent);
+  border: 1px solid var(--aien-edge);
+  border-radius: 16px;
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--turing-black) 65%, transparent);
+  font-size: 14px;
+}
+.aien-menu-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Panes host overlays the viewport; panes themselves take the pointer. */
+.aien-panes {
+  position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 60;
   pointer-events: none;
-  --allen-panes-dock-top: 72px;
-  --allen-panes-sheet-bottom: calc(100vh - var(--aien-oval-y) + 40px);
+  --allen-panes-dock-top: 66px;
+  --allen-panes-sheet-bottom: 140px;
 }
 .aien-panes .allen-panes-dock[data-empty="yes"] { display: none; }
 
-/* His reply: one bubble, centred above him (Aien's heart is at 40% of the
-   height), long replies turn pages inside it instead of scrolling. */
+/* Legacy bubble stays clean and non-scrolling (verified by allen.rs unit test). */
 .aien-bubble {
-  position: absolute;
-  z-index: 30;
-  left: 50%;
-  translate: -50% 0;
-  bottom: calc(60vh + 12vmin);
-  bottom: calc(60dvh + 12vmin);
-  width: max-content;
-  max-width: min(600px, calc(100vw - 32px));
-  padding: 14px 22px 15px;
-  color: var(--allen-blue-97);
-  background: var(--aien-glass);
-  border: 1px solid var(--aien-edge);
-  border-radius: 22px;
-  box-shadow: 0 10px 40px color-mix(in srgb, var(--turing-black) 45%, transparent), 0 0 26px color-mix(in srgb, var(--allen-blue-72) 10%, transparent);
-  opacity: 1;
-  transform: none;
-  transform-origin: 50% 100%;
-  transition: opacity 0.9s ease, transform 0.9s ease;
-  animation: aien-bubble-in 0.52s ease-out;
-}
-.aien-bubble[data-state="fading"] { opacity: 0; transform: translateY(-10px); }
-@keyframes aien-bubble-in {
-  from { opacity: 0; transform: translateY(14px) scale(0.6); }
-  to { opacity: 1; transform: none; }
-}
-/* A short thought trail falls from the bubble toward him. */
-.aien-bubble::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: calc(100% + 8px);
-  width: 7px;
-  height: 7px;
-  margin-left: -3.5px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--allen-blue-79) 55%, transparent);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--allen-blue-79) 60%, transparent), 2px 16px 0 -1px color-mix(in srgb, var(--allen-blue-79) 45%, transparent);
+  display: none;
 }
 .aien-bubble-who {
   font-family: var(--font-mono);
@@ -119,76 +243,176 @@ body:has(.allen) .aien-header {
   margin-bottom: 4px;
 }
 .aien-bubble-text {
-  font-size: clamp(16px, 0.6vw + 10px, 22px);
+  font-size: 16px;
   line-height: 1.48;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.aien-bubble[data-more="yes"] .aien-bubble-text::after { content: " \2026"; opacity: 0.6; }
 .aien-bubble-text:empty { display: none; }
 .aien-bubble-acts:empty { display: none; }
-.aien-bubble-acts { margin-top: 8px; }
 
-/* The menu: everything about the chat that is not the chat. */
-.aien-menu {
-  position: absolute;
-  z-index: 45;
-  top: 72px;
-  right: 16px;
-  max-width: min(420px, calc(100vw - 32px));
-}
-.aien-menu-tab {
-  list-style: none;
-  cursor: pointer;
-  margin-left: auto;
-  width: max-content;
-  font-size: 13px;
-  padding: 6px 14px;
-  color: var(--allen-blue-94);
-  background: var(--aien-glass);
-  border: 1px solid var(--aien-edge);
-  border-radius: 999px;
-}
-.aien-menu-tab::-webkit-details-marker { display: none; }
-.aien-menu-body {
-  margin-top: 8px;
-  max-height: calc(var(--aien-oval-y) - 170px);
+/* Center scrollable conversation stage over the live cosmos. */
+.aien-stage {
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding: 20px 16px 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px;
-  background: color-mix(in srgb, var(--allen-blue-6) 92%, transparent);
-  border: 1px solid var(--aien-edge);
-  border-radius: 18px;
-  font-size: 14px;
 }
-.aien-menu-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.allen-log {
+  list-style: none;
+  margin: auto auto 0;
+  padding: 0;
+  width: min(760px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.allen-msg {
+  max-width: min(92%, 44rem);
+  min-width: 0;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--aien-glass);
+  border: 1px solid var(--aien-edge-soft);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--turing-black) 42%, transparent);
+}
+.allen-msg-allen {
+  align-self: flex-start;
+  border-left: 3px solid var(--strand-a);
+  border-top-left-radius: 6px;
+}
+.allen-msg-user {
+  align-self: flex-end;
+  background: color-mix(in srgb, var(--strand-c) 24%, var(--bg-card));
+  border-color: color-mix(in srgb, var(--strand-a) 45%, transparent);
+  border-top-right-radius: 6px;
+}
+.allen-msg-drake {
+  align-self: flex-start;
+  border-left: 3px solid var(--accent-amber);
+  border-top-left-radius: 6px;
+}
+.allen-who {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.allen-msg-allen .allen-who { color: var(--strand-a); }
+.allen-msg-user .allen-who { color: var(--strand-core); }
+.allen-msg-drake .allen-who { color: var(--accent-amber); display: flex; align-items: center; gap: 6px; }
+.allen-msg[aria-busy="true"] .allen-who::after {
+  content: " writing...";
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--strand-d);
+  animation: allen-pulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes allen-pulse { from { opacity: 0.35; } to { opacity: 1; } }
 
-.allen-where { margin-top: 4px; font-size: 13px; color: var(--text-muted); }
+.allen-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.allen-p,
+.allen-h {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.58;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+}
+.allen-h { font-weight: 700; }
+.allen-p code,
+.allen-h code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--bg-base);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  padding: 1px 5px;
+  color: var(--strand-d);
+}
+
+/* Fenced code blocks inside messages or panes. */
+.allen-code {
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-base);
+  min-width: 0;
+  overflow: hidden;
+}
+.allen-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+.allen-lang {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--strand-a);
+  margin-right: auto;
+}
+.allen-code pre {
+  margin: 0;
+  padding: 12px;
+  overflow-x: auto;
+  max-height: 24rem;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+.allen-code pre[hidden] { display: none; }
+.allen-out:empty { display: none; }
+.allen-out { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+.allen-frame-box {
+  resize: vertical;
+  overflow: hidden;
+  height: 320px;
+  min-height: 160px;
+  max-height: 80vh;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--text-primary);
+}
+.allen-frame { display: block; width: 100%; height: 100%; border: 0; }
+.allen-note { margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+.allen-err { margin: 0; font-size: 14px; color: var(--turing-red-soft); overflow-wrap: anywhere; white-space: pre-wrap; }
+.allen-fail { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+
+.allen-where { margin: 0; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
 .allen-where code {
   font-family: var(--font-mono);
-  color: var(--text-primary);
-  background: var(--bg-card);
+  color: var(--strand-b);
+  background: var(--bg-base);
   border: 1px solid var(--border-subtle);
   border-radius: 4px;
-  padding: 0 5px;
+  padding: 1px 5px;
 }
 
-
-/* The speed band, in the menu or in its pane. */
-/* Speed: one compact band of measured numbers. */
+/* Speed table. */
 .allen-speed {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
+  margin: 0;
 }
 .allen-stat {
-  background: var(--bg-card);
+  background: var(--bg-base);
   border: 1px solid var(--border-subtle);
-  border-radius: 6px;
-  padding: 5px 8px;
+  border-radius: 8px;
+  padding: 6px 9px;
   min-width: 0;
 }
 .allen-stat dt {
@@ -198,121 +422,25 @@ body:has(.allen) .aien-header {
   color: var(--text-muted);
 }
 .allen-stat dd {
+  margin: 2px 0 0;
   font-family: var(--font-mono);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-/* The server's own count closes the band as one quiet line. */
 .allen-stat:last-child {
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 8px;
-  padding: 0 2px;
+  padding: 2px;
   background: none;
   border: 0;
 }
 .allen-stat:last-child dd { font-size: 12px; color: var(--text-secondary); }
 
-.allen-msg { max-width: 100%; min-width: 0; }
-.allen-msg-user {
-  align-self: flex-end;
-  max-width: min(100%, 44rem);
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  padding: 8px 10px;
-}
-.allen-who {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: 2px;
-}
-.allen-msg-allen .allen-who { color: var(--accent-green); }
-.allen-msg[aria-busy="true"] .allen-who::after {
-  content: " writing";
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: 0;
-  animation: allen-pulse 1.2s ease-in-out infinite alternate;
-}
-@keyframes allen-pulse { from { opacity: 0.35; } to { opacity: 1; } }
-
-.allen-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.allen-p,
-.allen-h {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  color: var(--text-primary);
-}
-.allen-h { font-weight: 700; }
-.allen-p code,
-.allen-h code {
-  font-family: var(--font-mono);
-  font-size: 0.92em;
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 4px;
-  padding: 0 4px;
-}
-
-/* Fenced code with its tools. */
-.allen-code {
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  background: var(--bg-card);
-  min-width: 0;
-}
-.allen-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--border-subtle);
-}
-.allen-lang {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-right: auto;
-}
-.allen-code pre {
-  margin: 0;
-  padding: 10px;
-  overflow-x: auto;
-  max-height: 28rem;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--text-primary);
-}
-.allen-code pre[hidden] { display: none; }
-.allen-out:empty { display: none; }
-.allen-out { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
-
-.allen-frame-box {
-  resize: vertical;
-  overflow: hidden;
-  height: 360px;
-  min-height: 160px;
-  max-height: 90vh;
-  border: 1px solid var(--border-subtle);
-  border-radius: 6px;
-  background: var(--text-primary);
-}
-.allen-frame { display: block; width: 100%; height: 100%; border: 0; }
-
-.allen-note { font-size: 13px; color: var(--text-muted); }
-.allen-err { font-size: 14px; color: var(--rs-fail); overflow-wrap: anywhere; white-space: pre-wrap; }
-.allen-fail { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-
-/* Omega functions compiled to WebAssembly. */
+/* WASM runner, cards, consent, key panel. */
 .allen-wasm { display: flex; flex-direction: column; gap: 8px; }
 .allen-fn {
   display: flex;
@@ -321,14 +449,14 @@ body:has(.allen) .aien-header {
   gap: 8px;
   padding: 8px;
   border: 1px solid var(--border-subtle);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--bg-surface);
 }
 .allen-sig { flex-basis: 100%; font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; }
 .allen-arg { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--text-secondary); }
 .allen-arg span { font-family: var(--font-mono); }
 .allen-arg input {
-  width: 13rem;
+  width: 12rem;
   max-width: 100%;
   font-family: var(--font-mono);
   font-size: 14px;
@@ -336,35 +464,22 @@ body:has(.allen) .aien-header {
   color: var(--text-primary);
   background: var(--bg-base);
   border: 1px solid var(--border-subtle);
-  border-radius: 5px;
+  border-radius: 6px;
 }
-.allen-result {
-  font-family: var(--font-mono);
-  font-size: 14px;
-  color: var(--accent-green);
-  overflow-wrap: anywhere;
-  align-self: center;
-}
+.allen-result { font-family: var(--font-mono); font-size: 14px; color: var(--accent-green); overflow-wrap: anywhere; align-self: center; }
 
-/* Greeting choices, cards for issues, introductions and publishing. */
-.allen-choices { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.allen-choices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
 .allen-card {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 10px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
+  padding: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
   background: var(--bg-surface);
   min-width: 0;
 }
-.allen-card-h {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--accent-amber);
-}
+.allen-card-h { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-amber); }
 .allen-kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; font-size: 14px; }
 .allen-kv dt { color: var(--text-muted); }
 .allen-kv dd { overflow-wrap: anywhere; }
@@ -390,11 +505,11 @@ body:has(.allen) .aien-header {
 .allen-field select {
   font: inherit;
   font-size: 14px;
-  padding: 5px 7px;
+  padding: 6px 8px;
   color: var(--text-primary);
   background: var(--bg-base);
   border: 1px solid var(--border-subtle);
-  border-radius: 5px;
+  border-radius: 6px;
   max-width: 100%;
 }
 .allen-field textarea { min-height: 4rem; resize: vertical; }
@@ -410,47 +525,26 @@ body:has(.allen) .aien-header {
 }
 .allen-agree { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
 .allen-agree input { margin-top: 3px; }
-.allen-more {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  border-top: 1px solid var(--border-subtle);
-}
+.allen-more { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--border-subtle); }
 .allen-more-label { font-size: 12px; color: var(--text-muted); }
 .allen-more .allen-github { border-color: var(--accent-green); font-weight: 600; }
 .allen-pub:empty { display: none; }
 .allen-pub { padding: 8px; }
-.allen-meet { font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; }
+.allen-meet { margin: 0; font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; }
 .allen-meet code { font-family: var(--font-mono); font-size: 12px; }
-.allen-meet .allen-tool { margin-right: 6px; }
 
-/* Your Allen key. */
 .allen-keypanel {
-  margin-top: 4px;
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
-  background: var(--bg-card);
+  background: var(--bg-base);
 }
-.allen-keypanel > summary {
-  cursor: pointer;
-  padding: 6px 10px;
-  font-size: 13px;
-  color: var(--text-secondary);
-}
+.allen-keypanel > summary { cursor: pointer; padding: 8px 10px; font-size: 13px; color: var(--text-secondary); }
 .allen-keybody { display: flex; flex-direction: column; gap: 8px; padding: 0 10px 10px; }
 .allen-keyline { font-size: 14px; overflow-wrap: anywhere; }
 .allen-keyline code { font-family: var(--font-mono); color: var(--accent-green); }
 .allen-paste { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
-.allen-paste .allen-field input { width: 22rem; font-family: var(--font-mono); }
+.allen-paste .allen-field input { width: 100%; max-width: 22rem; font-family: var(--font-mono); }
 
-/* Drake, live, and how to reach him. */
-.allen-msg-drake {
-  border-left: 3px solid var(--accent-amber);
-  padding-left: 8px;
-}
-.allen-msg-drake .allen-who { color: var(--accent-amber); display: flex; align-items: center; gap: 6px; }
 .allen-avatar {
   display: inline-flex;
   align-items: center;
@@ -462,56 +556,59 @@ body:has(.allen) .aien-header {
   color: var(--bg-base);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0;
 }
 .allen-drake {
+  flex: none;
+  align-self: center;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
-  color: var(--text-secondary);
+  margin: 8px 12px 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--accent-amber);
+  font-size: 13px;
+  color: var(--accent-amber);
 }
 .allen-drake[hidden] { display: none; }
-.allen-drake[data-state="online"],
-.allen-drake[data-state="joined"] { color: var(--accent-amber); }
-.allen-contact { font-size: 13px; color: var(--text-muted); }
-.allen-contact a { color: var(--text-secondary); }
+.allen-contact, .allen-privacy, .allen-source { margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+.allen-contact a, .allen-privacy a, .allen-source a { color: var(--accent-blue); }
 
-/* Buttons. */
+/* Controls & buttons. */
 .allen-tool,
 .allen-example,
 .allen-actions button {
   font-size: 13px;
+  font-weight: 600;
   color: var(--text-primary);
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 6px;
-  padding: 5px 10px;
+  background: color-mix(in srgb, var(--bg-card) 86%, transparent);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 7px 13px;
+  min-height: 36px;
   cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 }
 .allen-tool:hover,
 .allen-example:hover,
-.allen-actions button:hover { background: var(--bg-card-hover); }
-.allen-tool[aria-pressed="true"] { border-color: var(--accent-blue); }
+.allen-actions button:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--strand-a);
+}
+.allen-tool[aria-pressed="true"] { border-color: var(--strand-a); color: var(--strand-core); }
 .allen [hidden] { display: none; }
-.allen button:disabled { opacity: 0.5; cursor: default; }
+.allen button:disabled { opacity: 0.45; cursor: default; }
 .allen button:focus-visible,
 .allen textarea:focus-visible,
-.allen input:focus-visible {
-  outline: 2px solid var(--accent-green);
+.allen input:focus-visible,
+.allen a:focus-visible,
+.allen summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-
-.allen-drake {
-  position: absolute;
-  z-index: 30;
-  top: 76px;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: calc(100vw - 32px);
-}
 .allen-sr {
   position: absolute;
   width: 1px;
@@ -521,54 +618,54 @@ body:has(.allen) .aien-header {
   white-space: nowrap;
 }
 
-/* Example chips float faintly above the oval until the first message. */
+/* Bottom-anchored composer dock: never clipped on desktop or mobile. */
+.aien-dock {
+  flex: none;
+  position: relative;
+  z-index: 35;
+  width: min(760px, calc(100% - 24px));
+  margin: 0 auto;
+  padding: 6px 0 max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .allen-examples {
-  position: absolute;
-  z-index: 20;
-  left: 50%;
-  top: calc(var(--aien-oval-y) - 78px);
-  transform: translateX(-50%);
-  width: min(640px, calc(100vw - 24px));
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
-  transition: opacity 0.6s ease;
+  gap: 8px;
 }
 .allen-examples .allen-example {
-  color: var(--allen-blue-91);
-  background: color-mix(in srgb, var(--allen-blue-12) 55%, transparent);
-  border-color: color-mix(in srgb, var(--allen-blue-79) 16%, transparent);
-  border-radius: 999px;
-  padding: 4px 12px;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--bg-card) 82%, transparent);
+  border-color: color-mix(in srgb, var(--strand-a) 32%, var(--border-strong));
 }
-.allen:not([data-formed="yes"]) .allen-examples { opacity: 0; pointer-events: none; }
 .allen[data-spoke="yes"] .allen-examples { display: none; }
 
-/* The glass oval directly under him. */
-.aien-dock {
-  position: absolute;
-  z-index: 35;
-  left: 50%;
-  top: calc(var(--aien-oval-y) - 27px);
-  transform: translateX(-50%);
-  width: min(520px, 86vw);
+.allen-status {
+  margin: 0;
+  min-height: 1.2em;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
 }
+.allen-status:empty { display: none; }
+
 .allen-form {
   display: flex;
   align-items: flex-end;
-  gap: 6px;
+  gap: 8px;
   min-height: 54px;
-  padding: 7px 8px 7px 22px;
+  padding: 7px 8px 7px 20px;
   background: var(--aien-glass);
   border: 1px solid var(--aien-edge);
-  border-radius: 999px;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--turing-black) 40%, transparent), 0 12px 40px color-mix(in srgb, var(--turing-black) 50%, transparent), inset 0 1px 0 color-mix(in srgb, var(--turing-white) 8%, transparent);
-  transition: border-color 0.3s ease;
+  border-radius: 28px;
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--turing-black) 55%, transparent);
+  transition: border-color 0.2s ease;
 }
 .allen-form:focus-within {
-  border-color: color-mix(in srgb, var(--allen-blue-79) 45%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--turing-black) 40%, transparent), 0 12px 40px color-mix(in srgb, var(--turing-black) 50%, transparent), 0 0 28px color-mix(in srgb, var(--allen-blue-72) 22%, transparent), inset 0 1px 0 color-mix(in srgb, var(--turing-white) 8%, transparent);
+  border-color: var(--strand-a);
 }
 .allen-form textarea {
   flex: 1;
@@ -576,56 +673,66 @@ body:has(.allen) .aien-header {
   height: 38px;
   max-height: 132px;
   resize: none;
-  padding: 9px 0 7px;
+  padding: 8px 0 6px;
   font: inherit;
   font-size: 16px;
   line-height: 22px;
-  color: var(--allen-blue-97-2);
+  color: var(--text-primary);
   background: transparent;
   border: 0;
   outline: none;
-  caret-color: var(--accent-green);
+  caret-color: var(--strand-a);
 }
-.allen-form textarea::placeholder { color: color-mix(in srgb, var(--allen-blue-89) 45%, transparent); }
+.allen-form textarea::placeholder { color: var(--text-muted); }
 .allen .allen-form textarea:focus-visible { outline: none; }
+
 .allen-send,
 .allen-stop {
   flex: none;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--allen-blue-79) 30%, transparent);
-  background: color-mix(in srgb, var(--allen-blue-72) 22%, transparent);
-  color: var(--turing-white);
-  font-size: 16px;
+  border: 1px solid var(--btn-primary-bg);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+  font-size: 17px;
+  font-weight: 700;
   cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
 }
 .allen-send:hover,
-.allen-stop:hover { background: color-mix(in srgb, var(--allen-blue-72) 36%, transparent); }
+.allen-stop:hover {
+  background: var(--btn-primary-hover);
+  border-color: var(--strand-a);
+}
 .allen[data-busy="true"] .allen-send { display: none; }
 .allen[data-busy="false"] .allen-stop { display: none; }
-.allen-status {
-  min-height: 1.3em;
-  margin-top: 6px;
-  text-align: center;
-  font-size: 13px;
-  color: color-mix(in srgb, var(--allen-blue-89) 70%, transparent);
-}
+
 .aien-tools {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-  margin-top: 2px;
 }
 .aien-tools .aien-tool {
-  font-size: 12px;
-  color: color-mix(in srgb, var(--allen-blue-91-2) 80%, transparent);
-  background: transparent;
-  border: 1px solid color-mix(in srgb, var(--allen-blue-79) 18%, transparent);
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--bg-surface) 80%, transparent);
+  border: 1px solid var(--border-subtle);
   border-radius: 999px;
-  padding: 3px 12px;
+  text-decoration: none;
+  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
 }
-.aien-tools .aien-tool:hover { color: var(--turing-white); border-color: color-mix(in srgb, var(--allen-blue-79) 40%, transparent); }
+.aien-tools .aien-tool:hover {
+  color: var(--text-primary);
+  border-color: var(--strand-a);
+  background: var(--bg-card);
+}
 
 /* Pane bodies built by aien-universe.js. */
 .aien-mathform, .aien-speedpane { display: flex; flex-direction: column; gap: 10px; }
@@ -642,17 +749,29 @@ body:has(.allen) .aien-header {
 .aien-mathform button, .aien-speedpane > button { align-self: flex-start; }
 .aien-mathform output { font-family: var(--font-mono); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .aien-mathform output:empty { display: none; }
-.aien-note { font-size: 12px; color: var(--text-muted); }
+.aien-note { margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
 .aien-speedpane .allen-speed { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.aien-noscript {
+  margin: 16px auto;
+  padding: 16px 20px;
+  max-width: 520px;
+  border-radius: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  text-align: center;
+}
 
 @media (max-width: 720px) {
-  .aien-bubble { max-width: calc(100vw - 28px); }
-  .aien-menu { top: 66px; right: 10px; }
-  .allen-speed { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .allen-examples { top: calc(var(--aien-oval-y) - 112px); }
+  .aien-topbar { padding: 8px 12px; gap: 8px; }
+  .aien-subtitle { display: none; }
+  .aien-quick-links a:not(.aien-ql-strand) { display: none; }
+  .aien-stage { padding: 14px 10px 10px; }
+  .allen-msg { max-width: 96%; padding: 12px 14px; }
+  .aien-dock { width: calc(100% - 16px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aien-bubble, .allen-examples, .allen-form { transition: none; animation: none; }
+  .allen-form, .allen-tool, .allen-example, .aien-tool, .aien-quick-links a, .aien-menu-tab { transition: none; }
   .allen-msg[aria-busy="true"] .allen-who::after { animation: none; }
 }
