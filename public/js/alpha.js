@@ -47,17 +47,174 @@
   }
   const button = document.getElementById('alpha-motion');
   const scene = document.querySelector('.alpha-scene');
-  if (!button || !scene) return;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let running = false;
-  const sync = () => {
-    const play = running && !reduced.matches && !document.hidden;
-    scene.dataset.motion = play ? 'on' : 'off';
-    button.textContent = reduced.matches ? 'Motion off: reduced motion preference' : running ? 'Pause the 4-strand field' : 'Play the 4-strand field';
-    button.disabled = reduced.matches;
+  if (button && scene) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let running = false;
+    const sync = () => {
+      const play = running && !reduced.matches && !document.hidden;
+      scene.dataset.motion = play ? 'on' : 'off';
+      button.textContent = reduced.matches ? 'Motion off: reduced motion preference' : running ? 'Pause the 4-strand field' : 'Play the 4-strand field';
+      button.disabled = reduced.matches;
+    };
+    button.addEventListener('click', () => { running = !running; sync(); });
+    reduced.addEventListener('change', () => { if (reduced.matches) running = false; sync(); });
+    document.addEventListener('visibilitychange', sync);
+    sync();
+  }
+  const grid = document.getElementById('mkl-grid');
+  const log = document.getElementById('mkl-log');
+  const badge = document.getElementById('mkl-badge');
+  const PINS = {
+    a64:{name:'Linux arm64 (27 KB pure .om)',file:'omega-4k-merkle-linux-aarch64',sha:'b965122f811697f1837b5a63fc729f0e13a7e9220d7db7cb5ca1492f030590e7',cmd:'git clone https://interplane.io/drakestapleton/sovereign-intelligence && cd sovereign-intelligence && sh install-si-1.0.sh --verify-bundle omega-4k-merkle/bundle --install'},
+    x86:{name:'Linux x86-64 / Windows WSL 2 (160 KB pure .om)',file:'omega-4k-merkle-linux-x86_64',sha:'1818f82237a4bfb5a15e0e81b022248d5eed2f39a12e381a5701a7400e459b0d',cmd:'git clone https://interplane.io/drakestapleton/sovereign-intelligence && cd sovereign-intelligence && sh install-si-1.0.sh --verify-bundle omega-4k-merkle/bundle --install'},
+    mac:{name:'macOS Apple Silicon (52 KB Mach-O)',file:'omega-4k-merkle-macos-arm64',sha:'f0c4aee6fdeae1f2e5d324dbb67757c58275ff700602957122d4f2e965f98574',cmd:'git clone https://interplane.io/drakestapleton/sovereign-intelligence && cd sovereign-intelligence && sh install-si-1.0.sh --verify-bundle omega-4k-merkle/bundle --install && omega-4k-merkle --self-test'},
+    win:{name:'Windows x86-64 (59 KB PE32+ .exe)',file:'omega-4k-merkle-windows-x86_64.exe',sha:'98831d8d1229ecb9d4a1ff3f71c3fdf9b2aaff3f604dc553371dbbaa471d2a3f',cmd:'git clone https://interplane.io/drakestapleton/sovereign-intelligence; cd sovereign-intelligence\\omega-4k-merkle\\bundle; certutil -hashfile omega-4k-merkle-windows-x86_64.exe SHA256; .\\omega-4k-merkle-windows-x86_64.exe --self-test'}
   };
-  button.addEventListener('click', () => { running = !running; sync(); });
-  reduced.addEventListener('change', () => { if (reduced.matches) running = false; sync(); });
-  document.addEventListener('visibilitychange', sync);
-  sync();
+  const hex = (b) => Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2,'0')).join('');
+  const enc = new TextEncoder();
+  const digest = async (u8) => new Uint8Array(await crypto.subtle.digest('SHA-256', u8));
+  if (grid && log && badge) {
+    const N = 60;
+    const ver = new Array(N).fill(1);
+    const vault = new Set();
+    const cells = [];
+    for (let i = 0; i < N; i++) {
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'mkl-cell';
+      c.textContent = String(i).padStart(2,'0');
+      c.title = 'Click to edit scene ' + i;
+      c.addEventListener('click', () => { ver[i]++; c.className = 'mkl-cell mkl-dirty'; badge.textContent = 'EDITED SCENE ' + String(i).padStart(2,'0'); });
+      grid.appendChild(c);
+      cells.push(c);
+    }
+    const runPass = async (cold) => {
+      if (!window.crypto || !crypto.subtle) { log.textContent = 'WebCrypto requires HTTPS or localhost.'; return; }
+      if (cold) { vault.clear(); for (let i = 0; i < N; i++) ver[i] = 1; }
+      const t0 = performance.now();
+      const cat = new Uint8Array(N * 32);
+      let hits = 0;
+      let misses = 0;
+      for (let i = 0; i < N; i++) {
+        const d = await digest(enc.encode('scene_' + String(i).padStart(2,'0') + '|v' + ver[i] + '|omega4k30-x264fast-40m-aq3-bt2020-v1'));
+        cat.set(d, i * 32);
+        const h = hex(d);
+        if (vault.has(h)) { hits++; cells[i].className = 'mkl-cell mkl-hit'; }
+        else { misses++; vault.add(h); cells[i].className = 'mkl-cell mkl-x925'; }
+      }
+      const root = hex(await digest(cat));
+      const ms = (performance.now() - t0).toFixed(2);
+      badge.textContent = hits + '/60 HITS | ' + misses + '/60 RE-ENCODE';
+      log.textContent = 'WEBCRYPTO_MERKLE_PASS browser_ms=' + ms + ' hits=' + hits + ' misses=' + misses + '\nmerkle_root=' + root;
+    };
+    const bCold = document.getElementById('mkl-cold');
+    const bEdit = document.getElementById('mkl-edit');
+    const bRev = document.getElementById('mkl-rev');
+    if (bCold) bCold.addEventListener('click', () => runPass(true));
+    if (bEdit) bEdit.addEventListener('click', () => { [0,29,59].forEach((i) => { ver[i]++; cells[i].className = 'mkl-cell mkl-dirty'; }); badge.textContent = '3 SCENES EDITED (15 s)'; });
+    if (bRev) bRev.addEventListener('click', () => runPass(false));
+    runPass(true);
+  }
+  const tabs = document.getElementById('mkl-tabs');
+  const cmdEl = document.getElementById('mkl-cmd');
+  const showOs = (k) => {
+    const p = PINS[k] || PINS.a64;
+    if (cmdEl) cmdEl.textContent = p.cmd + '\n# sha256(' + p.file + ') = ' + p.sha;
+    if (tabs) tabs.querySelectorAll('button[data-os]').forEach((b) => b.classList.toggle('mkl-on', b.dataset.os === k));
+  };
+  if (tabs) tabs.addEventListener('click', (e) => { const b = e.target.closest('button[data-os]'); if (b) showOs(b.dataset.os); });
+  showOs('a64');
+  const audit = document.getElementById('mkl-audit');
+  const fIn = document.getElementById('mkl-file');
+  const drop = document.getElementById('mkl-drop');
+  const verifyFile = async (f) => {
+    if (!f || !audit) return;
+    const t0 = performance.now();
+    const buf = new Uint8Array(await f.arrayBuffer());
+    const h = hex(await digest(buf));
+    const ms = (performance.now() - t0).toFixed(1);
+    const m = Object.values(PINS).find((p) => p.sha === h);
+    audit.textContent = m ? ('VERIFIED BIT-FOR-BIT [' + m.name + ']\nfile=' + f.name + ' bytes=' + buf.byteLength + ' ms=' + ms + '\nsha256=' + h) : ('NO RELEASE PIN MATCH (FAIL CLOSED)\nfile=' + f.name + ' bytes=' + buf.byteLength + ' ms=' + ms + '\nsha256=' + h);
+  };
+  if (fIn) fIn.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) verifyFile(e.target.files[0]); });
+  if (drop) {
+    drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('mkl-over'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('mkl-over'));
+    drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('mkl-over'); if (e.dataTransfer && e.dataTransfer.files[0]) verifyFile(e.dataTransfer.files[0]); });
+  }
+  const cv = document.getElementById('play-cv');
+  const pStats = document.getElementById('play-stats');
+  const pBadge = document.getElementById('play-badge');
+  const bOm = document.getElementById('play-omega');
+  const bCh = document.getElementById('play-churn');
+  const bRun = document.getElementById('play-pause');
+  if (cv && pStats && pBadge && bOm && bCh && bRun) {
+    const ctx = cv.getContext('2d', { alpha: false });
+    const W = cv.width, H = cv.height, ENT = 6000;
+    const px = new Float32Array(ENT), py = new Float32Array(ENT);
+    const vx = new Float32Array(ENT), vy = new Float32Array(ENT);
+    for (let i = 0; i < ENT; i++) {
+      px[i] = (i * 73.13) % W; py[i] = (i * 41.71) % (H - 72);
+      vx[i] = ((i % 19) - 9) * 0.28; vy[i] = ((i % 13) - 6) * 0.28;
+    }
+    const ring = new Float64Array(240);
+    let rIdx = 0, rCnt = 0, active = false, mode = 'omega', lastT = 0, raf = 0;
+    const resetStats = () => { rIdx = 0; rCnt = 0; lastT = 0; };
+    const syncBtns = () => {
+      bOm.classList.toggle('mkl-primary', mode === 'omega');
+      bCh.classList.toggle('mkl-primary', mode === 'churn');
+      bRun.textContent = active ? 'Pause arena' : 'Start live arena';
+      pBadge.textContent = active ? (mode === 'omega' ? 'OMEGA ZERO-ALLOC' : 'HEAP CHURN STRESS') : 'PAUSED';
+    };
+    const step = (now) => {
+      if (!active) return;
+      if (lastT > 0) { ring[rIdx] = now - lastT; rIdx = (rIdx + 1) % 240; if (rCnt < 240) rCnt++; }
+      lastT = now;
+      if (mode === 'churn') {
+        const junk = [];
+        for (let k = 0; k < 28000; k++) junk.push({ a: k, b: px[k % ENT], c: 'f' + k });
+        if (junk.length < 0) console.log(junk);
+      }
+      const limY = H - 72;
+      for (let i = 0; i < ENT; i++) {
+        let x = px[i] + vx[i], y = py[i] + vy[i];
+        if (x < 0 || x >= W) { vx[i] = -vx[i]; x = x < 0 ? 0 : W - 1; }
+        if (y < 0 || y >= limY) { vy[i] = -vy[i]; y = y < 0 ? 0 : limY - 1; }
+        px[i] = x; py[i] = y;
+      }
+      ctx.fillStyle = '#08090c'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = mode === 'omega' ? '#34d399' : '#f59e0b';
+      for (let i = 0; i < ENT; i++) ctx.fillRect(px[i] | 0, py[i] | 0, 2, 2);
+      ctx.fillStyle = '#0d1322'; ctx.fillRect(0, limY, W, 72);
+      ctx.strokeStyle = '#38bdf8'; ctx.beginPath();
+      const baseY = H - 8;
+      for (let k = 0; k < rCnt; k++) {
+        const dt = ring[(rIdx - rCnt + k + 240) % 240];
+        const x = (k / 240) * W;
+        const y = Math.max(limY + 4, baseY - Math.min(dt, 45) * 1.4);
+        if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      if (rCnt >= 20 && (rIdx % 10 === 0)) {
+        const s = Array.from(ring.subarray(0, rCnt)).sort((a, b) => a - b);
+        const n = s.length;
+        const p50 = s[Math.floor(n * 0.50)], p95 = s[Math.floor(n * 0.95)], p99 = s[Math.min(n - 1, Math.floor(n * 0.99))];
+        const mean = s.reduce((a, b) => a + b, 0) / n;
+        const k1 = Math.max(1, Math.ceil(n * 0.01));
+        let w1 = 0; for (let j = 0; j < k1; j++) w1 += s[n - 1 - j];
+        const stut = s.filter((v) => v > 25).length;
+        pStats.textContent = 'MODE=' + mode.toUpperCase() + ' entities=' + ENT + ' frames=' + n + ' avg_fps=' + (1000 / mean).toFixed(1) + ' low1_fps=' + (1000 / (w1 / k1)).toFixed(1) + ' p50=' + p50.toFixed(2) + 'ms p95=' + p95.toFixed(2) + 'ms p99=' + p99.toFixed(2) + 'ms stutters_gt_25ms=' + stut;
+      }
+      raf = requestAnimationFrame(step);
+    };
+    bOm.addEventListener('click', () => { mode = 'omega'; resetStats(); syncBtns(); });
+    bCh.addEventListener('click', () => { mode = 'churn'; resetStats(); syncBtns(); });
+    bRun.addEventListener('click', () => {
+      active = !active;
+      if (active) { resetStats(); raf = requestAnimationFrame(step); }
+      else if (raf) cancelAnimationFrame(raf);
+      syncBtns();
+    });
+    syncBtns();
+  }
 })();

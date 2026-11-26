@@ -58,3 +58,21 @@
 @keyframes alpha-fall{0%,12%{transform:translate(var(--x),var(--y)) scale(1);opacity:1}78%,100%{transform:translate(-50%,-50%) scale(0);opacity:0}}
 @keyframes alpha-disc{from{transform:rotate(-14deg) scale(1);opacity:.7}to{transform:rotate(-10deg) scale(1.04);opacity:1}}
 @media(max-width:700px){.alpha{padding:0 20px}.alpha-hero{padding-top:54px}.alpha-install{flex-direction:column;gap:14px;padding:18px;align-items:stretch}.si-copy-wrap{align-items:stretch}.alpha-install code{font-size:13px}.alpha-space{height:310px}.alpha-hole{width:160px;height:160px}.alpha-infall span{font-size:10px;padding:6px}.alpha-infall [data-stack="0"]{--x:-170px;--y:-100px}.alpha-infall [data-stack="1"]{--x:70px;--y:-100px}.alpha-infall [data-stack="2"]{--x:-150px;--y:80px}.alpha-infall [data-stack="3"]{--x:85px;--y:65px}.alpha-kept{gap:12px;font-size:11px}.alpha-steps,.alpha-columns{grid-template-columns:1fr;gap:30px}.alpha-section{padding:46px 0}.alpha-evidence{padding:22px}.alpha-scene{margin-bottom:40px}}
+.mkl-card{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:10px;padding:22px;margin:22px 0}
+.mkl-bar,.mkl-tabs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.mkl-bar button,.mkl-tabs button{background:var(--bg-base);color:var(--text-primary);border:1px solid var(--border-subtle);font-weight:650}
+.mkl-bar button.mkl-primary,.mkl-tabs button.mkl-on{background:var(--accent-green);color:var(--bg-base);border-color:var(--accent-green)}
+.mkl-badge{font-family:var(--font-mono);font-size:11px;padding:6px 10px;border-radius:99px;border:1px solid var(--accent-green);color:var(--accent-green)}
+.mkl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:16px 0}
+.mkl-cell{min-inline-size:44px;min-block-size:38px;padding:0;background:var(--bg-base);color:var(--text-secondary);border:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:11px;border-radius:6px}
+.mkl-cell.mkl-hit{border-color:var(--accent-green);color:var(--accent-green);background:color-mix(in srgb,var(--accent-green) 14%,var(--bg-base))}
+.mkl-cell.mkl-dirty{border-color:var(--accent-amber);color:var(--accent-amber);background:color-mix(in srgb,var(--accent-amber) 18%,var(--bg-base))}
+.mkl-cell.mkl-x925{border-color:var(--accent-blue);color:var(--accent-blue);background:color-mix(in srgb,var(--accent-blue) 18%,var(--bg-base))}
+.mkl-log{font-family:var(--font-mono);font-size:12px;background:var(--bg-base);border:1px solid var(--border-subtle);border-radius:6px;padding:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;color:var(--text-primary);margin:12px 0}
+.mkl-metrics{margin:24px 0 0}
+.mkl-cols{gap:24px;margin-top:20px}
+.mkl-drop{display:block;border:2px dashed var(--border-subtle);border-radius:8px;padding:18px;text-align:center;cursor:pointer;font-family:var(--font-mono);font-size:12px;color:var(--text-secondary);background:var(--bg-base)}
+.mkl-drop.mkl-over{border-color:var(--accent-green);color:var(--accent-green)}
+.mkl-drop input{display:block;margin:10px auto 0;max-width:100%}
+.play-stage{margin:14px 0;border:1px solid var(--border-subtle);border-radius:8px;overflow:hidden;background:var(--bg-base)}
+.play-stage canvas{display:block;width:100%;height:auto}
