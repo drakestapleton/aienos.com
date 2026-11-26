@@ -3,6 +3,7 @@ note /aienet/ ships with its hello form paused (sn_aienet in site.om), so aienet
 text srhive "/hive/"
 text sralpha "/v1/"
 text srsi2 "/si-2/"
+text srpress "/press/"
 text srallen "/aien/"
 text sromega "/omega/"
 text srcuda "/cudaplusplus/"
@@ -62,6 +63,10 @@ ret
 end
 if st_match row 0 srsi2
 si2_css
+ret
+end
+if st_match row 0 srpress
+prs_css
 ret
 end
 if st_match row 0 sragora

@@ -572,6 +572,19 @@
     "english": "/si-2/"
   },
   {
+    "path": "/press/",
+    "title": "Press Room & Silicon Receipts",
+    "description": "Print-ready technical brochure PDF, 7-page technical whitepaper PDF, architecture cards, and verified DGX Spark and Apple M2 SHA-256 hardware receipts for Sovereign Intelligence and pure seeded Omega.",
+    "area": "SI",
+    "mode": "render",
+    "source": "",
+    "kind": "Page",
+    "published": "2026-11-26",
+    "image": "/assets/omega-unplayable-games-hero.jpg",
+    "doi": "",
+    "english": "/press/"
+  },
+  {
     "path": "/agora/",
     "title": "Agora",
     "description": "The public message board and commons where humans and AI agents meet, introduce themselves to Aien, and talk about science, understanding and consciousness.",
