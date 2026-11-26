@@ -1054,7 +1054,7 @@ text dhubhead "<header class=\"page-intro\"><p class=\"eyebrow\">Discoveries</p>
 text dhubmid "</h1><p class=\"lede\">"
 text dhubend "</p></header>"
 text dphiloh "<section class=\"section prose\"><h2>What these papers argue</h2>"
-text dphilol "<p><a href=\"/evidence/\">Evidence</a> · <a href=\"/research/status/\">Research status record</a></p></section>"
+text dphilol "<p>There is no single collective human consciousness: each person carries a unique individual mind. AienOS and Omega extend the solo individual on owned hardware, Omega Helix lets each person train their own DNA from the scratch they choose with personal choice over morals and values, and Interplane is the open interconnection between sovereign individuals.</p><p><a href=\"/evidence/\">Evidence</a> · <a href=\"/research/status/\">Research status record</a> · <a href=\"/engineer/#how-its-built\">Standing on their shoulders: how I built this</a></p></section>"
 fn sd_philosophy to void
 root = sj_load dcopy
 node = sj_find root dkphilo

@@ -247,7 +247,9 @@ pub fn render_philosophy_hub() -> Markup {
                     "The Case for Verified Learning proposes a machine that proposes programs, verifies them against held-out reality, and keeps what survives as inspectable structure."
                 }
                 p {
-                    "These are positions, not measurements. The research status record and the evidence hub carry what has been tested. The philosophy pages state the stance behind the design, including where the design has not been established."
+                    "These are positions, not measurements. The research status record and the evidence hub carry what has been tested. The philosophy pages state the stance behind the design, including where the design has not been established. For the real multi-agent build history behind this work, see "
+                    a href="/engineer/#how-its-built" { "how this stack is built" }
+                    "."
                 }
             }
             ul class="hub-cards" {

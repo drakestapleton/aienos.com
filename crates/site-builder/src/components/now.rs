@@ -1221,6 +1221,7 @@ pub fn render_now_page(now: &Now) -> Markup {
                         p class="now-lead" {
                             a href="/hive/" { strong { "Hive" } }
                             " / Watch the agents work, see their exact models, and follow Drake's instructions and corrections live. "
+                            a href="/engineer/#how-its-built" { "See the real 56-day agent and model usage timeline." } " "
                             a href="/learn/" { "Learn to structure your own work with AI." }
                         }
                     }
