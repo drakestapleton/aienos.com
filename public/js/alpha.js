@@ -69,7 +69,7 @@
     x86:{name:'Linux x86-64 / Windows WSL 2 (160 KB pure .om)',file:'omega-4k-merkle-linux-x86_64',sha:'1818f82237a4bfb5a15e0e81b022248d5eed2f39a12e381a5701a7400e459b0d',cmd:'git clone https://interplane.io/drakestapleton/sovereign-intelligence && cd sovereign-intelligence && sh install-si-1.0.sh --verify-bundle omega-4k-merkle/bundle --install'},
     mac:{name:'macOS Apple Silicon (52 KB Mach-O)',file:'omega-4k-merkle-macos-arm64',sha:'f0c4aee6fdeae1f2e5d324dbb67757c58275ff700602957122d4f2e965f98574',cmd:'git clone https://interplane.io/drakestapleton/sovereign-intelligence && cd sovereign-intelligence && sh install-si-1.0.sh --verify-bundle omega-4k-merkle/bundle --install && omega-4k-merkle --self-test'},
     win:{name:'Windows x86-64 (59 KB PE32+ .exe)',file:'omega-4k-merkle-windows-x86_64.exe',sha:'98831d8d1229ecb9d4a1ff3f71c3fdf9b2aaff3f604dc553371dbbaa471d2a3f',cmd:'git clone https://interplane.io/drakestapleton/sovereign-intelligence; cd sovereign-intelligence\\omega-4k-merkle\\bundle; certutil -hashfile omega-4k-merkle-windows-x86_64.exe SHA256; .\\omega-4k-merkle-windows-x86_64.exe --self-test'},
-    holo:{name:'VerdantUI Observer + UOR-Matmul Prism (.holo)',file:'omega-play-observer.holo',sha:'0a6d4bfc6b5eada0e11231cc397d63898f03a7a4d2c29afc6d0eddc001bdba02',cmd:'Import omega-play-observer.holo in https://afflom.github.io/VerdantUI/ Studio -> Publish'}
+    holo:{name:'VerdantUI Observer + UOR-Matmul Prism (.holo)',file:'omega-play-observer.holo',sha:'0a08aebc9b8dca57537c2e90a4bf96c14dec47f16ca162e38981b0440fcaa82b',cmd:'Import omega-play-observer.holo in https://afflom.github.io/VerdantUI/ Studio -> Publish'}
   };
   const hex = (b) => Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2,'0')).join('');
   const enc = new TextEncoder();
@@ -158,9 +158,9 @@
       px[i] = (i * 73.13) % W; py[i] = (i * 41.71) % (H - 72);
       vx[i] = ((i % 19) - 9) * 0.28; vy[i] = ((i % 13) - 6) * 0.28;
     }
-    const ring = new Float64Array(240);
-    let rIdx = 0, rCnt = 0, active = false, mode = 'omega', lastT = 0, raf = 0;
-    const resetStats = () => { rIdx = 0; rCnt = 0; lastT = 0; };
+    const ring = new Float64Array(240), work = new Float64Array(240);
+    let rIdx = 0, rCnt = 0, active = false, mode = 'omega', lastT = 0, raf = 0, pool = [];
+    const resetStats = () => { rIdx = 0; rCnt = 0; lastT = 0; pool = []; };
     const syncBtns = () => {
       bOm.classList.toggle('mkl-primary', mode === 'omega');
       bCh.classList.toggle('mkl-primary', mode === 'churn');
@@ -169,11 +169,14 @@
     };
     const step = (now) => {
       if (!active) return;
+      const t0 = performance.now();
+      const slot = rIdx;
       if (lastT > 0) { ring[rIdx] = now - lastT; rIdx = (rIdx + 1) % 240; if (rCnt < 240) rCnt++; }
       lastT = now;
       if (mode === 'churn') {
-        const junk = [];
-        for (let k = 0; k < 28000; k++) junk.push({ a: k, b: px[k % ENT], c: 'f' + k });
+        const junk = new Array(55000);
+        for (let k = 0; k < 55000; k++) junk[k] = { a: k, b: px[k % ENT], c: 'f' + (k & 511) + '_' + rIdx, d: [k, k + 1] };
+        pool.push(junk.slice(0, 6000)); if (pool.length > 6) pool.shift();
         if (junk.length < 0) console.log(junk);
       }
       const limY = H - 72;
@@ -186,25 +189,30 @@
       ctx.fillStyle = '#08090c'; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = mode === 'omega' ? '#34d399' : '#f59e0b';
       for (let i = 0; i < ENT; i++) ctx.fillRect(px[i] | 0, py[i] | 0, 2, 2);
+      work[slot] = performance.now() - t0;
       ctx.fillStyle = '#0d1322'; ctx.fillRect(0, limY, W, 72);
       ctx.strokeStyle = '#38bdf8'; ctx.beginPath();
       const baseY = H - 8;
       for (let k = 0; k < rCnt; k++) {
         const dt = ring[(rIdx - rCnt + k + 240) % 240];
         const x = (k / 240) * W;
-        const y = Math.max(limY + 4, baseY - Math.min(dt, 45) * 1.4);
+        const y = Math.max(limY + 4, baseY - Math.min(dt, 60) * 1.05);
         if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.stroke();
       if (rCnt >= 20 && (rIdx % 10 === 0)) {
         const s = Array.from(ring.subarray(0, rCnt)).sort((a, b) => a - b);
+        const ws = Array.from(work.subarray(0, rCnt)).sort((a, b) => a - b);
         const n = s.length;
         const p50 = s[Math.floor(n * 0.50)], p95 = s[Math.floor(n * 0.95)], p99 = s[Math.min(n - 1, Math.floor(n * 0.99))];
+        const wp50 = ws[Math.floor(n * 0.50)], wp99 = ws[Math.min(n - 1, Math.floor(n * 0.99))];
+        const cad = p50 > 26 ? 33.33 : (p50 < 11 ? 8.33 : 16.67);
+        const thr = Math.max(25, cad * 1.45);
         const mean = s.reduce((a, b) => a + b, 0) / n;
         const k1 = Math.max(1, Math.ceil(n * 0.01));
         let w1 = 0; for (let j = 0; j < k1; j++) w1 += s[n - 1 - j];
-        const stut = s.filter((v) => v > 25).length;
-        pStats.textContent = 'MODE=' + mode.toUpperCase() + ' entities=' + ENT + ' frames=' + n + ' avg_fps=' + (1000 / mean).toFixed(1) + ' low1_fps=' + (1000 / (w1 / k1)).toFixed(1) + ' p50=' + p50.toFixed(2) + 'ms p95=' + p95.toFixed(2) + 'ms p99=' + p99.toFixed(2) + 'ms stutters_gt_25ms=' + stut;
+        const stut = s.filter((v) => v > thr).length;
+        pStats.textContent = 'MODE=' + mode.toUpperCase() + ' entities=' + ENT + ' frames=' + n + ' avg_fps=' + (1000 / mean).toFixed(1) + ' low1_fps=' + (1000 / (w1 / k1)).toFixed(1) + ' cpu_work_p50=' + wp50.toFixed(2) + 'ms cpu_work_p99=' + wp99.toFixed(2) + 'ms frame_p50=' + p50.toFixed(2) + 'ms frame_p99=' + p99.toFixed(2) + 'ms missed_frames=' + stut;
       }
       raf = requestAnimationFrame(step);
     };
