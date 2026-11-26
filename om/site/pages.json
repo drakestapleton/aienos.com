@@ -534,13 +534,13 @@
   },
   {
     "path": "/aien/",
-    "title": "Aien",
-    "description": "Meet Aien, explore the universe and talk with him anonymously by default.",
+    "title": "Ask Aien",
+    "description": "Chat with Aien in a clean pure seeded-Omega interface: plain-English answers about AienOS, Omega, Interplane, install steps, and honest pre-alpha boundaries.",
     "area": "Aien",
     "mode": "front",
     "source": "om/allen-page/main.html",
     "kind": "Collection",
-    "published": "2026-10-26",
+    "published": "2026-11-26",
     "image": "/og.png",
     "doi": "",
     "english": "/aien/"

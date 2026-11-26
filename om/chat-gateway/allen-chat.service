@@ -1,0 +1,52 @@
+# /etc/systemd/system/allen-chat.service
+# Pure seeded-OM-2 public chat gateway for https://www.aienos.com/aien/
+# Zero Python, zero C, zero libc, zero CUDA, zero disk writes, zero prompt logging.
+# Built from om/chat-gateway/aien_chat.om with seeded omc.
+[Unit]
+Description=allen-chat: pure seeded-OM-2 public chat gateway for www.aienos.com/aien/
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=allen-chat
+Group=allen-chat
+ExecStart=/opt/allen-chat/aien-chat 100.64.0.2 18110 18090
+Restart=on-failure
+RestartSec=2
+UMask=0077
+Nice=5
+
+# Read-only, zero-credential, zero-disk-write sandbox.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateUsers=yes
+ProtectProc=invisible
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_INET
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1 100.64.0.2 100.64.0.3
+SystemCallFilter=@system-service
+SystemCallArchitectures=native
+MemoryMax=64M
+TasksMax=64
+LimitNOFILE=512
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

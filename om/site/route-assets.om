@@ -10,7 +10,8 @@ text srnow "/now/"
 text srdash "/dash/"
 text srhasset "<link rel=\"stylesheet\" href=\"/assets/hive.css\"><script defer src=\"/js/hive.js\"></script>"
 text sraasset "<link rel=\"stylesheet\" href=\"/assets/alpha.css\"><script defer src=\"/js/alpha.js\"></script>"
-text srnative "<link rel=\"stylesheet\" href=\"/assets/allen.css\"><link rel=\"stylesheet\" href=\"/assets/allen-panes.css\"><script defer src=\"/js/allen.js\"></script><script defer src=\"/js/allen-scene.js\"></script><script defer src=\"/js/allen-audio.js\"></script><script defer src=\"/js/allen-panes.js\"></script><script defer src=\"/js/aien-universe.js\"></script>"
+text srnative "<link rel=\"stylesheet\" href=\"/assets/allen.css\"><script defer src=\"/js/allen.js\"></script>"
+text srhchat "<link rel=\"stylesheet\" href=\"/assets/allen.css\"><script defer src=\"/js/allen.js\"></script>"
 text sromcss "<link rel=\"stylesheet\" href=\"/assets/omega.css\">"
 text srcucss "<link rel=\"stylesheet\" href=\"/assets/cudaplusplus.css\">"
 note machines.css is not linked: none of its rules matches /classic/, /machine/ or /record/ (AienosPerf, 2026-11-11); the file is still emitted.
@@ -41,6 +42,7 @@ text srartaut "\"><meta property=\"article:author\" content=\"https://www.drakes
 fn ss_route_assets row ulong to void
 if st_match row 0 stroot
 floor_styles
+sr_raw srhchat
 end
 if st_match row 4 sthtml
 ret

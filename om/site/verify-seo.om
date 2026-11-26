@@ -51,7 +51,7 @@ text vtogu "og:url must equal the canonical"
 text vtlang "<html lang> is not the language of the page"
 text vthrx "hreflang alternate on a site with no translations"
 text vtdest "destination missing, hidden or out of order"
-text vtrid "the root has no element with id allen and site-door"
+text vtrid "the aien chat page has no element with id allen and allen-form"
 text vtrcl "the root must link /classic/ where a reader can reach it"
 text vtrns "the root must link /classic/ inside <noscript>"
 text vtasset "script or stylesheet does not resolve to a regular file in dist"
@@ -100,6 +100,7 @@ text vshome "/"
 text vsfoot "aien-reach-foot"
 text vsallen "allen"
 text vsdoor "site-door"
+text vsform "allen-form"
 text vdlab "SI\nOmega\nMachine\nDiscoveries\nLearn\nAien\n"
 text vdhref "/classic/\n/omega/\n/machine/\n/discoveries/\n/learn/\n/aien/\n"
 text vxhead "<head"
@@ -738,7 +739,7 @@ sv_drop wr
 end
 fn sv_aien_intro h ulong to void
 wm = sv_strip h 7
-if not and sv_hasid wm vsallen sv_hasid wm vsdoor
+if not and sv_hasid wm vsallen sv_hasid wm vsform
 sv_fail vro4 vtrid
 end
 sv_drop wm

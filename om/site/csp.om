@@ -109,13 +109,10 @@ sr_raw skrunp
 ret
 end
 sr_raw skp0
-if or or sk_loads s n skhive sk_loads s n skallen sk_loads s n skscene
+if sk_loads s n skhive
 sr_raw skwasm
 end
 sr_raw skp1
-if sk_loads s n skallen
-sr_raw skblob
-end
 if sk_loads s n skyts
 sr_raw skyt
 end

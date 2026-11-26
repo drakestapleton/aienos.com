@@ -242,9 +242,7 @@ fn st_page_body row ulong route view uchar * to void
 src = new uchar 4096 0
 n = st_field row 5 src
 if st_match row 4 stfront
-door_home
 sh_allen_home part src 0 n
-sr_raw stnoscr
 ret
 end
 if st_match row 4 sthtml

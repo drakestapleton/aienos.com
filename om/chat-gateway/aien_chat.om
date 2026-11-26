@@ -1,0 +1,1759 @@
+om2
+note SPDX-License-Identifier: Apache-2.0
+note om/chat-gateway/aien_chat.om:
+note 100% Pure Seeded-Omega Public Chat Gateway for www.aienos.com/aien/
+note Zero Python, zero C, zero libc, zero CUDA, zero disk writes, zero logging.
+note Static AArch64 ELF compiled by seeded omc.
+note
+note Listens on 100.64.0.2:18110 by default (or argv[1] IPv4 + argv[2] port).
+note Routes:
+note   GET  /health, /allen/api/presence, /aien/api/presence  -> JSON status
+note   POST /allen/api/chat, /aien/api/chat                   -> SSE stream
+note   OPTIONS *                                              -> 204
+note
+note Dual-path Pure-Omega answering:
+note   1) Live GPU path: probes omega-router (127.0.0.1:18090) or q36-serve (:18091).
+note      When healthy, streams OpenAI SSE tokens from qwen3.6-35b-a3b-w4-mtp with
+note      a grounded system prompt.
+note   2) Instant grounded path: when GPU is offline/busy/unreachable, answers in <2ms
+note      from the pure-OM-2 grounded site knowledge engine with honest boundaries,
+note      exact install commands, clickable links, and direct X/email links to Drake.
+
+global cgReqBuf uchar 131072
+global cgUpReq uchar 131072
+global cgUpBuf uchar 65536
+global cgMsgBuf uchar 8192
+global cgLowBuf uchar 8192
+global cgOutBuf uchar 65536
+global cgLineBuf uchar 16384
+global cgTokBuf uchar 8192
+global cgScores ulong 24
+global cgCfg ulong 8
+note cgCfg[0]=ip0 [1]=ip1 [2]=ip2 [3]=ip3 [4]=port [5]=upPort [6]=reqLen [7]=bodyOff
+global cgLens ulong 6
+note cgLens[0]=msgLen [1]=outLen [2]=upReqLen [3]=lineLen [4]=tokLen [5]=upSentToks
+
+text cgBanner "=== AIEN PURE-OM-2 CHAT GATEWAY (ZERO PYTHON, ZERO LIBC) ===\n"
+text cgListening "Listening on "
+text cgColon ":"
+text cgNl "\n"
+text cgDot "."
+
+text cgStatus200 "HTTP/1.1 200 OK"
+text cgStatus204 "HTTP/1.1 204 No Content"
+text cgStatus400 "HTTP/1.1 400 Bad Request"
+text cgStatus404 "HTTP/1.1 404 Not Found"
+text cgStatus405 "HTTP/1.1 405 Method Not Allowed"
+text cgStatus413 "HTTP/1.1 413 Payload Too Large"
+text cgHdrJson "Content-Type: application/json; charset=utf-8"
+text cgHdrSse "Content-Type: text/event-stream; charset=utf-8"
+text cgHdrNoStore "Cache-Control: no-store"
+text cgHdrNoBuf "X-Accel-Buffering: no"
+text cgHdrClose "Connection: close"
+text cgHdrAllow "Allow: GET, POST, OPTIONS"
+
+text cgBody404 "{\"error\":\"not_found\",\"message\":\"Unknown route.\"}\n"
+text cgBody405 "{\"error\":\"method_not_allowed\",\"message\":\"Use GET or POST.\"}\n"
+text cgBody413 "{\"error\":\"too_large\",\"message\":\"Message payload is too large.\"}\n"
+text cgBodyEmpty "{\"error\":\"empty\",\"message\":\"Please type a question first.\"}\n"
+
+text cgPresGpu "{\"ok\":true,\"engine\":\"pure-omega-om2\",\"mode\":\"gpu\",\"model\":\"qwen3.6-35b-a3b-w4-mtp\",\"drake_online\":false}\n"
+text cgPresGnd "{\"ok\":true,\"engine\":\"pure-omega-om2\",\"mode\":\"grounded\",\"model\":\"omega-site-guide\",\"drake_online\":false}\n"
+
+text cgMetaGpu "event: meta\ndata: {\"engine\":\"pure-omega-om2\",\"mode\":\"gpu\",\"model\":\"qwen3.6-35b-a3b-w4-mtp\"}\n\n"
+text cgMetaGnd "event: meta\ndata: {\"engine\":\"pure-omega-om2\",\"mode\":\"grounded\",\"model\":\"omega-site-guide\"}\n\n"
+text cgTokPre "event: token\ndata: {\"t\":\""
+text cgTokSuf "\"}\n\n"
+text cgDoneGpu "event: done\ndata: {\"ok\":true,\"mode\":\"gpu\"}\n\n"
+text cgDoneGnd "event: done\ndata: {\"ok\":true,\"mode\":\"grounded\"}\n\n"
+
+text cgHealthGet "GET /health HTTP/1.1"
+text cgUpPostA "POST /v1/chat/completions HTTP/1.1"
+text cgUpPostB "Host: 127.0.0.1"
+text cgUpPostC "Content-Type: application/json"
+text cgUpPostD "Accept: text/event-stream"
+text cgUpPostE "Connection: close"
+text cgUpPostF "Content-Length: "
+
+text cgUpJsonA "{\"model\":\"qwen3.6-35b-a3b-w4-mtp\",\"stream\":true,\"max_tokens\":900,\"temperature\":0.35,\"messages\":[{\"role\":\"system\",\"content\":\""
+text cgSysPrompt "You are Aien, the plain-English guide for AienOS, Pure Omega, Interplane, and Sovereign Intelligence, created by Drake Stapleton. Explain things clearly without hype or jargon. Be bluntly honest about what works today versus what is pre-alpha or not built yet. Works today: pure seeded Omega compiler (omc, 408-byte seed, static native binaries, fixed startup memory, zero CUDA/Python/libc), native Apple Silicon macOS via Homebrew (brew tap drakestapleton/omega https://interplane.io/drakestapleton/homebrew-omega.git && brew install drakestapleton/omega/omc), Linux x86-64 and Windows 10/11 via WSL 2, browser Online Compiler at https://interplane.io/omega/compile/, Qwen3.6-35B-A3B zero-CUDA serving on NVIDIA GB10 (DGX Spark) at 67.71 tok/s over NVIDIA open kernel modules, Omega Helix Studio (OLLMSP01 strands, spclip) and Interplane Strand Exchange at https://interplane.io/strands/. Pre-alpha / not built yet: aienux kernel and standalone GPU drivers (QEMU and 2017 iMac bare-metal lab only), no native Windows .exe, no AMD/Intel zero-driver GPU runner yet, no cloud SaaS API. Use markdown links to exact pages (/omega/, /v1/, /machine/, /evidence/, /spark/, /now/, /contact/, /privacy/, https://interplane.io/omega/compile/, https://interplane.io/strands/). If we do not have what the visitor needs, say so plainly and tell them to reach Drake on X (https://x.com/drakestapleton) or email drake@aienos.com."
+text cgUpJsonB "\"},{\"role\":\"user\",\"content\":\""
+text cgUpJsonC "\"}]}\n"
+
+text cgKClen "content-length:"
+text cgKRole "\"role\""
+text cgKUser "user"
+text cgKContent "\"content\""
+text cgKMsg "\"message\""
+text cgKDelta "\"delta\""
+text cgKDone "[DONE]"
+text cgDataPre "data:"
+text cgPHealth "/health"
+text cgPPres1 "/allen/api/presence"
+text cgPPres2 "/aien/api/presence"
+text cgPChat1 "/allen/api/chat"
+text cgPChat2 "/aien/api/chat"
+
+note ========================================================================
+note Grounded Pure-Omega Knowledge Base (17 topics + smart fallback)
+note Every claim matches verified aienos.com & interplane.io receipts.
+note ========================================================================
+
+text ans0 "**AienOS & Pure Omega** is Drake Stapleton's open-source stack for **Sovereign Intelligence**: AI and software you own, run on hardware in your own room, and can verify bit for bit with zero cloud lock-in or bloated runtimes.\n\nHere is how the pieces fit together in plain English:\n- **[Omega](/omega/)**: A small systems language bootstrapped from a 408-byte seed that compiles straight to tiny static native binaries (fixed startup memory, zero OOM, zero CUDA, zero Python, zero libc). Try it in your browser at the [Online Compiler](https://interplane.io/omega/compile/).\n- **[AienOS](/machine/)**: The capability-bounded OS architecture where models propose actions, verified Omega programs execute them, and SHA-256 receipts record what happened. (`aienux` is its pre-alpha kernel.)\n- **[Interplane & Omega Helix](https://interplane.io/strands/)**: An open Git forge and Strand Exchange where individuals train and share modular `OLLMSP01` AI specialists locally on their own machine.\n- **[Sovereign Intelligence 1.0](/v1/)**: The release hub tying the stack, downloads, and proofs together.\n\nWant to know **what actually works today vs. what is pre-alpha**, or **how to install Omega**? Just ask!"
+
+text ans1 "**Omega** is a minimal, deterministic systems language designed so both humans and AI agents can compile straight to CPU and GPU silicon without multi-gigabyte toolchains.\n\nWhy it exists:\n- **408-byte seed**: Four independent compiler strands rebuild the exact same `omc` binary bit for bit.\n- **Fixed startup memory (No OOM)**: Every buffer and loop bound is declared up front. No hidden heap, no garbage collector, no runtime surprises.\n- **Zero bloated layers**: Static native ELF/Mach-O binaries with zero CUDA, zero PyTorch, zero Python, and zero libc.\n- **Human-readable + provable**: Canonical prefix `.om` compiles today, and **Omega NG** pairs clean infix syntax with **Lean 4** formal proofs that lower to the exact same IR and machine bytes.\n\nExplore it:\n- Run code immediately with zero install: [Omega Online Compiler](https://interplane.io/omega/compile/)\n- Read the overview: [/omega/](/omega/)\n- Full language guide & KB: [interplane.io/omega/write/](https://interplane.io/omega/write/)"
+
+text ans2 "You can try Omega right now with zero install or install it locally in two commands:\n\n**Option 1 - Browser (0 seconds, nothing to install)**\nOpen the [Omega Online Compiler](https://interplane.io/omega/compile/) (runs inside a Landlock + seccomp kernel sandbox).\n\n**Option 2 - macOS Apple Silicon (Homebrew, SHA-256 verified)**\n```sh\nbrew tap drakestapleton/omega https://interplane.io/drakestapleton/homebrew-omega.git\nbrew install drakestapleton/omega/omc\n```\n\n**Option 3 - Linux x86-64 or Windows 10/11 (inside WSL 2)**\n```sh\ncurl -fsSLO https://interplane.io/omega/downloads/omega-compiler-bb1f6ccb-linux-x86_64.tar.gz\ncurl -fsSLO https://interplane.io/omega/downloads/install-omega-bb1f6ccb-x86_64.sh\nsh install-omega-bb1f6ccb-x86_64.sh omega-compiler-bb1f6ccb-linux-x86_64.tar.gz\n```\n\n**Option 4 - Omega Helix Studio (local specialist training)**\n```sh\ngit clone https://interplane.io/drakestapleton/omega-helix.git\ncd omega-helix && sh install.sh && omega-helix\n```\n\nAll checksums & downloads: [interplane.io/download/](https://interplane.io/download/) | Release hub: [/v1/](/v1/)"
+
+text ans3 "Here is the blunt, honest breakdown of **what works today** vs. **what is pre-alpha or not built yet**:\n\n**Works today (tested on real hardware with public SHA-256 receipts):**\n- **Pure Omega compiler (`omc`)**: Compiles `.om` / OM-2 directly to static binaries on Linux (AArch64 & x86-64), macOS Apple Silicon (Homebrew), and Windows via WSL 2.\n- **Zero-CUDA GPU LLM serving on NVIDIA GB10 (DGX Spark)**: Decodes Qwen 3.6 35B-A3B at **67.71 tok/s** (281 KB static binary, 128K context, zero CUDA/Python/libc) over NVIDIA's open kernel modules + signed GSP firmware.\n- **Online Compiler**: Live at [interplane.io/omega/compile/](https://interplane.io/omega/compile/).\n- **Omega Helix & Interplane Strand Exchange**: Local `OLLMSP01` specialist training, `spclip`, and open sharing at [interplane.io/strands/](https://interplane.io/strands/).\n\n**Pre-alpha / Not built yet:**\n- **`aienux` kernel & standalone GPU drivers**: Pre-alpha, tested in QEMU and a bare-metal 2017 iMac lab (not a daily-driver desktop OS yet).\n- **No native Windows `.exe`** (use WSL 2 or the online compiler today).\n- **No AMD/Intel zero-driver GPU inference runner yet**.\n- **No hosted cloud SaaS API** (everything is built to run on hardware you own).\n\nLooking for something that is not here yet? Tell Drake directly on [X (@drakestapleton)](https://x.com/drakestapleton) or email [drake@aienos.com](mailto:drake@aienos.com)."
+
+text ans4 "Here is exact platform and hardware support today:\n\n- **macOS (Apple Silicon M1-M4)**: Native ARM64 Mach-O `omc` via Homebrew (`brew tap drakestapleton/omega https://interplane.io/drakestapleton/homebrew-omega.git && brew install drakestapleton/omega/omc`), zero Apple quarantine warnings.\n- **Linux (x86-64 & AArch64)**: Native static ELF `omc` binaries with SHA-256 installers at [interplane.io/download/](https://interplane.io/download/).\n- **Windows 10/11**: Supported inside **WSL 2** using the static x86-64 Linux `omc` archive, or directly in any browser at the [Online Compiler](https://interplane.io/omega/compile/). There is **no native Windows `.exe`** yet.\n- **NVIDIA DGX Spark (GB10 / SM121)**: Full zero-CUDA pure-Omega GPU serving (Qwen 3.6 35B-A3B, 128K context) over NVIDIA's open kernel modules + signed GSP firmware. See the [Spark Field Manual](/spark/).\n- **AMD / Intel / consumer GPUs / mobile**: Not supported by the zero-CUDA GPU runner yet.\n\nNeed support for a specific OS or GPU? Let Drake know on [X (@drakestapleton)](https://x.com/drakestapleton) or [drake@aienos.com](mailto:drake@aienos.com)."
+
+text ans5 "**Pure Omega GPU execution** eliminates CUDA, HIP, Vulkan, OpenCL, PyTorch, Python, and libc from the serving path.\n\nVerified measurements on **NVIDIA DGX Spark (GB10, 48 SM121 SMs, 128 GB unified LPDDR5X)**:\n- **67.71 tok/s** decoding Qwen 3.6 35B-A3B on real weights (up to 62-100 tok/s single-stream with `--mtp4` exact parity).\n- **281 KB static ELF binary** that opens `/dev/nvidia*` directly over NVIDIA's open kernel modules and signed GSP firmware.\n- **Fixed startup memory (No OOM)**: 128K context slabs allocated once at startup with zero dynamic heap growth.\n- **Live Arboris** online co-activation prefetcher runs asynchronously with zero critical-path latency.\n\nHonest boundary: GPU runs today sit on NVIDIA's open kernel modules + GSP firmware; standalone bare-metal GPU drivers are still pre-alpha. Read the receipts on [/machine/](/machine/), [/evidence/](/evidence/), and the [Spark Field Manual](/spark/)."
+
+text ans6 "**Interplane** and **Omega Helix** are the two halves of individual, non-collective AI:\n\n- **Omega Helix (`omega-helix`)**: A local training and serving studio where you build your own modular `OLLMSP01` specialist strands (`spclip` DNA editing, local corpora, zero cloud rent) so your agent reflects your own knowledge and values.\n- **Interplane ([interplane.io](https://interplane.io/))**: Drake's open, plain-Git forge and **[Strand Exchange](https://interplane.io/strands/)** where sovereign individuals share and verify `OLLMSP01` specialist chains, browse the [Omega Knowledge Base](https://interplane.io/omega/kb/), and compile Omega in the browser.\n\nNo centralized company controls the models or decides your values. Clone and launch Helix locally:\n```sh\ngit clone https://interplane.io/drakestapleton/omega-helix.git\ncd omega-helix && sh install.sh && omega-helix\n```"
+
+text ans7 "**Safety, verification, and privacy** are built into the compiler and site boundaries from the ground up:\n\n- **Capability-bounded execution**: Omega programs declare fixed memory slabs and loop bounds at compile time, with zero ambient filesystem or network access (the [Online Compiler](https://interplane.io/omega/compile/) runs user binaries inside Landlock ABI-3 + seccomp-BPF + 7 `prlimit64` ceilings).\n- **4-strand braided compiler**: Four independent tiny seeds converge bit for bit on one compiler; a poisoned strand is outvoted.\n- **Fail-closed receipts**: Claims publish exact Git commits, commands, SHA-256 digests, and negative controls that must fail ([/evidence/](/evidence/)).\n- **Zero tracking**: No advertising pixels, no third-party fonts, no login walls, and this chat logs zero prompts and zero IP addresses ([/privacy/](/privacy/))."
+
+text ans8 "**Sovereign Intelligence 1.0 ([/v1/](/v1/))** is the main product and stack index for the release.\n\nOn [/v1/](/v1/) you will find:\n- The **4-platform AienOS bundle** and verified download links.\n- The live **VerdantUI Observer `.holo` Prism** (with UOR-Matmul CD-22 engine) and SHA-256 auditor pin.\n- The live browser **WebCrypto 4K Merkle Studio**.\n- Explicit scope boundaries showing what is silicon-verified vs. host/QEMU-tested.\n\nVisit [/v1/](/v1/) to inspect everything and grab release artifacts."
+
+text ans9 "**`aienux`** is the kernel layer inside AienOS (not a different name for the whole project):\n\n- **Sovereign Intelligence (SI)**: The whole stack (language, OS, models, forge).\n- **AienOS**: The capability-bounded operating-system layer.\n- **`aienux`**: The OS kernel itself.\n\nHonest status: `aienux` is **pre-alpha**. It boots and runs tests in QEMU and on a bare-metal 2017 Intel iMac lab machine, and is not a replacement for macOS/Linux/Windows on your main laptop yet. Inspect the exact machine status at [/machine/](/machine/)."
+
+text ans10 "You can watch the build happen in the open:\n\n- **[Live Factory Floor (`/now/`)](/now/)**: Read-only live view of stations, active crews, recent deliveries, and Maestro status on Drake's hardware.\n- **[The Hive (`/hive/`)](/hive/)**: How Drake and coding agents work together with explicit rules, corrections, and receipts.\n- **[Project Progress (`/progress/`)](/progress/)**: Historical delivery record.\n\nEverything published carries verifiable artifacts rather than hidden internal sprints."
+
+text ans11 "**AienOS, Pure Omega, and Interplane** are built independently by **Drake Stapleton**.\n\n- Read the story & architecture: [Meet the engineer (`/engineer/`)](/engineer/)\n- Direct contact: **X [@drakestapleton](https://x.com/drakestapleton)** or email **[drake@aienos.com](mailto:drake@aienos.com)** (all channels at [/contact/](/contact/))\n- Support the work (Bitcoin only, no paywalls or VC lock-in): [/support/](/support/)"
+
+text ans12 "All papers, preprints, and experimental verdicts are published openly with failures kept alongside wins:\n\n- **[Research Hub (`/research/`)](/research/)**: Full paper index and Zenodo DOIs.\n- **[Research Status Ladder (`/research/status/`)](/research/status/)**: Canonical experiment verdicts and what passed vs. failed.\n- **[Evidence & Receipts (`/evidence/`)](/evidence/)**: Deterministic checks and negative controls.\n- **[The Turing (`/turing/`)](/turing/)**: Core conceptual work on verifiable understanding vs. fluent weights.\n- **[Spark Field Manual (`/spark/`)](/spark/)**: Hardware-tested DGX Spark GB10 findings and reproductions."
+
+text ans13 "Here is a real, runnable **Pure Omega OM-2** program (bounds-checked view, explicit loop bound, compiles to a static binary and exits `20`):\n\n```omega\nom2\nfn sum_even a view int * to int\n  s = int 0\n  for i ulong len a bound 1024\n    v = get a i\n    if eq and v 1 0\n      s = add s v\n    end\n  end\n  ret s\nend\n\nfn main to int\n  buf = new int 4 0\n  put buf 0 3\n  put buf 1 8\n  put buf 2 5\n  put buf 3 12\n  ret sum_even view buf\nend\n```\n\nPrefer familiar curly-brace syntax? **Omega NG** (`seed/ng/infix/`) translates clean infix syntax directly to the exact same Omega IR and machine bytes.\n\nPaste and run this right now in the [Omega Online Compiler](https://interplane.io/omega/compile/), or read the [Omega Reference](/omega/reference/)."
+
+text ans14 "**AienOS, Pure Omega, Interplane, and Omega Helix are open source and free to run on your own hardware.**\n\n- **Zero monthly rent, zero API keys, zero login walls, zero telemetry.**\n- There is no hosted cloud SaaS subscription to sell you - the whole point of Sovereign Intelligence is owning the code and running it on your own machine.\n- Browse source repositories openly on [Interplane](https://interplane.io/explore) or see [/licensing/](/licensing/) and [/switched-off/](/switched-off/).\n- If you want to back independent development voluntarily, see [/support/](/support/)."
+
+text ans15 "Totally fair - there is a good chance we have not built the exact piece you need yet, and I would rather tell you straight than waste your time.\n\nWhat exists today: the **Omega compiler (`omc`)** on macOS Apple Silicon / Linux / WSL 2, the [Online Compiler](https://interplane.io/omega/compile/), **zero-CUDA GB10 LLM serving**, and **Omega Helix Studio** ([interplane.io/strands/](https://interplane.io/strands/)).\n\nWhat is still missing or pre-alpha: a daily-driver `aienux` desktop OS, native Windows `.exe`, AMD/Intel zero-driver GPU runners, and turnkey SDK wrappers.\n\n**Tell Drake directly what you were looking for** so it can get prioritized or pointed to the right repo:\n- Ping **[@drakestapleton on X](https://x.com/drakestapleton)**\n- Or email **[drake@aienos.com](mailto:drake@aienos.com)**"
+
+text ans16 "Hey! I am **Aien**, running on a pure seeded-Omega (`om2`) gateway on Drake's hardware.\n\nIn two sentences: **AienOS & Pure Omega** is an open-source sovereign AI stack - a 408-byte-seeded compiler that builds tiny static CPU/GPU binaries (zero CUDA, zero Python, zero OOM) plus local specialist training (**Omega Helix**) and an open exchange (**Interplane**).\n\nAsk me anything in plain English, for example:\n- *\"WTF is AienOS and how do the pieces fit together?\"*\n- *\"What actually works today vs. what is pre-alpha?\"*\n- *\"How do I install Omega on macOS, Linux, or Windows?\"*\n- *\"Show me an Omega code example\"*\n\nIf you are looking for something we do not have yet, you can also ping Drake directly on [X (@drakestapleton)](https://x.com/drakestapleton) or [drake@aienos.com](mailto:drake@aienos.com)."
+
+text ansDef "I am currently answering from the **Pure-Omega on-box site guide** (the 35B GPU model on Drake's Spark is offline right now), so I may not have a tailored answer for that specific question.\n\nQuick map of what is here:\n- **Plain-English overview**: [AienOS & Pure Omega](/) | [Omega Language](/omega/)\n- **Try with zero install**: [Omega Online Compiler](https://interplane.io/omega/compile/)\n- **Releases & downloads**: [Sovereign Intelligence 1.0](/v1/) | [All Downloads](https://interplane.io/download/)\n- **Hardware & proof**: [Machines & Benchmarks](/machine/) | [Evidence](/evidence/) | [Spark Field Manual](/spark/)\n- **Open AI exchange**: [Interplane Strand Exchange](https://interplane.io/strands/)\n\nIf we do not have what you are looking for - or you want a real human answer - **ask Drake directly on [X (@drakestapleton)](https://x.com/drakestapleton)** or email **[drake@aienos.com](mailto:drake@aienos.com)**."
+
+text ansTail "\n\n---\n*Still looking for something we don't have yet? Ping Drake on [X (@drakestapleton)](https://x.com/drakestapleton) or [drake@aienos.com](mailto:drake@aienos.com).*"
+
+note Keyword phrases for topic scoring (kept concise, lowercase)
+text kw0a "wtf"
+text kw0b "what is"
+text kw0c "explain"
+text kw0d "overview"
+text kw0e "aienos"
+text kw0f "sovereign"
+text kw0g "confused"
+text kw0h "about"
+text kw0i "summary"
+text kw0j "tldr"
+text kw0k "point"
+
+text kw1a "omega"
+text kw1b "omc"
+text kw1c "om2"
+text kw1d "om-2"
+text kw1e "language"
+text kw1f "compiler"
+text kw1g "seed"
+text kw1h "408"
+text kw1i "infix"
+text kw1j "lean"
+text kw1k "oom"
+
+text kw2a "install"
+text kw2b "download"
+text kw2c "homebrew"
+text kw2d "brew"
+text kw2e "setup"
+text kw2f "quickstart"
+text kw2g "get started"
+text kw2h "clone"
+text kw2i "how do i"
+text kw2j "try"
+
+text kw3a "today"
+text kw3b "actually"
+text kw3c "real"
+text kw3d "working"
+text kw3e "alpha"
+text kw3f "status"
+text kw3g "roadmap"
+text kw3h "honest"
+text kw3i "vapor"
+text kw3j "ready"
+
+text kw4a "windows"
+text kw4b "wsl"
+text kw4c "macos"
+text kw4d "apple"
+text kw4e "silicon"
+text kw4f "linux"
+text kw4g "amd"
+text kw4h "intel"
+text kw4i "iphone"
+text kw4j "android"
+text kw4k "mac"
+text kw4l "exe"
+
+text kw5a "gpu"
+text kw5b "cuda"
+text kw5c "nvidia"
+text kw5d "gb10"
+text kw5e "spark"
+text kw5f "dgx"
+text kw5g "blackwell"
+text kw5h "tok/s"
+text kw5i "benchmark"
+text kw5j "qwen"
+text kw5k "35b"
+text kw5l "speed"
+
+text kw6a "interplane"
+text kw6b "strand"
+text kw6c "helix"
+text kw6d "ollm"
+text kw6e "spclip"
+text kw6f "studio"
+text kw6g "train"
+text kw6h "specialist"
+text kw6i "exchange"
+text kw6j "collective"
+
+text kw7a "safe"
+text kw7b "security"
+text kw7c "privacy"
+text kw7d "track"
+text kw7e "telemetry"
+text kw7f "sandbox"
+text kw7g "capability"
+text kw7h "receipt"
+text kw7i "sha256"
+text kw7j "verify"
+text kw7k "braid"
+
+text kw8a "v1"
+text kw8b "1.0"
+text kw8c "release"
+text kw8d "verdant"
+text kw8e "holo"
+text kw8f "prism"
+text kw8g "merkle"
+text kw8h "observer"
+
+text kw9a "aienux"
+text kw9b "kernel"
+text kw9c "qemu"
+text kw9d "imac"
+text kw9e "bare metal"
+text kw9f "boot"
+text kw9g "operating system"
+
+text kw10a "/now"
+text kw10b "floor"
+text kw10c "factory"
+text kw10d "hive"
+text kw10e "maestro"
+text kw10f "live"
+
+text kw11a "drake"
+text kw11b "stapleton"
+text kw11c "creator"
+text kw11d "contact"
+text kw11e "email"
+text kw11f "support"
+text kw11g "donate"
+text kw11h "bitcoin"
+text kw11i "btc"
+text kw11j "twitter"
+
+text kw12a "research"
+text kw12b "paper"
+text kw12c "zenodo"
+text kw12d "doi"
+text kw12e "turing"
+text kw12f "evidence"
+text kw12g "experiment"
+text kw12h "doctrine"
+text kw12i "philosophy"
+
+text kw13a "example"
+text kw13b "snippet"
+text kw13c "program"
+text kw13d "playground"
+text kw13e "syntax"
+text kw13f "code"
+text kw13g "rust"
+text kw13h "python"
+
+text kw14a "price"
+text kw14b "pricing"
+text kw14c "cost"
+text kw14d "free"
+text kw14e "open source"
+text kw14f "license"
+text kw14g "saas"
+text kw14h "cloud"
+text kw14i "api"
+text kw14j "subscription"
+
+text kw15a "need"
+text kw15b "looking for"
+text kw15c "feature"
+text kw15d "request"
+text kw15e "missing"
+text kw15f "doesn't"
+text kw15g "don't"
+text kw15h "cannot"
+text kw15i "docker"
+text kw15j "sdk"
+text kw15k "broken"
+text kw15l "suck"
+
+text kw16a "hello"
+text kw16b "hi"
+text kw16c "hey"
+text kw16d "who are you"
+text kw16e "what are you"
+text kw16f "aien"
+
+note ========================================================================
+note Low-level output & string helpers
+note ========================================================================
+
+fn cgWriteAll fd int buf view uchar * off ulong n ulong to bool
+p = ulong 0
+while lt p n bound 131072
+k = write fd buf add off p sub n p
+if le k 0
+ret false
+end
+p = add p ulong k
+end
+ret true
+end
+
+fn cgWriteText fd int s view uchar * to void
+ok = cgWriteAll fd s 0 len s
+end
+
+fn cgOutReset to void
+put cgLens 1 0
+end
+
+fn cgOutByte c uchar to void
+p = get cgLens 1
+if lt p len cgOutBuf
+put cgOutBuf p c
+put cgLens 1 add p 1
+end
+end
+
+fn cgOutText s view uchar * to void
+n = len s
+p = get cgLens 1
+if gt add p n len cgOutBuf
+n = sub len cgOutBuf p
+end
+for i ulong n bound 65536
+put cgOutBuf add p i get s i
+end
+put cgLens 1 add p n
+end
+
+fn cgOutCrlf to void
+cgOutByte 13
+cgOutByte 10
+end
+
+fn cgOutLine s view uchar * to void
+cgOutText s
+cgOutCrlf
+end
+
+fn cgOutFlush fd int to void
+n = get cgLens 1
+if gt n 0
+p = ulong 0
+while lt p n bound 65536
+k = write fd cgOutBuf p sub n p
+if le k 0
+break
+end
+p = add p ulong k
+end
+end
+put cgLens 1 0
+end
+
+fn cgPrintU fd int v ulong to void
+b = new uchar 24 0
+p = ulong 24
+x = v
+while true bound 24
+p = sub p 1
+put b p uchar add 48 rem x 10
+x = div x 10
+if eq x 0
+break
+end
+end
+ok = cgWriteAll fd b p sub 24 p
+end
+
+fn cgOutU v ulong to void
+b = new uchar 24 0
+p = ulong 24
+x = v
+while true bound 24
+p = sub p 1
+put b p uchar add 48 rem x 10
+x = div x 10
+if eq x 0
+break
+end
+end
+for i ulong sub 24 p bound 24
+cgOutByte get b add p i
+end
+end
+
+fn cgLower c uchar to uchar
+if and ge c 65 le c 90
+ret add c 32
+end
+ret c
+end
+
+fn cgIsAlphaNum c uchar to bool
+if and ge c 97 le c 122
+ret true
+end
+if and ge c 48 le c 57
+ret true
+end
+ret false
+end
+
+note ========================================================================
+note CLI argument parsing (optional: IPv4 port upPort)
+note ========================================================================
+
+fn cgParseU buf view uchar * to ulong
+v = ulong 0
+for i ulong len buf bound 32
+c = get buf i
+if or lt c 48 gt c 57
+ret v
+end
+v = add mul v 10 ulong sub c 48
+end
+ret v
+end
+
+fn cgParseIp buf view uchar * to bool
+partIdx = ulong 0
+val = ulong 0
+hasDig = false
+for i ulong len buf bound 32
+c = get buf i
+if eq c 46
+if or not hasDig gt val 255
+ret false
+end
+if ge partIdx 3
+ret false
+end
+put cgCfg partIdx val
+partIdx = add partIdx 1
+val = ulong 0
+hasDig = false
+else
+if or lt c 48 gt c 57
+ret false
+end
+val = add mul val 10 ulong sub c 48
+hasDig = true
+end
+end
+if or ne partIdx 3 or not hasDig gt val 255
+ret false
+end
+put cgCfg 3 val
+ret true
+end
+
+fn cgLoadArgs to void
+put cgCfg 0 100
+put cgCfg 1 64
+put cgCfg 2 0
+put cgCfg 3 2
+put cgCfg 4 18110
+put cgCfg 5 18090
+ac = argcnt
+arg = new uchar 64 0
+if gt ac 1
+k = argread 1 arg 0 64
+if gt k 0
+ok = cgParseIp part arg 0 ulong k
+end
+end
+if gt ac 2
+k = argread 2 arg 0 64
+if gt k 0
+p = cgParseU part arg 0 ulong k
+if and gt p 0 le p 65535
+put cgCfg 4 p
+end
+end
+end
+if gt ac 3
+k = argread 3 arg 0 64
+if gt k 0
+u = cgParseU part arg 0 ulong k
+if and gt u 0 le u 65535
+put cgCfg 5 u
+end
+end
+end
+end
+
+note ========================================================================
+note HTTP request reader & parser (operates directly on cgReqBuf)
+note ========================================================================
+
+fn cgFindHdrEnd n ulong to ulong
+if lt n 4
+ret 0
+end
+lim = sub n 3
+for i ulong lim bound 131072
+c0 = get cgReqBuf i
+if eq c0 13
+if eq get cgReqBuf add i 1 10
+if eq get cgReqBuf add i 2 13
+if eq get cgReqBuf add i 3 10
+ret add i 4
+end
+end
+end
+else
+if eq c0 10
+if eq get cgReqBuf add i 1 10
+ret add i 2
+end
+end
+end
+end
+ret 0
+end
+
+fn cgMatchReqCi pos ulong lim ulong pat view uchar * to bool
+pn = len pat
+if gt add pos pn lim
+ret false
+end
+for i ulong pn bound 64
+if ne cgLower get cgReqBuf add pos i get pat i
+ret false
+end
+end
+ret true
+end
+
+fn cgParseContentLen hdrEnd ulong to ulong
+for i ulong hdrEnd bound 16384
+if cgMatchReqCi i hdrEnd cgKClen
+p = add i len cgKClen
+while lt p hdrEnd bound 64
+c = get cgReqBuf p
+if or eq c 32 eq c 9
+p = add p 1
+else
+break
+end
+end
+v = ulong 0
+while lt p hdrEnd bound 16
+c = get cgReqBuf p
+if or lt c 48 gt c 57
+break
+end
+v = add mul v 10 ulong sub c 48
+p = add p 1
+end
+ret v
+end
+end
+ret 0
+end
+
+note Returns: 0 = bad/empty, 1 = ok (cgCfg[6]=total, cgCfg[7]=bodyOff), 2 = 413 too large
+fn cgReadHttp cfd int to ulong
+total = ulong 0
+hdrEnd = ulong 0
+need = ulong 0
+haveHdr = false
+for pass ulong 128
+ev = waitio cfd 1 2000000000
+if le ev 0
+break
+end
+cap = sub len cgReqBuf total
+if eq cap 0
+ret 2
+end
+k = read cfd cgReqBuf total cap
+if le k 0
+break
+end
+total = add total ulong k
+if not haveHdr
+h = cgFindHdrEnd total
+if gt h 0
+hdrEnd = h
+haveHdr = true
+clen = cgParseContentLen hdrEnd
+if gt clen 65536
+ret 2
+end
+need = add hdrEnd clen
+if gt need len cgReqBuf
+ret 2
+end
+end
+end
+if and haveHdr ge total need
+put cgCfg 6 total
+put cgCfg 7 hdrEnd
+ret 1
+end
+end
+if haveHdr
+put cgCfg 6 total
+put cgCfg 7 hdrEnd
+ret 1
+end
+ret 0
+end
+
+fn cgPathMatch pat view uchar * to bool
+n = get cgCfg 6
+sp = ulong 0
+while lt sp n bound 16
+if eq get cgReqBuf sp 32
+break
+end
+sp = add sp 1
+end
+if ge add sp 1 n
+ret false
+end
+start = add sp 1
+e = start
+while lt e n bound 256
+c = get cgReqBuf e
+if or eq c 32 or eq c 63 or eq c 13 eq c 10
+break
+end
+e = add e 1
+end
+plen = sub e start
+if ne plen len pat
+ret false
+end
+for i ulong plen bound 256
+if ne get cgReqBuf add start i get pat i
+ret false
+end
+end
+ret true
+end
+
+note ========================================================================
+note JSON string extractor for POST /aien/api/chat
+note Extracts the LAST user message's "content" (or fallback "message") into cgMsgBuf
+note ========================================================================
+
+fn cgReqEq pos ulong endPos ulong pat view uchar * to bool
+pn = len pat
+if gt add pos pn endPos
+ret false
+end
+for i ulong pn bound 64
+if ne get cgReqBuf add pos i get pat i
+ret false
+end
+end
+ret true
+end
+
+note Skip whitespace and optional colon after key, stopping at opening quote
+fn cgFindValQuote pos ulong endPos ulong to ulong
+p = pos
+while lt p endPos bound 64
+c = get cgReqBuf p
+if or eq c 32 or eq c 9 or eq c 10 or eq c 13 eq c 58
+p = add p 1
+else
+break
+end
+end
+if lt p endPos
+if eq get cgReqBuf p 34
+ret p
+end
+end
+ret endPos
+end
+
+note Copy JSON string starting after opening quote at pos into cgMsgBuf, returns end quote pos
+fn cgExtractJsonStr pos ulong endPos ulong to ulong
+p = pos
+outp = ulong 0
+while lt p endPos bound 8192
+c = get cgReqBuf p
+if eq c 34
+break
+end
+if eq c 92
+p = add p 1
+if ge p endPos
+break
+end
+e = get cgReqBuf p
+if eq e 110
+c = uchar 10
+else
+if eq e 116
+c = uchar 9
+else
+if eq e 114
+c = uchar 32
+else
+c = e
+end
+end
+end
+end
+if lt outp sub len cgMsgBuf 1
+put cgMsgBuf outp c
+outp = add outp 1
+end
+p = add p 1
+end
+put cgLens 0 outp
+ret p
+end
+
+fn cgExtractPrompt to ulong
+put cgLens 0 0
+bodyOff = get cgCfg 7
+total = get cgCfg 6
+if ge bodyOff total
+ret 0
+end
+inUser = false
+foundAny = false
+p = bodyOff
+while lt p total bound 65536
+if eq get cgReqBuf p 34
+if cgReqEq p total cgKRole
+q = cgFindValQuote add p len cgKRole total
+if lt q total
+if cgReqEq add q 1 total cgKUser
+inUser = true
+else
+inUser = false
+end
+p = add q 1
+continue
+end
+end
+if cgReqEq p total cgKContent
+q = cgFindValQuote add p len cgKContent total
+if lt q total
+if or inUser not foundAny
+np = cgExtractJsonStr add q 1 total
+foundAny = true
+p = add np 1
+continue
+end
+end
+end
+if cgReqEq p total cgKMsg
+q = cgFindValQuote add p len cgKMsg total
+if lt q total
+np = cgExtractJsonStr add q 1 total
+foundAny = true
+p = add np 1
+continue
+end
+end
+end
+p = add p 1
+end
+n = get cgLens 0
+for i ulong n bound 8192
+put cgLowBuf i cgLower get cgMsgBuf i
+end
+ret n
+end
+
+note ========================================================================
+note Grounded Pure-Omega Topic Scorer (matches cgLowBuf[0..msgLen))
+note ========================================================================
+
+fn cgHasSub pat view uchar * to bool
+n = get cgLens 0
+pn = len pat
+if or eq pn 0 gt pn n
+ret false
+end
+lim = add sub n pn 1
+for i ulong lim bound 8192
+if eq get cgLowBuf i get pat 0
+ok = true
+for j ulong pn bound 64
+if ne get cgLowBuf add i j get pat j
+ok = false
+break
+end
+end
+if ok
+ret true
+end
+end
+end
+ret false
+end
+
+note Word-boundary match for short 2-3 char keywords like "hi", "v1", "mac"
+fn cgHasWord pat view uchar * to bool
+n = get cgLens 0
+pn = len pat
+if or eq pn 0 gt pn n
+ret false
+end
+lim = add sub n pn 1
+for i ulong lim bound 8192
+if eq get cgLowBuf i get pat 0
+ok = true
+for j ulong pn bound 64
+if ne get cgLowBuf add i j get pat j
+ok = false
+break
+end
+end
+if ok
+leftOk = true
+if gt i 0
+if cgIsAlphaNum get cgLowBuf sub i 1
+leftOk = false
+end
+end
+rightOk = true
+if lt add i pn n
+if cgIsAlphaNum get cgLowBuf add i pn
+rightOk = false
+end
+end
+if and leftOk rightOk
+ret true
+end
+end
+end
+end
+ret false
+end
+
+fn cgAddScore idx ulong pts ulong to void
+put cgScores idx add get cgScores idx pts
+end
+
+fn cgScoreSub idx ulong pat view uchar * pts ulong to void
+if cgHasSub pat
+cgAddScore idx pts
+end
+end
+
+fn cgScoreWord idx ulong pat view uchar * pts ulong to void
+if cgHasWord pat
+cgAddScore idx pts
+end
+end
+
+fn cgScoreAllA to void
+cgScoreWord 0 kw0a 8
+cgScoreSub 0 kw0b 3
+cgScoreSub 0 kw0c 3
+cgScoreSub 0 kw0d 4
+cgScoreSub 0 kw0e 3
+cgScoreSub 0 kw0f 3
+cgScoreSub 0 kw0g 6
+cgScoreSub 0 kw0h 2
+cgScoreSub 0 kw0i 4
+cgScoreWord 0 kw0j 6
+cgScoreWord 0 kw0k 2
+
+cgScoreSub 1 kw1a 4
+cgScoreWord 1 kw1b 7
+cgScoreWord 1 kw1c 6
+cgScoreSub 1 kw1d 6
+cgScoreSub 1 kw1e 4
+cgScoreSub 1 kw1f 5
+cgScoreWord 1 kw1g 5
+cgScoreWord 1 kw1h 6
+cgScoreSub 1 kw1i 6
+cgScoreWord 1 kw1j 5
+cgScoreWord 1 kw1k 5
+
+cgScoreSub 2 kw2a 7
+cgScoreSub 2 kw2b 6
+cgScoreSub 2 kw2c 7
+cgScoreWord 2 kw2d 7
+cgScoreSub 2 kw2e 4
+cgScoreSub 2 kw2f 7
+cgScoreSub 2 kw2g 6
+cgScoreSub 2 kw2h 5
+cgScoreSub 2 kw2i 3
+cgScoreWord 2 kw2j 3
+
+cgScoreSub 3 kw3a 5
+cgScoreSub 3 kw3b 4
+cgScoreWord 3 kw3c 3
+cgScoreSub 3 kw3d 4
+cgScoreSub 3 kw3e 5
+cgScoreSub 3 kw3f 4
+cgScoreSub 3 kw3g 5
+cgScoreSub 3 kw3h 5
+cgScoreSub 3 kw3i 6
+cgScoreSub 3 kw3j 3
+end
+
+fn cgScoreAllB to void
+cgScoreSub 4 kw4a 7
+cgScoreWord 4 kw4b 8
+cgScoreSub 4 kw4c 7
+cgScoreSub 4 kw4d 6
+cgScoreSub 4 kw4e 6
+cgScoreSub 4 kw4f 5
+cgScoreWord 4 kw4g 7
+cgScoreWord 4 kw4h 6
+cgScoreSub 4 kw4i 6
+cgScoreSub 4 kw4j 6
+cgScoreWord 4 kw4k 6
+cgScoreWord 4 kw4l 6
+
+cgScoreWord 5 kw5a 5
+cgScoreSub 5 kw5b 7
+cgScoreSub 5 kw5c 6
+cgScoreSub 5 kw5d 8
+cgScoreSub 5 kw5e 6
+cgScoreWord 5 kw5f 7
+cgScoreSub 5 kw5g 6
+cgScoreSub 5 kw5h 7
+cgScoreSub 5 kw5i 6
+cgScoreSub 5 kw5j 6
+cgScoreWord 5 kw5k 6
+cgScoreSub 5 kw5l 4
+
+cgScoreSub 6 kw6a 7
+cgScoreSub 6 kw6b 7
+cgScoreSub 6 kw6c 7
+cgScoreSub 6 kw6d 6
+cgScoreSub 6 kw6e 8
+cgScoreSub 6 kw6f 5
+cgScoreSub 6 kw6g 4
+cgScoreSub 6 kw6h 6
+cgScoreSub 6 kw6i 5
+cgScoreSub 6 kw6j 5
+
+cgScoreSub 7 kw7a 5
+cgScoreSub 7 kw7b 6
+cgScoreSub 7 kw7c 6
+cgScoreSub 7 kw7d 5
+cgScoreSub 7 kw7e 6
+cgScoreSub 7 kw7f 6
+cgScoreSub 7 kw7g 6
+cgScoreSub 7 kw7h 5
+cgScoreSub 7 kw7i 6
+cgScoreSub 7 kw7j 4
+cgScoreSub 7 kw7k 6
+end
+
+fn cgScoreAllC to void
+cgScoreWord 8 kw8a 8
+cgScoreSub 8 kw8b 6
+cgScoreSub 8 kw8c 4
+cgScoreSub 8 kw8d 8
+cgScoreSub 8 kw8e 8
+cgScoreSub 8 kw8f 7
+cgScoreSub 8 kw8g 6
+cgScoreSub 8 kw8h 5
+
+cgScoreSub 9 kw9a 9
+cgScoreSub 9 kw9b 7
+cgScoreSub 9 kw9c 7
+cgScoreWord 9 kw9d 7
+cgScoreSub 9 kw9e 6
+cgScoreWord 9 kw9f 5
+cgScoreSub 9 kw9g 5
+
+cgScoreSub 10 kw10a 8
+cgScoreSub 10 kw10b 6
+cgScoreSub 10 kw10c 6
+cgScoreWord 10 kw10d 7
+cgScoreSub 10 kw10e 7
+cgScoreWord 10 kw10f 3
+
+cgScoreSub 11 kw11a 6
+cgScoreSub 11 kw11b 7
+cgScoreSub 11 kw11c 5
+cgScoreSub 11 kw11d 6
+cgScoreSub 11 kw11e 6
+cgScoreSub 11 kw11f 5
+cgScoreSub 11 kw11g 7
+cgScoreSub 11 kw11h 8
+cgScoreWord 11 kw11i 7
+cgScoreSub 11 kw11j 6
+end
+
+fn cgScoreAllD to void
+cgScoreSub 12 kw12a 6
+cgScoreSub 12 kw12b 6
+cgScoreSub 12 kw12c 8
+cgScoreWord 12 kw12d 6
+cgScoreSub 12 kw12e 7
+cgScoreSub 12 kw12f 5
+cgScoreSub 12 kw12g 5
+cgScoreSub 12 kw12h 6
+cgScoreSub 12 kw12i 6
+
+cgScoreSub 13 kw13a 6
+cgScoreSub 13 kw13b 6
+cgScoreSub 13 kw13c 4
+cgScoreSub 13 kw13d 7
+cgScoreSub 13 kw13e 6
+cgScoreWord 13 kw13f 4
+cgScoreWord 13 kw13g 5
+cgScoreSub 13 kw13h 5
+
+cgScoreSub 14 kw14a 7
+cgScoreSub 14 kw14b 7
+cgScoreWord 14 kw14c 6
+cgScoreWord 14 kw14d 5
+cgScoreSub 14 kw14e 6
+cgScoreSub 14 kw14f 6
+cgScoreWord 14 kw14g 7
+cgScoreSub 14 kw14h 5
+cgScoreWord 14 kw14i 5
+cgScoreSub 14 kw14j 6
+
+cgScoreWord 15 kw15a 4
+cgScoreSub 15 kw15b 6
+cgScoreSub 15 kw15c 5
+cgScoreSub 15 kw15d 5
+cgScoreSub 15 kw15e 5
+cgScoreSub 15 kw15f 5
+cgScoreSub 15 kw15g 4
+cgScoreSub 15 kw15h 4
+cgScoreSub 15 kw15i 7
+cgScoreWord 15 kw15j 7
+cgScoreSub 15 kw15k 6
+cgScoreSub 15 kw15l 6
+
+cgScoreWord 16 kw16a 5
+cgScoreWord 16 kw16b 5
+cgScoreWord 16 kw16c 5
+cgScoreSub 16 kw16d 7
+cgScoreSub 16 kw16e 6
+cgScoreWord 16 kw16f 4
+end
+
+fn cgPickTopic to ulong
+for i ulong 17
+put cgScores i 0
+end
+cgScoreAllA
+cgScoreAllB
+cgScoreAllC
+cgScoreAllD
+best = ulong 99
+bestPts = ulong 0
+for i ulong 17
+s = get cgScores i
+if gt s bestPts
+bestPts = s
+best = i
+end
+end
+if lt bestPts 3
+ret 99
+end
+ret best
+end
+
+note ========================================================================
+note SSE emitter (JSON-escapes raw text into clean event: token chunks)
+note ========================================================================
+
+fn cgEmitSseChunk cfd int s view uchar * off ulong n ulong to void
+cgOutReset
+cgOutText cgTokPre
+for i ulong n bound 256
+c = get s add off i
+if eq c 34
+cgOutByte 92
+cgOutByte 34
+else
+if eq c 92
+cgOutByte 92
+cgOutByte 92
+else
+if eq c 10
+cgOutByte 92
+cgOutByte 110
+else
+if eq c 13
+cgOutByte 32
+else
+if eq c 9
+cgOutByte 92
+cgOutByte 116
+else
+if ge c 32
+cgOutByte c
+end
+end
+end
+end
+end
+end
+end
+cgOutText cgTokSuf
+cgOutFlush cfd
+end
+
+fn cgStreamText cfd int s view uchar * to void
+p = ulong 0
+n = len s
+while lt p n bound 512
+sz = sub n p
+if gt sz 96
+sz = ulong 96
+end
+cgEmitSseChunk cfd s p sz
+p = add p sz
+end
+end
+
+fn cgSendSseHead cfd int to void
+cgOutReset
+cgOutLine cgStatus200
+cgOutLine cgHdrSse
+cgOutLine cgHdrNoStore
+cgOutLine cgHdrNoBuf
+cgOutLine cgHdrClose
+cgOutCrlf
+cgOutFlush cfd
+end
+
+fn cgSendTopicText cfd int idx ulong to void
+if eq idx 0
+cgStreamText cfd ans0
+ret
+end
+if eq idx 1
+cgStreamText cfd ans1
+ret
+end
+if eq idx 2
+cgStreamText cfd ans2
+ret
+end
+if eq idx 3
+cgStreamText cfd ans3
+ret
+end
+if eq idx 4
+cgStreamText cfd ans4
+ret
+end
+if eq idx 5
+cgStreamText cfd ans5
+ret
+end
+if eq idx 6
+cgStreamText cfd ans6
+ret
+end
+if eq idx 7
+cgStreamText cfd ans7
+ret
+end
+if eq idx 8
+cgStreamText cfd ans8
+ret
+end
+if eq idx 9
+cgStreamText cfd ans9
+ret
+end
+if eq idx 10
+cgStreamText cfd ans10
+ret
+end
+if eq idx 11
+cgStreamText cfd ans11
+ret
+end
+if eq idx 12
+cgStreamText cfd ans12
+ret
+end
+if eq idx 13
+cgStreamText cfd ans13
+ret
+end
+if eq idx 14
+cgStreamText cfd ans14
+ret
+end
+if eq idx 15
+cgStreamText cfd ans15
+ret
+end
+if eq idx 16
+cgStreamText cfd ans16
+ret
+end
+cgStreamText cfd ansDef
+end
+
+fn cgServeGrounded cfd int to void
+cgSendSseHead cfd
+cgWriteText cfd cgMetaGnd
+idx = cgPickTopic
+cgSendTopicText cfd idx
+if and ne idx 99 and ne idx 3 and ne idx 11 and ne idx 15 ne idx 16
+cgStreamText cfd ansTail
+end
+cgWriteText cfd cgDoneGnd
+end
+
+note ========================================================================
+note Upstream Pure-Omega GPU client (omega-router :18090 / q36-serve :18091)
+note ========================================================================
+
+fn cgConnectLocal port ulong to long
+sa = new uchar 16 0
+put sa 0 2
+put sa 2 uchar and shr port 8 255
+put sa 3 uchar and port 255
+put sa 4 127
+put sa 5 0
+put sa 6 0
+put sa 7 1
+fd = socknew 2 524289 0
+if lt fd 0
+ret fd
+end
+r = connect int fd sa 0 16
+if ne r 0
+c = fclose int fd
+ret r
+end
+ret fd
+end
+
+fn cgProbePort port ulong to bool
+fd = cgConnectLocal port
+if lt fd 0
+ret false
+end
+cgOutReset
+cgOutLine cgHealthGet
+cgOutLine cgUpPostB
+cgOutLine cgUpPostE
+cgOutCrlf
+cgOutFlush int fd
+ev = waitio int fd 1 400000000
+if le ev 0
+c = fclose int fd
+ret false
+end
+tmp = new uchar 128 0
+k = read int fd tmp 0 128
+c = fclose int fd
+if lt k 12
+ret false
+end
+if and eq get tmp 9 50 eq get tmp 10 48
+ret true
+end
+ret false
+end
+
+fn cgFindGpuPort to ulong
+p0 = get cgCfg 5
+if cgProbePort p0
+ret p0
+end
+if ne p0 18091
+if cgProbePort 18091
+ret 18091
+end
+end
+ret 0
+end
+
+fn cgUpByte c uchar to void
+p = get cgLens 2
+if lt p len cgUpReq
+put cgUpReq p c
+put cgLens 2 add p 1
+end
+end
+
+fn cgUpText s view uchar * to void
+n = len s
+p = get cgLens 2
+if gt add p n len cgUpReq
+n = sub len cgUpReq p
+end
+for i ulong n bound 65536
+put cgUpReq add p i get s i
+end
+put cgLens 2 add p n
+end
+
+fn cgUpEscMsg to void
+n = get cgLens 0
+for i ulong n bound 8192
+c = get cgMsgBuf i
+if eq c 34
+cgUpByte 92
+cgUpByte 34
+else
+if eq c 92
+cgUpByte 92
+cgUpByte 92
+else
+if eq c 10
+cgUpByte 92
+cgUpByte 110
+else
+if eq c 13
+cgUpByte 32
+else
+if eq c 9
+cgUpByte 92
+cgUpByte 116
+else
+if ge c 32
+cgUpByte c
+end
+end
+end
+end
+end
+end
+end
+end
+
+fn cgUpLineEq pos ulong n ulong pat view uchar * to bool
+pn = len pat
+if gt add pos pn n
+ret false
+end
+for i ulong pn bound 64
+if ne get cgLineBuf add pos i get pat i
+ret false
+end
+end
+ret true
+end
+
+fn cgFindLineKey from ulong n ulong pat view uchar * to ulong
+i = from
+while lt i n bound 16384
+if cgUpLineEq i n pat
+ret add i len pat
+end
+i = add i 1
+end
+ret n
+end
+
+fn cgEmitEscTok cfd int start ulong n ulong to void
+q = start
+tlen = ulong 0
+while lt q n bound 8192
+ch = get cgLineBuf q
+if eq ch 34
+break
+end
+if eq ch 92
+nq = add q 1
+if lt nq n
+nt = add tlen 2
+if lt nt len cgTokBuf
+put cgTokBuf tlen 92
+put cgTokBuf add tlen 1 get cgLineBuf nq
+tlen = nt
+end
+q = add q 2
+continue
+end
+end
+if lt tlen len cgTokBuf
+put cgTokBuf tlen ch
+tlen = add tlen 1
+end
+q = add q 1
+end
+if gt tlen 0
+cgOutReset
+cgOutText cgTokPre
+for ti ulong tlen bound 8192
+cgOutByte get cgTokBuf ti
+end
+cgOutText cgTokSuf
+cgOutFlush cfd
+put cgLens 5 add get cgLens 5 1
+end
+end
+
+note Parse one upstream OpenAI SSE data line from cgLineBuf[0..lineLen) and forward token
+fn cgForwardSseLine cfd int to bool
+n = get cgLens 3
+if lt n 6
+ret true
+end
+if not cgUpLineEq 0 n cgDataPre
+ret true
+end
+p = ulong 5
+while lt p n bound 16
+if eq get cgLineBuf p 32
+p = add p 1
+else
+break
+end
+end
+if cgUpLineEq p n cgKDone
+ret false
+end
+dpos = cgFindLineKey p n cgKDelta
+if ge dpos n
+ret true
+end
+cpos = cgFindLineKey dpos n cgKContent
+if ge cpos n
+ret true
+end
+while lt cpos n bound 32
+ch = get cgLineBuf cpos
+if or eq ch 32 or eq ch 9 eq ch 58
+cpos = add cpos 1
+else
+break
+end
+end
+if ge cpos n
+ret true
+end
+if eq get cgLineBuf cpos 34
+cgEmitEscTok cfd add cpos 1 n
+end
+ret true
+end
+
+fn cgFindUpHdrEnd k ulong to ulong
+if lt k 4
+ret k
+end
+lim = sub k 3
+for i ulong lim bound 65536
+c0 = get cgUpBuf i
+if eq c0 13
+if eq get cgUpBuf add i 1 10
+if eq get cgUpBuf add i 2 13
+if eq get cgUpBuf add i 3 10
+ret add i 4
+end
+end
+end
+else
+if eq c0 10
+if eq get cgUpBuf add i 1 10
+ret add i 2
+end
+end
+end
+end
+ret k
+end
+
+fn cgPumpUpSlice cfd int off ulong cnt ulong to bool
+for bi ulong cnt bound 65536
+ch = get cgUpBuf add off bi
+if eq ch 10
+ok = cgForwardSseLine cfd
+put cgLens 3 0
+if not ok
+ret false
+end
+else
+if ne ch 13
+lp = get cgLens 3
+if lt lp len cgLineBuf
+put cgLineBuf lp ch
+put cgLens 3 add lp 1
+end
+end
+end
+end
+ret true
+end
+
+fn cgSendUpBody ufd int to bool
+put cgLens 2 0
+cgUpText cgUpJsonA
+cgUpText cgSysPrompt
+cgUpText cgUpJsonB
+cgUpEscMsg
+cgUpText cgUpJsonC
+bodyLen = get cgLens 2
+
+cgOutReset
+cgOutLine cgUpPostA
+cgOutLine cgUpPostB
+cgOutLine cgUpPostC
+cgOutLine cgUpPostD
+cgOutLine cgUpPostE
+cgOutText cgUpPostF
+cgOutU bodyLen
+cgOutCrlf
+cgOutCrlf
+cgOutFlush ufd
+
+p = ulong 0
+while lt p bodyLen bound 131072
+k = write ufd cgUpReq p sub bodyLen p
+if le k 0
+ret false
+end
+p = add p ulong k
+end
+ret true
+end
+
+fn cgTryGpuStream cfd int to bool
+uport = cgFindGpuPort
+if eq uport 0
+ret false
+end
+ufd = cgConnectLocal uport
+if lt ufd 0
+ret false
+end
+if not cgSendUpBody int ufd
+c = fclose int ufd
+ret false
+end
+ev = waitio int ufd 1 20000000000
+if le ev 0
+c = fclose int ufd
+ret false
+end
+k = read int ufd cgUpBuf 0 len cgUpBuf
+if lt k 15
+c = fclose int ufd
+ret false
+end
+if or ne get cgUpBuf 9 50 ne get cgUpBuf 10 48
+c = fclose int ufd
+ret false
+end
+cgSendSseHead cfd
+cgWriteText cfd cgMetaGpu
+put cgLens 3 0
+put cgLens 5 0
+start = cgFindUpHdrEnd ulong k
+keepGoing = true
+if lt start ulong k
+keepGoing = cgPumpUpSlice cfd start sub ulong k start
+end
+while keepGoing bound 65536
+ev2 = waitio int ufd 1 30000000000
+if le ev2 0
+break
+end
+r = read int ufd cgUpBuf 0 len cgUpBuf
+if le r 0
+break
+end
+keepGoing = cgPumpUpSlice cfd 0 ulong r
+end
+c = fclose int ufd
+if eq get cgLens 5 0
+cgStreamText cfd ansDef
+end
+cgWriteText cfd cgDoneGpu
+ret true
+end
+
+note ========================================================================
+note Response helpers & main HTTP dispatcher
+note ========================================================================
+
+fn cgSendJson cfd int st view uchar * body view uchar * to void
+cgOutReset
+cgOutLine st
+cgOutLine cgHdrJson
+cgOutLine cgHdrNoStore
+cgOutLine cgHdrClose
+cgOutCrlf
+cgOutText body
+cgOutFlush cfd
+end
+
+fn cgSend204 cfd int to void
+cgOutReset
+cgOutLine cgStatus204
+cgOutLine cgHdrAllow
+cgOutLine cgHdrNoStore
+cgOutLine cgHdrClose
+cgOutCrlf
+cgOutFlush cfd
+end
+
+fn cgHandleClient cfd int to void
+st = cgReadHttp cfd
+if eq st 2
+cgSendJson cfd cgStatus413 cgBody413
+ret
+end
+if ne st 1
+ret
+end
+m0 = get cgReqBuf 0
+note OPTIONS
+if eq m0 79
+cgSend204 cfd
+ret
+end
+note GET
+if eq m0 71
+if or cgPathMatch cgPHealth or cgPathMatch cgPPres1 cgPathMatch cgPPres2
+if gt cgFindGpuPort 0
+cgSendJson cfd cgStatus200 cgPresGpu
+else
+cgSendJson cfd cgStatus200 cgPresGnd
+end
+ret
+end
+cgSendJson cfd cgStatus404 cgBody404
+ret
+end
+note POST
+if eq m0 80
+if or cgPathMatch cgPChat1 cgPathMatch cgPChat2
+mlen = cgExtractPrompt
+if eq mlen 0
+cgSendJson cfd cgStatus400 cgBodyEmpty
+ret
+end
+if not cgTryGpuStream cfd
+cgServeGrounded cfd
+end
+ret
+end
+cgSendJson cfd cgStatus404 cgBody404
+ret
+end
+cgSendJson cfd cgStatus405 cgBody405
+end
+
+fn cgListen to long
+addr = new uchar 16 0
+one = new uchar 4 0
+port = get cgCfg 4
+put addr 0 2
+put addr 2 uchar and shr port 8 255
+put addr 3 uchar and port 255
+put addr 4 uchar get cgCfg 0
+put addr 5 uchar get cgCfg 1
+put addr 6 uchar get cgCfg 2
+put addr 7 uchar get cgCfg 3
+put one 0 1
+fd = socknew 2 524289 0
+if lt fd 0
+ret fd
+end
+r = sockopt int fd 1 2 one 0 4
+if eq r 0
+r = bind int fd addr 0 16
+end
+if eq r 0
+r = listen int fd 64
+end
+if ne r 0
+c = fclose int fd
+ret r
+end
+ret fd
+end
+
+fn cgReapChildren to void
+wbuf = new uchar 8 0
+for i ulong 16
+r = waitpid -1 wbuf 0 4 1
+if le r 0
+break
+end
+end
+end
+
+fn main to int
+cgLoadArgs
+lfd = cgListen
+if lt lfd 0
+ret 40
+end
+cgWriteText 1 cgBanner
+cgWriteText 1 cgListening
+cgPrintU 1 get cgCfg 0
+cgWriteText 1 cgDot
+cgPrintU 1 get cgCfg 1
+cgWriteText 1 cgDot
+cgPrintU 1 get cgCfg 2
+cgWriteText 1 cgDot
+cgPrintU 1 get cgCfg 3
+cgWriteText 1 cgColon
+cgPrintU 1 get cgCfg 4
+cgWriteText 1 cgNl
+
+while true bound 9000000000000000000
+cgReapChildren
+ev = waitio int lfd 1 5000000000
+if gt ev 0
+cfd = accept int lfd 524288
+if ge cfd 0
+pid = fork
+if eq pid 0
+c0 = fclose int lfd
+cgHandleClient int cfd
+c1 = fclose int cfd
+exit 0
+else
+c2 = fclose int cfd
+end
+end
+end
+end
+ret 0
+end

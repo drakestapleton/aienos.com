@@ -231,57 +231,26 @@ async function pagePass(cdp) {
 
 async function doorPass(cdp) {
   const door = report.door;
-  const state = p => p.evaluate(`(() => { ${VISIBLE} return { door: shown(document.getElementById('site-door')),
-    seen: localStorage.getItem('aienos-intro-seen'), welcome: document.getElementById('site-welcome-status')?.textContent || '',
-    enter: !document.getElementById('site-door-enter')?.disabled, audio: window.__chk.audio, play: window.__chk.play }; })()`);
   await withContext(cdp, async ctx => {
     const p = await page(cdp, ctx);
-    await p.go('/aien/', 2500);
-    door.first = await state(p);
-    if (!door.first.door) fail('door', 'first visit does not show the door');
-    if (door.first.audio || door.first.play) fail('door', 'sound before any gesture');
-    if (door.first.seen) fail('door', 'intro marked seen before it was answered');
+    await p.go('/aien/', 1500);
+    door.aien = await p.evaluate(`(() => { ${VISIBLE}
+      return { root: shown(document.getElementById('allen')), form: shown(document.getElementById('allen-form')),
+        input: shown(document.getElementById('allen-input')), ready: document.getElementById('allen')?.dataset.ready,
+        classic: !!document.querySelector('a[href="/classic/"]'), x: !!document.querySelector('a[href="https://x.com/drakestapleton"]') }; })()`);
+    if (!door.aien.root || !door.aien.form || !door.aien.input || door.aien.ready !== 'true' || !door.aien.classic || !door.aien.x)
+      fail('aien-chat', `clean /aien/ chat missing controls (${JSON.stringify(door.aien)})`);
+    await p.go('/', 1500);
+    await p.click('[data-aien-open]');
+    await pause(200);
+    door.drawer = await p.evaluate(`(() => { const d=document.getElementById('aien-drawer'); return { open: !!d?.open, input: !!document.getElementById('aien-d-input') }; })()`);
+    if (!door.drawer.open || !door.drawer.input) fail('aien-drawer', `homepage Ask Aien drawer did not open (${JSON.stringify(door.drawer)})`);
     await p.key('Escape');
-    door.escape = await state(p);
-    if (door.escape.door || door.escape.seen !== '1' || door.escape.audio) fail('door', `Escape did not dismiss silently and remember (${JSON.stringify(door.escape)})`);
-    await p.reload(2000);
-    door.returning = await state(p);
-    if (door.returning.door) fail('door', 'returning visitor sees the door again');
-    if (!/Welcome back/.test(door.returning.welcome)) fail('door', `returning welcome missing (${door.returning.welcome})`);
-    await p.evaluate(`document.querySelector('[data-site-replay]').click()`);
-    await pause(500);
-    door.replayClick = await state(p);
-    if (!door.replayClick.door) fail('door', 'quiet replay control does not reopen the door');
-    await p.go('/classic/');
-    await p.go('/aien/#site-door', 2000);
-    door.replayLink = await state(p);
-    if (!door.replayLink.door) fail('door', 'replay link from another page does not reopen the door');
+    await pause(150);
+    const closed = await p.evaluate(`!document.getElementById('aien-drawer')?.open`);
+    if (!closed) fail('aien-drawer', 'Escape did not close Ask Aien drawer');
     door.errors = p.st.errors; door.offsite = p.st.offsite;
-    if (p.st.errors.length) fail('door', `errors ${p.st.errors.slice(0, 3).join(' | ')}`);
-    await p.close();
-  });
-  await withContext(cdp, async ctx => {
-    const p = await page(cdp, ctx);
-    await p.go('/aien/', 2500);
-    await p.click('#site-door-skip');
-    door.skip = await state(p);
-    if (door.skip.door || door.skip.audio) fail('door', `Skip did not dismiss silently (${JSON.stringify(door.skip)})`);
-    await p.close();
-  });
-  await withContext(cdp, async ctx => {
-    const p = await page(cdp, ctx);
-    await p.go('/aien/', 3000);
-    door.beforeEnter = await state(p);
-    if (!door.beforeEnter.enter) fail('door', 'Enter never became available (scene not ready)');
-    else {
-      await p.click('#site-door-enter');
-      door.afterEnter = await state(p);
-      if (!door.afterEnter.audio) fail('door', 'Enter with sound created no audio context');
-      await p.key('Escape');
-      door.afterEnterEscape = await state(p);
-      if (door.afterEnterEscape.door) fail('door', 'Escape during the intro did not end it');
-    }
-    if (p.st.errors.length) fail('door', `errors ${p.st.errors.slice(0, 3).join(' | ')}`);
+    if (p.st.errors.length) fail('aien-chat', `errors ${p.st.errors.slice(0, 3).join(' | ')}`);
     await p.close();
   });
 }

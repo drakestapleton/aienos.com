@@ -126,7 +126,7 @@
 {"id": "O8-pos", "mode": "dist", "rule": "O8", "expect": "PASS", "ops": [["ins", "machine/index.html", "</main>", "<p>zh-CN</p>"]], "oracle": "yes", "note": "allowed: a bare mention of zh-CN is not a translated copy"}
 {"id": "O3-a", "mode": "dist", "rule": "H/V14", "expect": "O3", "ops": [["suball", "omega/index.html", "href=\"/discoveries/\"", "href=\"/discoverie/\""]], "oracle": "yes", "note": ""}
 {"id": "O3-b", "mode": "dist", "rule": "H/V14", "expect": "O3", "ops": [["hide_destinations", "learn/index.html"]], "oracle": "yes", "note": "destinations present only inside aria-hidden"}
-{"id": "O4-a", "mode": "dist", "rule": "R0", "expect": "O4", "ops": [["suball", "aien/index.html", "id=\"site-door\"", "id=\"site-dorr\""]], "oracle": "yes", "note": ""}
+{"id": "O4-a", "mode": "dist", "rule": "R0", "expect": "O4", "ops": [["suball", "aien/index.html", "id=\"allen-form\"", "id=\"allen-forx\""]], "oracle": "yes", "note": ""}
 {"id": "O4-b", "mode": "dist", "rule": "R0", "expect": "O4", "ops": [["suball", "aien/index.html", "<noscript", "<noscripx"]], "oracle": "yes", "note": ""}
 {"id": "O4-c", "mode": "dist", "rule": "R0", "expect": "O4", "ops": [["suball", "aien/index.html", "href=\"/classic/\"", "href=\"/classix/\""]], "oracle": "yes", "note": ""}
 {"id": "O4-d", "mode": "dist", "rule": "R0", "expect": "O4", "ops": [["suball", "aien/index.html", "id=\"allen\"", "data-id=\"allen\""], ["ins", "aien/index.html", "</body>", "<!-- <div id=\"allen\"></div> --><script>var s='<div id=\"allen\">';</script>"]], "oracle": "yes", "note": "ids in comments or scripts are not elements"}

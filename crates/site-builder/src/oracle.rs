@@ -711,14 +711,13 @@ pub fn verify_data(dist: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// Aien's own page retains the native introduction. Real elements (not text in a
-/// comment or a script) carry `id="allen"` and `id="site-door"`; a reader
-/// with scripts reaches a link to the classic site, and so does a reader
-/// without them, through a `<noscript>` link of its own.
+/// Aien's chat page carries the pure-Omega chat workspace (`id="allen"` and
+/// `id="allen-form"` in real markup), plus links to `/classic/` both with and
+/// without scripts.
 pub fn check_aien_intro(html: &str) -> Result<(), String> {
-    for id in ["allen", "site-door"] {
+    for id in ["allen", "allen-form"] {
         if !has_id(html, id) {
-            return Err(format!("the root has no element with id=\"{id}\""));
+            return Err(format!("the aien chat page has no element with id=\"{id}\""));
         }
     }
     let classic = |links: Vec<(String, String)>| links.iter().any(|(h, t)| h == "/classic/" && !t.is_empty());
@@ -959,20 +958,20 @@ mod tests {
         }
     }
 
-    const ROOT: &str = "<body><div id=\"allen\" class=\"allen-scene\"><button id=\"site-door\">Enter</button></div><a href=\"/classic/\">Classic site</a><noscript><a href=\"/classic/\">Read the classic site</a></noscript><main>intro</main></body>";
+    const ROOT: &str = "<body><div id=\"allen\" class=\"allen\"><form id=\"allen-form\"></form></div><a href=\"/classic/\">Classic site</a><noscript><a href=\"/classic/\">Read the classic site</a></noscript><main>chat</main></body>";
 
     #[test]
     fn the_root_door_passes() {
-        check_aien_intro(ROOT).expect("real Allen and door, classic linked with and without scripts");
+        check_aien_intro(ROOT).expect("real Allen chat and form, classic linked with and without scripts");
     }
 
     #[test]
     fn root_negative_controls() {
         let cases = [
-            ("allen id only in a comment", ROOT.replace("<div id=\"allen\" class=\"allen-scene\">", "<!-- id=\"allen\" --><div class=\"allen-scene\">")),
-            ("allen id only in a script", ROOT.replace("<div id=\"allen\" class=\"allen-scene\">", "<script>var s='<div id=\"allen\">'</script><div class=\"allen-scene\">")),
-            ("door id only as text", ROOT.replace("<button id=\"site-door\">Enter</button>", "<p>id=\"site-door\"</p>")),
-            ("door id only in a template", ROOT.replace("<button id=\"site-door\">Enter</button>", "<template><button id=\"site-door\">Enter</button></template>")),
+            ("allen id only in a comment", ROOT.replace("<div id=\"allen\" class=\"allen\">", "<!-- id=\"allen\" --><div class=\"allen\">")),
+            ("allen id only in a script", ROOT.replace("<div id=\"allen\" class=\"allen\">", "<script>var s='<div id=\"allen\">'</script><div class=\"allen\">")),
+            ("form id only as text", ROOT.replace("<form id=\"allen-form\"></form>", "<p>id=\"allen-form\"</p>")),
+            ("form id only in a template", ROOT.replace("<form id=\"allen-form\"></form>", "<template><form id=\"allen-form\"></form></template>")),
             ("classic link hidden", ROOT.replace("<a href=\"/classic/\">Classic site</a>", "<a href=\"/classic/\" hidden>Classic site</a>")),
             ("classic link only in noscript", ROOT.replace("<a href=\"/classic/\">Classic site</a>", "")),
             ("classic link only in a comment", ROOT.replace("<a href=\"/classic/\">Classic site</a>", "<!-- <a href=\"/classic/\">Classic site</a> -->")),
