@@ -1,7 +1,7 @@
 note Shared /aien/ and homepage chat drawer contract; ~N~ expands to field N.
 note Every field ends with byte 124 (|). Composed with allen.om and allen-js.om by check.sh.
 note Compiled by the pinned omc of om/hive-page (sha256 in om/hive-page/omc.sha256).
-text wires "allen|allen-log|allen-form|allen-input|allen-send|allen-stop|allen-status|allen-new|allen-model|allen-examples|/aien/api/chat|/aien/api/presence|12|4000|https://x.com/drakestapleton|drake@aienos.com|aien-welcome|aien-drawer|aien-d-log|aien-d-form|aien-d-input|aien-d-send|aien-d-stop|aien-d-status|aien-d-new|aien-d-model|aien-d-examples|aien-d-welcome|aien-d-close|"
+text wires "allen|allen-log|allen-form|allen-input|allen-send|allen-stop|allen-status|allen-new|allen-model|allen-examples|/aien/api/chat|/aien/api/presence|12|4000|https://x.com/drakestapleton|drake@aienos.com|aien-welcome|aien-drawer|aien-d-log|aien-d-form|aien-d-input|aien-d-send|aien-d-stop|aien-d-status|aien-d-new|aien-d-model|aien-d-examples|aien-d-welcome|aien-d-close|/aien/api/session|"
 global output uchar 65536
 global used ulong 1
 global target int 1

@@ -3,6 +3,7 @@
   'use strict';
   const CHAT = '/aien/api/chat';
   const PRESENCE = '/aien/api/presence';
+  const ARENA = '/aien/api/session';
   const MAX_HISTORY = 12;
   const MAX_CHARS = 4000;
   const DRAKE_X = 'https://x.com/drakestapleton';
@@ -15,6 +16,25 @@
     if (s.startsWith('https://')) return s;
     if (s.startsWith('mailto:')) return s;
     return null;
+  }
+
+  function parseSseBuffer(buf, onEvent) {
+    let rest = buf;
+    while (true) {
+      const idx = rest.indexOf('\n\n');
+      if (idx === -1) break;
+      const block = rest.slice(0, idx);
+      rest = rest.slice(idx + 2);
+      let evName = 'message';
+      const dataLines = [];
+      for (const rawLine of block.split('\n')) {
+        const line = rawLine.replace(/\r$/, '');
+        if (line.startsWith('event:')) evName = line.slice(6).trim();
+        else if (line.startsWith('data:')) dataLines.push(line.slice(5).trim());
+      }
+      if (dataLines.length) onEvent(evName, dataLines.join('\n'));
+    }
+    return rest;
   }
 
   function appendInline(parent, text) {
@@ -234,33 +254,14 @@
       }
     }
 
-    function parseSseBuffer(buf, onEvent) {
-      let rest = buf;
-      while (true) {
-        const idx = rest.indexOf('\n\n');
-        if (idx === -1) break;
-        const block = rest.slice(0, idx);
-        rest = rest.slice(idx + 2);
-        let evName = 'message';
-        const dataLines = [];
-        for (const rawLine of block.split('\n')) {
-          const line = rawLine.replace(/\r$/, '');
-          if (line.startsWith('event:')) evName = line.slice(6).trim();
-          else if (line.startsWith('data:')) dataLines.push(line.slice(5).trim());
-        }
-        if (dataLines.length) onEvent(evName, dataLines.join('\n'));
-      }
-      return rest;
-    }
-
     async function tryLocalObserverCmd(text, replyNode) {
       if (!wbApi) return false;
       const low = text.toLowerCase();
       if (low === '/ab' || low.includes('paired a/b') || low.includes('game arena benchmark')) {
         wbApi.showTab('arena');
-        renderRich(replyNode.body, 'Running 6-second live Paired A/B benchmark in this browser tab (3s Omega Zero-Alloc SoA vs 3s Unpaced Heap-Churn)...');
+        renderRich(replyNode.body, 'Running 6-second live Paired A/B benchmark (3s clean pure-OM-2 Spark stream vs 3s JS heap-churn overlay)...');
         const r = await wbApi.runPairedAB();
-        const md = '**Live Browser Paired A/B Receipt (' + r.entities + ' entities)**\n\n```json\n' + JSON.stringify(r, null, 2) + '\n```\n- Download the standalone VerdantUI Prism: [omega-play-observer.holo](/assets/omega-play-observer.holo)';
+        const md = '**Live Pure-OM-2 Paired A/B Receipt (' + r.entities + ' entities, Zero WASM)**\n\n```json\n' + JSON.stringify(r, null, 2) + '\n```\n- Download the standalone VerdantUI Prism: [omega-play-observer.holo](/assets/omega-play-observer.holo)';
         renderRich(replyNode.body, md);
         return true;
       }
@@ -276,7 +277,7 @@
         await wbApi.runMerkle(false);
         wbApi.editThree();
         const r = await wbApi.runMerkle(true);
-        const md = '**60-Scene 4K Closed-GOP Merkle Surgical Revision (WebCrypto FIPS 180-4 SHA-256)**\n\n```json\n' + JSON.stringify(r, null, 2) + '\n```\n- Spark DGX measured parity: V1 `364.57 s` (`36.64 dB` PSNR) -> V2 surgical `75.15 s` (`5.14x` faster, `83.04%` less energy).';
+        const md = '**60-Scene 4K Closed-GOP Merkle Surgical Revision (WebCrypto FIPS 180-4 SHA-256)**\n\n```json\n' + JSON.stringify(r, null, 2) + '\n```\n- Spark DGX measured parity: V1 `364.57 s` (`36.64 dB` PSNR) -> V2 surgical `75.15 s` (`5.14x` ratio, `83.04%` less energy).';
         renderRich(replyNode.body, md);
         return true;
       }
@@ -424,25 +425,30 @@
     const cv = document.getElementById('wb-cv');
     if (!cv) return null;
     const ctx = cv.getContext('2d', { alpha: false });
-    const W = cv.width, H = cv.height, AH = 212;
-    const MAX_N = 32000;
-    const px = new Float32Array(MAX_N), py = new Float32Array(MAX_N);
-    const vx = new Float32Array(MAX_N), vy = new Float32Array(MAX_N);
-    const hue = new Uint8Array(MAX_N);
-    const ring = new Float32Array(190), work = new Float32Array(190);
-    const srt = new Float32Array(190), wsrt = new Float32Array(190);
-    let N = 12000, running = true, mode = 'omega', rIdx = 0, rFill = 0, frames = 0, lastTs = 0, raf = 0;
-    let lastCad = 16.67, pool = [], ptrX = W * 0.5, ptrY = AH * 0.5, ptrDown = false;
-    let seed = 0x51a0cafe;
-    const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
-    for (let i = 0; i < MAX_N; i++) {
-      px[i] = rnd() * W; py[i] = rnd() * AH;
-      vx[i] = (rnd() - 0.5) * 2.4; vy[i] = (rnd() - 0.5) * 2.4; hue[i] = i & 3;
+    const W = cv.width, H = cv.height, AH = 212, ORBS = 384, QCAP = 24, SCAP = 190;
+    const B64_ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    const B64_DEC = new Uint8Array(128);
+    for (let i = 0; i < 64; i++) B64_DEC[B64_ABC.charCodeAt(i)] = i;
+    const STRANDS = ['#34d399', '#38bdf8', '#fbbf24', '#f472b6'];
+
+    const qPool = new Array(QCAP);
+    for (let i = 0; i < QCAP; i++) {
+      qPool[i] = { x: new Float32Array(ORBS), y: new Float32Array(ORBS), ns: 0, w1x: 380, w1y: 106, w2x: 380, w2y: 106, tick: 0, hash: '' };
     }
-    const img = ctx.createImageData(W, AH);
-    const buf32 = new Uint32Array(img.data.buffer);
-    const PAL = new Uint32Array([0xff99d334, 0xfff8bd38, 0xff24bffb, 0xfff881a7]);
-    const BG32 = 0xff140a05;
+    let qHead = 0, qTail = 0, qLen = 0;
+    let prevF = { x: new Float32Array(ORBS), y: new Float32Array(ORBS), ns: 0, w1x: 380, w1y: 106, w2x: 380, w2y: 106, tick: 0, hash: '' };
+    let currF = { x: new Float32Array(ORBS), y: new Float32Array(ORBS), ns: 0, w1x: 380, w1y: 106, w2x: 380, w2y: 106, tick: 0, hash: '' };
+    const dispX = new Float32Array(ORBS), dispY = new Float32Array(ORBS);
+    const stepRing = new Float32Array(SCAP), stepSrt = new Float32Array(SCAP);
+    const dtRing = new Float32Array(SCAP), dtSrt = new Float32Array(SCAP);
+    let stepIdx = 0, stepFill = 0, dtIdx = 0, dtFill = 0, rFrames = 0, lastTs = 0, raf = 0;
+    let N = 12000, serverN = 12000, running = true, mode = 'omega', streamState = 'connecting';
+    let engineName = 'pure-omega-om2-spark-aarch64', seedVal = 1369492222, lastTick = 0, lastHash = '';
+    let hasFrame = false, alpha = 0, pool = [], lastBeat = 0, lastCad = 16.67, arenaCleared = false;
+    let attrActive = false, attrDrag = false, attrX = 380, attrY = 106, attrTimer = 0;
+    let streamCtrl = null, streamGen = 0, reconnTimer = 0, offlineTimer = 0, hiddenPaused = false;
+    let offlineMsg = '', lastPaintMs = 0;
+    const reducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     const elFps = document.getElementById('wb-k-fps');
     const el1p = document.getElementById('wb-k-1p');
@@ -482,117 +488,482 @@
       b.addEventListener('click', () => showTab(b.dataset.wbTab));
     });
 
-    function resetStats() { rIdx = 0; rFill = 0; frames = 0; lastTs = 0; pool = []; }
+    function setPill(txt) { if (elPill) elPill.textContent = txt; }
+    function resetStats() { stepIdx = 0; stepFill = 0; dtIdx = 0; dtFill = 0; rFrames = 0; lastTs = 0; pool = []; }
+
     function metrics() {
-      const n = rFill;
-      if (!n) return { samples: 0, mode, entities: N, avgFps: 0, low1Fps: 0, p50Ms: 0, p99Ms: 0, workP50Ms: 0, workP99Ms: 0, cadenceMs: lastCad, missed: 0 };
-      let sum = 0;
-      for (let i = 0; i < n; i++) { srt[i] = ring[i]; wsrt[i] = work[i]; sum += ring[i]; }
-      for (let i = 1; i < n; i++) {
-        const k = srt[i]; let j = i - 1; while (j >= 0 && srt[j] > k) { srt[j + 1] = srt[j]; j--; } srt[j + 1] = k;
-        const wk = wsrt[i]; let wj = i - 1; while (wj >= 0 && wsrt[wj] > wk) { wsrt[wj + 1] = wsrt[wj]; wj--; } wsrt[wj + 1] = wk;
+      const sn = stepFill, dn = dtFill;
+      let sp50 = 0, sp99 = 0, savg = 0;
+      if (sn > 0) {
+        for (let i = 0; i < sn; i++) { stepSrt[i] = stepRing[i]; savg += stepRing[i]; }
+        for (let i = 1; i < sn; i++) {
+          const k = stepSrt[i]; let j = i - 1;
+          while (j >= 0 && stepSrt[j] > k) { stepSrt[j + 1] = stepSrt[j]; j--; }
+          stepSrt[j + 1] = k;
+        }
+        sp50 = stepSrt[(sn * 0.5) | 0];
+        sp99 = stepSrt[Math.min(sn - 1, (sn * 0.99) | 0)];
+        savg = savg / sn;
       }
-      const p50 = srt[(n * 0.5) | 0], p99 = srt[Math.min(n - 1, (n * 0.99) | 0)];
-      const wp50 = wsrt[(n * 0.5) | 0], wp99 = wsrt[Math.min(n - 1, (n * 0.99) | 0)];
-      const cad = p50 > 26 ? 33.33 : (p50 < 11 ? 8.33 : 16.67);
-      const thr = Math.max(25, cad * 1.45);
-      let missed = 0; for (let i = 0; i < n; i++) if (ring[i] > thr) missed++;
-      const avg = sum / n;
-      return { samples: n, mode, entities: N, avgFps: +(avg > 0 ? 1000 / avg : 0).toFixed(1), low1Fps: +(p99 > 0 ? 1000 / p99 : 0).toFixed(1), p50Ms: +p50.toFixed(2), p99Ms: +p99.toFixed(2), workP50Ms: +wp50.toFixed(2), workP99Ms: +wp99.toFixed(2), cadenceMs: cad, missed };
+      let avgFps = 0, low1Fps = 0, p50Ms = 0, p99Ms = 0, missed = 0, cad = lastCad;
+      if (dn > 0) {
+        let dsum = 0;
+        for (let i = 0; i < dn; i++) { dtSrt[i] = dtRing[i]; dsum += dtRing[i]; }
+        for (let i = 1; i < dn; i++) {
+          const k = dtSrt[i]; let j = i - 1;
+          while (j >= 0 && dtSrt[j] > k) { dtSrt[j + 1] = dtSrt[j]; j--; }
+          dtSrt[j + 1] = k;
+        }
+        p50Ms = dtSrt[(dn * 0.5) | 0];
+        p99Ms = dtSrt[Math.min(dn - 1, (dn * 0.99) | 0)];
+        cad = p50Ms > 26 ? 33.33 : (p50Ms < 11 ? 8.33 : 16.67);
+        const thr = Math.max(25, cad * 1.45);
+        for (let i = 0; i < dn; i++) if (dtRing[i] > thr) missed++;
+        const avg = dsum / dn;
+        avgFps = avg > 0 ? 1000 / avg : 0;
+        low1Fps = p99Ms > 0 ? 1000 / p99Ms : 0;
+      }
+      return {
+        engine: engineName,
+        zeroWasm: true,
+        status: streamState,
+        mode,
+        entities: serverN,
+        orbs: ORBS,
+        tick: lastTick,
+        fnv1a: lastHash,
+        sparkSamples: sn,
+        sparkStepP50Micros: +sp50.toFixed(1),
+        sparkStepP99Micros: +sp99.toFixed(1),
+        sparkStepAvgMicros: +savg.toFixed(1),
+        avgFps: +avgFps.toFixed(1),
+        low1Fps: +low1Fps.toFixed(1),
+        frameP99Ms: +p99Ms.toFixed(2),
+        cadenceMs: cad,
+        missed,
+      };
     }
 
-    let lastBeat = 0;
-    function step(ts) {
-      if (!running) return;
-      const t0 = performance.now();
-      const slot = rIdx;
-      if (lastTs > 0) { ring[rIdx] = ts - lastTs; rIdx = (rIdx + 1) % 190; if (rFill < 190) rFill++; frames++; }
-      lastTs = ts;
-      if (mode === 'churn') {
-        const junk = new Array(55000);
-        for (let k = 0; k < 55000; k++) junk[k] = { id: k, x: k * 0.13, tag: 'e' + (k & 511) + '_' + (frames & 31), arr: [k, k + 1] };
-        pool.push(junk.slice(0, 6000)); if (pool.length > 6) pool.shift();
-        if (junk[frames & 1023].id < 0) elPill.dataset.t = '1';
+    function decodeSlot(dst, fStr, base, nsVal, w1x, w1y, w2x, w2y, tick, hash) {
+      const dx = dst.x, dy = dst.y;
+      for (let k = 0; k < ORBS; k++) {
+        const off = base + k * 3;
+        const c0 = B64_DEC[fStr.charCodeAt(off) & 127];
+        const c1 = B64_DEC[fStr.charCodeAt(off + 1) & 127];
+        const c2 = B64_DEC[fStr.charCodeAt(off + 2) & 127];
+        const pk = (c0 << 12) | (c1 << 6) | c2;
+        dx[k] = (pk >>> 8) & 1023;
+        dy[k] = pk & 255;
       }
-      buf32.fill(BG32);
-      const w1x = ptrDown ? ptrX : (W * 0.5 + Math.cos(ts * 0.0011) * 210);
-      const w1y = ptrDown ? ptrY : (AH * 0.5 + Math.sin(ts * 0.0017) * 64);
-      const w2x = W * 0.5 - Math.cos(ts * 0.0009) * 210;
-      const w2y = AH * 0.5 - Math.sin(ts * 0.0013) * 64;
-      for (let i = 0; i < N; i++) {
-        let x = px[i], y = py[i], dx = vx[i], dy = vy[i];
-        const ax1 = w1x - x, ay1 = w1y - y, d1 = ax1 * ax1 + ay1 * ay1 + 800;
-        const ax2 = w2x - x, ay2 = w2y - y, d2 = ax2 * ax2 + ay2 * ay2 + 800;
-        dx = (dx + (ax1 * 16) / d1 + (ax2 * 11) / d2) * 0.992;
-        dy = (dy + (ay1 * 16) / d1 + (ay2 * 11) / d2) * 0.992;
-        x += dx; y += dy;
-        if (x < 1) { x = 1; dx = -dx * 0.85; } else if (x >= W - 2) { x = W - 2; dx = -dx * 0.85; }
-        if (y < 1) { y = 1; dy = -dy * 0.85; } else if (y >= AH - 2) { y = AH - 2; dy = -dy * 0.85; }
-        px[i] = x; py[i] = y; vx[i] = dx; vy[i] = dy;
-        const idx = ((y | 0) * W) + (x | 0), col = PAL[hue[i]];
-        buf32[idx] = col; buf32[idx + 1] = col;
+      dst.ns = nsVal; dst.w1x = w1x; dst.w1y = w1y; dst.w2x = w2x; dst.w2y = w2y;
+      dst.tick = tick; dst.hash = hash;
+    }
+
+    function copyFrame(dst, src) {
+      dst.x.set(src.x); dst.y.set(src.y);
+      dst.ns = src.ns; dst.w1x = src.w1x; dst.w1y = src.w1y; dst.w2x = src.w2x; dst.w2y = src.w2y;
+      dst.tick = src.tick; dst.hash = src.hash;
+    }
+
+    function pushBatch(obj) {
+      const fStr = typeof obj.f === 'string' ? obj.f : '';
+      const ticks = Math.max(1, Math.min(3, obj.ticks || 3));
+      if (fStr.length < ticks * ORBS * 3) return;
+      const w1x = Array.isArray(obj.w1) ? obj.w1[0] : 380;
+      const w1y = Array.isArray(obj.w1) ? obj.w1[1] : 106;
+      const w2x = Array.isArray(obj.w2) ? obj.w2[0] : 380;
+      const w2y = Array.isArray(obj.w2) ? obj.w2[1] : 106;
+      const hash = typeof obj.h === 'string' ? obj.h : '';
+      const tEnd = obj.t || 0;
+      if (obj.n) serverN = obj.n;
+      lastTick = tEnd;
+      lastHash = hash;
+      for (let s = 0; s < ticks; s++) {
+        const nsVal = Array.isArray(obj.ns) && obj.ns[s] > 0 ? obj.ns[s] : 0;
+        if (nsVal > 0) {
+          stepRing[stepIdx] = nsVal / 1000;
+          stepIdx = (stepIdx + 1) % SCAP;
+          if (stepFill < SCAP) stepFill++;
+        }
+        const tickNum = tEnd - (ticks - 1 - s);
+        if (!hasFrame) {
+          decodeSlot(prevF, fStr, s * ORBS * 3, nsVal, w1x, w1y, w2x, w2y, tickNum, hash);
+          copyFrame(currF, prevF);
+          dispX.set(prevF.x); dispY.set(prevF.y);
+          hasFrame = true; alpha = 0;
+        } else {
+          if (qLen >= QCAP) { qHead = (qHead + 1) % QCAP; qLen--; }
+          decodeSlot(qPool[qTail], fStr, s * ORBS * 3, nsVal, w1x, w1y, w2x, w2y, tickNum, hash);
+          qTail = (qTail + 1) % QCAP; qLen++;
+        }
       }
-      ctx.putImageData(img, 0, 0);
-      work[slot] = performance.now() - t0;
-      const mSnap = (frames & 7) === 0 ? metrics() : null;
-      if (mSnap && mSnap.samples >= 8) lastCad = mSnap.cadenceMs;
-      const cad = lastCad, thr = Math.max(25, cad * 1.45);
-      ctx.fillStyle = '#07101f'; ctx.fillRect(0, AH, W, H - AH);
-      ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)'; ctx.beginPath(); ctx.moveTo(0, H - Math.min(72, cad * 1.5)); ctx.lineTo(W, H - Math.min(72, cad * 1.5)); ctx.stroke();
-      ctx.strokeStyle = 'rgba(239, 68, 68, 0.55)'; ctx.beginPath(); ctx.moveTo(0, H - Math.min(74, thr * 1.5)); ctx.lineTo(W, H - Math.min(74, thr * 1.5)); ctx.stroke();
-      for (let i = 0; i < rFill; i++) {
-        const k = (rIdx - rFill + i + 190) % 190, dt = ring[k], wk = work[k];
-        const bh = Math.min(74, dt * 1.5), wh = Math.min(74, wk * 1.5);
-        ctx.fillStyle = dt > thr ? '#ef4444' : (dt > cad * 1.18 ? '#f59e0b' : 'rgba(16, 185, 129, 0.45)');
+      if (streamState !== 'live') {
+        streamState = 'live';
+        setPill(mode === 'churn' ? 'OM-2 + JS STRESS' : 'LIVE PURE OM-2 · SPARK ARM64');
+      }
+    }
+
+    function buildQuery() {
+      let qs = '?n=' + N + '&batches=600&seed=' + (seedVal >>> 0);
+      if (attrActive) {
+        qs += '&wdown=1&wx=' + Math.max(0, Math.min(756, attrX | 0)) + '&wy=' + Math.max(0, Math.min(208, attrY | 0));
+      }
+      return qs;
+    }
+
+    function stopStream() {
+      streamGen += 1;
+      if (reconnTimer) { clearTimeout(reconnTimer); reconnTimer = 0; }
+      if (offlineTimer) { clearTimeout(offlineTimer); offlineTimer = 0; }
+      if (streamCtrl) { streamCtrl.abort(); streamCtrl = null; }
+    }
+
+    function markOffline(reason) {
+      streamState = 'offline';
+      offlineMsg = reason || 'Unreachable';
+      setPill('GATEWAY OFFLINE');
+      elLog.textContent = 'status=GATEWAY OFFLINE (' + offlineMsg + ') | route=' + ARENA + '\nZero WebAssembly. Zero fake JavaScript physics fallback. Auto-retrying in 4s...';
+      emitBus('omega.arena_offline', { reason: offlineMsg });
+      if (offlineTimer) clearTimeout(offlineTimer);
+      offlineTimer = setTimeout(() => {
+        offlineTimer = 0;
+        if (running && !document.hidden) connectArena();
+      }, 4000);
+    }
+
+    async function connectArena() {
+      stopStream();
+      const gen = streamGen;
+      const ctrl = new AbortController();
+      streamCtrl = ctrl;
+      if (streamState !== 'live') setPill('CONNECTING OM-2...');
+      const qs = buildQuery();
+      let sawDone = false;
+      try {
+        const res = await fetch(ARENA + qs, {
+          method: 'GET',
+          cache: 'no-store',
+          headers: { Accept: 'text/event-stream' },
+          signal: ctrl.signal,
+        });
+        if (!res.ok || !res.body || !res.body.getReader) {
+          throw new Error('HTTP ' + res.status);
+        }
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let pending = '';
+        while (true) {
+          const chunk = await reader.read();
+          if (gen !== streamGen) { reader.cancel().catch(() => {}); return; }
+          if (chunk.done) break;
+          pending += dec.decode(chunk.value, { stream: true });
+          pending = parseSseBuffer(pending, (evName, data) => {
+            try {
+              const obj = JSON.parse(data);
+              if (evName === 'init') {
+                engineName = obj.engine || engineName;
+                if (obj.n) serverN = obj.n;
+                if (obj.seed) seedVal = obj.seed >>> 0;
+                streamState = 'live';
+                setPill(mode === 'churn' ? 'OM-2 + JS STRESS' : 'LIVE PURE OM-2 · SPARK ARM64');
+                emitBus('omega.arena_init', { engine: engineName, entities: serverN, orbs: ORBS, zeroWasm: true });
+              } else if (evName === 'frame') {
+                pushBatch(obj);
+              } else if (evName === 'done') {
+                if (obj.next_seed) seedVal = obj.next_seed >>> 0;
+                sawDone = true;
+              }
+            } catch (_) {}
+          });
+        }
+        if (gen !== streamGen || !running || document.hidden) return;
+        if (sawDone) connectArena();
+        else markOffline('Stream ended');
+      } catch (err) {
+        if (gen !== streamGen || (err && err.name === 'AbortError') || !running || document.hidden) return;
+        markOffline(err && err.message ? err.message : 'Network error');
+      }
+    }
+
+    function scheduleReconnect() {
+      if (!running || document.hidden) return;
+      if (reconnTimer) clearTimeout(reconnTimer);
+      reconnTimer = setTimeout(() => {
+        reconnTimer = 0;
+        if (running && !document.hidden) connectArena();
+      }, 420);
+    }
+
+    function drawWell(wx, wy, rgb, rad) {
+      const g = ctx.createRadialGradient(wx, wy, 2, wx, wy, rad);
+      g.addColorStop(0, 'rgba(' + rgb + ', 0.28)');
+      g.addColorStop(0.5, 'rgba(' + rgb + ', 0.08)');
+      g.addColorStop(1, 'rgba(' + rgb + ', 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(wx, wy, rad, 0, 6.2831853); ctx.fill();
+      ctx.strokeStyle = 'rgba(' + rgb + ', 0.45)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(wx - 6, wy); ctx.lineTo(wx + 6, wy); ctx.moveTo(wx, wy - 6); ctx.lineTo(wx, wy + 6); ctx.stroke();
+    }
+
+    function drawScope(mSnap) {
+      ctx.fillStyle = '#07101f';
+      ctx.fillRect(0, AH, W, H - AH);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, AH + 0.5); ctx.lineTo(W, AH + 0.5); ctx.stroke();
+      const maxMicros = Math.max(800, Math.ceil((Math.max(mSnap.sparkStepP99Micros, 400) * 1.45) / 200) * 200);
+      const barArea = H - AH - 22;
+      if (mSnap.sparkStepP50Micros > 0) {
+        const py = H - Math.min(barArea, (mSnap.sparkStepP50Micros / maxMicros) * barArea);
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.38)';
+        ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(W, py); ctx.stroke();
+      }
+      for (let i = 0; i < stepFill; i++) {
+        const k = (stepIdx - stepFill + i + SCAP) % SCAP;
+        const val = stepRing[k];
+        const bh = Math.max(2, Math.min(barArea, (val / maxMicros) * barArea));
+        ctx.fillStyle = val > 1400 ? '#fbbf24' : (val > 750 ? '#38bdf8' : 'rgba(52, 211, 153, 0.78)');
         ctx.fillRect(i * 4, H - bh, 3, bh);
-        ctx.fillStyle = wk > 14 ? '#ef4444' : '#38bdf8';
-        ctx.fillRect(i * 4, H - wh, 3, wh);
       }
-      ctx.fillStyle = '#94a3b8'; ctx.font = '11px ui-monospace, Menlo, monospace';
-      ctx.fillText('Green: cadence (' + cad + 'ms) | Cyan: CPU work | Red: missed', 8, AH + 14);
-      if (mSnap && mSnap.samples) {
-        elFps.textContent = mSnap.avgFps.toFixed(1);
-        el1p.textContent = mSnap.low1Fps.toFixed(1);
-        elP99.textContent = mSnap.p99Ms.toFixed(1) + 'ms';
-        elWork.textContent = mSnap.workP50Ms.toFixed(1) + 'ms / ' + mSnap.missed;
-        elLog.textContent = 'mode=' + mode.toUpperCase() + ' entities=' + N + ' cadence=' + cad + 'ms\nframe_dt p50=' + mSnap.p50Ms + 'ms p99=' + mSnap.p99Ms + 'ms | cpu_work p50=' + mSnap.workP50Ms + 'ms p99=' + mSnap.workP99Ms + 'ms missed=' + mSnap.missed;
+      if (mode === 'churn' && dtFill > 0) {
+        for (let i = 0; i < dtFill; i++) {
+          const k = (dtIdx - dtFill + i + SCAP) % SCAP;
+          const dt = dtRing[k];
+          if (dt > 24) {
+            const jh = Math.min(barArea, dt * 1.2);
+            ctx.fillStyle = 'rgba(244, 63, 94, 0.55)';
+            ctx.fillRect(i * 4, H - jh, 2, jh);
+          }
+        }
       }
-      if (ts - lastBeat > 4000 && rFill >= 24) {
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '11px ui-monospace, Menlo, monospace';
+      if (streamState === 'offline') {
+        ctx.fillText('GATEWAY OFFLINE | Waiting for pure seeded-OM-2 Spark ARM64 telemetry (' + ARENA + ')', 8, AH + 15);
+      } else if (mSnap.sparkSamples > 0) {
+        ctx.fillText('Spark OM-2 step: ' + mSnap.sparkStepP50Micros.toFixed(1) + ' microseconds p50 (p99 ' + mSnap.sparkStepP99Micros.toFixed(1) + ' microseconds) | ' + ORBS + '/' + serverN + ' orbs | Zero WASM', 8, AH + 15);
+      } else {
+        ctx.fillText('Connecting to pure seeded-OM-2 Spark ARM64 stream (' + ARENA + ') | Zero WASM', 8, AH + 15);
+      }
+    }
+
+    function paintArena(ts) {
+      if (running && lastTs > 0) {
+        const dt = ts - lastTs;
+        dtRing[dtIdx] = dt; dtIdx = (dtIdx + 1) % SCAP; if (dtFill < SCAP) dtFill++;
+        rFrames++;
+      }
+      const dtClamped = lastTs > 0 ? Math.min(50, Math.max(0, ts - lastTs)) : 16.67;
+      lastTs = ts;
+      if (running && mode === 'churn') {
+        const junk = new Array(55000);
+        for (let k = 0; k < 55000; k++) junk[k] = { id: k, x: k * 0.13, tag: 'e' + (k & 511) + '_' + (rFrames & 31), arr: [k, k + 1] };
+        pool.push(junk.slice(0, 6000)); if (pool.length > 6) pool.shift();
+        if (junk[rFrames & 1023].id < 0) elPill.dataset.t = '1';
+      }
+      if (running && hasFrame) {
+        const pace = qLen > 7 ? 27 : (qLen < 2 ? 38 : 33.33);
+        alpha += dtClamped / pace;
+        let hops = 0;
+        while (alpha >= 1 && qLen > 0 && hops < 4) {
+          copyFrame(prevF, currF);
+          copyFrame(currF, qPool[qHead]);
+          qHead = (qHead + 1) % QCAP; qLen--;
+          alpha -= 1; hops++;
+        }
+        if (alpha > 1) alpha = 1;
+      }
+      if (reducedMotion && lastPaintMs > 0 && ts - lastPaintMs < 66) {
+        if (running) raf = requestAnimationFrame(paintArena);
+        return;
+      }
+      lastPaintMs = ts;
+
+      if (streamState === 'offline') {
+        arenaCleared = false;
+        ctx.fillStyle = '#050a14';
+        ctx.fillRect(0, 0, W, AH);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.strokeRect(110, 48, W - 220, 114);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = 'bold 14px ui-monospace, Menlo, monospace';
+        ctx.fillText('GATEWAY OFFLINE · PURE OM-2 STREAM UNAVAILABLE', 152, 84);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '12px ui-monospace, Menlo, monospace';
+        ctx.fillText('Route: ' + ARENA + ' (' + offlineMsg + ')', 152, 110);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px ui-monospace, Menlo, monospace';
+        ctx.fillText('Zero WebAssembly · Zero fake JavaScript physics fallback · Retrying...', 152, 136);
+      } else if (!hasFrame) {
+        arenaCleared = false;
+        ctx.fillStyle = '#050a14';
+        ctx.fillRect(0, 0, W, AH);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '12px ui-monospace, Menlo, monospace';
+        ctx.fillText('Connecting to pure seeded-OM-2 Spark ARM64 arena (' + ARENA + ')...', 28, 110);
+      } else {
+        if (!arenaCleared) {
+          ctx.fillStyle = '#050a14';
+          ctx.fillRect(0, 0, W, AH);
+          arenaCleared = true;
+        } else {
+          ctx.fillStyle = reducedMotion ? '#050a14' : 'rgba(5, 10, 20, 0.28)';
+          ctx.fillRect(0, 0, W, AH);
+        }
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.045)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let gx = 76; gx < W; gx += 76) { ctx.moveTo(gx, 0); ctx.lineTo(gx, AH); }
+        for (let gy = 53; gy < AH; gy += 53) { ctx.moveTo(0, gy); ctx.lineTo(W, gy); }
+        ctx.stroke();
+
+        const t = Math.max(0, Math.min(1, alpha));
+        const w1x = attrActive ? attrX : (prevF.w1x + (currF.w1x - prevF.w1x) * t);
+        const w1y = attrActive ? attrY : (prevF.w1y + (currF.w1y - prevF.w1y) * t);
+        const w2x = prevF.w2x + (currF.w2x - prevF.w2x) * t;
+        const w2y = prevF.w2y + (currF.w2y - prevF.w2y) * t;
+        drawWell(w1x, w1y, '52, 211, 153', 38);
+        drawWell(w2x, w2y, '56, 189, 248', 32);
+        if (attrActive) {
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.78)';
+          ctx.lineWidth = 1.25;
+          ctx.beginPath(); ctx.arc(w1x, w1y, 13, 0, 6.2831853); ctx.stroke();
+        }
+
+        const px0 = prevF.x, py0 = prevF.y, px1 = currF.x, py1 = currF.y;
+        for (let k = 0; k < ORBS; k++) {
+          const dx = px1[k] - px0[k], dy = py1[k] - py0[k];
+          if (dx * dx + dy * dy > 22500) { dispX[k] = px1[k]; dispY[k] = py1[k]; }
+          else { dispX[k] = px0[k] + dx * t; dispY[k] = py0[k] + dy * t; }
+        }
+        for (let s = 0; s < 4; s++) {
+          ctx.fillStyle = STRANDS[s];
+          ctx.globalAlpha = 0.22;
+          ctx.beginPath();
+          for (let k = s; k < ORBS; k += 4) {
+            const ox = dispX[k], oy = dispY[k], r = (k % 12 === s) ? 4.4 : 3.2;
+            ctx.moveTo(ox + r, oy); ctx.arc(ox, oy, r, 0, 6.2831853);
+          }
+          ctx.fill();
+          ctx.globalAlpha = 0.92;
+          ctx.beginPath();
+          for (let k = s; k < ORBS; k += 4) {
+            const ox = dispX[k], oy = dispY[k], r = (k % 12 === s) ? 2.1 : 1.5;
+            ctx.moveTo(ox + r, oy); ctx.arc(ox, oy, r, 0, 6.2831853);
+          }
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = 'rgba(5, 10, 20, 0.62)';
+        ctx.fillRect(0, 0, W, 20);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '10px ui-monospace, Menlo, monospace';
+        ctx.fillText((running ? 'LIVE PURE OM-2 · SPARK ARM64 · ZERO WASM' : 'PAUSED · PURE OM-2 STREAM') + (attrActive ? ' · ATTRACTOR (' + (attrX | 0) + ',' + (attrY | 0) + ')' : ''), 8, 13);
+        if (lastHash) {
+          ctx.fillStyle = '#34d399';
+          ctx.fillText('FNV-1a: ' + lastHash, W - 166, 13);
+        }
+      }
+
+      const mSnap = (rFrames & 7) === 0 || rFrames < 4 ? metrics() : null;
+      if (mSnap) {
+        if (mSnap.cadenceMs) lastCad = mSnap.cadenceMs;
+        drawScope(mSnap);
+        if (streamState === 'live' && mSnap.sparkSamples > 0) {
+          elFps.textContent = mSnap.sparkStepP50Micros.toFixed(1);
+          el1p.textContent = mSnap.avgFps.toFixed(1);
+          elP99.textContent = '#' + lastTick;
+          elWork.textContent = lastHash ? lastHash.slice(0, 10) : '--';
+          elLog.textContent = 'engine=' + engineName + ' | ZERO WASM | entities=' + serverN.toLocaleString() + ' (' + ORBS + ' orbs streamed)' + (attrActive ? ' | attractor=' + (attrX | 0) + ',' + (attrY | 0) : '') + '\nspark_step p50=' + mSnap.sparkStepP50Micros.toFixed(1) + ' microseconds p99=' + mSnap.sparkStepP99Micros.toFixed(1) + ' microseconds | render=' + mSnap.avgFps.toFixed(1) + ' fps | tick=' + lastTick + ' | fnv1a=' + lastHash;
+        }
+      }
+      if (running && ts - lastBeat > 4000 && stepFill >= 6) {
         lastBeat = ts;
         const hm = metrics();
-        emitBus('omega.telemetry', { mode, fps: hm.avgFps, workP50: hm.workP50Ms, missed: hm.missed });
+        emitBus('omega.telemetry', { engine: 'om2-spark', entities: serverN, stepMicros: hm.sparkStepP50Micros, tick: lastTick, fnv1a: lastHash });
       }
-      raf = requestAnimationFrame(step);
+      if (running) raf = requestAnimationFrame(paintArena);
     }
 
     function setMode(m) {
       mode = m === 'churn' ? 'churn' : 'omega';
       btnOm.classList.toggle('wb-primary', mode === 'omega');
       btnCh.classList.toggle('wb-primary', mode === 'churn');
-      elPill.textContent = mode === 'omega' ? 'OMEGA ZERO-ALLOC' : 'HEAP-CHURN STRESS';
+      if (streamState === 'live') setPill(mode === 'churn' ? 'OM-2 + JS STRESS' : 'LIVE PURE OM-2 · SPARK ARM64');
       resetStats();
       emitBus('omega.mode', { mode });
     }
     btnPlay.addEventListener('click', () => {
       running = !running;
-      btnPlay.textContent = running ? 'Pause Arena' : 'Resume Arena';
-      if (running) { lastTs = 0; raf = requestAnimationFrame(step); } else cancelAnimationFrame(raf);
+      btnPlay.textContent = running ? 'Pause Stream' : 'Resume Stream';
+      if (running) {
+        hiddenPaused = false;
+        lastTs = 0;
+        connectArena();
+        raf = requestAnimationFrame(paintArena);
+      } else {
+        stopStream();
+        cancelAnimationFrame(raf);
+        setPill('PAUSED · OM-2 STREAM');
+        paintArena(performance.now());
+      }
     });
     btnOm.addEventListener('click', () => setMode('omega'));
     btnCh.addEventListener('click', () => setMode('churn'));
-    entRng.addEventListener('input', () => { N = Number(entRng.value) | 0; entVal.textContent = N.toLocaleString(); resetStats(); });
-    cv.addEventListener('pointerdown', (e) => { const r = cv.getBoundingClientRect(); ptrX = ((e.clientX - r.left) / r.width) * W; ptrY = ((e.clientY - r.top) / r.height) * H; ptrDown = true; });
-    cv.addEventListener('pointermove', (e) => { if (!ptrDown) return; const r = cv.getBoundingClientRect(); ptrX = ((e.clientX - r.left) / r.width) * W; ptrY = ((e.clientY - r.top) / r.height) * H; });
-    window.addEventListener('pointerup', () => { ptrDown = false; });
+    entRng.addEventListener('input', () => {
+      N = Number(entRng.value) | 0;
+      entVal.textContent = N.toLocaleString();
+      resetStats();
+      emitBus('omega.entities', { entities: N });
+      scheduleReconnect();
+    });
+    function updateAttr(e) {
+      const r = cv.getBoundingClientRect();
+      const cx = ((e.clientX - r.left) / r.width) * W;
+      const cy = ((e.clientY - r.top) / r.height) * H;
+      if (cy >= AH) return false;
+      attrX = Math.max(0, Math.min(756, cx));
+      attrY = Math.max(0, Math.min(208, cy));
+      attrActive = true;
+      if (attrTimer) clearTimeout(attrTimer);
+      attrTimer = setTimeout(() => {
+        attrTimer = 0;
+        if (!attrDrag) { attrActive = false; scheduleReconnect(); }
+      }, 5000);
+      scheduleReconnect();
+      return true;
+    }
+    cv.addEventListener('pointerdown', (e) => { if (updateAttr(e)) attrDrag = true; });
+    cv.addEventListener('pointermove', (e) => { if (attrDrag) updateAttr(e); });
+    window.addEventListener('pointerup', () => { attrDrag = false; });
+    window.addEventListener('pointercancel', () => { attrDrag = false; });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (running) {
+          hiddenPaused = true;
+          stopStream();
+          cancelAnimationFrame(raf);
+          setPill('PAUSED · TAB HIDDEN');
+        }
+      } else if (hiddenPaused && running) {
+        hiddenPaused = false;
+        lastTs = 0;
+        connectArena();
+        raf = requestAnimationFrame(paintArena);
+      }
+    });
 
     async function runPairedAB() {
       const prev = mode, was = running;
-      if (!running) { running = true; raf = requestAnimationFrame(step); }
+      if (!running) { running = true; btnPlay.textContent = 'Pause Stream'; connectArena(); raf = requestAnimationFrame(paintArena); }
       setMode('omega'); await new Promise((r) => setTimeout(r, 3000)); const om = metrics();
       setMode('churn'); await new Promise((r) => setTimeout(r, 3000)); const ch = metrics();
-      setMode(prev); if (!was) { running = false; cancelAnimationFrame(raf); }
-      const res = { entities: N, omega: om, churn: ch };
-      emitBus('omega.ab_done', { omWork: om.workP50Ms, chWork: ch.workP50Ms, omMissed: om.missed, chMissed: ch.missed });
+      setMode(prev);
+      if (!was) { running = false; btnPlay.textContent = 'Resume Stream'; stopStream(); cancelAnimationFrame(raf); setPill('PAUSED · OM-2 STREAM'); }
+      const res = { engine: engineName, zeroWasm: true, entities: serverN, fnv1a: lastHash, omega: om, churn: ch };
+      emitBus('omega.ab_done', { omStepMicros: om.sparkStepP50Micros, chStepMicros: ch.sparkStepP50Micros, omMissed: om.missed, chMissed: ch.missed });
       return res;
     }
     document.getElementById('wb-run-ab').addEventListener('click', () => { runPairedAB(); });
@@ -736,9 +1107,10 @@
     document.getElementById('wb-uor-i8').addEventListener('click', () => { runUor('i8'); });
     document.getElementById('wb-uor-trop').addEventListener('click', () => { runUor('trop'); });
 
-    raf = requestAnimationFrame(step);
+    connectArena();
+    raf = requestAnimationFrame(paintArena);
     runMerkle(false);
-    emitBus('observer.boot', { entities: N, e8Table: 256 });
+    emitBus('observer.boot', { engine: 'pure-om2-spark', entities: N, zeroWasm: true, e8Table: 256 });
     return { showTab, emitBus, runPairedAB, runMerkle, editThree, runUor, getStatus: () => ({ arena: metrics(), merkle: lastMerkle, uor: lastUor }) };
   }
 

@@ -32,6 +32,20 @@ global cgCfg ulong 8
 note cgCfg[0]=ip0 [1]=ip1 [2]=ip2 [3]=ip3 [4]=port [5]=upPort [6]=reqLen [7]=bodyOff
 global cgLens ulong 6
 note cgLens[0]=msgLen [1]=outLen [2]=upReqLen [3]=lineLen [4]=tokLen [5]=upSentToks
+global cgChildCnt ulong 1
+
+note Fixed-startup-memory Pure-OM-2 SoA Arena slabs (zero heap, up to 32,000 entities)
+global arX int 32000
+global arY int 32000
+global arVx int 32000
+global arVy int 32000
+global arCos int 64
+global arW int 8
+note arW[0]=w1x [1]=w1y [2]=w2x [3]=w2y [4]=wx [5]=wy [6]=wdown [7]=0
+global arSt ulong 8
+note arSt[0]=N [1]=seed [2]=maxBatches [3]=tick [4]=digest [5]=0 [6]=0 [7]=0
+global arTickNs ulong 4
+global arFrameBuf uchar 4096
 
 text cgBanner "=== AIEN PURE-OM-2 CHAT GATEWAY (ZERO PYTHON, ZERO LIBC) ===\n"
 text cgListening "Listening on "
@@ -79,7 +93,7 @@ text cgUpPostE "Connection: close"
 text cgUpPostF "Content-Length: "
 
 text cgUpJsonA "{\"model\":\"qwen3.6-35b-a3b-w4-mtp\",\"stream\":true,\"max_tokens\":900,\"temperature\":0.35,\"messages\":[{\"role\":\"system\",\"content\":\""
-text cgSysPrompt "You are Aien, the plain-English guide for AienOS, Pure Omega, Interplane, and Sovereign Intelligence, created by Drake Stapleton. Explain things clearly without hype or jargon. Be bluntly honest about what works today versus what is pre-alpha or not built yet. Works today: pure seeded Omega compiler (omc, 408-byte seed, static native binaries, fixed startup memory, zero CUDA/Python/libc), native Apple Silicon macOS via Homebrew (brew tap drakestapleton/omega https://interplane.io/drakestapleton/homebrew-omega.git && brew install drakestapleton/omega/omc), Linux x86-64 and Windows 10/11 via WSL 2, browser Online Compiler at https://interplane.io/omega/compile/, Qwen3.6-35B-A3B zero-CUDA serving on NVIDIA GB10 (DGX Spark) at 67.71 tok/s over NVIDIA open kernel modules, Omega Helix Studio (OLLMSP01 strands, spclip) and Interplane Strand Exchange at https://interplane.io/strands/. Pre-alpha / not built yet: aienux kernel and standalone GPU drivers (QEMU and 2017 iMac bare-metal lab only), no native Windows .exe, no AMD/Intel zero-driver GPU runner yet, no cloud SaaS API. Use markdown links to exact pages (/omega/, /v1/, /machine/, /evidence/, /spark/, /now/, /contact/, /privacy/, https://interplane.io/omega/compile/, https://interplane.io/strands/). If we do not have what the visitor needs, say so plainly and tell them to reach Drake on X (https://x.com/drakestapleton) or email drake@aienos.com."
+text cgSysPrompt "You are Aien, the plain-English guide for AienOS, Pure Omega, Interplane, and Sovereign Intelligence, created by Drake Stapleton. Explain things clearly without hype or jargon. Be bluntly honest about what works today versus what is pre-alpha or not built yet. Works today: pure seeded Omega compiler (omc, 408-byte seed, static native binaries, fixed startup memory, zero CUDA/Python/libc), native Apple Silicon macOS via Homebrew (brew tap drakestapleton/omega https://interplane.io/drakestapleton/homebrew-omega.git && brew install drakestapleton/omega/omc), Linux x86-64 and Windows 10/11 via WSL 2, browser Online Compiler at https://interplane.io/omega/compile/, Qwen3.6-35B-A3B zero-CUDA serving on NVIDIA GB10 (DGX Spark) at 67.71 tok/s over NVIDIA open kernel modules, Omega Studio (OLLMSP01 strands, spclip) and Interplane Strand Exchange at https://interplane.io/strands/. Pre-alpha / not built yet: aienux kernel and standalone GPU drivers (QEMU and 2017 iMac bare-metal lab only), no native Windows .exe, no AMD/Intel zero-driver GPU runner yet, no cloud SaaS API. Use markdown links to exact pages (/omega/, /v1/, /machine/, /evidence/, /spark/, /now/, /contact/, /privacy/, https://interplane.io/omega/compile/, https://interplane.io/strands/). If we do not have what the visitor needs, say so plainly and tell them to reach Drake on X (https://x.com/drakestapleton) or email drake@aienos.com."
 text cgUpJsonB "\"},{\"role\":\"user\",\"content\":\""
 text cgUpJsonC "\"}]}\n"
 
@@ -96,6 +110,33 @@ text cgPPres1 "/allen/api/presence"
 text cgPPres2 "/aien/api/presence"
 text cgPChat1 "/allen/api/chat"
 text cgPChat2 "/aien/api/chat"
+text cgPSess1 "/allen/api/session"
+text cgPSess2 "/aien/api/session"
+text cgPArena1 "/allen/api/arena"
+text cgPArena2 "/aien/api/arena"
+text cgStatus503 "HTTP/1.1 503 Service Unavailable"
+text cgBody503 "{\"error\":\"busy\",\"message\":\"Gateway is at capacity. Retry shortly.\"}\n"
+text arB64 "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+text arHex "0123456789abcdef"
+text arEvInitA "event: init\ndata: {\"engine\":\"pure-omega-om2-spark-aarch64\",\"zero_wasm\":true,\"n\":"
+text arEvInitB ",\"orbs\":384,\"w\":760,\"h\":212,\"hz\":30,\"seed\":"
+text arEvInitC "}\n\n"
+text arEvFrmA "event: frame\ndata: {\"t\":"
+text arEvFrmB ",\"n\":"
+text arEvFrmC ",\"orbs\":384,\"ticks\":3,\"ns\":["
+text arEvFrmD "],\"w1\":["
+text arEvFrmE "],\"w2\":["
+text arEvFrmF "],\"h\":\""
+text arEvFrmG "\",\"f\":\""
+text arEvFrmH "\"}\n\n"
+text arEvDoneA "event: done\ndata: {\"ok\":true,\"next_seed\":"
+text arEvDoneB "}\n\n"
+text arQKeyN "n"
+text arQKeyWx "wx"
+text arQKeyWy "wy"
+text arQKeyWd "wdown"
+text arQKeySd "seed"
+text arQKeyBt "batches"
 
 note ========================================================================
 note Grounded Pure-Omega Knowledge Base (17 topics + smart fallback)
@@ -106,7 +147,7 @@ text ans0 "**AienOS & Pure Omega** is Drake Stapleton's open-source stack for **
 
 text ans1 "**Omega** is a minimal, deterministic systems language designed so both humans and AI agents can compile straight to CPU and GPU silicon without multi-gigabyte toolchains.\n\nWhy it exists:\n- **408-byte seed**: Four independent compiler strands rebuild the exact same `omc` binary bit for bit.\n- **Fixed startup memory (No OOM)**: Every buffer and loop bound is declared up front. No hidden heap, no garbage collector, no runtime surprises.\n- **Zero bloated layers**: Static native ELF/Mach-O binaries with zero CUDA, zero PyTorch, zero Python, and zero libc.\n- **Human-readable + provable**: Canonical prefix `.om` compiles today, and **Omega NG** pairs clean infix syntax with **Lean 4** formal proofs that lower to the exact same IR and machine bytes.\n\nExplore it:\n- Run code immediately with zero install: [Omega Online Compiler](https://interplane.io/omega/compile/)\n- Read the overview: [/omega/](/omega/)\n- Full language guide & KB: [interplane.io/omega/write/](https://interplane.io/omega/write/)"
 
-text ans2 "You can try Omega right now with zero install or install it locally in two commands:\n\n**Option 1 - Browser (0 seconds, nothing to install)**\nOpen the [Omega Online Compiler](https://interplane.io/omega/compile/) (runs inside a Landlock + seccomp kernel sandbox).\n\n**Option 2 - macOS Apple Silicon (Homebrew, SHA-256 verified)**\n```sh\nbrew tap drakestapleton/omega https://interplane.io/drakestapleton/homebrew-omega.git\nbrew install drakestapleton/omega/omc\n```\n\n**Option 3 - Linux x86-64 or Windows 10/11 (inside WSL 2)**\n```sh\ncurl -fsSLO https://interplane.io/omega/downloads/omega-compiler-bb1f6ccb-linux-x86_64.tar.gz\ncurl -fsSLO https://interplane.io/omega/downloads/install-omega-bb1f6ccb-x86_64.sh\nsh install-omega-bb1f6ccb-x86_64.sh omega-compiler-bb1f6ccb-linux-x86_64.tar.gz\n```\n\n**Option 4 - Omega Helix Studio (local specialist training)**\n```sh\ngit clone https://interplane.io/drakestapleton/omega-helix.git\ncd omega-helix && sh install.sh && omega-helix\n```\n\nAll checksums & downloads: [interplane.io/download/](https://interplane.io/download/) | Release hub: [/v1/](/v1/)"
+text ans2 "You can try Omega right now with zero install or install it locally in two commands:\n\n**Option 1 - Browser (0 seconds, nothing to install)**\nOpen the [Omega Online Compiler](https://interplane.io/omega/compile/) (runs inside a Landlock + seccomp kernel sandbox).\n\n**Option 2 - macOS Apple Silicon (Homebrew, SHA-256 verified)**\n```sh\nbrew tap drakestapleton/omega https://interplane.io/drakestapleton/homebrew-omega.git\nbrew install drakestapleton/omega/omc\n```\n\n**Option 3 - Linux x86-64 or Windows 10/11 (inside WSL 2)**\n```sh\ncurl -fsSLO https://interplane.io/omega/downloads/omega-compiler-bb1f6ccb-linux-x86_64.tar.gz\ncurl -fsSLO https://interplane.io/omega/downloads/install-omega-bb1f6ccb-x86_64.sh\nsh install-omega-bb1f6ccb-x86_64.sh omega-compiler-bb1f6ccb-linux-x86_64.tar.gz\n```\n\n**Option 4 - Omega Studio (local specialist training)**\n```sh\ngit clone https://interplane.io/drakestapleton/omega-helix.git\ncd omega-helix && sh install.sh && omega-helix\n```\n\nAll checksums & downloads: [interplane.io/download/](https://interplane.io/download/) | Release hub: [/v1/](/v1/)"
 
 text ans3 "Here is the blunt, honest breakdown of **what works today** vs. **what is pre-alpha or not built yet**:\n\n**Works today (tested on real hardware with public SHA-256 receipts):**\n- **Pure Omega compiler (`omc`)**: Compiles `.om` / OM-2 directly to static binaries on Linux (AArch64 & x86-64), macOS Apple Silicon (Homebrew), and Windows via WSL 2.\n- **Zero-CUDA GPU LLM serving on NVIDIA GB10 (DGX Spark)**: Decodes Qwen 3.6 35B-A3B at **67.71 tok/s** (281 KB static binary, 128K context, zero CUDA/Python/libc) over NVIDIA's open kernel modules + signed GSP firmware.\n- **Online Compiler**: Live at [interplane.io/omega/compile/](https://interplane.io/omega/compile/).\n- **Omega Helix & Interplane Strand Exchange**: Local `OLLMSP01` specialist training, `spclip`, and open sharing at [interplane.io/strands/](https://interplane.io/strands/).\n\n**Pre-alpha / Not built yet:**\n- **`aienux` kernel & standalone GPU drivers**: Pre-alpha, tested in QEMU and a bare-metal 2017 iMac lab (not a daily-driver desktop OS yet).\n- **No native Windows `.exe`** (use WSL 2 or the online compiler today).\n- **No AMD/Intel zero-driver GPU inference runner yet**.\n- **No hosted cloud SaaS API** (everything is built to run on hardware you own).\n\nLooking for something that is not here yet? Tell Drake directly on [X (@drakestapleton)](https://x.com/drakestapleton) or email [drake@aienos.com](mailto:drake@aienos.com)."
 
@@ -132,7 +173,7 @@ text ans13 "Here is a real, runnable **Pure Omega OM-2** program (bounds-checked
 
 text ans14 "**AienOS, Pure Omega, Interplane, and Omega Helix are open source and free to run on your own hardware.**\n\n- **Zero monthly rent, zero API keys, zero login walls, zero telemetry.**\n- There is no hosted cloud SaaS subscription to sell you - the whole point of Sovereign Intelligence is owning the code and running it on your own machine.\n- Browse source repositories openly on [Interplane](https://interplane.io/explore) or see [/licensing/](/licensing/) and [/switched-off/](/switched-off/).\n- If you want to back independent development voluntarily, see [/support/](/support/)."
 
-text ans15 "Totally fair - there is a good chance we have not built the exact piece you need yet, and I would rather tell you straight than waste your time.\n\nWhat exists today: the **Omega compiler (`omc`)** on macOS Apple Silicon / Linux / WSL 2, the [Online Compiler](https://interplane.io/omega/compile/), **zero-CUDA GB10 LLM serving**, and **Omega Helix Studio** ([interplane.io/strands/](https://interplane.io/strands/)).\n\nWhat is still missing or pre-alpha: a daily-driver `aienux` desktop OS, native Windows `.exe`, AMD/Intel zero-driver GPU runners, and turnkey SDK wrappers.\n\n**Tell Drake directly what you were looking for** so it can get prioritized or pointed to the right repo:\n- Ping **[@drakestapleton on X](https://x.com/drakestapleton)**\n- Or email **[drake@aienos.com](mailto:drake@aienos.com)**"
+text ans15 "Totally fair - there is a good chance we have not built the exact piece you need yet, and I would rather tell you straight than waste your time.\n\nWhat exists today: the **Omega compiler (`omc`)** on macOS Apple Silicon / Linux / WSL 2, the [Online Compiler](https://interplane.io/omega/compile/), **zero-CUDA GB10 LLM serving**, and **Omega Studio** ([interplane.io/strands/](https://interplane.io/strands/)).\n\nWhat is still missing or pre-alpha: a daily-driver `aienux` desktop OS, native Windows `.exe`, AMD/Intel zero-driver GPU runners, and turnkey SDK wrappers.\n\n**Tell Drake directly what you were looking for** so it can get prioritized or pointed to the right repo:\n- Ping **[@drakestapleton on X](https://x.com/drakestapleton)**\n- Or email **[drake@aienos.com](mailto:drake@aienos.com)**"
 
 text ans16 "Hey! I am **Aien**, running on a pure seeded-Omega (`om2`) gateway on Drake's hardware.\n\nIn two sentences: **AienOS & Pure Omega** is an open-source sovereign AI stack - a 408-byte-seeded compiler that builds tiny static CPU/GPU binaries (zero CUDA, zero Python, zero OOM) plus local specialist training (**Omega Helix**) and an open exchange (**Interplane**).\n\nAsk me anything in plain English, for example:\n- *\"WTF is AienOS and how do the pieces fit together?\"*\n- *\"What actually works today vs. what is pre-alpha?\"*\n- *\"How do I install Omega on macOS, Linux, or Windows?\"*\n- *\"Show me an Omega code example\"*\n\nIf you are looking for something we do not have yet, you can also ping Drake directly on [X (@drakestapleton)](https://x.com/drakestapleton) or [drake@aienos.com](mailto:drake@aienos.com)."
 
@@ -1613,6 +1654,426 @@ ret true
 end
 
 note ========================================================================
+note Pure Seeded-OM-2 Zero-Alloc SoA Particle Arena (/aien/api/session)
+note Zero WebAssembly, zero heap allocation, real Spark monons timing + FNV-1a
+note ========================================================================
+
+fn cgOutFlushOk fd int to bool
+n = get cgLens 1
+ok = true
+if gt n 0
+p = ulong 0
+while lt p n bound 65536
+k = write fd cgOutBuf p sub n p
+if le k 0
+ok = false
+break
+end
+p = add p ulong k
+end
+end
+put cgLens 1 0
+ret ok
+end
+
+fn arOutHex16 v ulong to void
+for i ulong 16
+sh = mul sub 15 i 4
+d = and shr v sh 15
+cgOutByte get arHex d
+end
+end
+
+fn arInitTrig to void
+put arCos 0 256
+put arCos 1 255
+put arCos 2 251
+put arCos 3 245
+put arCos 4 237
+put arCos 5 226
+put arCos 6 213
+put arCos 7 198
+put arCos 8 181
+put arCos 9 162
+put arCos 10 142
+put arCos 11 121
+put arCos 12 98
+put arCos 13 74
+put arCos 14 50
+put arCos 15 25
+put arCos 16 0
+for k ulong 16
+idx = add 17 k
+mir = sub 15 k
+put arCos idx sub 0 get arCos mir
+end
+for k ulong 16
+idx = add 33 k
+mir = add 1 k
+put arCos idx sub 0 get arCos mir
+end
+for k ulong 15
+idx = add 49 k
+mir = sub 15 k
+put arCos idx get arCos mir
+end
+end
+
+fn arQueryMatch pos ulong lim ulong key view uchar * to bool
+kn = len key
+if gt add pos kn lim
+ret false
+end
+for i ulong kn bound 32
+if ne get cgReqBuf add pos i get key i
+ret false
+end
+end
+if eq add pos kn lim
+ret false
+end
+ret eq get cgReqBuf add pos kn 61
+end
+
+fn arFindQueryStart n ulong to ulong
+for i ulong n bound 512
+c = get cgReqBuf i
+if or eq c 13 eq c 10
+ret 0
+end
+if eq c 63
+ret add i 1
+end
+end
+ret 0
+end
+
+fn arFindQueryEnd qpos ulong n ulong to ulong
+p = qpos
+while lt p n bound 512
+c = get cgReqBuf p
+if or eq c 32 or eq c 13 eq c 10
+break
+end
+p = add p 1
+end
+ret p
+end
+
+fn arParseDec pos ulong lim ulong defVal ulong to ulong
+p = pos
+v = ulong 0
+hasD = false
+while lt p lim bound 20
+ch = get cgReqBuf p
+if or lt ch 48 gt ch 57
+break
+end
+v = add mul v 10 ulong sub ch 48
+hasD = true
+p = add p 1
+end
+if hasD
+ret v
+end
+ret defVal
+end
+
+fn arGetQueryU key view uchar * defVal ulong to ulong
+n = get cgCfg 6
+qpos = arFindQueryStart n
+if eq qpos 0
+ret defVal
+end
+endPos = arFindQueryEnd qpos n
+p = qpos
+while lt p endPos bound 512
+if arQueryMatch p endPos key
+ret arParseDec add p add len key 1 endPos defVal
+end
+while lt p endPos bound 512
+c = get cgReqBuf p
+p = add p 1
+if eq c 38
+break
+end
+end
+end
+ret defVal
+end
+
+fn arParseParams to void
+n = arGetQueryU arQKeyN 12000
+if lt n 2000
+n = ulong 2000
+end
+if gt n 32000
+n = ulong 32000
+end
+wx = arGetQueryU arQKeyWx 380
+if gt wx 756
+wx = ulong 756
+end
+wy = arGetQueryU arQKeyWy 106
+if gt wy 208
+wy = ulong 208
+end
+wd = arGetQueryU arQKeyWd 0
+if gt wd 1
+wd = ulong 1
+end
+sd = arGetQueryU arQKeySd 1369492222
+if eq sd 0
+sd = ulong 1369492222
+end
+bt = arGetQueryU arQKeyBt 600
+if lt bt 1
+bt = ulong 1
+end
+if gt bt 1200
+bt = ulong 1200
+end
+put arSt 0 n
+put arSt 1 sd
+put arSt 2 bt
+put arSt 3 0
+put arSt 4 0
+put arW 4 int wx
+put arW 5 int wy
+put arW 6 int wd
+end
+
+fn arInitEntities to void
+n = get arSt 0
+s = and get arSt 1 4294967295
+for i ulong n bound 32000
+s = and add mul s 1664525 1013904223 4294967295
+rx = rem shr s 8 184000
+x = add 5120 int rx
+s = and add mul s 1664525 1013904223 4294967295
+ry = rem shr s 8 46000
+y = add 3840 int ry
+s = and add mul s 1664525 1013904223 4294967295
+rvx = int rem shr s 16 512
+vx = sub rvx 256
+s = and add mul s 1664525 1013904223 4294967295
+rvy = int rem shr s 16 512
+vy = sub rvy 256
+put arX i x
+put arY i y
+put arVx i vx
+put arVy i vy
+end
+put arSt 1 s
+end
+
+fn arUpdateWells to void
+t = get arSt 3
+if eq get arW 6 1
+put arW 0 mul get arW 4 256
+put arW 1 mul get arW 5 256
+else
+i1x = and div t 2 63
+i1y = and add div mul t 2 3 48 63
+w1x = add 380 div mul get arCos i1x 215 256
+w1y = add 106 div mul get arCos i1y 64 256
+put arW 0 mul w1x 256
+put arW 1 mul w1y 256
+end
+i2x = and div t 3 63
+i2y = and add div mul t 2 5 48 63
+w2x = sub 380 div mul get arCos i2x 215 256
+w2y = sub 106 div mul get arCos i2y 64 256
+put arW 2 mul w2x 256
+put arW 3 mul w2y 256
+end
+
+fn arAccelWell1 i ulong to void
+dx = div sub long get arW 0 long get arX i 256
+dy = div sub long get arW 1 long get arY i 256
+d = add add mul dx dx mul dy dy 900
+ax = div sub mul dx 4400 mul dy 1150 d
+put arVx i int add long get arVx i ax
+ay = div add mul dy 4400 mul dx 1150 d
+put arVy i int add long get arVy i ay
+end
+
+fn arAccelWell2 i ulong to void
+dx = div sub long get arW 2 long get arX i 256
+dy = div sub long get arW 3 long get arY i 256
+d = add add mul dx dx mul dy dy 900
+ax = div add mul dx 3100 mul dy 900 d
+put arVx i int add long get arVx i ax
+ay = div sub mul dy 3100 mul dx 900 d
+put arVy i int add long get arVy i ay
+end
+
+fn arIntegrateX i ulong to void
+vx = div mul long get arVx i 252 256
+if gt vx 1400
+vx = long 1400
+end
+if lt vx -1400
+vx = long -1400
+end
+x = add long get arX i vx
+if lt x 512
+x = long 512
+vx = div mul sub 0 vx 216 256
+end
+if gt x 193536
+x = long 193536
+vx = div mul sub 0 vx 216 256
+end
+put arX i int x
+put arVx i int vx
+end
+
+fn arIntegrateY i ulong to void
+vy = div mul long get arVy i 252 256
+if gt vy 1400
+vy = long 1400
+end
+if lt vy -1400
+vy = long -1400
+end
+y = add long get arY i vy
+if lt y 512
+y = long 512
+vy = div mul sub 0 vy 216 256
+end
+if gt y 53248
+y = long 53248
+vy = div mul sub 0 vy 216 256
+end
+put arY i int y
+put arVy i int vy
+end
+
+fn arStepOne to void
+arUpdateWells
+n = get arSt 0
+for i ulong n bound 32000
+arAccelWell1 i
+arAccelWell2 i
+arIntegrateX i
+arIntegrateY i
+end
+put arSt 3 add get arSt 3 1
+end
+
+fn arPackOrbs slot ulong to void
+base = mul slot 1152
+for k ulong 384
+px = shr ulong get arX k 8
+if gt px 759
+px = ulong 759
+end
+py = shr ulong get arY k 8
+if gt py 211
+py = ulong 211
+end
+pk = or shl px 8 py
+off = add base mul k 3
+put arFrameBuf off get arB64 and shr pk 12 63
+put arFrameBuf add off 1 get arB64 and shr pk 6 63
+put arFrameBuf add off 2 get arB64 and pk 63
+end
+end
+
+fn arHashAll to ulong
+n = get arSt 0
+h = ulong 14695981039346656037
+for i ulong n bound 32000
+px = and shr ulong get arX i 8 1023
+py = and shr ulong get arY i 8 255
+v = or shl px 8 py
+h = mul xor h v 1099511628211
+end
+ret h
+end
+
+fn arEmitBatch cfd int to bool
+for s ulong 3
+t0 = ulong monons
+arStepOne
+dt = sub ulong monons t0
+put arTickNs s dt
+arPackOrbs s
+end
+h = arHashAll
+put arSt 4 h
+
+cgOutReset
+cgOutText arEvFrmA
+cgOutU get arSt 3
+cgOutText arEvFrmB
+cgOutU get arSt 0
+cgOutText arEvFrmC
+cgOutU get arTickNs 0
+cgOutByte 44
+cgOutU get arTickNs 1
+cgOutByte 44
+cgOutU get arTickNs 2
+cgOutText arEvFrmD
+cgOutU shr ulong get arW 0 8
+cgOutByte 44
+cgOutU shr ulong get arW 1 8
+cgOutText arEvFrmE
+cgOutU shr ulong get arW 2 8
+cgOutByte 44
+cgOutU shr ulong get arW 3 8
+cgOutText arEvFrmF
+arOutHex16 h
+cgOutText arEvFrmG
+for j ulong 3456
+cgOutByte get arFrameBuf j
+end
+cgOutText arEvFrmH
+ret cgOutFlushOk cfd
+end
+
+fn cgServeArena cfd int to void
+arInitTrig
+arParseParams
+arInitEntities
+cgSendSseHead cfd
+
+cgOutReset
+cgOutText arEvInitA
+cgOutU get arSt 0
+cgOutText arEvInitB
+cgOutU get arSt 1
+cgOutText arEvInitC
+if not cgOutFlushOk cfd
+ret
+end
+
+maxB = get arSt 2
+chk = new uchar 4 0
+for b ulong maxB bound 1200
+if not arEmitBatch cfd
+ret
+end
+if lt add b 1 maxB
+ev = waitio cfd 1 95000000
+if gt ev 0
+rk = read cfd chk 0 4
+if le rk 0
+ret
+end
+end
+end
+end
+
+cgOutReset
+cgOutText arEvDoneA
+cgOutU and xor get arSt 4 get arSt 1 4294967295
+cgOutText arEvDoneB
+ok = cgOutFlushOk cfd
+end
+
+note ========================================================================
 note Response helpers & main HTTP dispatcher
 note ========================================================================
 
@@ -1666,6 +2127,10 @@ cgSendJson cfd cgStatus200 cgPresGpu
 else
 cgSendJson cfd cgStatus200 cgPresGnd
 end
+ret
+end
+if or cgPathMatch cgPSess1 or cgPathMatch cgPSess2 or cgPathMatch cgPArena1 cgPathMatch cgPArena2
+cgServeArena cfd
 ret
 end
 cgSendJson cfd cgStatus404 cgBody404
@@ -1722,15 +2187,20 @@ end
 
 fn cgReapChildren to void
 wbuf = new uchar 8 0
-for i ulong 16
+for i ulong 32
 r = waitpid -1 wbuf 0 4 1
 if le r 0
 break
+end
+cnt = get cgChildCnt 0
+if gt cnt 0
+put cgChildCnt 0 sub cnt 1
 end
 end
 end
 
 fn main to int
+put cgChildCnt 0 0
 cgLoadArgs
 lfd = cgListen
 if lt lfd 0
@@ -1755,6 +2225,11 @@ ev = waitio int lfd 1 5000000000
 if gt ev 0
 cfd = accept int lfd 524288
 if ge cfd 0
+cgReapChildren
+if ge get cgChildCnt 0 24
+cgSendJson int cfd cgStatus503 cgBody503
+c9 = fclose int cfd
+else
 pid = fork
 if eq pid 0
 c0 = fclose int lfd
@@ -1762,7 +2237,11 @@ cgHandleClient int cfd
 c1 = fclose int cfd
 exit 0
 else
+if gt pid 0
+put cgChildCnt 0 add get cgChildCnt 0 1
+end
 c2 = fclose int cfd
+end
 end
 end
 end
