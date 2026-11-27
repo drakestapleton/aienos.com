@@ -79,8 +79,8 @@
   },
   {
     "path": "/privacy/",
-    "title": "Privacy, Defense & Legal",
-    "description": "Zero-tracking covered domains (www.aienos.com and interplane.io), off-site third-party tracking warning, Omega security architecture, authorized-use backend defense challenge, AS-IS no-warranty terms, and contact.",
+    "title": "Privacy, Compliance & Legal",
+    "description": "Data controller contact, EU/UK GDPR lawful bases and Arts. 15-22/77 rights, ePrivacy Art. 5(3) zero-cookie notice, US hosting transfers, CCPA/CPRA, EU DSA and AI Act Art. 50 disclosures, CJEU Breyer-safe defense logs, and legal terms.",
     "area": "Aien",
     "mode": "render",
     "source": "",
