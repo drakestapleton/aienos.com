@@ -4,6 +4,7 @@ text srhive "/hive/"
 text sralpha "/v1/"
 text srsi2 "/si-2/"
 text srpress "/press/"
+text srblgr "/blog/rented-intelligence-or-owned-compute/"
 text srallen "/aien/"
 text sromega "/omega/"
 text srcuda "/cudaplusplus/"
@@ -67,6 +68,10 @@ ret
 end
 if st_match row 0 srpress
 prs_css
+ret
+end
+if st_match row 0 srblgr
+br_css
 ret
 end
 if st_match row 0 sragora

@@ -470,12 +470,12 @@
   {
     "path": "/blog/",
     "title": "Blog",
-    "description": "Research notes on building Aien: what shipped, what the evidence says, what remains open.",
+    "description": "Essays, industry analysis, and research notes on Sovereign Intelligence, owned compute, pure Omega, and building AienOS in public.",
     "area": "Learn",
     "mode": "render",
     "source": "",
     "kind": "Collection",
-    "published": "2026-09-27",
+    "published": "2026-11-27",
     "image": "/og-blog.png",
     "doi": "",
     "english": "/blog/"
@@ -492,6 +492,19 @@
     "image": "/og-blog.png",
     "doi": "",
     "english": "/blog/aien-v3-research-plan/"
+  },
+  {
+    "path": "/blog/rented-intelligence-or-owned-compute/",
+    "title": "Rented Intelligence or Owned Compute: The Two Futures of AI",
+    "description": "As OpenAI commits to a $278B five-year infrastructure burn and Anthropic debuts on Nasdaq at $1.5T, the next decade of AI comes down to rented corporate utilities or owned sovereign compute.",
+    "area": "Learn",
+    "mode": "render",
+    "source": "",
+    "kind": "Article",
+    "published": "2026-11-27",
+    "image": "/og-rented-vs-owned.png",
+    "doi": "",
+    "english": "/blog/rented-intelligence-or-owned-compute/"
   },
   {
     "path": "/glossary/",
