@@ -79,8 +79,8 @@
   },
   {
     "path": "/privacy/",
-    "title": "Privacy",
-    "description": "Privacy, operational logs and the separate choices for talking to Aien. No advertising trackers or introduction popup.",
+    "title": "Privacy, Defense & Legal",
+    "description": "Zero-tracking covered domains (www.aienos.com and interplane.io), off-site third-party tracking warning, Omega security architecture, authorized-use backend defense challenge, AS-IS no-warranty terms, and contact.",
     "area": "Aien",
     "mode": "render",
     "source": "",

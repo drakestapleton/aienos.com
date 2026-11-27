@@ -51,6 +51,9 @@ text cgHdrNoStore "Cache-Control: no-store"
 text cgHdrNoBuf "X-Accel-Buffering: no"
 text cgHdrClose "Connection: close"
 text cgHdrAllow "Allow: GET, POST, OPTIONS"
+text cgHdrPriv "X-Privacy-Policy: https://www.aienos.com/privacy/"
+text cgHdrZero "X-Zero-Tracking-Domains: aienos.com, interplane.io"
+text cgHdrBack "X-Backend-Policy: authorized-use-only; unauthorized probes logged to SHA-256 defensive ledger"
 
 text cgBody404 "{\"error\":\"not_found\",\"message\":\"Unknown route.\"}\n"
 text cgBody405 "{\"error\":\"method_not_allowed\",\"message\":\"Use GET or POST.\"}\n"
@@ -113,7 +116,7 @@ text ans5 "**Pure Omega GPU execution** eliminates CUDA, HIP, Vulkan, OpenCL, Py
 
 text ans6 "**Interplane** and **Omega Helix** are the two halves of individual, non-collective AI:\n\n- **Omega Helix (`omega-helix`)**: A local training and serving studio where you build your own modular `OLLMSP01` specialist strands (`spclip` DNA editing, local corpora, zero cloud rent) so your agent reflects your own knowledge and values.\n- **Interplane ([interplane.io](https://interplane.io/))**: Drake's open, plain-Git forge and **[Strand Exchange](https://interplane.io/strands/)** where sovereign individuals share and verify `OLLMSP01` specialist chains, browse the [Omega Knowledge Base](https://interplane.io/omega/kb/), and compile Omega in the browser.\n\nNo centralized company controls the models or decides your values. Clone and launch Helix locally:\n```sh\ngit clone https://interplane.io/drakestapleton/omega-helix.git\ncd omega-helix && sh install.sh && omega-helix\n```"
 
-text ans7 "**Safety, verification, and privacy** are built into the compiler and site boundaries from the ground up:\n\n- **Capability-bounded execution**: Omega programs declare fixed memory slabs and loop bounds at compile time, with zero ambient filesystem or network access (the [Online Compiler](https://interplane.io/omega/compile/) runs user binaries inside Landlock ABI-3 + seccomp-BPF + 7 `prlimit64` ceilings).\n- **4-strand braided compiler**: Four independent tiny seeds converge bit for bit on one compiler; a poisoned strand is outvoted.\n- **Fail-closed receipts**: Claims publish exact Git commits, commands, SHA-256 digests, and negative controls that must fail ([/evidence/](/evidence/)).\n- **Zero tracking**: No advertising pixels, no third-party fonts, no login walls, and this chat logs zero prompts and zero IP addresses ([/privacy/](/privacy/))."
+text ans7 "**Safety, verification, and privacy** are built into the compiler and site boundaries from the ground up:\n\n- **Zero-tracking covered domains**: `www.aienos.com` and `interplane.io` carry zero cookies (for browsing), zero analytics beacons, zero ad pixels, zero visitor profiling, and zero background browser compute. Verify in Browser DevTools -> Network. Leaving those two domains (for example to GitHub, X, or Zenodo) exits that boundary and external sites may track you.\n- **How Omega prevents leaks**: Static startup memory slabs with hardware bounds traps (`exit 103`) and overflow traps (`exit 101`), `execpure` kernel containment (Landlock ABI-3 + seccomp-BPF stdio-only + 7 `prlimit64` limits), strict CSP, and FIPS 180-4 SHA-256 receipts.\n- **Strict guest vs. backend boundary**: Public guests and documented CLI/API requests are welcome with zero tracking; this chat logs zero prompts and zero IP addresses. Unauthorized probing or scanning against private backend infrastructure is refused fail-closed, sealed in a SHA-256 defensive log (probe payloads, scanner fingerprints, and network ASN only; zero PII doxxing, zero hack-back), reported to abuse desks, and eligible for the Wall of Shame.\n- **Full Privacy, Defense & Legal Notice**: [/privacy/](/privacy/)"
 
 text ans8 "**Sovereign Intelligence 1.0 ([/v1/](/v1/))** is the main product and stack index for the release.\n\nOn [/v1/](/v1/) you will find:\n- The **4-platform AienOS bundle** and verified download links.\n- The live **VerdantUI Observer `.holo` Prism** (with UOR-Matmul CD-22 engine) and SHA-256 auditor pin.\n- The live browser **WebCrypto 4K Merkle Studio**.\n- Explicit scope boundaries showing what is silicon-verified vs. host/QEMU-tested.\n\nVisit [/v1/](/v1/) to inspect everything and grab release artifacts."
 
@@ -1155,6 +1158,9 @@ cgOutLine cgStatus200
 cgOutLine cgHdrSse
 cgOutLine cgHdrNoStore
 cgOutLine cgHdrNoBuf
+cgOutLine cgHdrPriv
+cgOutLine cgHdrZero
+cgOutLine cgHdrBack
 cgOutLine cgHdrClose
 cgOutCrlf
 cgOutFlush cfd
@@ -1615,6 +1621,9 @@ cgOutReset
 cgOutLine st
 cgOutLine cgHdrJson
 cgOutLine cgHdrNoStore
+cgOutLine cgHdrPriv
+cgOutLine cgHdrZero
+cgOutLine cgHdrBack
 cgOutLine cgHdrClose
 cgOutCrlf
 cgOutText body
@@ -1626,6 +1635,9 @@ cgOutReset
 cgOutLine cgStatus204
 cgOutLine cgHdrAllow
 cgOutLine cgHdrNoStore
+cgOutLine cgHdrPriv
+cgOutLine cgHdrZero
+cgOutLine cgHdrBack
 cgOutLine cgHdrClose
 cgOutCrlf
 cgOutFlush cfd
