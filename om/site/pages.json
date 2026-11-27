@@ -507,6 +507,58 @@
     "english": "/blog/rented-intelligence-or-owned-compute/"
   },
   {
+    "path": "/blog/408-bytes-to-bare-silicon/",
+    "title": "From 408 Hand-Written Bytes to Bare Silicon: How Omega Bootstraps",
+    "description": "How the pure Omega compiler climbs six audited rungs from a 408-byte hand-written seed loader to a self-hosting compiler with pinned SHA-256 receipts and zero opaque binaries.",
+    "area": "Learn",
+    "mode": "render",
+    "source": "",
+    "kind": "Article",
+    "published": "2026-11-27",
+    "image": "/og-blog-boot.png",
+    "doi": "",
+    "english": "/blog/408-bytes-to-bare-silicon/"
+  },
+  {
+    "path": "/blog/zero-cuda-gb10-lessons/",
+    "title": "Driving NVIDIA GB10 Without CUDA: Bare-Metal Silicon Receipts",
+    "description": "What physical DGX Spark GB10 measurements show when running pure Omega directly on SM121 Blackwell silicon and 20 Grace ARMv9 cores with zero CUDA runtime and zero NVIDIA kernel modules.",
+    "area": "Learn",
+    "mode": "render",
+    "source": "",
+    "kind": "Article",
+    "published": "2026-11-27",
+    "image": "/og-blog-gb10.png",
+    "doi": "",
+    "english": "/blog/zero-cuda-gb10-lessons/"
+  },
+  {
+    "path": "/blog/sovereign-intelligence-2-0-verified-vs-unbuilt/",
+    "title": "Sovereign Intelligence 2.0: Six Host-Verified Receipts Beside What Is Unbuilt",
+    "description": "A plain-English guide to Sovereign Intelligence 2.0: Stage 0 and all five pillars HOST-VERIFIED on CPU with immutable commits, placed directly beside what remains NOT RUN or NOT BUILT YET.",
+    "area": "Learn",
+    "mode": "render",
+    "source": "",
+    "kind": "Article",
+    "published": "2026-11-27",
+    "image": "/og-blog-si2.png",
+    "doi": "",
+    "english": "/blog/sovereign-intelligence-2-0-verified-vs-unbuilt/"
+  },
+  {
+    "path": "/blog/strands-and-zero-tracking-ai/",
+    "title": "Helix Strands and Zero-Tracking AI: Owning Your Cognitive Stack",
+    "description": "How OLLMSP01 Helix Strands let people share ~14 MB cryptographically verified skill layers without overwriting a base model, paired with a zero-cookie, DevTools-verifiable privacy boundary.",
+    "area": "Learn",
+    "mode": "render",
+    "source": "",
+    "kind": "Article",
+    "published": "2026-11-27",
+    "image": "/og-blog-strands.png",
+    "doi": "",
+    "english": "/blog/strands-and-zero-tracking-ai/"
+  },
+  {
     "path": "/glossary/",
     "title": "Glossary",
     "description": "The terms AienOS uses in its own sense, each linked to the page where it does real work.",

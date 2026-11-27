@@ -295,6 +295,18 @@ end
 if br_page route
 ret
 end
+if bb_page route
+ret
+end
+if bg_page route
+ret
+end
+if bs_page route
+ret
+end
+if bt_page route
+ret
+end
 st_fail ST0001
 end
 

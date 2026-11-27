@@ -976,6 +976,10 @@ const GENERATED_PAGES: &[(&str, usize)] = &[
     ("blog/index.html", 2),
     ("blog/aien-v3-research-plan/index.html", 0),
     ("blog/rented-intelligence-or-owned-compute/index.html", 0),
+    ("blog/408-bytes-to-bare-silicon/index.html", 0),
+    ("blog/zero-cuda-gb10-lessons/index.html", 0),
+    ("blog/sovereign-intelligence-2-0-verified-vs-unbuilt/index.html", 0),
+    ("blog/strands-and-zero-tracking-ai/index.html", 0),
 ];
 
 fn main() {
