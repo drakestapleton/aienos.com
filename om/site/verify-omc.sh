@@ -42,9 +42,14 @@ have=$(sha256sum "$OMC" | cut -d' ' -f1)
 W=$(mktemp -d)
 trap 'rm -rf "$W"' EXIT
 git -C "$W" init -q
-git -C "$W" fetch -q --filter=blob:none "$REPO" main "$rev" || fail "cannot fetch $REPO main and $rev"
 main=$(git -C "$W" ls-remote "$REPO" refs/heads/main | awk -F"\t" '$2 == "refs/heads/main" {print $1}')
 [ -n "$main" ] || fail "cannot read $REPO main"
+LOCAL_REPO=${OMEGA_MV_LOCAL:-$HOME/git/omega-mv.git}
+if [ -d "$LOCAL_REPO" ] && git -C "$LOCAL_REPO" cat-file -e "$main^{commit}" 2>/dev/null && git -C "$LOCAL_REPO" cat-file -e "$rev^{commit}" 2>/dev/null; then
+  git -C "$W" fetch -q "$LOCAL_REPO" "$main" "$rev" || fail "cannot fetch $main and $rev from local mirror $LOCAL_REPO"
+else
+  git -C "$W" fetch -q "$REPO" refs/heads/main || fail "cannot fetch $REPO refs/heads/main"
+fi
 git -C "$W" cat-file -e "$main^{commit}" || fail "fetched main $main is missing"
 git -C "$W" merge-base --is-ancestor "$rev" "$main" || fail "$rev is not on $REPO main ($main)"
 printf 'omc-pin: %s is an ancestor of omega-mv main %s\n' "$rev" "$main"
