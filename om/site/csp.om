@@ -110,7 +110,7 @@ sr_raw skrunp
 ret
 end
 sr_raw skp0
-if or sk_loads s n skhive sk_loads s n skacr
+if sk_loads s n skhive
 sr_raw skwasm
 end
 sr_raw skp1

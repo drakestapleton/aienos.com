@@ -32,7 +32,7 @@ use std::fs;
 use std::path::Path;
 use std::sync::LazyLock;
 
-const WASM_SCRIPTS: &[&str] = &["/js/hive.js", "/js/acropolis-world.js"];
+const WASM_SCRIPTS: &[&str] = &["/js/hive.js"];
 const BLOB_WORKER_SCRIPTS: &[&str] = &[];
 const YOUTUBE_EMBED: &str = "src=\"https://www.youtube.com/embed/";
 const META_OPEN: &str = "<meta http-equiv=\"Content-Security-Policy\" content=\"";
