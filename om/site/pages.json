@@ -561,7 +561,7 @@
   {
     "path": "/si-2/",
     "title": "Sovereign Intelligence 2.0",
-    "description": "Public lighthouse for Sovereign Intelligence 2.0: what you can verify on your own machine today (SI 1.0) beside the five SI 2.0 capabilities explicitly marked NOT BUILT YET.",
+    "description": "Public lighthouse for Sovereign Intelligence 2.0: Stage 0 and all five pillars HOST-VERIFIED on host CPU with immutable receipts, beside what remains NOT RUN on physical silicon or NOT BUILT YET.",
     "area": "SI",
     "mode": "render",
     "source": "",
