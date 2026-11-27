@@ -1,0 +1,1694 @@
+note pcol-main.om: orchestration, baseline JSON ingest, daily series, reconciliation gate, atomic JSON emit.
+note Every identifier (global, text, local, param, fn) is <= 8 bytes for pinned omc 3ad9f10f compatibility.
+
+text pcokpre "PROGRESS-COLLECT OK "
+text pcpdn "/tmp/pcol-"
+text pcpdo "-oids"
+text pcpdt "-trees.bin"
+text pctmpx ".tmp"
+
+text pspol "Physical lines including blanks and comments in Omega (.om), Rust, C/headers/.inc, Shell, Python, Web, Assembly, C++, CUDA, Mojo, and Zig at each public bare-Git default branch in Spark ~/git/*.git (published via interplane-store-owner/catalog.tsv). Third-party upstream mirrors, private, withdrawn, and local-only repositories are excluded. Exact matching blobs are deduplicated across repositories at each daily snapshot. Archived or earlier GitHub-era entries keep their recorded 2026-10-01 / 2026-11-10 baselines."
+text pcpol "Unique commit SHAs reachable from each pinned default branch, using America/Chicago committer dates and first-parent daily snapshots. GitHub PR/Actions records run through 2026-10-01 and Radicle patches through 2026-11-10; since the 2026-11-14 bare-Git forge cutover, progress reflects direct signed mainline commits."
+
+text pevd0 "2026-09-19"
+text pevs0 "Retained baseline"
+text pevt0 "Runtime genesis"
+text pevr0 "aien-sovereign-core"
+text pevx0 "First retained public import containing the early Rust and C sovereign runtime foundation."
+text pevu0 "https://interplane.io/drakestapleton/aien-sovereign-core-mv"
+
+text pevd1 "2026-09-23"
+text pevs1 "Kernel split"
+text pevt1 "AienOS becomes a separate kernel repository"
+text pevr1 "aienux"
+text pevx1 "Operating system kernel separated cleanly from host runtime experimentation."
+text pevu1 "https://interplane.io/drakestapleton/aienux/commit/bc25e736933c"
+
+text pevd2 "2026-10-01"
+text pevs2 "Milestone"
+text pevt2 "Virtio DMA confinement and QEMU boot verified"
+text pevr2 "aienux"
+text pevx2 "Early kernel booted under QEMU with explicit DMA buffer boundaries before the pure-Omega migration."
+text pevu2 "https://interplane.io/drakestapleton/aienux/commit/4a116e50581e"
+
+text pevd3 "2026-11-10"
+text pevs3 "Compiler + Training"
+text pevt3 "Self-hosted Omega training loop and verifier gates"
+text pevr3 "omega"
+text pevx3 "Pure seeded-OM-2 loop-invariant optimization and compiler-side safety checks landed on main."
+text pevu3 "https://interplane.io/drakestapleton/omega-mv/commit/12bdb787b5d4507f3d219d7a958fc05e2f620e20"
+
+text pevd4 "2026-11-14"
+text pevs4 "Forge cutover"
+text pevt4 "Interplane moves from Radicle to plain Git on Spark"
+text pevr4 "interplane-forge"
+text pevx4 "Retired external P2P wrappers in favor of canonical bare Git stores, signed release ledgers, and pure-Omega forge routing."
+text pevu4 "https://interplane.io/drakestapleton/interplane-forge"
+
+text pevd5 "2026-11-19"
+text pevs5 "Zero-CUDA Silicon"
+text pevt5 "Direct SM121 GB10 queue and W4 inference in pure Omega"
+text pevr5 "sovereign-intelligence"
+text pevx5 "Qwen 35B W4 decode with 128K context running directly on Spark unified LPDDR5X with zero CUDA runtime bytes."
+text pevu5 "https://interplane.io/drakestapleton/sovereign-intelligence"
+
+text pevd6 "2026-11-24"
+text pevs6 "Apple Silicon Release"
+text pevt6 "Native macOS ARM64 compiler and Homebrew tap ship"
+text pevr6 "omega-mv"
+text pevx6 "Cross-compiled Mach-O @ng a64 compiler and signed install path published for everyday Apple Silicon machines."
+text pevu6 "https://interplane.io/drakestapleton/homebrew-omega"
+
+text pevd7 "2026-11-26"
+text pevs7 "SI 2.0 + Helix + Apps"
+text pevt7 "Proof-carrying Helix, interactive Arcade/Browser, and SI 2.0 Stages 0-5"
+text pevr7 "omega-mv"
+text pevx7 "Multi-strand BFT verifier, desktop WebGPU/SDL apps, pure-OM-2 TLS 1.3 Pi 5 edge, and physics-typed gates verified on hardware."
+text pevu7 "https://interplane.io/drakestapleton/omega-mv"
+
+global pcroot ulong 1
+global pcrnod ulong 1
+global pccic ulong 1
+global pcgrot uchar 512
+global pcgrtl ulong 1
+global pcgrn ulong 1
+global pcoutp uchar 1024
+global pcoutl ulong 1
+global pctmpp uchar 1024
+global pctmpl2 ulong 1
+global pcatm uchar 1
+global pcarm ulong 1
+
+text kpub "public"
+text kname "name"
+text klast "last"
+text kser "series"
+text kdate "date"
+text kprs "prs"
+text kmrg "merged"
+text kci "ci"
+text kcid "ciDaily"
+text kcic "ciConclusions"
+text krep "repos"
+text karc "archived"
+text kprc "prCount"
+text kmrc "mergedCount"
+text kcicn "ciCount"
+text ksiz "size"
+text ksrc "source"
+text ktst "test"
+text kurl "url"
+text krid "rid"
+text krec "recorded"
+text kmvsuf "-mv"
+
+fn pc_mkpid isoid bool suf view uchar * to ulong
+tmp = new uchar 64 0
+p = ulong 0
+for j ulong len pcpdn
+put tmp p get pcpdn j
+p = add p 1
+end
+pid = ulong getpid
+buf = new uchar 20 0
+q = ulong 20
+while true bound 20
+q = sub q 1
+put buf q uchar add rem pid 10 48
+pid = div pid 10
+if eq pid 0
+break
+end
+end
+for k ulong sub 20 q
+put tmp p get buf add q k
+p = add p 1
+end
+for j ulong len suf
+put tmp p get suf j
+p = add p 1
+end
+for j ulong p
+if isoid
+put pcoidn j get tmp j
+else
+put pctmpp j get tmp j
+end
+end
+ret p
+end
+
+fn pc_pd8 s view uchar * off ulong to long
+if gt add off 2 len s
+ret -1
+end
+a = get s off
+b = get s add off 1
+if or lt a 48 or gt a 57 or lt b 48 gt b 57
+ret -1
+end
+ret long add mul ulong sub a 48 10 ulong sub b 48
+end
+
+fn pc_pdat s view uchar * to long
+if ne len s 10
+ret -1
+end
+if or ne get s 4 45 ne get s 7 45
+ret -1
+end
+yh = pc_pd8 s 0
+yl = pc_pd8 s 2
+mo = pc_pd8 s 5
+dy = pc_pd8 s 8
+if or lt yh 0 or lt yl 0 or lt mo 1 lt dy 1
+ret -1
+end
+yr = add mul ulong yh 100 ulong yl
+if or lt yr 1970 or gt mo 12 gt dy 31
+ret -1
+end
+ret long pc_dfc yr ulong mo ulong dy
+end
+
+fn pc_jnui parent ulong key view uchar * to uint
+ch = sj_find parent key
+if eq ch 0
+ret 0
+end
+if ne sj_kind ch 4
+ret 0
+end
+nb = sj_numsize ch
+if gt nb 32
+ret 0
+end
+buf = new uchar 32 0
+for j ulong nb
+put buf j sj_numbyte ch j
+end
+v = pc_pui part buf 0 nb
+if lt v 0
+pc_fail pcehtp
+end
+ret uint v
+end
+
+fn pc_jbol parent ulong key view uchar * to bool
+ch = sj_find parent key
+if eq ch 0
+ret false
+end
+ret eq sj_kind ch 5
+end
+
+fn pc_findr nm view uchar * to long
+n = get pcrnod 0
+if eq n 0
+ret -1
+end
+buf = new uchar 128 0
+cur = sj_first n
+while ne cur 0 bound 65536
+k = sj_find cur kname
+if ne k 0
+sz = sj_size k
+if le sz 128
+ln = sj_string k buf
+if sr_equal part buf 0 ln nm
+ret long cur
+end
+end
+end
+cur = sj_next cur
+end
+ret -1
+end
+
+fn pc_ldrow cur ulong fd ulong nd ulong to void
+dn = sj_find cur kdate
+if eq dn 0
+pc_fail pcehtp
+end
+ds = sj_size dn
+if gt ds 32
+pc_fail pcehtp
+end
+db = new uchar 32 0
+dl = sj_string dn db
+dd = pc_pdat part db 0 dl
+if lt dd 0
+pc_fail pcehtp
+end
+pr = pc_jnui cur kprs
+if and ge ulong dd fd lt sub ulong dd fd nd
+idx = sub ulong dd fd
+put pchor idx 1
+put pchpr idx pr
+put pchmg idx pc_jnui cur kmrg
+put pchci idx pc_jnui cur kci
+put pchcd idx pc_jnui cur kcid
+end
+if eq ulong dd get pcolst 0
+put pcolpr 0 pr
+put pcolmg 0 pc_jnui cur kmrg
+put pcolci 0 pc_jnui cur kci
+end
+end
+
+fn pc_ldser sr ulong to void
+fd = get pcfdy 0
+nd = get pcndy 0
+cur = sj_first sr
+while ne cur 0 bound 65536
+pc_ldrow cur fd nd
+cur = sj_next cur
+end
+end
+
+fn pc_loadbase bp view uchar * to void
+root = sj_load bp
+put pcroot 0 root
+ln = sj_find root klast
+if eq ln 0
+pc_fail pcehtp
+end
+ls = sj_size ln
+if gt ls 32
+pc_fail pcehtp
+end
+lb = new uchar 32 0
+ll = sj_string ln lb
+ld = pc_pdat part lb 0 ll
+if lt ld 0
+pc_fail pcehtp
+end
+put pcolst 0 ulong ld
+rn = sj_find root krep
+if eq rn 0
+pc_fail pcehtp
+end
+put pcrnod 0 rn
+cn = sj_find root kcic
+if eq cn 0
+pc_fail pcehtp
+end
+put pccic 0 cn
+sr = sj_find root kser
+if eq sr 0
+pc_fail pcehtp
+end
+pc_ldser sr
+end
+
+fn pc_mapdisp src view uchar * dst edit uchar * to ulong
+p = ulong 0
+n = len pcdmp
+while lt p n bound 4096
+bar = p
+while lt bar n bound 4096
+if eq get pcdmp bar 124
+break
+end
+bar = add bar 1
+end
+eol = add bar 1
+while lt eol n bound 4096
+if eq get pcdmp eol 10
+break
+end
+eol = add eol 1
+end
+if sr_equal src part pcdmp p sub bar p
+dl = sub eol add bar 1
+if gt dl len dst
+pc_fail pcecap
+end
+for j ulong dl
+put dst j get pcdmp add add bar 1 j
+end
+ret dl
+end
+p = add eol 1
+end
+if gt len src len dst
+pc_fail pcecap
+end
+for j ulong len src
+put dst j get src j
+end
+ret len src
+end
+
+fn pc_chkpub vis view uchar * to bool
+ret sr_equal vis kpub
+end
+
+fn pc_isexcl r view uchar * to bool
+if pc_inl r pcexc
+ret true
+end
+ret pc_pfx r pcwpr
+end
+
+fn pc_catst rl ulong bo ulong bl ulong lb view uchar * to void
+ci = get pcctn 0
+if ge ci 512
+pc_fail pcecap
+end
+rb = mul ci 64
+for j ulong rl
+c = get lb j
+put pcctr add rb j c
+end
+put pcctrl ci uint rl
+for j ulong bl
+c = get lb add bo j
+put pcctb add rb j c
+end
+put pcctbl ci uint bl
+put pcctp ci 1
+if pc_sfx part lb 0 rl kmvsuf
+put pcctp ci 0
+end
+put pccto ci uint ci
+put pcctn 0 add ci 1
+end
+
+fn pc_cat1 n ulong lb view uchar * to void
+c1 = ulong 0
+while lt c1 n bound 4096
+if eq get lb c1 9
+break
+end
+c1 = add c1 1
+end
+if ge c1 n
+ret
+end
+c2 = add c1 1
+while lt c2 n bound 4096
+if eq get lb c2 9
+break
+end
+c2 = add c2 1
+end
+c3 = add c2 1
+while lt c3 n bound 4096
+if eq get lb c3 9
+break
+end
+c3 = add c3 1
+end
+c4 = add c3 1
+while lt c4 n bound 4096
+if eq get lb c4 9
+break
+end
+c4 = add c4 1
+end
+c5 = add c4 1
+while lt c5 n bound 4096
+if eq get lb c5 9
+break
+end
+c5 = add c5 1
+end
+if ge add c4 1 n
+ret
+end
+if not pc_chkpub part lb add c4 1 sub c5 add c4 1
+ret
+end
+if or eq c1 0 gt c1 64
+ret
+end
+if pc_isexcl part lb 0 c1
+ret
+end
+c3 = sub c3 add c2 1
+if or eq c3 0 gt c3 64
+ret
+end
+pc_catst c1 add c2 1 c3 lb
+end
+
+fn pc_loadcat path view uchar * to void
+fd = fopen path 0 len path 0 0
+if lt fd 0
+pc_fail pceio
+end
+pc_ropn int fd
+put pcctn 0 0
+lb = new uchar 4096 0
+while true bound 65536
+ln = pc_rln lb 4096
+if lt ln 0
+break
+end
+if gt ln 0
+if ne get lb 0 35
+pc_cat1 ulong ln lb
+end
+end
+end
+rc = fclose int fd
+end
+
+fn pc_ctless i ulong j ulong to bool
+pi = get pcctp i
+pj = get pcctp j
+if ne pi pj
+ret lt pi pj
+end
+li = ulong get pcctrl i
+lj = ulong get pcctrl j
+mn = li
+if lt lj mn
+mn = lj
+end
+bi = mul i 64
+bj = mul j 64
+for k ulong mn
+ca = get pcctr add bi k
+cb = get pcctr add bj k
+if ne ca cb
+ret lt ca cb
+end
+end
+ret lt li lj
+end
+
+fn pc_sortcat to void
+n = get pcctn 0
+i = ulong 1
+while lt i n bound 512
+k = get pccto i
+j = i
+while gt j 0 bound 512
+prv = get pccto sub j 1
+if not pc_ctless ulong k ulong prv
+break
+end
+put pccto j prv
+j = sub j 1
+end
+put pccto j uint k
+i = add i 1
+end
+end
+
+fn pc_seen_d disp view uchar * to bool
+nr = get pcrct 0
+for r ulong nr
+nl = ulong get pcrnl r
+if eq nl len disp
+nb = mul r 64
+same = true
+for j ulong nl
+if ne get pcrnm add nb j get disp j
+same = false
+break
+end
+end
+if same
+ret true
+end
+end
+end
+ret false
+end
+
+fn pc_mgdir rnm view uchar * gd edit uchar * to ulong
+gl = get pcgrtl 0
+if gt add add add gl 1 len rnm len pcgs 256
+pc_fail pcecap
+end
+for j ulong gl
+put gd j get pcgrot j
+end
+p = gl
+if and gt p 0 ne get gd sub p 1 47
+put gd p 47
+p = add p 1
+end
+for j ulong len rnm
+put gd add p j get rnm j
+end
+p = add p len rnm
+for j ulong len pcgs
+put gd add p j get pcgs j
+end
+ret add p len pcgs
+end
+
+fn pc_mrfin nr ulong to void
+if not pc_revp nr
+ret
+end
+gp = uchar 2
+b = new uchar 64 0
+db = mul nr 64
+il = ulong get pcril nr
+for j ulong il
+put b j get pcrid add db j
+end
+if pc_inl part b 0 il pccor
+gp = 0
+else
+if pc_inl part b 0 il pcsit
+gp = 1
+end
+end
+il = ulong get pcrnl nr
+for j ulong il
+put b j get pcrnm add db j
+end
+if pc_inl part b 0 il pccor
+gp = 0
+else
+if and eq gp 2 pc_inl part b 0 il pcsit
+gp = 1
+end
+end
+put pcrgp nr gp
+put pcrht nr 0
+if pc_fprobe nr
+put pcrht nr 1
+end
+put pcrct 0 add nr 1
+end
+
+fn pc_cpgd nr ulong gd view uchar * to void
+gb = mul nr 256
+for j ulong len gd
+put pcrgd add gb j get gd j
+end
+put pcrgl nr uint len gd
+end
+
+fn pc_cpnm nr ulong dnm view uchar * to void
+db = mul nr 64
+for j ulong len dnm
+c = get dnm j
+put pcrnm add db j c
+end
+put pcrnl nr uint len dnm
+end
+
+fn pc_cpid ci ulong nr ulong rnm view uchar * to void
+db = mul nr 64
+for j ulong len rnm
+c = get rnm j
+put pcrid add db j c
+end
+put pcril nr uint len rnm
+rb = mul ci 64
+for j ulong ulong get pcctbl ci
+c = get pcctb add rb j
+put pcrbr add db j c
+end
+put pcrbl nr get pcctbl ci
+put pcrv nr 0
+end
+
+fn pc_mkrepo ci ulong to void
+nr = get pcrct 0
+if ge nr 256
+pc_fail pcecap
+end
+rl = ulong get pcctrl ci
+rb = mul ci 64
+rnm = new uchar 64 0
+for j ulong rl
+put rnm j get pcctr add rb j
+end
+dnm = new uchar 64 0
+dl = pc_mapdisp part rnm 0 rl dnm
+if pc_seen_d part dnm 0 dl
+ret
+end
+gd = new uchar 256 0
+gl = pc_mgdir part rnm 0 rl gd
+fd = fopen gd 0 gl 16384 0
+if lt fd 0
+ret
+end
+rc = fclose int fd
+pc_cpgd nr part gd 0 gl
+pc_cpnm nr part dnm 0 dl
+pc_cpid ci nr part rnm 0 rl
+pc_mrfin nr
+end
+
+fn pc_tle32 b0 ulong to ulong
+t0 = ulong get pctbf b0
+t1 = shl ulong get pctbf add b0 1 8
+t0 = or t0 t1
+t1 = shl ulong get pctbf add b0 2 16
+t0 = or t0 t1
+t1 = shl ulong get pctbf add b0 3 24
+ret or t0 t1
+end
+
+fn pc_accn need ulong gn uint st edit ulong 6 dl edit ulong 11 to void
+for i ulong need
+b0 = mul i 5
+sl = pc_tle32 b0
+mt = get pctbf add b0 4
+if ne get pcblg sl gn
+put pcblg sl gn
+ln = ulong get pcbll sl
+if eq mt 11
+put st 2 add get st 2 ln
+put st 5 add get st 5 1
+else
+if eq and ulong mt 16 0
+put st 0 add get st 0 ln
+else
+put st 1 add get st 1 ln
+put st 4 add get st 4 1
+end
+put st 3 add get st 3 1
+b0 = and ulong mt 15
+if lt b0 11
+put dl b0 add get dl b0 ln
+end
+end
+end
+end
+end
+
+fn pc_accum fp ulong gn uint st edit ulong 6 dl edit ulong 11 to void
+cnt = ulong get pcfpn fp
+off = get pcfpo fp
+done = ulong 0
+while lt done cnt bound 1048576
+need = sub cnt done
+if gt need 104857
+need = 104857
+end
+nb = mul need 5
+k = pread get pctfd 0 pctbf 0 nb long off
+if ne k long nb
+pc_fail pceio
+end
+pc_accn need gn st dl
+done = add done need
+off = add off nb
+end
+end
+
+fn pc_headstat r ulong to void
+gn = add get pcgen 0 1
+put pcgen 0 gn
+st = new ulong 6 0
+dl = new ulong 11 0
+pc_accum ulong get pcrhf r gn st dl
+put pcrs r uint get st 0
+put pcrt r uint get st 1
+put pcrd r uint get st 2
+put pcrf r uint get st 3
+put pcrtf r uint get st 4
+put pcrdf r uint get st 5
+lb = mul r 11
+for k ulong 11
+put pcrlg add lb k uint get dl k
+end
+end
+
+fn pc_pass1 to void
+tf = pc_mkpid false pcpdt
+put pctmpl2 0 tf
+tfd = fopen pctmpp 0 tf 578 384
+if lt tfd 0
+pc_fail pceio
+end
+put pctfd 0 int tfd
+put pctsz 0 0
+put pctbp 0 0
+
+oidf = pc_mkpid true pcpdo
+put pcoinl 0 oidf
+put pcgen 0 0
+
+ci = ulong 0
+while lt ci get pcctn 0 bound 512
+pc_mkrepo ulong get pccto ci
+ci = add ci 1
+end
+
+keep = ulong 0
+r = ulong 0
+while lt r get pcrct 0 bound 256
+pc_alllog r get pcnow 0
+if eq get pcrv r 0
+r = add r 1
+continue
+end
+pc_fplog r get pcnow 0
+fp = ulong 1
+while lt fp get pcfpc 0 bound 32768
+if eq ulong get pcfpr fp r
+pc_lstre r fp
+end
+fp = add fp 1
+end
+pc_tflsh
+pc_batch r
+pc_headstat r
+if lt keep r
+note keep compact if empty repos occurred (rare); all active repos have v > 0 here.
+end
+keep = add keep 1
+r = add r 1
+end
+
+rc = unlink pcoidn 0 get pcoinl 0
+end
+
+fn pc_dayst d ulong rcnt ulong st view ulong 6 dl view ulong 11 to void
+put pcss d get st 0
+put pcst d get st 1
+put pcsd d get st 2
+put pcsf d get st 3
+put pcstf d get st 4
+put pcsdf d get st 5
+put pcsr d uint rcnt
+if ne get pchor d 0
+put pcspr d get pchpr d
+put pcsmg d get pchmg d
+put pcsci d get pchci d
+put pcscd d get pchcd d
+else
+put pcspr d get pcolpr 0
+put pcsmg d get pcolmg 0
+put pcsci d get pcolci 0
+put pcscd d 0
+end
+db = mul d 11
+for k ulong 11
+put pcslg add db k get dl k
+end
+end
+
+fn pc_dayr d ulong gn uint st edit ulong 6 dl edit ulong 11 to ulong
+rcnt = ulong 0
+for r ulong get pcrct 0
+if ne get pcrv r 0
+idx = mul r 1024
+idx = add idx d
+fp = ulong get pcrdfp idx
+if ne fp 0
+rcnt = add rcnt 1
+pc_accum fp gn st dl
+end
+end
+end
+ret rcnt
+end
+
+fn pc_day1 d ulong cum ulong to ulong
+gn = add get pcgen 0 1
+put pcgen 0 gn
+st = new ulong 6 0
+dl = new ulong 11 0
+rcnt = pc_dayr d gn st dl
+pc_dayst d rcnt st dl
+rcnt = ulong get pcdcm d
+cum = add cum rcnt
+put pcsc d uint cum
+put pcsdy d uint rcnt
+ret cum
+end
+
+fn pc_pass2 to void
+nd = get pcndy 0
+cum = get pcpre 0
+for d ulong nd
+cum = pc_day1 d cum
+end
+end
+
+fn pc_rbase to void
+nm = new uchar 64 0
+idb = new uchar 64 0
+for r ulong get pcrct 0
+if eq get pcrv r 0
+continue
+end
+nl = ulong get pcrnl r
+nb = mul r 64
+for j ulong nl
+put nm j get pcrnm add nb j
+end
+nd = pc_findr part nm 0 nl
+put pcrpr r 0
+put pcrmg r 0
+put pcrci r 0
+put pcrar r 0
+if ge nd 0
+put pcrpr r pc_jnui ulong nd kprc
+put pcrmg r pc_jnui ulong nd kmrc
+put pcrci r pc_jnui ulong nd kcicn
+if pc_jbol ulong nd karc
+put pcrar r 1
+end
+end
+nl = ulong get pcril r
+for j ulong nl
+put idb j get pcrid add nb j
+end
+if pc_inl part idb 0 nl pcret
+put pcrar r 1
+end
+end
+end
+
+fn pc_bldcr to void
+cur = sj_first get pcrnod 0
+nb = new uchar 128 0
+while ne cur 0 bound 65536
+kn = sj_find cur kname
+if ne kn 0
+if le sj_size kn 128
+ln = sj_string kn nb
+if and not pc_seen_d part nb 0 ln not pc_isexcl part nb 0 ln
+idx = get pcrcn 0
+if ge idx 512
+pc_fail pcecap
+end
+sznd = sj_find cur ksiz
+sloc = ulong 0
+if ne sznd 0
+sloc = add ulong pc_jnui sznd ksrc ulong pc_jnui sznd ktst
+end
+put pcrck idx sub 0 long cur
+put pcrcl idx sloc
+put pcror idx uint idx
+put pcrcn 0 add idx 1
+end
+end
+end
+cur = sj_next cur
+end
+end
+
+fn pc_srtrl to void
+n = get pcrcn 0
+i = ulong 1
+while lt i n bound 512
+k = get pcror i
+loc = get pcrcl ulong k
+j = i
+while gt j 0 bound 512
+prv = get pcror sub j 1
+if le loc get pcrcl ulong prv
+break
+end
+put pcror j prv
+j = sub j 1
+end
+put pcror j k
+i = add i 1
+end
+end
+
+fn pc_bldrl to void
+put pcrcn 0 0
+for r ulong get pcrct 0
+if ne get pcrv r 0
+idx = get pcrcn 0
+if ge idx 512
+pc_fail pcecap
+end
+put pcrck idx long r
+put pcrcl idx add ulong get pcrs r ulong get pcrt r
+put pcror idx uint idx
+put pcrcn 0 add idx 1
+end
+end
+pc_bldcr
+pc_srtrl
+end
+
+fn pc_suml dst edit ulong * to void
+for k ulong 3
+put dst k 0
+end
+n = get pcrcn 0
+for i ulong n
+k = get pcrck ulong get pcror i
+if ge k 0
+r = ulong k
+put dst 0 add get dst 0 ulong get pcrpr r
+put dst 1 add get dst 1 ulong get pcrci r
+if eq get pcrar r 0
+put dst 2 add get dst 2 1
+end
+else
+nd = ulong sub 0 k
+put dst 0 add get dst 0 ulong pc_jnui nd kprc
+put dst 1 add get dst 1 ulong pc_jnui nd kcicn
+if not pc_jbol nd karc
+put dst 2 add get dst 2 1
+end
+end
+end
+end
+
+fn pc_cicsum to ulong
+s = ulong 0
+cn = get pccic 0
+cur = sj_first cn
+buf = new uchar 32 0
+while ne cur 0 bound 256
+if eq sj_kind cur 4
+nb = sj_numsize cur
+if le nb 32
+for j ulong nb
+put buf j sj_numbyte cur j
+end
+v = pc_pul part buf 0 nb
+if lt v 0
+pc_fail pcehtp
+end
+s = add s ulong v
+end
+end
+cur = sj_next cur
+end
+ret s
+end
+
+fn pc_recon to bool
+if or eq get pcndy 0 0 eq get pcrcn 0 0
+ret false
+end
+sm = new ulong 3 0
+pc_suml sm
+put pcatm 0 0
+put pcarm 0 get sm 2
+ld = sub get pcndy 0 1
+if ne get sm 0 ulong get pcspr ld
+ret false
+end
+if ne get sm 1 ulong get pcsci ld
+ret false
+end
+if ne pc_cicsum ulong get pcsci ld
+ret false
+end
+sl = ulong 0
+db = mul ld 11
+for k ulong 11
+sl = add sl get pcslg add db k
+end
+if ne sl add get pcss ld get pcst ld
+ret false
+end
+if gt get pcsmg ld get pcspr ld
+ret false
+end
+if gt get pcstf ld get pcsf ld
+ret false
+end
+ret true
+end
+
+note JSON emitters.
+fn pc_jkey s view uchar * to void
+pc_jesc s
+sr_byte 58
+end
+
+fn pc_jku k view uchar * v ulong to void
+pc_jkey k
+sr_num v
+end
+
+fn pc_je3 nd ulong to void
+bf = new uchar 16384 0
+sz = sj_size nd
+if gt sz 16384
+pc_fail pcecap
+end
+ln = sj_string nd bf
+pc_jesc part bf 0 ln
+end
+
+fn pc_je1 nd ulong dep ulong to void
+bf = new uchar 256 0
+sr_byte 123
+ch = sj_first nd
+fst = true
+while ne ch 0 bound 65536
+if not fst
+sr_byte 44
+end
+fst = false
+nl = ulong get sjkl ch
+no = ulong get sjko ch
+if gt nl 256
+pc_fail pcecap
+end
+for j ulong nl
+put bf j get sjdec add no j
+end
+pc_jesc part bf 0 nl
+sr_byte 58
+pc_jecho ch add dep 1
+ch = sj_next ch
+end
+sr_byte 125
+end
+
+fn pc_jecho nd ulong dep ulong to void
+if gt dep 128
+pc_fail pcecap
+end
+kd = sj_kind nd
+if eq kd 3
+pc_je3 nd
+ret
+end
+if eq kd 4
+nb = sj_numsize nd
+for j ulong nb
+sr_byte sj_numbyte nd j
+end
+ret
+end
+if eq kd 5
+sr_raw sjetrue
+ret
+end
+if eq kd 6
+sr_raw sjefalse
+ret
+end
+if eq kd 7
+sr_raw sjenull
+ret
+end
+if eq kd 2
+sr_byte 91
+ch = sj_first nd
+fst = true
+while ne ch 0 bound 65536
+if not fst
+sr_byte 44
+end
+fst = false
+pc_jecho ch add dep 1
+ch = sj_next ch
+end
+sr_byte 93
+ret
+end
+if eq kd 1
+pc_je1 nd dep
+ret
+end
+pc_fail pcehtp
+end
+
+fn pc_emit_langs base ulong isrow bool to void
+sr_byte 123
+fst = true
+for k ulong 11
+v = ulong 0
+if isrow
+v = get pcslg add base k
+else
+v = ulong get pcrlg add base k
+end
+if gt v 0
+if not fst
+sr_byte 44
+end
+fst = false
+sr_byte 34
+pc_wlang k
+sr_byte 34
+sr_byte 58
+sr_num v
+end
+end
+sr_byte 125
+end
+
+text pksv "schemaVersion"
+text pkasof "asof"
+text pktz "timezone"
+text pkfst "first"
+text pklst "last"
+text pkser "series"
+text pksum "summary"
+text pkcic "ciConclusions"
+text pkrep "repos"
+text pkevt "events"
+text pkact "activity"
+text pkspol "sourcePolicy"
+text pkcpol "commitPolicy"
+text pkdat "date"
+text pksrc "source"
+text pktst "test"
+text pkdoc "docs"
+text pkfls "files"
+text pktfl "testfiles"
+text pkdfl "docfiles"
+text pklgs "langs"
+text pkloc "loc"
+text pkrps "repos"
+text pkcmt "commits"
+text pkdly "daily"
+text pkprs "prs"
+text pkmrg "merged"
+text pkci "ci"
+text pkcid "ciDaily"
+text pkav "active"
+text pkarv "archived"
+text pknm "name"
+text pkhd "head"
+text pkbr "branch"
+text pkgrp "group"
+text pksiz "size"
+text pkrvs "revisions"
+text pkprc "prCount"
+text pkmrc "mergedCount"
+text pkcicn "ciCount"
+text pkurl "url"
+text pksts "status"
+text pktit "title"
+text pkrpo "repo"
+text pkdtl "detail"
+text pknmb "number"
+text pkstt "state"
+text pkts "timestamp"
+
+fn pc_emit_row d ulong to void
+sr_byte 123
+pc_jkey pkdat
+pc_fmtd add get pcfdy 0 d
+sr_byte 44
+pc_jku pksrc get pcss d
+sr_byte 44
+pc_jku pktst get pcst d
+sr_byte 44
+pc_jku pkdoc get pcsd d
+sr_byte 44
+pc_jku pkfls get pcsf d
+sr_byte 44
+pc_jku pktfl get pcstf d
+sr_byte 44
+pc_jku pkdfl get pcsdf d
+sr_byte 44
+pc_jkey pklgs
+pc_emit_langs mul d 11 true
+sr_byte 44
+pc_jku pkloc add get pcss d get pcst d
+sr_byte 44
+pc_jku pkrps ulong get pcsr d
+sr_byte 44
+pc_jku pkcmt ulong get pcsc d
+sr_byte 44
+pc_jku pkdly ulong get pcsdy d
+sr_byte 44
+pc_jku pkprs ulong get pcspr d
+sr_byte 44
+pc_jku pkmrg ulong get pcsmg d
+sr_byte 44
+pc_jku pkci ulong get pcsci d
+sr_byte 44
+pc_jku pkcid ulong get pcscd d
+sr_byte 125
+end
+
+fn pc_emit_sum to void
+d = sub get pcndy 0 1
+sr_byte 123
+pc_jku pksrc get pcss d
+sr_byte 44
+pc_jku pktst get pcst d
+sr_byte 44
+pc_jku pkdoc get pcsd d
+sr_byte 44
+pc_jku pkfls get pcsf d
+sr_byte 44
+pc_jku pktfl get pcstf d
+sr_byte 44
+pc_jku pkdfl get pcsdf d
+sr_byte 44
+pc_jku pkloc add get pcss d get pcst d
+sr_byte 44
+pc_jku pkrps ulong get pcsr d
+sr_byte 44
+pc_jku pkcmt ulong get pcsc d
+sr_byte 44
+pc_jku pkdly ulong get pcsdy d
+sr_byte 44
+pc_jku pkprs ulong get pcspr d
+sr_byte 44
+pc_jku pkmrg ulong get pcsmg d
+sr_byte 44
+pc_jku pkci ulong get pcsci d
+sr_byte 44
+pc_jku pkcid ulong get pcscd d
+sr_byte 44
+pc_jku pkav get pcarm 0
+sr_byte 44
+pc_jku pkarv sub get pcrcn 0 get pcarm 0
+sr_byte 125
+end
+
+fn pc_emit_mr r ulong to void
+sr_byte 123
+nm = new uchar 64 0
+nl = ulong get pcrnl r
+nb = mul r 64
+for j ulong nl
+put nm j get pcrnm add nb j
+end
+pc_jkey pknm
+pc_jesc part nm 0 nl
+sr_byte 44
+pc_jkey pkhd
+sr_byte 34
+hb = mul r 40
+for j ulong 40
+sr_byte get pcrhd add hb j
+end
+sr_byte 34
+sr_byte 44
+pc_jkey pkbr
+bl = ulong get pcrbl r
+for j ulong bl
+put nm j get pcrbr add nb j
+end
+pc_jesc part nm 0 bl
+sr_byte 44
+pc_jkey pkfst
+pc_fmtd ulong get pcrfd r
+sr_byte 44
+pc_jkey pklst
+pc_fmtd ulong get pcrld r
+sr_byte 44
+pc_jkey pkarv
+if ne get pcrar r 0
+sr_raw sjetrue
+else
+sr_raw sjefalse
+end
+sr_byte 44
+pc_jkey pkgrp
+sr_byte 34
+pc_wgrp get pcrgp r get pcrar r
+sr_byte 34
+sr_byte 44
+pc_jkey pksiz
+sr_byte 123
+pc_jku pksrc ulong get pcrs r
+sr_byte 44
+pc_jku pktst ulong get pcrt r
+sr_byte 44
+pc_jku pkdoc ulong get pcrd r
+sr_byte 44
+pc_jku pkfls ulong get pcrf r
+sr_byte 44
+pc_jku pktfl ulong get pcrtf r
+sr_byte 44
+pc_jku pkdfl ulong get pcrdf r
+sr_byte 125
+sr_byte 44
+pc_jkey pklgs
+pc_emit_langs mul r 11 false
+sr_byte 44
+pc_jku pkrvs ulong get pcrv r
+sr_byte 44
+pc_jku pkprc ulong get pcrpr r
+sr_byte 44
+pc_jku pkmrc ulong get pcrmg r
+sr_byte 44
+pc_jku pkcicn ulong get pcrci r
+if and ne get pcrht r 0 eq get pcrar r 0
+sr_byte 44
+pc_jkey pkurl
+sr_byte 34
+sr_raw pcru
+il = ulong get pcril r
+for j ulong il
+put nm j get pcrid add nb j
+end
+sr_bytes part nm 0 il 0 il
+sr_byte 34
+end
+sr_byte 125
+end
+
+fn pc_emit_cr nd ulong to void
+sr_byte 123
+ch = sj_first nd
+fst = true
+hasr = false
+bf = new uchar 256 0
+while ne ch 0 bound 65536
+if sj_keyis ch krec
+hasr = true
+end
+if and not sj_keyis ch kurl not sj_keyis ch krid
+if not fst
+sr_byte 44
+end
+fst = false
+nl = ulong get sjkl ch
+no = ulong get sjko ch
+if gt nl 256
+pc_fail pcecap
+end
+for j ulong nl
+put bf j get sjdec add no j
+end
+pc_jesc part bf 0 nl
+sr_byte 58
+pc_jecho ch 0
+end
+ch = sj_next ch
+end
+if not hasr
+if not fst
+sr_byte 44
+end
+pc_jkey krec
+pc_fmtd get pcolst 0
+end
+sr_byte 125
+end
+
+fn pc_evh dt view uchar * st view uchar * tt view uchar * to void
+sr_byte 123
+pc_jkey pkdat
+pc_jesc dt
+sr_byte 44
+pc_jkey pksts
+pc_jesc st
+sr_byte 44
+pc_jkey pktit
+pc_jesc tt
+sr_byte 44
+end
+
+fn pc_evt rp view uchar * dx view uchar * ur view uchar * to void
+pc_jkey pkrpo
+pc_jesc rp
+sr_byte 44
+pc_jkey pkdtl
+pc_jesc dx
+sr_byte 44
+pc_jkey pkurl
+pc_jesc ur
+sr_byte 125
+end
+
+fn pc_emit_ev to void
+sr_byte 91
+pc_evh pevd0 pevs0 pevt0
+pc_evt pevr0 pevx0 pevu0
+sr_byte 44
+pc_evh pevd1 pevs1 pevt1
+pc_evt pevr1 pevx1 pevu1
+sr_byte 44
+pc_evh pevd2 pevs2 pevt2
+pc_evt pevr2 pevx2 pevu2
+sr_byte 44
+pc_evh pevd3 pevs3 pevt3
+pc_evt pevr3 pevx3 pevu3
+sr_byte 44
+pc_evh pevd4 pevs4 pevt4
+pc_evt pevr4 pevx4 pevu4
+sr_byte 44
+pc_evh pevd5 pevs5 pevt5
+pc_evt pevr5 pevx5 pevu5
+sr_byte 44
+pc_evh pevd6 pevs6 pevt6
+pc_evt pevr6 pevx6 pevu6
+sr_byte 44
+pc_evh pevd7 pevs7 pevt7
+pc_evt pevr7 pevx7 pevu7
+sr_byte 93
+end
+
+fn pc_act1 j ulong to void
+sr_byte 123
+r = ulong get pcacr j
+nl = ulong get pcrnl r
+nb = mul r 64
+nm = new uchar 64 0
+for k ulong nl
+put nm k get pcrnm add nb k
+end
+pc_jkey pkrpo
+pc_jesc part nm 0 nl
+sr_byte 44
+sl = ulong get pcacl j
+mb = mul j 512
+sb = new uchar 512 0
+for k ulong sl
+put sb k get pcacm add mb k
+end
+pc_jkey pktit
+pc_jesc part sb 0 sl
+sr_byte 44
+pc_jkey pknmb
+sr_byte 34
+hb = mul j 40
+for k ulong 7
+sr_byte get pcacs add hb k
+end
+sr_byte 34
+sr_byte 44
+pc_jkey pkurl
+if ne get pcrht r 0
+sr_byte 34
+sr_raw pcru
+il = ulong get pcril r
+for k ulong il
+sr_byte get pcrid add nb k
+end
+sr_raw pcrc
+for k ulong 40
+sr_byte get pcacs add hb k
+end
+sr_byte 34
+else
+sr_raw pcem
+end
+sr_byte 44
+pc_jkey pkstt
+pc_jesc pcst0
+sr_byte 44
+pc_jkey pkdat
+pc_fmtd ulong get pcacd j
+sr_byte 44
+pc_jkey pkts
+pc_fmtts ulong get pcact j 0
+sr_byte 125
+end
+
+fn pc_emit_act to void
+sr_byte 91
+for j ulong get pcactc 0
+if gt j 0
+sr_byte 44
+end
+pc_act1 j
+end
+sr_byte 93
+end
+
+fn pc_write_json tp view uchar * to void
+sr_open tp
+sr_byte 123
+pc_jku pksv 2
+sr_byte 44
+pc_jkey pkasof
+pc_fmtts ulong get pcnow 0 get pcnms 0
+sr_byte 44
+pc_jkey pktz
+pc_jesc pctz
+sr_byte 44
+pc_jkey pkfst
+pc_jesc pcfst
+sr_byte 44
+pc_jkey pklst
+pc_fmtd get pcldy 0
+sr_byte 44
+pc_jkey pkser
+sr_byte 91
+for d ulong get pcndy 0
+if gt d 0
+sr_byte 44
+end
+pc_emit_row d
+end
+sr_byte 93
+sr_byte 44
+pc_jkey pksum
+pc_emit_sum
+sr_byte 44
+pc_jkey pkcic
+pc_jecho get pccic 0 0
+sr_byte 44
+pc_jkey pkrep
+sr_byte 91
+for i ulong get pcrcn 0
+if gt i 0
+sr_byte 44
+end
+k = get pcrck ulong get pcror i
+if ge k 0
+pc_emit_mr ulong k
+else
+pc_emit_cr ulong sub 0 k
+end
+end
+sr_byte 93
+sr_byte 44
+pc_jkey pkevt
+pc_emit_ev
+sr_byte 44
+pc_jkey pkact
+pc_emit_act
+sr_byte 44
+pc_jkey pkspol
+pc_jesc pspol
+sr_byte 44
+pc_jkey pkcpol
+pc_jesc pcpol
+sr_byte 125
+sr_close
+end
+
+fn pc_renam tmp view uchar * dst view uchar * to void
+pc_pclr
+pc_padd tmp
+pc_padd dst
+rc = renames pcarg 0 get pcprp 0 0
+if ne rc 0
+u = unlink tmp 0 len tmp
+pc_fail pceio
+end
+end
+
+text pkday "days"
+
+fn pc_stdout to void
+ld = sub get pcndy 0 1
+loc = add get pcss ld get pcst ld
+db = mul ld 11
+oml = get pcslg add db 5
+cm = ulong get pcsc ld
+sr_init
+sr_raw pcokpre
+sr_raw pkday
+sr_byte 61
+sr_num get pcndy 0
+sr_byte 32
+sr_raw pkrps
+sr_byte 61
+sr_num get pcrcn 0
+sr_byte 32
+sr_raw pkloc
+sr_byte 61
+sr_num loc
+sr_byte 32
+sr_raw pcl5
+sr_byte 61
+sr_num oml
+sr_byte 32
+sr_raw pkcmt
+sr_byte 61
+sr_num cm
+sr_byte 10
+sr_flush
+end
+
+fn pc_finout to void
+ol = get pcoutl 0
+outp = new uchar 1024 0
+for j ulong ol
+put outp j get pcoutp j
+end
+tmpp = new uchar 1024 0
+for j ulong ol
+put tmpp j get pcoutp j
+end
+for j ulong len pctmpx
+put tmpp add ol j get pctmpx j
+end
+tl = add ol len pctmpx
+pc_write_json part tmpp 0 tl
+pc_renam part tmpp 0 tl part outp 0 ol
+pc_stdout
+end
+
+fn pc_initd to void
+ns = realns
+sec = div ns 1000000000
+put pcnow 0 sec
+put pcnms 0 ulong rem div ns 1000000 1000
+fd = pc_dfc 2026 9 18
+ld = pc_chday ulong sec
+if lt ld fd
+pc_fail pcehtp
+end
+nd = add sub ld fd 1
+if or eq nd 0 gt nd 1024
+pc_fail pcecap
+end
+put pcfdy 0 fd
+put pcldy 0 ld
+put pcndy 0 nd
+end
+
+fn main to int
+if ne argcnt 5
+pc_fail pceag
+end
+bp = new uchar 1024 0
+bl = argread 1 bp 0 len bp
+if or le bl 0 gt bl 1024
+pc_fail pceag
+end
+cp = new uchar 1024 0
+cl = argread 2 cp 0 len cp
+if or le cl 0 gt cl 1024
+pc_fail pceag
+end
+gl = argread 3 pcgrot 0 len pcgrot
+if or le gl 0 gt gl 256
+pc_fail pceag
+end
+put pcgrtl 0 ulong gl
+ol = argread 4 pcoutp 0 len pcoutp
+if or le ol 0 gt ol 900
+pc_fail pceag
+end
+put pcoutl 0 ulong ol
+pc_initd
+pc_loadbase part bp 0 ulong bl
+pc_loadcat part cp 0 ulong cl
+pc_sortcat
+pc_pass1
+pc_rbase
+pc_pass2
+pc_bldrl
+ok = pc_recon
+rc = fclose get pctfd 0
+u = unlink pctmpp 0 get pctmpl2 0
+if not ok
+pc_fail pcerec
+end
+pc_finout
+ret 0
+end

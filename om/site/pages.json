@@ -197,7 +197,7 @@
   {
     "path": "/progress/",
     "title": "Project progress",
-    "description": "Source lines, revisions, test footprint and verification activity across the public repositories, read from GitHub and published with reviewed releases.",
+    "description": "Source lines, revisions, Omega (.om) growth, test footprint and public repositories tracked from canonical bare Git on Spark and published with reviewed releases.",
     "area": "Machine",
     "mode": "render",
     "source": "",

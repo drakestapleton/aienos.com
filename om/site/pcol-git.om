@@ -1,0 +1,1037 @@
+note pcol-git.om: subprocess runner, buffered pipe reader, git scanners, cat-file batch, Forge probe.
+note Every identifier (global, text, local, param, fn) is <= 8 bytes for pinned omc 3ad9f10f compatibility.
+
+global pcpfd int 4
+global pcrpos ulong 1
+global pcrlen ulong 1
+global pcreof uchar 1
+global pcprp ulong 1
+global pcpipe uchar 8
+global pctbp ulong 1
+global pck0 ulong 1
+global pcah4 uchar 40
+global pch20 uchar 20
+
+fn pc_le32 buf view uchar * off ulong to ulong
+b0 = ulong get buf off
+b1 = ulong get buf add off 1
+b2 = ulong get buf add off 2
+b3 = ulong get buf add off 3
+ret or or b0 shl b1 8 or shl b2 16 shl b3 24
+end
+
+fn pc_wle32 dst edit uchar * off ulong v ulong to void
+put dst off uchar and v 255
+put dst add off 1 uchar and shr v 8 255
+put dst add off 2 uchar and shr v 16 255
+put dst add off 3 uchar and shr v 24 255
+end
+
+fn pc_pclr to void
+put pcarg 0 0
+put pcarg 1 0
+put pcprp 0 2
+end
+
+fn pc_pbeg to ulong
+n = add ulong get pcarg 0 mul ulong get pcarg 1 256
+n = add n 1
+if gt n 64
+pc_fail pcecap
+end
+put pcarg 0 uchar and n 255
+put pcarg 1 uchar shr n 8
+ret get pcprp 0
+end
+
+fn pc_padd s view uchar * to void
+pos = pc_pbeg
+m = len s
+if gt add add pos 2 m len pcarg
+pc_fail pcecap
+end
+put pcarg pos uchar and m 255
+put pcarg add pos 1 uchar shr m 8
+pos = add pos 2
+for j ulong m
+put pcarg add pos j get s j
+end
+put pcprp 0 add pos m
+end
+
+fn pc_pagd r ulong to void
+pos = pc_pbeg
+gl = ulong get pcrgl r
+m = add len pcgd gl
+if gt add add pos 2 m len pcarg
+pc_fail pcecap
+end
+put pcarg pos uchar and m 255
+put pcarg add pos 1 uchar shr m 8
+pos = add pos 2
+for j ulong len pcgd
+put pcarg add pos j get pcgd j
+end
+pos = add pos len pcgd
+gb = mul r 256
+for j ulong gl
+put pcarg add pos j get pcrgd add gb j
+end
+put pcprp 0 add pos gl
+end
+
+fn pc_pabr r ulong to void
+pos = pc_pbeg
+bl = ulong get pcrbl r
+m = add add len pchdr bl len pchsf
+if gt add add pos 2 m len pcarg
+pc_fail pcecap
+end
+put pcarg pos uchar and m 255
+put pcarg add pos 1 uchar shr m 8
+pos = add pos 2
+for j ulong len pchdr
+put pcarg add pos j get pchdr j
+end
+pos = add pos len pchdr
+bb = mul r 64
+for j ulong bl
+put pcarg add pos j get pcrbr add bb j
+end
+pos = add pos bl
+for j ulong len pchsf
+put pcarg add pos j get pchsf j
+end
+put pcprp 0 add pos len pchsf
+end
+
+fn pc_pahd r ulong to void
+pos = pc_pbeg
+if gt add pos 42 len pcarg
+pc_fail pcecap
+end
+put pcarg pos 40
+put pcarg add pos 1 0
+pos = add pos 2
+hb = mul r 40
+for j ulong 40
+put pcarg add pos j get pcrhd add hb j
+end
+put pcprp 0 add pos 40
+end
+
+fn pc_pafp fp ulong to void
+pos = pc_pbeg
+if gt add pos 42 len pcarg
+pc_fail pcecap
+end
+put pcarg pos 40
+put pcarg add pos 1 0
+pos = add pos 2
+sha = new uchar 20 0
+sb = mul fp 20
+for j ulong 20
+put sha j get pcfps add sb j
+end
+hx = new uchar 40 0
+pc_w40 hx 0 sha
+for j ulong 40
+put pcarg add pos j get hx j
+end
+put pcprp 0 add pos 40
+end
+
+fn pc_spawn infd int outw int to int
+pid = fork
+if lt pid 0
+pc_fail pcegit
+end
+if eq pid 0
+if ge infd 0
+rc = dupfd infd 0 0
+if lt rc 0
+exit 127
+end
+end
+rc = dupfd outw 1 0
+if lt rc 0
+exit 127
+end
+ef = fopen pcdn 0 len pcdn 1 0
+if ge ef 0
+rc = dupfd int ef 2 0
+end
+rc = execprog pcarg 0 get pcprp 0
+exit 127
+end
+ret int pid
+end
+
+fn pc_wait pid int to bool
+rc = waitpid pid pcsta 0 4 0
+if ne rc long pid
+ret false
+end
+st = or uint get pcsta 0 shl uint get pcsta 1 8
+ret eq st 0
+end
+
+fn pc_ropn fd int to void
+put pcpfd 0 fd
+put pcrpos 0 0
+put pcrlen 0 0
+put pcreof 0 0
+end
+
+fn pc_rref to bool
+if ne get pcreof 0 0
+ret false
+end
+k = read get pcpfd 0 pcio 0 len pcio
+if lt k 0
+pc_fail pceio
+end
+if eq k 0
+put pcreof 0 1
+put pcrpos 0 0
+put pcrlen 0 0
+ret false
+end
+put pcrpos 0 0
+put pcrlen 0 ulong k
+ret true
+end
+
+fn pc_rln dst edit uchar * cap ulong to long
+st = ulong 0
+any = false
+while true bound 1048576
+if ge get pcrpos 0 get pcrlen 0
+if not pc_rref
+if not any
+ret -1
+end
+ret long st
+end
+end
+any = true
+p = get pcrpos 0
+n = get pcrlen 0
+while lt p n bound 65536
+c = get pcio p
+p = add p 1
+if eq c 10
+put pcrpos 0 p
+ret long st
+end
+if lt st cap
+put dst st c
+st = add st 1
+end
+end
+put pcrpos 0 p
+end
+ret -1
+end
+
+fn pc_rnul dst edit uchar * cap ulong to long
+st = ulong 0
+any = false
+while true bound 1048576
+if ge get pcrpos 0 get pcrlen 0
+if not pc_rref
+if not any
+ret -1
+end
+ret long st
+end
+end
+any = true
+p = get pcrpos 0
+n = get pcrlen 0
+while lt p n bound 65536
+c = get pcio p
+p = add p 1
+if eq c 0
+put pcrpos 0 p
+ret long st
+end
+if lt st cap
+put dst st c
+st = add st 1
+end
+end
+put pcrpos 0 p
+end
+ret -1
+end
+
+fn pc_rbyt to int
+if ge get pcrpos 0 get pcrlen 0
+if not pc_rref
+ret -1
+end
+end
+p = get pcrpos 0
+b = get pcio p
+put pcrpos 0 add p 1
+ret int b
+end
+
+fn pc_drain to void
+while pc_rref bound 1048576
+end
+end
+
+fn pc_ple32 off ulong to int
+b0 = ulong get pcpipe off
+b1 = shl ulong get pcpipe add off 1 8
+b2 = shl ulong get pcpipe add off 2 16
+b3 = shl ulong get pcpipe add off 3 24
+ret int or or b0 b1 or b2 b3
+end
+
+fn pc_mpip pr edit int * to void
+rc = pipefds pcpipe 0 8 0
+if ne rc 0
+pc_fail pceio
+end
+put pr 0 pc_ple32 0
+put pr 1 pc_ple32 4
+end
+
+fn pc_revp r ulong to bool
+pc_pclr
+pc_padd pcgt
+pc_pagd r
+pc_padd pcgt2
+pc_padd pcgt3
+pc_pabr r
+pip = new int 2 0
+pc_mpip pip
+inf = fopen pcdn 0 len pcdn 0 0
+if lt inf 0
+pc_fail pceio
+end
+pid = pc_spawn int inf get pip 1
+rc = fclose int inf
+rc = fclose get pip 1
+pc_ropn get pip 0
+lb = new uchar 128 0
+ln = pc_rln lb 128
+pc_drain
+rc = fclose get pip 0
+if not pc_wait pid
+ret false
+end
+if lt ln 40
+ret false
+end
+sha = new uchar 20 0
+if not pc_g40 lb 0 sha 0
+ret false
+end
+hb = mul r 40
+for j ulong 40
+put pcrhd add hb j get lb j
+end
+ret true
+end
+
+note Update top-12 activity leaderboard, deduplicated on (repo_idx, subj).
+fn pc_acteq idx ulong sb view uchar * to bool
+sl = ulong get pcacl idx
+if ne sl len sb
+ret false
+end
+off = mul idx 512
+for j ulong sl
+if ne get pcacm add off j get sb j
+ret false
+end
+end
+ret true
+end
+
+fn pc_actmv dst ulong src ulong to void
+put pcact dst get pcact src
+put pcacr dst get pcacr src
+put pcacd dst get pcacd src
+put pcacl dst get pcacl src
+d0 = mul dst 40
+s0 = mul src 40
+for j ulong 40
+c = get pcacs add s0 j
+put pcacs add d0 j c
+end
+d0 = mul dst 512
+s0 = mul src 512
+for j ulong ulong get pcacl src
+c = get pcacm add s0 j
+put pcacm add d0 j c
+end
+end
+
+fn pc_actpt pos ulong ct long r ulong cday ulong sb view uchar * to void
+put pcact pos ct
+put pcacr pos uint r
+put pcacd pos uint cday
+d0 = mul pos 40
+for j ulong 40
+put pcacs add d0 j get pcah4 j
+end
+sl = len sb
+if gt sl 512
+sl = 512
+end
+put pcacl pos uint sl
+d1 = mul pos 512
+for j ulong sl
+put pcacm add d1 j get sb j
+end
+end
+
+fn pc_actins ct long r ulong cday ulong sb view uchar * to void
+sl = len sb
+if gt sl 512
+sl = 512
+end
+n = get pcactc 0
+dup = ulong 99
+for j ulong n
+if eq ulong get pcacr j r
+if pc_acteq j part sb 0 sl
+dup = j
+break
+end
+end
+end
+if lt dup 99
+if le ct get pcact dup
+ret
+end
+k = dup
+while gt add k 1 1 bound 16
+if ge get pcact sub k 1 ct
+break
+end
+pc_actmv k sub k 1
+k = sub k 1
+end
+pc_actpt k ct r cday part sb 0 sl
+ret
+end
+if and eq n 12 le ct get pcact 11
+ret
+end
+pos = n
+if eq pos 12
+pos = 11
+else
+put pcactc 0 add n 1
+end
+while gt pos 0 bound 16
+if ge get pcact sub pos 1 ct
+break
+end
+pc_actmv pos sub pos 1
+pos = sub pos 1
+end
+pc_actpt pos ct r cday part sb 0 sl
+end
+
+note Parse commit subject trim helper (leading/trailing spaces/tabs/CR).
+fn pc_trim s view uchar * off ulong cnt ulong to ulong
+a = off
+b = add off cnt
+while lt a b bound 8192
+c = get s a
+if and and ne c 32 ne c 9 ne c 13
+break
+end
+a = add a 1
+end
+while gt b a bound 8192
+c = get s sub b 1
+if and and ne c 32 ne c 9 ne c 13
+break
+end
+b = sub b 1
+end
+put pck0 0 a
+ret sub b a
+end
+
+fn pc_all1 r ulong nows long ln ulong lb view uchar * to void
+if lt ln 43
+ret
+end
+if ne get lb 40 9
+ret
+end
+sha = new uchar 20 0
+if not pc_g40 lb 0 sha 0
+ret
+end
+tb = ulong 41
+while lt tb ln bound 4096
+if eq get lb tb 9
+break
+end
+tb = add tb 1
+end
+if ge tb ln
+ret
+end
+ct = pc_pul part lb 41 sub tb 41
+if or lt ct 0 gt ct nows
+ret
+end
+cd = pc_chday ulong ct
+if eq get pcrv r 0
+put pcrfd r uint cd
+put pcrld r uint cd
+else
+if lt cd ulong get pcrfd r
+put pcrfd r uint cd
+end
+if gt cd ulong get pcrld r
+put pcrld r uint cd
+end
+end
+put pcrv r add get pcrv r 1
+if pc_cins sha
+if lt cd get pcfdy 0
+put pcpre 0 add get pcpre 0 1
+else
+di = sub cd get pcfdy 0
+if lt di get pcndy 0
+put pcdcm di add get pcdcm di 1
+end
+end
+end
+tl = pc_trim lb add tb 1 sub ln add tb 1
+for j ulong 40
+put pcah4 j get lb j
+end
+pc_actins ct r cd part lb get pck0 0 tl
+end
+
+fn pc_alllog r ulong nows long to void
+pc_pclr
+pc_padd pcgt
+pc_pagd r
+pc_padd pcgt4
+pc_padd pcgt5
+pc_pahd r
+pip = new int 2 0
+pc_mpip pip
+inf = fopen pcdn 0 len pcdn 0 0
+if lt inf 0
+pc_fail pceio
+end
+pid = pc_spawn int inf get pip 1
+rc = fclose int inf
+rc = fclose get pip 1
+pc_ropn get pip 0
+lb = new uchar 4096 0
+while true bound 262144
+ln = pc_rln lb 4096
+if lt ln 0
+break
+end
+if gt ln 0
+pc_all1 r nows ulong ln lb
+end
+end
+rc = fclose get pip 0
+if not pc_wait pid
+pc_fail pcegit
+end
+end
+
+fn pc_alcfp r ulong sha view uchar * to ulong
+n = get pcfpc 0
+if ge n 32768
+pc_fail pcecap
+end
+sb = mul n 20
+for j ulong 20
+put pcfps add sb j get sha j
+end
+put pcfpr n uint r
+put pcfpo n 0
+put pcfpn n 0
+put pcfpc 0 add n 1
+ret n
+end
+
+fn pc_ish20 sha view uchar * to bool
+for j ulong 20
+if ne get sha j get pch20 j
+ret false
+end
+end
+ret true
+end
+
+fn pc_fpneed base ulong cnt ulong to bool
+for d ulong cnt
+if eq get pcrdfp add base d 0
+ret true
+end
+end
+ret false
+end
+
+fn pc_fpfil base ulong cnt ulong fp ulong to void
+for d ulong cnt
+if eq get pcrdfp add base d 0
+put pcrdfp add base d uint fp
+end
+end
+end
+
+fn pc_fp1 r ulong nows long ln ulong lb view uchar * to bool
+if lt ln 42
+ret false
+end
+if ne get lb 40 9
+ret false
+end
+sha = new uchar 20 0
+if not pc_g40 lb 0 sha 0
+ret false
+end
+ct = pc_pul part lb 41 sub ln 41
+if or lt ct 0 gt ct nows
+ret false
+end
+lo = pc_chday ulong ct
+if gt lo get pcfdy 0
+lo = sub lo get pcfdy 0
+else
+lo = 0
+end
+base = add mul r 1024 lo
+lo = sub get pcndy 0 lo
+need = pc_fpneed base lo
+ism = pc_ish20 sha
+if or need and ism eq get pcrhf r 0
+fp = pc_alcfp r sha
+if and ism eq get pcrhf r 0
+put pcrhf r uint fp
+end
+if need
+pc_fpfil base lo fp
+end
+end
+ret true
+end
+
+fn pc_fphx r ulong to void
+hx = new uchar 40 0
+hb = mul r 40
+for j ulong 40
+put hx j get pcrhd add hb j
+end
+h20 = new uchar 20 0
+ok = pc_g40 hx 0 h20 0
+for j ulong 20
+put pch20 j get h20 j
+end
+put pcrhf r 0
+end
+
+fn pc_alch r ulong to void
+h20 = new uchar 20 0
+for j ulong 20
+put h20 j get pch20 j
+end
+fp = pc_alcfp r h20
+put pcrhf r uint fp
+end
+
+fn pc_fplog r ulong nows long to void
+pc_fphx r
+pc_pclr
+pc_padd pcgt
+pc_pagd r
+pc_padd pcgt4
+pc_padd pcgt6
+pc_padd pcgt7
+pc_pahd r
+pip = new int 2 0
+pc_mpip pip
+inf = fopen pcdn 0 len pcdn 0 0
+if lt inf 0
+pc_fail pceio
+end
+pid = pc_spawn int inf get pip 1
+rc = fclose int inf
+rc = fclose get pip 1
+pc_ropn get pip 0
+lb = new uchar 256 0
+while true bound 262144
+ln = pc_rln lb 256
+if lt ln 0
+break
+end
+ig = pc_fp1 r nows ulong ln lb
+end
+rc = fclose get pip 0
+if not pc_wait pid
+pc_fail pcegit
+end
+if eq get pcrhf r 0
+pc_alch r
+end
+end
+
+note Buffered tree writer: pack 5-byte (slot: u32 LE, meta: u8) into pctbf and write to pctfd.
+fn pc_tflsh to void
+bp = get pctbp 0
+if eq bp 0
+ret
+end
+p = ulong 0
+while lt p bp bound 65536
+k = write get pctfd 0 pctbf p sub bp p
+if le k 0
+pc_fail pceio
+end
+p = add p ulong k
+end
+put pctsz 0 add get pctsz 0 bp
+put pctbp 0 0
+end
+
+fn pc_temit sl ulong mt uchar to void
+bp = get pctbp 0
+if gt add bp 5 len pctbf
+pc_tflsh
+bp = 0
+end
+put pctbf bp uchar and sl 255
+put pctbf add bp 1 uchar and shr sl 8 255
+put pctbf add bp 2 uchar and shr sl 16 255
+put pctbf add bp 3 uchar and shr sl 24 255
+put pctbf add bp 4 mt
+put pctbp 0 add bp 5
+end
+
+note Scan ls-tree -r -z for fp_id; queue unknown blobs in pcmis.
+fn pc_lst1 n ulong lb view uchar * to bool
+tb = ulong 0
+while lt tb n bound 4096
+if eq get lb tb 9
+break
+end
+tb = add tb 1
+end
+if or eq tb 0 ge add tb 1 n
+ret false
+end
+sp1 = ulong 0
+while lt sp1 tb bound 4096
+if eq get lb sp1 32
+break
+end
+sp1 = add sp1 1
+end
+sp2 = add sp1 1
+while lt sp2 tb bound 4096
+if eq get lb sp2 32
+break
+end
+sp2 = add sp2 1
+end
+if or ge sp2 tb ne sub tb add sp2 1 40
+ret false
+end
+if not sr_equal part lb add sp1 1 sub sub sp2 sp1 1 pcgb
+ret false
+end
+oid = new uchar 20 0
+if not pc_g40 lb add sp2 1 oid 0
+ret false
+end
+issym = sr_equal part lb 0 sp1 pcsm
+mt = pc_cls part lb add tb 1 sub n add tb 1 issym
+if eq mt 255
+ret false
+end
+sl = pc_bins oid
+if eq get pcbll sl 4294967295
+put pcbll sl 4294967294
+m = get pcmsc 0
+if ge m len pcmis
+pc_fail pcecap
+end
+put pcmis m uint sl
+put pcmsc 0 add m 1
+end
+pc_temit sl mt
+ret true
+end
+
+fn pc_lstre r ulong fp ulong to void
+pc_pclr
+pc_padd pcgt
+pc_pagd r
+pc_padd pcgt8
+pc_padd pcgt9
+pc_padd pcgt0
+pc_pafp fp
+pip = new int 2 0
+pc_mpip pip
+inf = fopen pcdn 0 len pcdn 0 0
+if lt inf 0
+pc_fail pceio
+end
+pid = pc_spawn int inf get pip 1
+rc = fclose int inf
+rc = fclose get pip 1
+pc_ropn get pip 0
+put pcfpo fp add get pctsz 0 get pctbp 0
+cnt = ulong 0
+lb = new uchar 4096 0
+while true bound 1048576
+ln = pc_rnul lb 4096
+if lt ln 0
+break
+end
+if pc_lst1 ulong ln lb
+cnt = add cnt 1
+end
+end
+put pcfpn fp uint cnt
+rc = fclose get pip 0
+if not pc_wait pid
+pc_fail pcegit
+end
+end
+
+fn pc_scan_body sz ulong to ulong
+hasnul = false
+lines = ulong 0
+lastb = uchar 0
+left = sz
+while gt left 0 bound 1048576
+if ge get pcrpos 0 get pcrlen 0
+if not pc_rref
+pc_fail pceio
+end
+end
+p = get pcrpos 0
+av = sub get pcrlen 0 p
+tk = av
+if gt tk left
+tk = left
+end
+lastb = get pcio sub add p tk 1
+i = p
+lim = add p tk
+while lt i lim bound 65536
+c = get pcio i
+if eq c 10
+lines = add lines 1
+else
+if eq c 0
+hasnul = true
+end
+end
+i = add i 1
+end
+put pcrpos 0 lim
+left = sub left tk
+end
+if hasnul
+ret 0
+end
+if and gt sz 0 ne lastb 10
+lines = add lines 1
+end
+ret lines
+end
+
+fn pc_wbch to void
+m = get pcmsc 0
+on = get pcoinl 0
+ofd = fopen pcoidn 0 on 577 384
+if lt ofd 0
+pc_fail pceio
+end
+sha = new uchar 20 0
+hx = new uchar 41 0
+put hx 40 10
+for i ulong m
+sl = ulong get pcmis i
+sb = mul sl 20
+for j ulong 20
+put sha j get pcblh add sb j
+end
+pc_w40 hx 0 sha
+k = write int ofd hx 0 41
+if ne k 41
+pc_fail pceio
+end
+end
+rc = fclose int ofd
+if ne rc 0
+pc_fail pceio
+end
+end
+
+fn pc_rbch i ulong lb edit uchar * to void
+sl = ulong get pcmis i
+ln = pc_rln lb 256
+if lt ln 46
+pc_fail pcegit
+end
+sha = new uchar 20 0
+sb = mul sl 20
+for j ulong 20
+put sha j get pcblh add sb j
+end
+exp = new uchar 40 0
+pc_w40 exp 0 sha
+if not sr_equal part lb 0 40 exp
+pc_fail pcegit
+end
+if ne get lb 40 32
+pc_fail pcegit
+end
+sp2 = ulong 41
+while lt sp2 ulong ln bound 256
+if eq get lb sp2 32
+break
+end
+sp2 = add sp2 1
+end
+if or ge add sp2 1 ulong ln not sr_equal part lb 41 sub sp2 41 pcgb
+pc_fail pcegit
+end
+sz = pc_pul part lb add sp2 1 sub ulong ln add sp2 1
+if lt sz 0
+pc_fail pcegit
+end
+nl = pc_scan_body ulong sz
+if ne pc_rbyt 10
+pc_fail pcegit
+end
+if gt nl 4294967290
+pc_fail pcecap
+end
+put pcbll sl uint nl
+end
+
+fn pc_batch r ulong to void
+m = get pcmsc 0
+if eq m 0
+ret
+end
+pc_wbch
+on = get pcoinl 0
+inf = fopen pcoidn 0 on 0 0
+if lt inf 0
+pc_fail pceio
+end
+pc_pclr
+pc_padd pcgt
+pc_pagd r
+pc_padd pcgtb
+pc_padd pcgtc
+pip = new int 2 0
+pc_mpip pip
+pid = pc_spawn int inf get pip 1
+rc = fclose int inf
+rc = fclose get pip 1
+pc_ropn get pip 0
+lb = new uchar 256 0
+for i ulong m
+pc_rbch i lb
+end
+rc = fclose get pip 0
+if not pc_wait pid
+pc_fail pcegit
+end
+rc = unlink pcoidn 0 on
+put pcmsc 0 0
+end
+
+note Probe http://127.0.0.1:18480/drakestapleton/<id> -> true on HTTP 200.
+fn pc_apbuf dst edit uchar * pos ulong src view uchar * to ulong
+for j ulong len src
+put dst add pos j get src j
+end
+ret add pos len src
+end
+
+fn pc_fpreq rq edit uchar * r ulong to ulong
+p = pc_apbuf rq 0 pch1
+rl = ulong get pcril r
+rb = mul r 64
+for j ulong rl
+put rq add p j get pcrid add rb j
+end
+p = add p rl
+p = pc_apbuf rq p pch2
+put rq p 13
+put rq add p 1 10
+p = pc_apbuf rq add p 2 pch3
+put rq p 13
+put rq add p 1 10
+p = pc_apbuf rq add p 2 pch4
+put rq p 13
+put rq add p 1 10
+put rq add p 2 13
+put rq add p 3 10
+ret add p 4
+end
+
+fn pc_fprobe r ulong to bool
+sa = new uchar 16 0
+put sa 0 2
+put sa 2 72
+put sa 3 48
+put sa 4 127
+put sa 5 0
+put sa 6 0
+put sa 7 1
+fd = socknew 2 524289 0
+if lt fd 0
+ret false
+end
+rc = connect int fd sa 0 16
+if ne rc 0
+c = fclose int fd
+ret false
+end
+rq = new uchar 512 0
+p = pc_fpreq rq r
+q = ulong 0
+while lt q p bound 512
+w = write int fd rq q sub p q
+if le w 0
+c = fclose int fd
+ret false
+end
+q = add q ulong w
+end
+ev = waitio int fd 1 1500000000
+if le ev 0
+c = fclose int fd
+ret false
+end
+rsp = new uchar 128 0
+k = read int fd rsp 0 128
+c = fclose int fd
+if lt k 12
+ret false
+end
+if and eq get rsp 9 50 eq get rsp 10 48
+ret eq get rsp 11 48
+end
+ret false
+end

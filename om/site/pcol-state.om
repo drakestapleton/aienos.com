@@ -1,0 +1,1004 @@
+note pcol-state.om: pure seeded OM-2 state, domain tables, date/DST math, hash tables, JSON emitter.
+note Every identifier (global, text, local, param, fn) is <= 8 bytes for pinned omc 3ad9f10f compatibility.
+
+text pctz "America/Chicago"
+text pcfst "2026-09-18"
+text pcsov "\"source\":0"
+text pcslh "\"langs\":"
+text pcem "\"\""
+text pccl "\""
+text pcbq "\\\""
+text pcbs "\\\\"
+text pcbn "\\n"
+text pcbr "\\r"
+text pcbt "\\t"
+text pcbu "\\u00"
+text pcqm "?"
+text pcru "https://interplane.io/drakestapleton/"
+text pcrc "/commit/"
+text pcdn "/dev/null"
+text pcgt "/usr/bin/git"
+text pcgd "--git-dir="
+text pcgs ".git"
+text pchd "/HEAD"
+text pcgb "blob"
+text pcsm "120000"
+text pchdr "refs/heads/"
+text pchsf "^{commit}"
+text pcgt2 "rev-parse"
+text pcgt3 "--verify"
+text pcgt4 "log"
+text pcgt5 "--format=%H\t%ct%x09%s"
+text pcgt6 "--first-parent"
+text pcgt7 "--format=%H\t%ct"
+text pcgt8 "ls-tree"
+text pcgt9 "-r"
+text pcgt0 "-z"
+text pcgtb "cat-file"
+text pcgtc "--batch"
+text pch1 "HEAD /drakestapleton/"
+text pch2 " HTTP/1.1"
+text pch3 "Host: 127.0.0.1"
+text pch4 "Connection: close"
+text pcl0 "Assembly"
+text pcl1 "C"
+text pcl2 "C++"
+text pcl3 "CUDA"
+text pcl4 "Mojo"
+text pcl5 "Omega"
+text pcl6 "Python"
+text pcl7 "Rust"
+text pcl8 "Shell"
+text pcl9 "Web"
+text pcl10 "Zig"
+text pcg0 "Core"
+text pcg1 "Sites"
+text pcg2 "Experimental"
+text pcga "Archived"
+text pcst0 "Mainline"
+
+note Excluded repos, canonical display map, groups, retired repos, excluded dirs.
+text pcexc "|cJSON|ggml|git|klib|lua|lz4|sqlite|zlib|zstd|MojoLlama|openclaw-rs|agent-archive|aien|aienix|omega-pearl|aien-crypto|"
+text pcwpr "wolfram-"
+text pcdmp "aien-sovereign-core-mv|aien-sovereign-core\nomega-mv|omega\nphysics-mv|physics\naien-protocols-mv|aien-protocols\naien-architecture-mv|aien-architecture\nbenchmarks-mv|benchmarks\naegis-runtime-mv|aegis-runtime\nspark-rsi-mv|spark-rsi\ninterplane-mv|interplane\ndotgithub|.github\n"
+text pccor "|omega-mv|aien-sovereign-core-mv|aien-sovereign-core|aienux|physics-mv|physics0|aien-protocols-mv|aien-architecture-mv|benchmarks-mv|atlas|sovereign-intelligence|omega-helix|omega-gpu-driver|omega-gpu-vfio|omega-arm9-silicon|aien-gpu|omega-rosetta|yang|"
+text pcsit "|aienos.com|interplane.io|drakestapleton.com|drakestapleton.com-old|dotgithub|.github|drakestapleton-aien-dev|interplane-forge|interplane-install|homebrew-omega|hop|readings-window|"
+text pcret "|CUDApp|cuda-crack|AienOS-nv|"
+text pcxdr "|vendor|vendored|third_party|third-party|node_modules|target|dist|build|generated|evidence|receipts|artifacts|data|results|fixtures|"
+text pclic "LICENSE"
+text pcnot "NOTICE"
+text pccpy "COPYING"
+
+note Global counters & runtime configuration (<= 8 byte names).
+global pcfdy ulong 1
+global pcldy ulong 1
+global pcndy ulong 1
+global pcnow long 1
+global pcnms ulong 1
+global pcgnr ulong 1
+global pcrct ulong 1
+global pcfpc ulong 1
+global pccmc ulong 1
+global pcblc ulong 1
+global pcmsc ulong 1
+global pcpre ulong 1
+global pcgen uint 1
+global pctfd int 1
+global pctsz ulong 1
+global pcactc ulong 1
+global pcolst ulong 1
+global pcolpr uint 1
+global pcolmg uint 1
+global pcolci uint 1
+global pcoidn uchar 64
+global pcoinl ulong 1
+global pctmpn uchar 64
+global pctmpl ulong 1
+
+note Catalog staging (up to 512 lines): repo name (64B) + branch (64B) + prio (1B).
+global pcctn ulong 1
+global pcctr uchar 32768
+global pcctrl uint 512
+global pcctb uchar 32768
+global pcctbl uint 512
+global pcctp uchar 512
+global pccto uint 512
+
+note Measured repo table (MAXR = 256).
+global pcrnm uchar 16384
+global pcrnl uint 256
+global pcrid uchar 16384
+global pcril uint 256
+global pcrbr uchar 16384
+global pcrbl uint 256
+global pcrgd uchar 65536
+global pcrgl uint 256
+global pcrhd uchar 10240
+global pcrhf uint 256
+global pcrfd uint 256
+global pcrld uint 256
+global pcrgp uchar 256
+global pcrht uchar 256
+global pcrar uchar 256
+global pcrv uint 256
+global pcrpr uint 256
+global pcrmg uint 256
+global pcrci uint 256
+global pcrs uint 256
+global pcrt uint 256
+global pcrd uint 256
+global pcrf uint 256
+global pcrtf uint 256
+global pcrdf uint 256
+global pcrlg uint 2816
+
+note Daily first-parent map: 256 * 1024 uints (1 MiB) and fp commit table (MAXFP = 32768).
+global pcrdfp uint 262144
+global pcfps uchar 655360
+global pcfpr uint 32768
+global pcfpo ulong 32768
+global pcfpn uint 32768
+
+note Commit dedup hash table (CMCAP = 131072, 2.5 MiB) and daily counts (MAXD = 1024).
+global pccsh uchar 2621440
+global pccus uchar 131072
+global pcdcm uint 1024
+
+note Blob OID -> lines cache + gen dedup (BLCAP = 262144, 5 MiB + 3 MiB).
+global pcblh uchar 5242880
+global pcblu uchar 262144
+global pcbll uint 262144
+global pcblg uint 262144
+global pcmis uint 262144
+
+note Baseline series (MAXD = 1024).
+global pchor uchar 1024
+global pchpr uint 1024
+global pchmg uint 1024
+global pchci uint 1024
+global pchcd uint 1024
+
+note Computed series (MAXD = 1024).
+global pcss ulong 1024
+global pcst ulong 1024
+global pcsd ulong 1024
+global pcsf ulong 1024
+global pcstf ulong 1024
+global pcsdf ulong 1024
+global pcsr uint 1024
+global pcsc uint 1024
+global pcsdy uint 1024
+global pcspr uint 1024
+global pcsmg uint 1024
+global pcsci uint 1024
+global pcscd uint 1024
+global pcslg ulong 11264
+
+note Activity top-12.
+global pcact long 12
+global pcacr uint 12
+global pcacd uint 12
+global pcacs uchar 480
+global pcacm uchar 6144
+global pcacl uint 12
+
+note Combined sorted repos list (up to 512 entries: measured + carried).
+global pcrcn ulong 1
+global pcrck long 512
+global pcrcl ulong 512
+global pcror uint 512
+
+note Shared scratch buffers (every array <= 512 KiB).
+global pcio uchar 65536
+global pcarg uchar 8192
+global pclin uchar 8192
+global pcln2 uchar 8192
+global pctbf uchar 524288
+global pcsta uchar 4
+
+note Error messages.
+text pceag "PCOL_ARGS"
+text pceio "PCOL_IO"
+text pcegit "PCOL_GIT"
+text pcecap "PCOL_CAP"
+text pcerec "PCOL_RECONCILE"
+text pcehtp "PCOL_PROTO"
+
+fn pc_fail w view uchar * to void
+sr_diag w
+sr_diag srenl
+exit 71
+end
+
+fn pc_lc c uchar to uchar
+if and ge c 65 le c 90
+ret add c 32
+end
+ret c
+end
+
+fn pc_hexv c uchar to ulong
+if and ge c 48 le c 57
+ret ulong sub c 48
+end
+if and ge c 97 le c 102
+ret add ulong sub c 97 10
+end
+if and ge c 65 le c 70
+ret add ulong sub c 65 10
+end
+ret 255
+end
+
+fn pc_hxc v ulong to uchar
+if lt v 10
+ret uchar add v 48
+end
+ret uchar add sub v 10 97
+end
+
+fn pc_w40 dst edit uchar * off ulong sha view uchar * to void
+for j ulong 20
+b = ulong get sha j
+put dst add off mul j 2 pc_hxc shr b 4
+put dst add add off mul j 2 1 pc_hxc and b 15
+end
+end
+
+fn pc_g40 src view uchar * off ulong dst edit uchar * doff ulong to bool
+if gt add off 40 len src
+ret false
+end
+for j ulong 20
+hi = pc_hexv get src add off mul j 2
+lo = pc_hexv get src add add off mul j 2 1
+if or gt hi 15 gt lo 15
+ret false
+end
+put dst add doff j uchar or shl hi 4 lo
+end
+ret true
+end
+
+fn pc_s40 dst edit uchar * off ulong sha view uchar * soff ulong to void
+for j ulong 40
+put dst add off j get sha add soff j
+end
+end
+
+fn pc_pui s view uchar * to long
+if eq len s 0
+ret -1
+end
+v = ulong 0
+for j ulong len s
+c = get s j
+if or lt c 48 gt c 57
+ret -1
+end
+v = add mul v 10 ulong sub c 48
+if gt v 4294967295
+ret -1
+end
+end
+ret long v
+end
+
+fn pc_pul s view uchar * to long
+if eq len s 0
+ret -1
+end
+v = ulong 0
+for j ulong len s
+c = get s j
+if or lt c 48 gt c 57
+ret -1
+end
+v = add mul v 10 ulong sub c 48
+if gt v 9223372036854775800
+ret -1
+end
+end
+ret long v
+end
+
+note Civil calendar arithmetic (y >= 1970, unsigned safe).
+fn pc_dfc y ulong m ulong d ulong to ulong
+if le m 2
+y = sub y 1
+m = add m 9
+else
+m = sub m 3
+end
+era = div y 400
+yoe = sub y mul era 400
+doy = add div add mul 153 m 2 5 sub d 1
+doe = sub add add mul yoe 365 div yoe 4 doy div yoe 100
+z = add mul era 146097 doe
+ret sub z 719468
+end
+
+fn pc_wday z ulong to ulong
+ret rem add z 4 7
+end
+
+fn pc_cfd z ulong to ulong
+z = add z 719468
+era = div z 146097
+doe = sub z mul era 146097
+u = div doe 1460
+u = sub doe u
+t = div doe 36524
+u = add u t
+t = div doe 146096
+yoe = div sub u t 365
+u = sub doe mul 365 yoe
+t = div yoe 4
+u = sub u t
+t = div yoe 100
+doe = add u t
+t = add mul 5 doe 2
+u = div t 153
+t = add mul 153 u 2
+d = add sub doe div t 5 1
+y = add yoe mul era 400
+m = ulong 0
+if lt u 10
+m = add u 3
+else
+m = sub u 9
+y = add y 1
+end
+ret or shl y 16 or shl m 8 d
+end
+
+fn pc_d2p n ulong to void
+sr_byte uchar add div rem n 100 10 48
+sr_byte uchar add rem n 10 48
+end
+
+fn pc_d4p n ulong to void
+pc_d2p div n 100
+pc_d2p rem n 100
+end
+
+fn pc_fmtd z ulong to void
+p = pc_cfd z
+sr_byte 34
+pc_d4p shr p 16
+sr_byte 45
+pc_d2p and shr p 8 255
+sr_byte 45
+pc_d2p and p 255
+sr_byte 34
+end
+
+fn pc_fmtts sec ulong ms ulong to void
+z = div sec 86400
+sod = rem sec 86400
+p = pc_cfd z
+sr_byte 34
+pc_d4p shr p 16
+sr_byte 45
+pc_d2p and shr p 8 255
+sr_byte 45
+pc_d2p and p 255
+sr_byte 84
+pc_d2p div sod 3600
+sr_byte 58
+pc_d2p rem div sod 60 60
+sr_byte 58
+pc_d2p rem sod 60
+sr_byte 46
+sr_byte uchar add div rem ms 1000 100 48
+sr_byte uchar add div rem ms 100 10 48
+sr_byte uchar add rem ms 10 48
+sr_byte 90
+sr_byte 34
+end
+
+note America/Chicago epoch day for unix_sec >= 0 (US DST since 2007).
+fn pc_chday sec ulong to ulong
+t0 = shr pc_cfd div sec 86400 16
+t1 = pc_dfc t0 3 1
+w1 = pc_wday t1
+t1 = add add t1 rem sub 7 w1 7 7
+t0 = pc_dfc t0 11 1
+w1 = pc_wday t0
+t0 = add t0 rem sub 7 w1 7
+t1 = add mul t1 86400 28800
+t0 = add mul t0 86400 25200
+off = ulong 21600
+if and ge sec t1 lt sec t0
+off = 18000
+end
+if lt sec off
+ret 0
+end
+ret div sub sec off 86400
+end
+
+note JSON string escaper + UTF-8 sanitizer.
+fn pc_u2x c uchar to void
+v = ulong c
+sr_raw pcbu
+sr_byte pc_hxc shr v 4
+sr_byte pc_hxc and v 15
+end
+
+fn pc_utf3 c uchar s view uchar * i ulong n ulong to ulong
+if lt add i 2 n
+b1 = get s add i 1
+b2 = get s add i 2
+if and and ge b1 128 le b1 191 and ge b2 128 le b2 191
+u = mul and ulong c 15 4096
+u = add u mul and ulong b1 63 64
+u = add u and ulong b2 63
+if and ge u 2048 or lt u 55296 gt u 57343
+sr_byte c
+sr_byte b1
+sr_byte b2
+ret 3
+end
+end
+end
+sr_byte 63
+ret 1
+end
+
+fn pc_uok b uchar to bool
+ret and ge b 128 le b 191
+end
+
+fn pc_utf4 c uchar s view uchar * i ulong n ulong to ulong
+if ge add i 3 n
+sr_byte 63
+ret 1
+end
+b1 = get s add i 1
+b2 = get s add i 2
+b3 = get s add i 3
+if not pc_uok b1
+sr_byte 63
+ret 1
+end
+if not pc_uok b2
+sr_byte 63
+ret 1
+end
+if not pc_uok b3
+sr_byte 63
+ret 1
+end
+u = mul and ulong c 7 262144
+u = add u mul and ulong b1 63 4096
+u = add u mul and ulong b2 63 64
+u = add u and ulong b3 63
+if and ge u 65536 le u 1114111
+sr_byte c
+sr_byte b1
+sr_byte b2
+sr_byte b3
+ret 4
+end
+sr_byte 63
+ret 1
+end
+
+fn pc_jesc s view uchar * to void
+sr_byte 34
+i = ulong 0
+n = len s
+while lt i n bound 1048576
+c = get s i
+if eq c 34
+sr_raw pcbq
+i = add i 1
+continue
+end
+if eq c 92
+sr_raw pcbs
+i = add i 1
+continue
+end
+if eq c 10
+sr_raw pcbn
+i = add i 1
+continue
+end
+if eq c 13
+sr_raw pcbr
+i = add i 1
+continue
+end
+if eq c 9
+sr_raw pcbt
+i = add i 1
+continue
+end
+if lt c 32
+pc_u2x c
+i = add i 1
+continue
+end
+if lt c 128
+sr_byte c
+i = add i 1
+continue
+end
+if and ge c 194 le c 223
+if lt add i 1 n
+b1 = get s add i 1
+if and ge b1 128 le b1 191
+sr_byte c
+sr_byte b1
+i = add i 2
+continue
+end
+end
+sr_byte 63
+i = add i 1
+continue
+end
+if and ge c 224 le c 239
+i = add i pc_utf3 c s i n
+continue
+end
+if and ge c 240 le c 244
+i = add i pc_utf4 c s i n
+continue
+end
+sr_byte 63
+i = add i 1
+end
+sr_byte 34
+end
+
+note Word/token membership in |a|b|c| lists.
+fn pc_inl tok view uchar * lst view uchar * to bool
+if eq len tok 0
+ret false
+end
+p = ulong 0
+n = len lst
+while lt p n bound 4096
+if eq get lst p 124
+q = add p 1
+while lt q n bound 4096
+if eq get lst q 124
+break
+end
+q = add q 1
+end
+if eq sub q add p 1 len tok
+if sr_equal part lst add p 1 len tok tok
+ret true
+end
+end
+p = q
+else
+p = add p 1
+end
+end
+ret false
+end
+
+fn pc_inlc tok view uchar * lst view uchar * to bool
+if or eq len tok 0 gt len tok 128
+ret false
+end
+lw = new uchar 128 0
+for j ulong len tok
+put lw j pc_lc get tok j
+end
+ret pc_inl part lw 0 len tok lst
+end
+
+fn pc_has s view uchar * sub_ view uchar * to bool
+if gt len sub_ len s
+ret false
+end
+if eq len sub_ 0
+ret true
+end
+i = ulong 0
+lim = sub len s len sub_
+while le i lim bound 8192
+if sr_equal part s i len sub_ sub_
+ret true
+end
+i = add i 1
+end
+ret false
+end
+
+fn pc_hslc s view uchar * sub_ view uchar * to bool
+if gt len s 1024
+ret false
+end
+lw = new uchar 1024 0
+for j ulong len s
+put lw j pc_lc get s j
+end
+ret pc_has part lw 0 len s sub_
+end
+
+fn pc_sfx s view uchar * suf view uchar * to bool
+if lt len s len suf
+ret false
+end
+ret sr_equal part s sub len s len suf len suf suf
+end
+
+fn pc_pfx s view uchar * pre view uchar * to bool
+if lt len s len pre
+ret false
+end
+ret sr_equal part s 0 len pre pre
+end
+
+fn pc_isex path view uchar * to bool
+p = ulong 0
+n = len path
+while lt p n bound 8192
+q = p
+while lt q n bound 8192
+if eq get path q 47
+break
+end
+q = add q 1
+end
+if pc_inlc part path p sub q p pcxdr
+ret true
+end
+p = add q 1
+end
+ret false
+end
+
+text pct1 ".test."
+text pct2 ".spec."
+text pct3 "test"
+text pct4 "tests"
+text pct5 "test_"
+text pct6 "_test"
+text pct7 "_tests"
+
+fn pc_istp seg view uchar * to bool
+sl = len seg
+if or sr_equal seg pct3 sr_equal seg pct4
+ret true
+end
+if pc_pfx seg pct5
+ret true
+end
+if or pc_sfx seg pct6 pc_sfx seg pct7
+ret true
+end
+ret false
+end
+
+fn pc_istst path view uchar * to bool
+if gt len path 4096
+ret false
+end
+lw = new uchar 4096 0
+n = len path
+for j ulong n
+put lw j pc_lc get path j
+end
+if or pc_has part lw 0 n pct1 pc_has part lw 0 n pct2
+ret true
+end
+p = ulong 0
+while lt p n bound 4096
+q = p
+while lt q n bound 4096
+if eq get lw q 47
+break
+end
+q = add q 1
+end
+k = p
+while le k q bound 4096
+if or eq k q eq get lw k 46
+if pc_istp part lw p sub k p
+ret true
+end
+end
+k = add k 1
+end
+p = add q 1
+end
+ret false
+end
+
+note Classify path -> 255 (skip), 11 (Docs), or (is_test << 4) | lang_id (0..10).
+text pexom ".om"
+text pexrs ".rs"
+text pexc1 ".c"
+text pexc2 ".h"
+text pexc3 ".inc"
+text pexmj ".mojo"
+text pexpy ".py"
+text pexs1 ".sh"
+text pexs2 ".bash"
+text pexw1 ".js"
+text pexw2 ".mjs"
+text pexw3 ".cjs"
+text pexw4 ".jsx"
+text pexw5 ".ts"
+text pexw6 ".tsx"
+text pexw7 ".html"
+text pexw8 ".css"
+text pexa1 ".S"
+text pexa2 ".s"
+text pexa3 ".asm"
+text pexu1 ".cu"
+text pexu2 ".cuh"
+text pexp1 ".cc"
+text pexp2 ".cpp"
+text pexp3 ".hpp"
+text pexzg ".zig"
+text pexd1 ".md"
+text pexd2 ".rst"
+text pexd3 ".txt"
+
+fn pc_lang ext view uchar * to ulong
+if sr_equal ext pexom
+ret 5
+end
+if sr_equal ext pexrs
+ret 7
+end
+if or sr_equal ext pexc1 or sr_equal ext pexc2 sr_equal ext pexc3
+ret 1
+end
+if or sr_equal ext pexs1 sr_equal ext pexs2
+ret 8
+end
+if sr_equal ext pexpy
+ret 6
+end
+if or sr_equal ext pexw1 or sr_equal ext pexw2 or sr_equal ext pexw3 sr_equal ext pexw4
+ret 9
+end
+if or sr_equal ext pexw5 or sr_equal ext pexw6 or sr_equal ext pexw7 sr_equal ext pexw8
+ret 9
+end
+if or sr_equal ext pexa1 or sr_equal ext pexa2 sr_equal ext pexa3
+ret 0
+end
+if or sr_equal ext pexu1 sr_equal ext pexu2
+ret 3
+end
+if or sr_equal ext pexp1 or sr_equal ext pexp2 sr_equal ext pexp3
+ret 2
+end
+if sr_equal ext pexmj
+ret 4
+end
+if sr_equal ext pexzg
+ret 10
+end
+ret 255
+end
+
+fn pc_dext ext view uchar * path view uchar * to uchar
+if sr_equal ext pexd1
+if or or pc_has path pclic pc_has path pcnot pc_has path pccpy
+ret 255
+end
+ret 11
+end
+if or sr_equal ext pexd2 sr_equal ext pexd3
+if or or pc_has path pclic pc_has path pcnot pc_has path pccpy
+ret 255
+end
+ret 11
+end
+ret 255
+end
+
+fn pc_cls path view uchar * issym bool to uchar
+if issym
+ret 255
+end
+if pc_isex path
+ret 255
+end
+n = len path
+if eq n 0
+ret 255
+end
+sl = ulong 0
+for j ulong n
+if eq get path j 47
+sl = add j 1
+end
+end
+dot = ulong 0
+hasd = false
+j = sub n 1
+while ge j sl bound 4096
+if eq get path j 46
+if gt j sl
+dot = j
+hasd = true
+end
+break
+end
+if eq j sl
+break
+end
+j = sub j 1
+end
+if not hasd
+ret 255
+end
+lang = pc_lang part path dot sub n dot
+if lt lang 11
+if pc_istst path
+ret uchar or 16 lang
+end
+ret uchar lang
+end
+el = new uchar 16 0
+elen = sub n dot
+if gt elen 16
+ret 255
+end
+for k ulong elen
+put el k pc_lc get path add dot k
+end
+ret pc_dext part el 0 elen path
+end
+
+note Global hash tables: commit (CMCAP = 131072) and blob (BLCAP = 262144).
+fn pc_sh20 a view uchar * aoff ulong b view uchar * boff ulong to bool
+for j ulong 20
+if ne get a add aoff j get b add boff j
+ret false
+end
+end
+ret true
+end
+
+fn pc_h24 sha view uchar * off ulong to ulong
+a = ulong get sha off
+b = ulong get sha add off 1
+c = ulong get sha add off 2
+ret or or shl a 16 shl b 8 c
+end
+
+fn pc_shc idx ulong sha view uchar * to bool
+cb = mul idx 20
+for j ulong 20
+if ne get pccsh add cb j get sha j
+ret false
+end
+end
+ret true
+end
+
+fn pc_cins sha view uchar * to bool
+h = and pc_h24 sha 0 131071
+for t ulong 131072
+idx = and add h t 131071
+if eq get pccus idx 0
+cb = mul idx 20
+for j ulong 20
+put pccsh add cb j get sha j
+end
+put pccus idx 1
+put pccmc 0 add get pccmc 0 1
+if gt get pccmc 0 118000
+pc_fail pcecap
+end
+ret true
+end
+if pc_shc idx sha
+ret false
+end
+end
+pc_fail pcecap
+ret false
+end
+
+fn pc_shb idx ulong sha view uchar * to bool
+bb = mul idx 20
+for j ulong 20
+if ne get pcblh add bb j get sha j
+ret false
+end
+end
+ret true
+end
+
+fn pc_bins sha view uchar * to ulong
+h = and pc_h24 sha 0 262143
+for t ulong 262144
+idx = and add h t 262143
+if eq get pcblu idx 0
+bb = mul idx 20
+for j ulong 20
+put pcblh add bb j get sha j
+end
+put pcblu idx 1
+put pcbll idx 4294967295
+put pcblg idx 0
+put pcblc 0 add get pcblc 0 1
+if gt get pcblc 0 235000
+pc_fail pcecap
+end
+ret idx
+end
+if pc_shb idx sha
+ret idx
+end
+end
+pc_fail pcecap
+ret 0
+end
+
+fn pc_wlang k ulong to void
+if eq k 0
+sr_raw pcl0
+ret
+end
+if eq k 1
+sr_raw pcl1
+ret
+end
+if eq k 2
+sr_raw pcl2
+ret
+end
+if eq k 3
+sr_raw pcl3
+ret
+end
+if eq k 4
+sr_raw pcl4
+ret
+end
+if eq k 5
+sr_raw pcl5
+ret
+end
+if eq k 6
+sr_raw pcl6
+ret
+end
+if eq k 7
+sr_raw pcl7
+ret
+end
+if eq k 8
+sr_raw pcl8
+ret
+end
+if eq k 9
+sr_raw pcl9
+ret
+end
+if eq k 10
+sr_raw pcl10
+end
+end
+
+fn pc_wgrp g uchar isar uchar to void
+if ne isar 0
+sr_raw pcga
+ret
+end
+if eq g 0
+sr_raw pcg0
+ret
+end
+if eq g 1
+sr_raw pcg1
+ret
+end
+sr_raw pcg2
+end
