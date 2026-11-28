@@ -637,6 +637,19 @@
     "english": "/si-2/"
   },
   {
+    "path": "/security/",
+    "title": "Security, Hive Shield v2 & Purple-Team Plan",
+    "description": "2026-11-26 and 2026-11-27 pure seeded-Omega security receipts across Multi-Strand Hive Shield v2 (Strands 5 to 9, 86/86 negative controls), DMA UAF RCCA, omega-aegis, omega-arm9-silicon, omega-gpu-vfio, omega-resir, and the planned 4-layer purple-team architecture.",
+    "area": "SI",
+    "mode": "render",
+    "source": "",
+    "kind": "Page",
+    "published": "2026-11-27",
+    "image": "/og.png",
+    "doi": "",
+    "english": "/security/"
+  },
+  {
     "path": "/press/",
     "title": "Press Room & Silicon Receipts",
     "description": "Print-ready technical brochure PDF, 7-page technical whitepaper PDF, architecture cards, and verified DGX Spark and Apple M2 SHA-256 hardware receipts for Sovereign Intelligence and pure seeded Omega.",
