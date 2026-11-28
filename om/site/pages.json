@@ -638,13 +638,13 @@
   },
   {
     "path": "/security/",
-    "title": "Security, Hive Shield v2 & Purple-Team Plan",
-    "description": "2026-11-26 and 2026-11-27 pure seeded-Omega security receipts across Multi-Strand Hive Shield v2 (Strands 5 to 9, 86/86 negative controls), DMA UAF RCCA, omega-aegis, omega-arm9-silicon, omega-gpu-vfio, omega-resir (87 Lean 4 theorems, OMEV01/OMEF01/OMCG01/OMSP01), omega-browser, and the planned 4-layer purple-team fuzzer wiring.",
+    "title": "Security Architecture, Receipts & Pioneers",
+    "description": "Six-ring pure seeded-Omega security architecture with claim-to-receipt proofs across Hive Shield v2 (Strands 5 to 9), 3-host DDC, per-binary Lean 4 auto-formalizer, ZK-STARKs, Ring-LWE FHE, SAT/DRAT, omega-aegis, ARMv9.2 PAC/BTI, omega-resir, plus tributes to cybersecurity pioneers, ethical hackers, and open-source builders.",
     "area": "SI",
     "mode": "render",
     "source": "",
     "kind": "Page",
-    "published": "2026-11-27",
+    "published": "2026-11-28",
     "image": "/og.png",
     "doi": "",
     "english": "/security/"
