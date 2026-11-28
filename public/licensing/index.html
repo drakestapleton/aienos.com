@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Licensing · AienOS</title>
-<meta name="description" content="Per-repository licensing summary for Sovereign Intelligence, AienOS, Omega, and Interplane: plain Apache-2.0 for core Omega, Helix, and aienux repos; AGPL-3.0-or-later for interplane.io; Apache-2.0 WITH LLVM-exception for aienos.com and companion tools. Each repository's LICENSE file controls.">
+<meta name="description" content="One uniform open-source license for first-party Sovereign Intelligence, AienOS, Omega, and Interplane code: Apache-2.0 WITH LLVM-exception, with trade names reserved under Section 6. Third-party mirrors, papers, and NOTICE exceptions keep their own terms.">
 <link rel="canonical" href="https://www.aienos.com/licensing/">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/assets/site-nav.css">
@@ -42,48 +42,39 @@
 <main>
   <div class="container">
     <div class="badge">OPEN SOURCE</div>
-    <h1>Licensing, by repository</h1>
-    <p>The <strong style="color: var(--text-primary);">LICENSE</strong> (and <strong style="color: var(--text-primary);">NOTICE</strong>, where present) file inside each repository is always the controlling legal text, consistent with the <a href="https://interplane.io/terms/">Interplane Terms of Use</a>. This page summarizes the active public repositories hosted at <a href="https://interplane.io/drakestapleton">interplane.io/drakestapleton</a> as audited against each repository's root LICENSE file on 2026-11-28: core Omega, Omega Helix, aienux, and Sovereign Intelligence repositories are plain <strong style="color: var(--text-primary);">Apache-2.0</strong>; <code>omega-verdant</code> is dual-licensed <strong style="color: var(--text-primary);">Apache-2.0 OR MIT</strong>; <code>interplane.io</code> and earlier <code>aien-*</code> infrastructure tools are <strong style="color: var(--text-primary);">AGPL-3.0-or-later</strong>; and <code>aienos.com</code> plus select companion or archived repositories carry <strong style="color: var(--text-primary);">Apache-2.0 WITH LLVM-exception</strong>.</p>
+    <h1>Licensing, stated once</h1>
+    <p>Software stays ungated for personal and commercial use. First-party Sovereign Intelligence&trade;, AienOS, Omega, and Interplane code repositories hosted at <a href="https://interplane.io/drakestapleton">interplane.io/drakestapleton</a> are licensed uniformly under the <strong style="color: var(--text-primary);">Apache License, Version 2.0 with LLVM Exceptions (Apache-2.0 WITH LLVM-exception)</strong>, pinned byte-for-byte to canonical LICENSE SHA-256 <code>c4cdd93ac70fe25b664c71dff5380032ad3d6b0b4474c43ad4d0edf7c7881fb2</code> (unified 2026-11-28), with trade names explicitly reserved under Section 6 and NOTICE. Each repository's root LICENSE (and NOTICE) file is the controlling legal text, consistent with the <a href="https://interplane.io/terms/">Interplane Terms of Use</a>.</p>
 
     <div class="card">
       <div class="row">
-        <span class="repo"><a href="https://interplane.io/drakestapleton/omega-mv" style="color: inherit;">omega-mv</a> (Omega language, compiler, runtime and GPU stack), <a href="https://interplane.io/drakestapleton/sovereign-intelligence" style="color: inherit;">sovereign-intelligence</a>, <a href="https://interplane.io/drakestapleton/aienux" style="color: inherit;">aienux</a> (bare-metal kernel), <a href="https://interplane.io/drakestapleton/omega-harness" style="color: inherit;">omega-harness</a>, <code>omega-helix</code> (Omega Studio and strands), active <code>omega-*</code> component and security repositories (<code>omega-gpu-driver</code>, <code>omega-edge</code>, <code>omega-engine</code>, <code>omega-immune</code>, <code>omega-aegis</code>, <code>omega-arcade</code>, <code>omega-math</code>, <code>omega-mcp</code>, <code>omega-qwen36-35b</code>, <code>omega-qwen38-27b</code>, <code>omega-turbo</code>, <code>omega-zeroip</code>), <a href="https://interplane.io/drakestapleton/interplane-mv" style="color: inherit;">interplane-mv</a>, <code>benchmarks-mv</code>, <code>hop</code>, <code>aien-protocols-mv</code>, and <code>aien-receipts</code></span>
-        <span class="lic">Apache-2.0</span>
-      </div>
-      <div class="row">
-        <span class="repo"><code>omega-verdant</code> (vTensor, AQM, Verdant Studio)</span>
-        <span class="lic">Apache-2.0 OR MIT</span>
-      </div>
-      <div class="row">
-        <span class="repo"><a href="https://interplane.io/drakestapleton/interplane.io" style="color: inherit;">interplane.io</a> (Interplane static site) and earlier <code>aien-*</code> infrastructure repositories whose root LICENSE file is AGPL-3.0-or-later (<code>aien-edge</code>, <code>aien-rig</code>, <code>aien-train</code>, <code>aien-translate</code>, <code>aien-yardsticks</code>, <code>pi-register</code>, <code>readings-window</code>, <code>spark-connector</code>)</span>
-        <span class="lic">AGPL-3.0-or-later</span>
-      </div>
-      <div class="row">
-        <span class="repo"><a href="https://interplane.io/drakestapleton/aienos.com" style="color: inherit;">aienos.com</a> (this website, <a href="https://interplane.io/drakestapleton/aienos.com/blob/main/LICENSE" style="color: inherit;">LICENSE</a>) plus companion packaging, tooling, and archived repositories carrying the LLVM Exceptions in their root LICENSE (<code>homebrew-omega</code>, <code>omega-projects</code>, <code>omega-packages</code>, <code>omega-blas</code>, <code>omega-dnn</code>, <code>omega-bridge</code>, <code>omega-lift</code>, <code>omega-rosetta</code>, <code>physics-mv</code>, and archived <code>CUDApp</code>, superseded by pure Omega in <code>omega-mv</code>)</span>
+        <span class="repo">First-party code repositories (<a href="https://interplane.io/drakestapleton/omega-mv" style="color: inherit;">omega-mv</a>, <a href="https://interplane.io/drakestapleton/sovereign-intelligence" style="color: inherit;">sovereign-intelligence</a>, <a href="https://interplane.io/drakestapleton/aienux" style="color: inherit;">aienux</a>, <code>omega-helix</code>, <a href="https://interplane.io/drakestapleton/omega-harness" style="color: inherit;">omega-harness</a>, <code>omega-verdant</code>, <a href="https://interplane.io/drakestapleton/interplane.io" style="color: inherit;">interplane.io</a>, <code>interplane-forge</code>, <a href="https://interplane.io/drakestapleton/aienos.com" style="color: inherit;">aienos.com</a>, and companion <code>omega-*</code> / <code>aien-*</code> code repositories; <a href="https://interplane.io/drakestapleton/aienos.com/blob/main/LICENSE" style="color: inherit;">canonical LICENSE</a>)</span>
         <span class="lic">Apache-2.0 WITH LLVM-exception</span>
       </div>
       <div class="row">
-        <span class="repo">Archived components inside <code>aienos.com</code> (<a href="https://interplane.io/drakestapleton/aienos.com/blob/main/NOTICE" style="color: inherit;">NOTICE</a>): the archived black-hole scene engine (<a href="https://interplane.io/drakestapleton/aienos.com/tree/main/om/allen-scene" style="color: inherit;">om/allen-scene</a>, no longer shown on the homepage) is plain Apache-2.0 except <code>flow.c</code>/<code>flow.h</code> and built <code>public/allen/scene.wasm</code> (AGPL-3.0-or-later, with Jos Stam's GDC 2003 caveat) and embedded astronomical catalogs (ESA Gaia CC BY-NC 3.0 IGO, OpenNGC CC BY-SA 4.0). Archived voice clips under <code>public/aien/voice/*.mp3</code> are ElevenLabs Output, not covered by Apache-2.0 and not permitted for AI model training.</span>
-        <span class="lic">Plain Apache-2.0 / AGPL-3.0-or-later / upstream terms</span>
+        <span class="repo">Academic papers, forks &amp; upstream mirrors (published papers such as <code>hive-not-swarm</code> under CC BY 4.0, plus upstream mirrors and forks such as <code>zlib</code>, <code>zstd</code>, <code>lz4</code>, <code>cJSON</code>, <code>ggml</code>, <code>sqlite</code>, <code>lua</code>, <code>klib</code>, <code>git</code>, and Latin Modern fonts under the GUST Font License)</span>
+        <span class="lic">Keep their own / upstream terms</span>
       </div>
       <div class="row">
-        <span class="repo">Forks, mirrors, and vendored upstream components (such as <code>zlib</code>, <code>zstd</code>, <code>lz4</code>, <code>cJSON</code>, <code>ggml</code>, <code>sqlite</code>, <code>lua</code>, Latin Modern fonts under the GUST Font License, and upstream headers)</span>
-        <span class="lic">Keep their upstream terms</span>
+        <span class="repo">Archived media &amp; scene exceptions inside <code>aienos.com</code> (<a href="https://interplane.io/drakestapleton/aienos.com/blob/main/NOTICE" style="color: inherit;">NOTICE</a>): archived <a href="https://interplane.io/drakestapleton/aienos.com/tree/main/om/allen-scene" style="color: inherit;">om/allen-scene</a> (<code>flow.c</code>/<code>flow.h</code>/<code>public/allen/scene.wasm</code> AGPL-3.0-or-later with Jos Stam's GDC 2003 caveat; ESA Gaia CC BY-NC 3.0 IGO; OpenNGC CC BY-SA 4.0) and archived <code>public/aien/voice/*.mp3</code> clips (ElevenLabs Output, not permitted for AI model training)</span>
+        <span class="lic">Per NOTICE</span>
       </div>
     </div>
     <p class="note">The LICENSE and NOTICE files inside each repository are always the controlling legal text. See also <a href="/privacy/">Privacy, Terms &amp; Defense</a> and the <a href="https://interplane.io/terms/">Interplane Terms of Use</a>.</p>
 
-    <h2>What changed, and when</h2>
-    <p>Before 2026-09-23 the project used the Sovereign Reciprocal Commons License (SRCL-1.0). On 2026-09-23 it moved to Apache-2.0 WITH LLVM-exception. On 2026-10-04 the repositories moved to AGPL-3.0-or-later. On 2026-10-23 <code>omega-mv</code> and core repositories returned to Apache-2.0, with <code>omega-mv</code>, <code>omega-helix</code>, <code>aienux</code>, <code>sovereign-intelligence</code>, and newer pure-Omega repositories under plain Apache-2.0, <code>omega-verdant</code> dual-licensed Apache-2.0 OR MIT, <code>interplane.io</code> under AGPL-3.0-or-later, and <code>aienos.com</code> plus select tooling or archived repositories retaining Apache-2.0 WITH LLVM-exception. On 2026-11-14 the archived black-hole scene engine in <code>om/allen-scene</code> moved to plain Apache-2.0 with the NOTICE exceptions listed above. <code>CUDApp</code> is archived and superseded by pure Omega in <code>omega-mv</code>. Whenever an older page, badge, or PDF conflicts with a repository's LICENSE file, the repository's LICENSE file governs.</p>
+    <h2>Trade names &amp; Section 6</h2>
+    <p>Anyone may use, modify, redistribute, and build businesses on the software freely. Section 6 of the Apache License does not grant trademark rights. The trade names <strong style="color: var(--text-primary);">Sovereign Intelligence&trade;</strong>, <strong style="color: var(--text-primary);">AienOS</strong>, <strong style="color: var(--text-primary);">Aien</strong>, <strong style="color: var(--text-primary);">aienux</strong>, <strong style="color: var(--text-primary);">Interplane</strong>, <strong style="color: var(--text-primary);">Interplane Strand Exchange</strong>, <strong style="color: var(--text-primary);">Omega Helix</strong>, <strong style="color: var(--text-primary);">Omega Studio</strong>, <strong style="color: var(--text-primary);">Omega Verdant</strong>, <strong style="color: var(--text-primary);">Omegese</strong>, and <strong style="color: var(--text-primary);">Hop</strong> are reserved marks of M. Drake Stapleton and may not be used to brand third-party products or services beyond truthful nominative reference and required attribution.</p>
 
-    <h2>What the licenses cover in brief</h2>
-    <p>Plain Apache-2.0 permits use, modification, and redistribution with attribution, patent grant, and NOTICE preservation. AGPL-3.0-or-later is a network copyleft license requiring corresponding source for modified network services and redistributions. On repositories whose LICENSE includes the LLVM Exceptions, those exceptions waive Apache-2.0 Sections 4(a), 4(b), and 4(d) for portions embedded in compiled object code and resolve Apache-2.0/GPLv2 conflicts when combined with GPLv2 software. The controlling text is the LICENSE file in each repository, for example the <a href="https://interplane.io/drakestapleton/aienos.com/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">aienos.com LICENSE</a>.</p>
+    <h2>Why Apache-2.0 WITH LLVM-exception</h2>
+    <p>Apache-2.0 permits unrestricted personal and commercial use, modification, and redistribution with attribution, an explicit patent grant, and NOTICE preservation. The LLVM Exceptions waive Apache-2.0 Sections 4(a), 4(b), and 4(d) for portions embedded in compiled object code so programs built with Omega ship under terms chosen by their author, and resolve Apache-2.0/GPLv2 conflicts at kernel boundaries. Read the controlling text in the <a href="https://interplane.io/drakestapleton/aienos.com/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">canonical LICENSE file</a>.</p>
+
+    <h2>History</h2>
+    <p>Earlier iterations used SRCL-1.0 (before 2026-09-23), AGPL-3.0-or-later, and plain Apache-2.0 across different repositories. On 2026-11-28 first-party code repositories were unified onto Apache-2.0 WITH LLVM-exception with a uniform Section 6 trademark NOTICE. Whenever an older badge, page, or PDF conflicts with a repository's LICENSE file, the repository's LICENSE file governs.</p>
 
     <p style="margin-top: 32px;"><a href="/">Back to the homepage</a></p>
   </div>
 </main>
 <footer>
-  <div class="container">SOVEREIGN INTELLIGENCE&trade; &copy; 2026 &middot; PER-REPO LICENSE CONTROLS &middot; RECEIPTS OVER CLAIMS</div>
+  <div class="container">SOVEREIGN INTELLIGENCE&trade; &copy; 2026 &middot; APACHE-2.0 WITH LLVM-EXCEPTION &middot; RECEIPTS OVER CLAIMS</div>
 </footer>
 </body>
 </html>

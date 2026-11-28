@@ -34,7 +34,7 @@ struct Receipt {
 const RECEIPTS: &[Receipt] = &[
     Receipt {
         title: "The licence",
-        says: "Core Omega, Omega Helix, aienux, Sovereign Intelligence, interplane-mv and benchmarks-mv repositories use plain Apache-2.0; omega-verdant is dual-licensed Apache-2.0 OR MIT; interplane.io is AGPL-3.0-or-later; aienos.com and select companion or archived repositories carry Apache-2.0 WITH LLVM-exception. Each repository's LICENSE file controls. The full per-repository summary, including archived scene exceptions in NOTICE, is on the licensing page, whose source this links.",
+        says: "First-party Sovereign Intelligence, AienOS, Omega, Omega Helix, aienux, and Interplane code repositories use Apache-2.0 WITH LLVM-exception, keeping software ungated while reserving project trade names under Section 6 and NOTICE. Third-party mirrors, papers, and archived scene or voice items in NOTICE keep their own terms. The full summary is on the licensing page, whose source this links.",
         href: "https://interplane.io/drakestapleton/aienos.com/blob/main/public/licensing/index.html",
         plain: "",
         on_branch: false,
