@@ -574,7 +574,7 @@
   {
     "path": "/licensing/",
     "title": "Licensing",
-    "description": "The one canonical licensing statement: Apache-2.0 WITH LLVM-exception for compiler and runtime repositories; plain Apache-2.0 for protocols and benchmarks.",
+    "description": "Per-repository licensing summary for Sovereign Intelligence, AienOS, Omega, and Interplane: plain Apache-2.0 for core Omega, Helix, and Aienux repos; AGPL-3.0-or-later for interplane.io; Apache-2.0 WITH LLVM-exception for aienos.com and companion tools. Each repository's LICENSE file controls.",
     "area": "SI",
     "mode": "html",
     "source": "public/licensing/index.html",
