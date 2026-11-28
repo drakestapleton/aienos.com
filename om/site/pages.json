@@ -574,7 +574,7 @@
   {
     "path": "/licensing/",
     "title": "Licensing",
-    "description": "Per-repository licensing summary for Sovereign Intelligence, AienOS, Omega, and Interplane: plain Apache-2.0 for core Omega, Helix, and Aienux repos; AGPL-3.0-or-later for interplane.io; Apache-2.0 WITH LLVM-exception for aienos.com and companion tools. Each repository's LICENSE file controls.",
+    "description": "Per-repository licensing summary for Sovereign Intelligence, AienOS, Omega, and Interplane: plain Apache-2.0 for core Omega, Helix, and aienux repos; AGPL-3.0-or-later for interplane.io; Apache-2.0 WITH LLVM-exception for aienos.com and companion tools. Each repository's LICENSE file controls.",
     "area": "SI",
     "mode": "html",
     "source": "public/licensing/index.html",
