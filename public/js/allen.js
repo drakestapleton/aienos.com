@@ -425,7 +425,32 @@
     const cv = document.getElementById('wb-cv');
     if (!cv) return null;
     const ctx = cv.getContext('2d', { alpha: false });
-    const W = cv.width, H = cv.height, AH = 212, ORBS = 384, QCAP = 24, SCAP = 190;
+    const W = 760, H = 290, AH = 212, ORBS = 384, QCAP = 24, SCAP = 190;
+    let curDpr = 1, backW = W, backH = H, needResize = true;
+    function syncCanvas() {
+      const rect = cv.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const cssW = rect.width > 0 ? rect.width : (backW / curDpr);
+      const tw = Math.max(W, Math.round(cssW * dpr));
+      const th = Math.round((tw * H) / W);
+      if (cv.width !== tw || cv.height !== th) {
+        cv.width = tw;
+        cv.height = th;
+      }
+      curDpr = dpr;
+      backW = tw;
+      backH = th;
+      ctx.setTransform(tw / W, 0, 0, th / H, 0, 0);
+    }
+    syncCanvas();
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(() => {
+        needResize = true;
+        if (!running) paintArena(performance.now());
+      });
+      ro.observe(cv);
+    }
+    window.addEventListener('resize', () => { needResize = true; });
     const B64_ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
     const B64_DEC = new Uint8Array(128);
     for (let i = 0; i < 64; i++) B64_DEC[B64_ABC.charCodeAt(i)] = i;
@@ -444,7 +469,7 @@
     let stepIdx = 0, stepFill = 0, dtIdx = 0, dtFill = 0, rFrames = 0, lastTs = 0, raf = 0;
     let N = 12000, serverN = 12000, running = true, mode = 'omega', streamState = 'connecting';
     let engineName = 'pure-omega-om2-spark-aarch64', seedVal = 1369492222, lastTick = 0, lastHash = '';
-    let hasFrame = false, alpha = 0, pool = [], lastBeat = 0, lastCad = 16.67, arenaCleared = false;
+    let hasFrame = false, alpha = 0, pool = [], lastBeat = 0, lastCad = 16.67;
     let attrActive = false, attrDrag = false, attrX = 380, attrY = 106, attrTimer = 0;
     let streamCtrl = null, streamGen = 0, reconnTimer = 0, offlineTimer = 0, hiddenPaused = false;
     let offlineMsg = '', lastPaintMs = 0;
@@ -483,6 +508,10 @@
       document.querySelectorAll('[data-wb-tab]').forEach((b) => {
         b.classList.toggle('wb-on', b.dataset.wbTab === tab);
       });
+      if (tab === 'arena') {
+        needResize = true;
+        if (!running) paintArena(performance.now());
+      }
     }
     document.querySelectorAll('[data-wb-tab]').forEach((b) => {
       b.addEventListener('click', () => showTab(b.dataset.wbTab));
@@ -779,9 +808,14 @@
         return;
       }
       lastPaintMs = ts;
+      if (needResize || Math.min(window.devicePixelRatio || 1, 3) !== curDpr) {
+        needResize = false;
+        syncCanvas();
+      } else {
+        ctx.setTransform(backW / W, 0, 0, backH / H, 0, 0);
+      }
 
       if (streamState === 'offline') {
-        arenaCleared = false;
         ctx.fillStyle = '#050a14';
         ctx.fillRect(0, 0, W, AH);
         ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
@@ -796,22 +830,15 @@
         ctx.font = '11px ui-monospace, Menlo, monospace';
         ctx.fillText('Zero WebAssembly · Zero fake JavaScript physics fallback · Retrying...', 152, 136);
       } else if (!hasFrame) {
-        arenaCleared = false;
         ctx.fillStyle = '#050a14';
         ctx.fillRect(0, 0, W, AH);
         ctx.fillStyle = '#38bdf8';
         ctx.font = '12px ui-monospace, Menlo, monospace';
         ctx.fillText('Connecting to pure seeded-OM-2 Spark ARM64 arena (' + ARENA + ')...', 28, 110);
       } else {
-        if (!arenaCleared) {
-          ctx.fillStyle = '#050a14';
-          ctx.fillRect(0, 0, W, AH);
-          arenaCleared = true;
-        } else {
-          ctx.fillStyle = reducedMotion ? '#050a14' : 'rgba(5, 10, 20, 0.28)';
-          ctx.fillRect(0, 0, W, AH);
-        }
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.045)';
+        ctx.fillStyle = '#050a14';
+        ctx.fillRect(0, 0, W, AH);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         for (let gx = 76; gx < W; gx += 76) { ctx.moveTo(gx, 0); ctx.lineTo(gx, AH); }
@@ -837,23 +864,26 @@
           if (dx * dx + dy * dy > 22500) { dispX[k] = px1[k]; dispY[k] = py1[k]; }
           else { dispX[k] = px0[k] + dx * t; dispY[k] = py0[k] + dy * t; }
         }
+        ctx.globalAlpha = 1;
         for (let s = 0; s < 4; s++) {
           ctx.fillStyle = STRANDS[s];
-          ctx.globalAlpha = 0.22;
           ctx.beginPath();
           for (let k = s; k < ORBS; k += 4) {
-            const ox = dispX[k], oy = dispY[k], r = (k % 12 === s) ? 4.4 : 3.2;
-            ctx.moveTo(ox + r, oy); ctx.arc(ox, oy, r, 0, 6.2831853);
-          }
-          ctx.fill();
-          ctx.globalAlpha = 0.92;
-          ctx.beginPath();
-          for (let k = s; k < ORBS; k += 4) {
-            const ox = dispX[k], oy = dispY[k], r = (k % 12 === s) ? 2.1 : 1.5;
+            const ox = dispX[k], oy = dispY[k], r = (k % 12 === s) ? 2.6 : 1.85;
             ctx.moveTo(ox + r, oy); ctx.arc(ox, oy, r, 0, 6.2831853);
           }
           ctx.fill();
         }
+        ctx.fillStyle = '#f8fafc';
+        ctx.globalAlpha = 0.8;
+        ctx.beginPath();
+        for (let k = 0; k < ORBS; k++) {
+          if ((k % 12) < 4) {
+            const ox = dispX[k] - 0.65, oy = dispY[k] - 0.65;
+            ctx.moveTo(ox + 0.7, oy); ctx.arc(ox, oy, 0.7, 0, 6.2831853);
+          }
+        }
+        ctx.fill();
         ctx.globalAlpha = 1;
 
         ctx.fillStyle = 'rgba(5, 10, 20, 0.62)';
