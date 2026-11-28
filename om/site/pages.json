@@ -832,6 +832,32 @@
     "english": "/spark/"
   },
   {
+    "path": "/droids/",
+    "title": "Omega Droids: Science-Driven Intelligence in Under 30 KB",
+    "description": "Droids, not bots or agents: pure seeded-Omega science specialists rooted in 13 Lean 4 kernel-verified base theorems, 4 negative controls, 6 consolidated formats, and hardware isolation.",
+    "area": "SI",
+    "mode": "render",
+    "source": "",
+    "kind": "Page",
+    "published": "2026-11-28",
+    "image": "/assets/omega-droids-hero.jpg",
+    "doi": "",
+    "english": "/droids/"
+  },
+  {
+    "path": "/blog/introducing-omega-droids/",
+    "title": "Droids, Not Bots or Agents: Science-Driven Intelligence in Under 30 KB",
+    "description": "Why I refused to build another cloud chatbot wrapper and built pure seeded-Omega droids rooted in 13 Lean 4 theorems, 4 negative controls, and the 3-Droid Science Council.",
+    "area": "Learn",
+    "mode": "render",
+    "source": "",
+    "kind": "Article",
+    "published": "2026-11-28",
+    "image": "/assets/omega-droids-hero.jpg",
+    "doi": "",
+    "english": "/blog/introducing-omega-droids/"
+  },
+  {
     "path": "/research/computing-machinery-and-understanding/profiles/",
     "title": "Frozen experiment profiles",
     "description": "The published EXP-001, EXP-002 and EXP-003 profiles accompanying Computing Machinery and Understanding.",

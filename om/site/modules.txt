@@ -23,6 +23,7 @@ om/site/route-assets.om
 om/site/seo-graph.om
 om/site/agora-pages.om
 om/site/si2.om
+om/site/droids.om
 om/site/security.om
 om/site/press.om
 om/site/blog-rented.om
@@ -30,6 +31,7 @@ om/site/blog-boot.om
 om/site/blog-gb10.om
 om/site/blog-si2.om
 om/site/blog-strands.om
+om/site/blog-droids.om
 om/site/inventory.om
 om/site/seo.om
 om/site/csp.om

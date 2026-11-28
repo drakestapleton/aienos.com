@@ -289,6 +289,9 @@ end
 if si2_page route
 ret
 end
+if drd_page route
+ret
+end
 if sec_page route
 ret
 end
@@ -308,6 +311,9 @@ if bs_page route
 ret
 end
 if bt_page route
+ret
+end
+if bdr_page route
 ret
 end
 st_fail ST0001

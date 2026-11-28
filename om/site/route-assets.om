@@ -3,6 +3,7 @@ note /aienet/ ships with its hello form paused (sn_aienet in site.om), so aienet
 text srhive "/hive/"
 text sralpha "/v1/"
 text srsi2 "/si-2/"
+text srdrd "/droids/"
 text srsec "/security/"
 text srpress "/press/"
 text srblgr "/blog/rented-intelligence-or-owned-compute/"
@@ -10,6 +11,7 @@ text srblgb "/blog/408-bytes-to-bare-silicon/"
 text srblgg "/blog/zero-cuda-gb10-lessons/"
 text srblgs "/blog/sovereign-intelligence-2-0-verified-vs-unbuilt/"
 text srblgt "/blog/strands-and-zero-tracking-ai/"
+text srblgd "/blog/introducing-omega-droids/"
 text srallen "/aien/"
 text sromega "/omega/"
 text srcuda "/cudaplusplus/"
@@ -71,6 +73,10 @@ if st_match row 0 srsi2
 si2_css
 ret
 end
+if st_match row 0 srdrd
+drd_css
+ret
+end
 if st_match row 0 srsec
 sec_css
 ret
@@ -84,6 +90,10 @@ br_css
 ret
 end
 if or or st_match row 0 srblgb st_match row 0 srblgg or st_match row 0 srblgs st_match row 0 srblgt
+br_css
+ret
+end
+if st_match row 0 srblgd
 br_css
 ret
 end
