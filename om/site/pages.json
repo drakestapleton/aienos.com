@@ -574,7 +574,7 @@
   {
     "path": "/licensing/",
     "title": "Licensing",
-    "description": "One uniform open-source license for first-party Sovereign Intelligence, AienOS, Omega, and Interplane code: Apache-2.0 WITH LLVM-exception, with trade names reserved under Section 6. Third-party mirrors, papers, and NOTICE exceptions keep their own terms.",
+    "description": "One uniform open-source license for first-party Sovereign Intelligence, AienOS, Omega, and Interplane code: Apache-2.0 WITH LLVM-exception. Anyone may use the code and project names freely, including commercially, without claiming exclusive ownership over the names.",
     "area": "SI",
     "mode": "html",
     "source": "public/licensing/index.html",

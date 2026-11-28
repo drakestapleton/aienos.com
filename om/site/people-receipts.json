@@ -1,7 +1,7 @@
 [
   {
     "title": "The licence",
-    "says": "First-party Sovereign Intelligence, AienOS, Omega, Omega Helix, aienux, and Interplane code repositories use Apache-2.0 WITH LLVM-exception, keeping software ungated while reserving project trade names under Section 6 and NOTICE. Third-party mirrors, papers, and archived scene or voice items in NOTICE keep their own terms. The full summary is on the licensing page, whose source this links.",
+    "says": "First-party Sovereign Intelligence, AienOS, Omega, Omega Helix, aienux, and Interplane code repositories use Apache-2.0 WITH LLVM-exception, keeping software and project names open for personal and commercial use without anyone claiming exclusive ownership over the names. Third-party mirrors, papers, and archived scene or voice items in NOTICE keep their own terms. The full summary is on the licensing page, whose source this links.",
     "href": "https://interplane.io/drakestapleton/aienos.com/blob/main/public/licensing/index.html",
     "on_branch": false
   },
