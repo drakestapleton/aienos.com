@@ -14,19 +14,22 @@ chmod +x "$work/page" "$work/client"
 # The take-home capture (captures/home.txt, fd 9) is no longer shown: its clone address closed with
 # Radicle's removal on 2026-11-14. The file stays as the record of that run.
 page() {
-    "$work/page" 3< axpy.om 6< captures/aarch64.txt 7< "$1" > "$2"
+    "$work/page" 3< axpy.om 6< captures/aarch64.txt 7< "$1" 8< "$2" > "$3"
 }
-page captures/spirv.txt "$work/first.html"
-page captures/spirv.txt "$work/second.html"
+page captures/spirv.txt captures/sm121.txt "$work/first.html"
+page captures/spirv.txt captures/sm121.txt "$work/second.html"
 "$work/client" > "$work/first.js" 3> "$work/first-worker.js"
 "$work/client" > "$work/second.js" 3> "$work/second-worker.js"
 cmp "$work/first.html" "$work/second.html"
 cmp "$work/first.js" "$work/second.js"
 cmp "$work/first-worker.js" "$work/second-worker.js"
 [ -s "$work/first.html" ] && [ -s "$work/first.js" ] && [ -s "$work/first-worker.js" ]
-# Negative control: an empty capture must refuse, never publish a blank panel.
-if page /dev/null "$work/refused.html"; then
-    echo 'Empty capture wrongly accepted' >&2; exit 5
+# Negative controls: an empty capture on fd 7 or fd 8 must refuse, never publish a blank panel.
+if page /dev/null captures/sm121.txt "$work/refused7.html"; then
+    echo 'Empty spirv capture wrongly accepted' >&2; exit 5
+fi
+if page captures/spirv.txt /dev/null "$work/refused8.html"; then
+    echo 'Empty sm121 capture wrongly accepted' >&2; exit 5
 fi
 stale=0
 publish() {

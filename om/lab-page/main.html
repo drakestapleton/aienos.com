@@ -417,6 +417,137 @@ not run    no GPU has executed this SPIR-V yet
                OpReturn
                OpFunctionEnd
 </pre><p class="lab-small"><a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/captures/spirv.txt">spirv.txt on the forge</a></p></details>
+<details class="lab-be"><summary><strong>Blackwell SASS (sm_121)</strong><span class="lab-tag lab-pass">hazard-checked, warp-simulated (CPU)</span><span class="lab-tag lab-not">GPU: NOT_RUN</span></summary><pre class="lab-code">compiler   omega-mv 99a7a746467b485f2c317eef2fd82a39289d7832: omc sha256 85b84c6de85083e4d9d2368015c1ddcab3d863aada922be0e63d774dddf23134 builds irsm121
+command    { printf 'ir\n'; cat axpy.om; } | omc &gt; axpy.ir &amp;&amp; irsm121 &lt; axpy.ir &gt; axpy.sass
+translate  1.922 ms for irsm121, median of 7, Linux aarch64, 2 of 20 CPU cores allowed, DGX Spark (GB10), load1 9.95
+output     7808 bytes (488 sm_121 instructions), sha256 ee4e4b9d1c928e2514a7457f0db25c6c13ac26f7c063a4ce9d198ee1267f0a2d
+validate   bwhz_cli: BWHZ PASS insns=488 reachable=483 hazards=0; monk_check: MONK PASS rung=4e063b4c95a2b89d89af58c2eba0e540216a98f579b5eab72770ef27fcc89890 insns=488 swapped=0 stall_ref=2868 stall_cand=2868 hazards=0
+simulate   sim_sm121 on Arm CPU: run 3 0 1000 -&gt; 2498500 0 (ref 2498500, MATCH); 1024-thread grid 1048576 -&gt; 2748777496576 0 (ref 2748777496576, MATCH); add-&gt;sub control -&gt; 549754241024 0 (FAIL as required)
+not run    no physical GPU has executed this axpy.sass yet
+
+; sm_121 SASS disassembly from sm121dis (488 instructions; first 120 shown)
+        /*0000*/ LDC R1, c[0x0][0x37c] ;
+        /*0010*/ S2R R6, SR_CTAID.X ;
+        /*0020*/ LDCU UR6, c[0x0][0x360] ;
+        /*0030*/ S2R R0, SR_TID.X ;
+        /*0040*/ LDCU UR7, c[0x0][0x398] ;
+        /*0050*/ NOP ;
+        /*0060*/ IMAD R6, R6, UR6, R0 ;
+        /*0070*/ ISETP.GE.U32.AND P0, PT, R6, UR7, PT ;
+        /*0080*/ @P0 EXIT ;
+        /*0090*/ LDC.64 R2, c[0x0][0x380] ;
+        /*00a0*/ LDCU.64 UR4, c[0x0][0x358] ;
+        /*00b0*/ LDC.64 R4, c[0x0][0x388] ;
+        /*00c0*/ NOP ;
+        /*00d0*/ IMAD.WIDE.U32 R2, R6, 0x40, R2 ;
+        /*00e0*/ IMAD.WIDE.U32 R4, R6, 0x10, R4 ;
+        /*00f0*/ MOV R7, RZ ;
+        /*0100*/ LDG.E R24, desc[UR4][R2.64] ;
+        /*0110*/ LDG.E R25, desc[UR4][R2.64+0x4] ;
+        /*0120*/ LDG.E R26, desc[UR4][R2.64+0x8] ;
+        /*0130*/ LDG.E R27, desc[UR4][R2.64+0xc] ;
+        /*0140*/ LDG.E R28, desc[UR4][R2.64+0x10] ;
+        /*0150*/ LDG.E R29, desc[UR4][R2.64+0x14] ;
+        /*0160*/ NOP ;
+        /*0170*/ LOP3.LUT R12, R24, RZ, RZ, 0xf0, !PT ;
+        /*0180*/ LOP3.LUT R13, R25, RZ, RZ, 0xf0, !PT ;
+        /*0190*/ LOP3.LUT R24, R12, RZ, RZ, 0xf0, !PT ;
+        /*01a0*/ LOP3.LUT R25, R13, RZ, RZ, 0xf0, !PT ;
+        /*01b0*/ LOP3.LUT R12, R26, RZ, RZ, 0xf0, !PT ;
+        /*01c0*/ LOP3.LUT R13, R27, RZ, RZ, 0xf0, !PT ;
+        /*01d0*/ LOP3.LUT R26, R12, RZ, RZ, 0xf0, !PT ;
+        /*01e0*/ LOP3.LUT R27, R13, RZ, RZ, 0xf0, !PT ;
+        /*01f0*/ LOP3.LUT R12, R28, RZ, RZ, 0xf0, !PT ;
+        /*0200*/ LOP3.LUT R13, R29, RZ, RZ, 0xf0, !PT ;
+        /*0210*/ LOP3.LUT R28, R12, RZ, RZ, 0xf0, !PT ;
+        /*0220*/ LOP3.LUT R29, R13, RZ, RZ, 0xf0, !PT ;
+        /*0230*/ MOV R12, 0x0 ;
+        /*0240*/ MOV R13, 0x0 ;
+        /*0250*/ LOP3.LUT R30, R12, RZ, RZ, 0xf0, !PT ;
+        /*0260*/ LOP3.LUT R31, R13, RZ, RZ, 0xf0, !PT ;
+        /*0270*/ MOV R12, 0x0 ;
+        /*0280*/ MOV R13, 0x0 ;
+        /*0290*/ LOP3.LUT R36, R12, RZ, RZ, 0xf0, !PT ;
+        /*02a0*/ LOP3.LUT R37, R13, RZ, RZ, 0xf0, !PT ;
+        /*02b0*/ MOV R12, 0x1 ;
+        /*02c0*/ MOV R13, 0x0 ;
+        /*02d0*/ LOP3.LUT R38, R12, RZ, RZ, 0xf0, !PT ;
+        /*02e0*/ LOP3.LUT R39, R13, RZ, RZ, 0xf0, !PT ;
+        /*02f0*/ MOV R12, 0xf423f ;
+        /*0300*/ MOV R13, 0x0 ;
+        /*0310*/ LOP3.LUT R44, R12, RZ, RZ, 0xf0, !PT ;
+        /*0320*/ LOP3.LUT R45, R13, RZ, RZ, 0xf0, !PT ;
+        /*0330*/ MOV R12, 0x2 ;
+        /*0340*/ MOV R13, 0x0 ;
+        /*0350*/ LOP3.LUT R48, R12, RZ, RZ, 0xf0, !PT ;
+        /*0360*/ LOP3.LUT R49, R13, RZ, RZ, 0xf0, !PT ;
+        /*0370*/ MOV R12, 0x1 ;
+        /*0380*/ MOV R13, 0x0 ;
+        /*0390*/ LOP3.LUT R52, R12, RZ, RZ, 0xf0, !PT ;
+        /*03a0*/ LOP3.LUT R53, R13, RZ, RZ, 0xf0, !PT ;
+        /*03b0*/ LOP3.LUT R12, R30, RZ, RZ, 0xf0, !PT ;
+        /*03c0*/ LOP3.LUT R13, R31, RZ, RZ, 0xf0, !PT ;
+        /*03d0*/ LOP3.LUT R32, R12, RZ, RZ, 0xf0, !PT ;
+        /*03e0*/ LOP3.LUT R33, R13, RZ, RZ, 0xf0, !PT ;
+        /*03f0*/ LOP3.LUT R12, R26, RZ, RZ, 0xf0, !PT ;
+        /*0400*/ LOP3.LUT R13, R27, RZ, RZ, 0xf0, !PT ;
+        /*0410*/ LOP3.LUT R34, R12, RZ, RZ, 0xf0, !PT ;
+        /*0420*/ LOP3.LUT R35, R13, RZ, RZ, 0xf0, !PT ;
+        /*0430*/ LOP3.LUT R12, R36, RZ, RZ, 0xf0, !PT ;
+        /*0440*/ LOP3.LUT R13, R37, RZ, RZ, 0xf0, !PT ;
+        /*0450*/ LOP3.LUT R40, R12, RZ, RZ, 0xf0, !PT ;
+        /*0460*/ LOP3.LUT R41, R13, RZ, RZ, 0xf0, !PT ;
+        /*0470*/ BRA 0x480 ;
+        /*0480*/ LOP3.LUT R8, R34, RZ, RZ, 0xf0, !PT ;
+        /*0490*/ LOP3.LUT R9, R35, RZ, RZ, 0xf0, !PT ;
+        /*04a0*/ LOP3.LUT R10, R28, RZ, RZ, 0xf0, !PT ;
+        /*04b0*/ LOP3.LUT R11, R29, RZ, RZ, 0xf0, !PT ;
+        /*04c0*/ MOV R13, RZ ;
+        /*04d0*/ MOV R20, 0x80000000 ;
+        /*04e0*/ LOP3.LUT R18, R9, R20, RZ, 0x3c, !PT ;
+        /*04f0*/ LOP3.LUT R19, R11, R20, RZ, 0x3c, !PT ;
+        /*0500*/ ISETP.GE.U32.AND P0, PT, R18, R19, PT ;
+        /*0510*/ MOV R14, RZ ;
+        /*0520*/ @P0 MOV R14, 0x1 ;
+        /*0530*/ ISETP.GE.U32.AND P0, PT, R19, R18, PT ;
+        /*0540*/ MOV R15, RZ ;
+        /*0550*/ @P0 MOV R15, 0x1 ;
+        /*0560*/ LOP3.LUT R16, R14, R15, RZ, 0xc0, !PT ;
+        /*0570*/ LOP3.LUT R17, R15, RZ, RZ, 0xf, !PT ;
+        /*0580*/ LOP3.LUT R17, R14, R17, RZ, 0xc0, !PT ;
+        /*0590*/ ISETP.GE.U32.AND P0, PT, R8, R10, PT ;
+        /*05a0*/ MOV R14, RZ ;
+        /*05b0*/ @P0 MOV R14, 0x1 ;
+        /*05c0*/ LOP3.LUT R14, R16, R14, RZ, 0xc0, !PT ;
+        /*05d0*/ LOP3.LUT R12, R17, R14, RZ, 0xfc, !PT ;
+        /*05e0*/ MOV R14, 0x1 ;
+        /*05f0*/ LOP3.LUT R12, R12, R14, RZ, 0x3c, !PT ;
+        /*0600*/ LOP3.LUT R42, R12, RZ, RZ, 0xf0, !PT ;
+        /*0610*/ LOP3.LUT R43, R13, RZ, RZ, 0xf0, !PT ;
+        /*0620*/ LOP3.LUT R8, R42, RZ, RZ, 0xf0, !PT ;
+        /*0630*/ LOP3.LUT R9, R43, RZ, RZ, 0xf0, !PT ;
+        /*0640*/ MOV R14, 0x1 ;
+        /*0650*/ ISETP.GE.U32.AND P0, PT, R8, R14, PT ;
+        /*0660*/ @P0 BRA 0x680 ;
+        /*0670*/ BRA 0x1d00 ;
+        /*0680*/ LOP3.LUT R8, R40, RZ, RZ, 0xf0, !PT ;
+        /*0690*/ LOP3.LUT R9, R41, RZ, RZ, 0xf0, !PT ;
+        /*06a0*/ LOP3.LUT R10, R44, RZ, RZ, 0xf0, !PT ;
+        /*06b0*/ LOP3.LUT R11, R45, RZ, RZ, 0xf0, !PT ;
+        /*06c0*/ MOV R13, RZ ;
+        /*06d0*/ ISETP.GE.U32.AND P0, PT, R9, R11, PT ;
+        /*06e0*/ MOV R14, RZ ;
+        /*06f0*/ @P0 MOV R14, 0x1 ;
+        /*0700*/ ISETP.GE.U32.AND P0, PT, R11, R9, PT ;
+        /*0710*/ MOV R15, RZ ;
+        /*0720*/ @P0 MOV R15, 0x1 ;
+        /*0730*/ LOP3.LUT R16, R14, R15, RZ, 0xc0, !PT ;
+        /*0740*/ LOP3.LUT R17, R15, RZ, RZ, 0xf, !PT ;
+        /*0750*/ LOP3.LUT R17, R14, R17, RZ, 0xc0, !PT ;
+        /*0760*/ ISETP.GE.U32.AND P0, PT, R8, R10, PT ;
+        /*0770*/ MOV R14, RZ ;
+; ... (368 more instructions in full axpy.sass)
+</pre><p class="lab-small"><a href="https://interplane.io/drakestapleton/aienos.com/tree/main/om/lab-page/captures">captures/sm121.txt on the forge</a></p></details>
 </section>
 <section class="lab-section" id="lab-race">
 <p class="lab-kicker">03 / EXECUTION RECEIPTS</p>
@@ -427,9 +558,10 @@ not run    no GPU has executed this SPIR-V yet
 <tr class="lab-you"><td>Your device, this tab</td><td>this kernel, Omega to WebAssembly</td><td data-live="n">press Run</td><td data-live="time">press Run</td><td data-live="check">press Run</td><td><a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/axpy.om">kernel</a></td></tr>
 <tr><td>DGX Spark, Arm CPU</td><td>this kernel, Omega to AArch64, whole process</td><td>1,048,576</td><td data-us="native_run_us">see record.tsv</td><td>MATCH; sub control fails</td><td><a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/captures/aarch64.txt">aarch64.txt</a></td></tr>
 <tr><td>DGX Spark, Arm CPU</td><td>this kernel, Omega to SPIR-V on PoCL</td><td>1,000</td><td>not timed</td><td>MATCH</td><td><a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/captures/spirv.txt">spirv.txt</a></td></tr>
+<tr><td>DGX Spark, Arm CPU</td><td>this kernel, Omega to sm_121 SASS on Omega warp sim</td><td>1,048,576</td><td>not timed</td><td>MATCH; sub control fails</td><td><a href="https://interplane.io/drakestapleton/aienos.com/tree/main/om/lab-page/captures">sm121.txt</a></td></tr>
 <tr><td>GB10 GPU</td><td>vector add in asm2 (not this kernel)</td><td>1,048,576</td><td>214,257 ns launch to done</td><td>0 wrong</td><td><a href="https://interplane.io/drakestapleton/omega-mv/commit/3e3da942ad630035ff773982b1aba89b36ba76d6">omega-mv SEED-0</a> <code>omega-mv 3e3da942ad630035ff773982b1aba89b36ba76d6</code></td></tr>
 <tr><td>GB10 GPU</td><td>hello_gpu float add, kernel from my own builder (not this kernel)</td><td>1,048,576</td><td>947.5 µs GPU</td><td>0 wrong</td><td><a href="https://interplane.io/drakestapleton/CUDApp/blob/2b4b2b14f1c67473b80878d2eff73b32b3522d54/evidence/l424/hello-chip.log">CUDApp log</a> <code>CUDApp 2b4b2b14f1c67473b80878d2eff73b32b3522d54</code></td></tr>
-<tr class="lab-nr"><td>GB10 GPU</td><td>this kernel from omc</td><td colspan="3">NOT_RUN: omc has no SASS lowering for it yet</td><td><a href="https://interplane.io/drakestapleton/omega-mv">omega-mv</a></td></tr>
+<tr class="lab-nr"><td>GB10 GPU</td><td>this kernel, Omega to sm_121 SASS (irsm121)</td><td colspan="3">NOT_RUN: lowered to sm_121 SASS and warp-simulated on CPU; physical GB10 launch pending GPU window</td><td><a href="https://interplane.io/drakestapleton/omega-mv/tree/main/seed/sm121">seed/sm121</a> <code>irsm121.om 99a7a7464</code></td></tr>
 </tbody></table></div>
 <p class="lab-small">These are dated receipts for the named kernels, sizes and machine load. The GB10 runs use driver-loaded signed firmware on DGX OS. The asm2 run shared the machine at load1 61; the hello_gpu run had a quiet window.</p>
 </section>
