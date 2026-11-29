@@ -1,7 +1,7 @@
 [
   {
     "path": "/",
-    "title": "Sovereign Intelligence™",
+    "title": "Sovereign Intelligence",
     "description": "Sovereign Intelligence, built on AienOS: the project, its machines, research and public evidence.",
     "area": "SI",
     "mode": "render",
@@ -14,7 +14,7 @@
   },
   {
     "path": "/classic/",
-    "title": "Sovereign Intelligence™: Classic",
+    "title": "Sovereign Intelligence: Classic",
     "description": "The complete Sovereign Intelligence stack, the loop, the five real machines and their measured speeds beside the physical ceiling, the evidence cards, and the dated status of every layer.",
     "area": "SI",
     "mode": "render",

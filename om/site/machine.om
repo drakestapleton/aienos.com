@@ -318,7 +318,7 @@ text smt260 "<p class=\"badge\">INTERACTIVE SIMULATION</p><p>A simulation that r
 text smt261 "follow"
 text smt262 "Follow the work."
 text smt263 "<p>Watch the repositories, read the receipts, open an issue. Release artifacts and installation instructions are on <a href=\"/v1/\">the Sovereign Intelligence 1.0 page</a>; source, qualification and deployment are separate states.</p><p>Learning to code with AI? You are welcome here. <a href=\"/learn/\">Start with a practical working method</a>, then <a href=\"/hive/\">watch my agents and me in Hive</a>: the instructions, the models, the corrections, and the work as it happens.</p><div class=\"cluster\"><a href=\"https://interplane.io/explore\">GitHub: aien-dev</a><a href=\"https://interplane.io/drakestapleton/aien-sovereign-core-mv\">Aien core tree</a><a href=\"/now/\">Now: what is being done today</a><a href=\"/progress/\">Project progress</a></div><p id=\"follow-reach\">Want to reach me? <a href=\"https://x.com/drakestapleton\">Follow me on X, @drakestapleton</a>, email <a href=\"mailto:drake@aienos.com\">drake@aienos.com</a>, or read <a href=\"/contact/\">where I am and how to reach me</a>.</p><p>Machine-readable: <a href=\"/status.json\">status.json</a> · <a href=\"/facts.json\">facts.json</a> · <a href=\"/llms.txt\">llms.txt</a></p><a class=\"box-link source-link\" href=\"https://interplane.io/explore\">The public repositories</a></section>"
-text smt264 "Sovereign Intelligence™"
+text smt264 "Sovereign Intelligence"
 text smt265 "Sovereign Intelligence, built on AienOS. My work toward persistent intelligence that belongs to the person running it, from the language to the machine."
 text smt266 "<div class=\"cluster\"><a class=\"button\" href=\"/v1/\">Install / explore 1.0</a><a class=\"button button-secondary\" href=\"https://interplane.io/drakestapleton/sovereign-intelligence/releases\">Releases and signatures</a><a href=\"https://x.com/drakestapleton\">Follow me on X</a></div><section class=\"section dashboard-grid\" aria-label=\"Explore the owned stack\"><article class=\"hub-card panel\"><h2>Your starting point</h2><p>Sovereign Intelligence (SI) 1.0 is the product and stack index. Read the release's exact scope and hardware boundaries before running it.</p><a href=\"/v1/\">Installer, source and release evidence</a><a class=\"box-link\" href=\"https://interplane.io/drakestapleton/sovereign-intelligence\">SI source and stack map</a></article><article class=\"hub-card panel\"><h2>The system and its kernel</h2><p>AienOS keeps its own identity. aienux is the kernel, not a new name for the whole system.</p><a href=\"/machine/\">Hardware, evidence and the closed loop</a><a class=\"box-link\" href=\"https://interplane.io/drakestapleton/aienux\">aienux kernel</a></article><article class=\"hub-card panel\"><h2>The language and the GPU</h2><p>Omega makes programs explicit. CUDA++ is its GPU half. The implementation, remaining dependencies and receipts are inspectable.</p><a href=\"/omega/\">Omega</a> · <a href=\"/cudaplusplus/\">CUDA++</a><a class=\"box-link\" href=\"https://interplane.io/drakestapleton/omega-mv\">Omega source</a></article><article class=\"hub-card panel\"><h2>Learn, discover, meet Aien</h2><p>I share the working methods, the mistakes and the evidence so that people learning to build with AI can start from real work.</p><a href=\"/learn/\">Learn</a> · <a href=\"/discoveries/\">Discoveries</a> · <a href=\"/aien/\">Aien</a><a class=\"box-link\" href=\"https://interplane.io/drakestapleton/aienos.com/tree/main/om/allen-page\">Aien source</a></article></section>"
 text smt267 "<details class=\"section\"><summary>The design, machines and full evidence record</summary>"
@@ -1142,6 +1142,9 @@ end
 exit 65
 end
 
+text smmhero0 "<header class=\"page-intro lh-hero\"><p class=\"lh-eyeb\"><span class=\"lh-dot\" aria-hidden=\"true\"></span>The Machine · Sovereign Intelligence Architecture</p><h1>The Machine: <em>Turning search into verified understanding.</em></h1>"
+text smmhero1 "<div class=\"lh-pledge\"><p><strong>Zero-ask pledge:</strong> Nothing is for sale here. There is no login, no email wall, no cookie, and zero tracking. Open browser DevTools -&gt; Network and reload to confirm zero outside requests.</p><p><strong>November 2026 Pure-Omega bridge (beside the preserved October 2026 record below):</strong> The inventory cards and research rows below keep their original October and early-November 2026 dates so no historical audit trail is rewritten. On current Interplane <code>main</code>, first-party execution has moved to 100% pure seeded Omega (<code>omc</code> grown from 408 hand-written bytes on Linux AArch64 and native Apple Silicon macOS), DGX Spark Zero-CUDA SM121 <code>q36-35b</code> serving plus driverless <code>omega-vfio-compute</code> reflex (9,376 ns p50, <code>XID_DELTA=0</code>), Raspberry Pi 5 <code>omega-edge</code> public TLS 1.3 (3,312.6 RPS 120s soak, 0 errors), and all 6 Sovereign Intelligence 2.0 stages (<a href=\"/si-2/\">SI 2.0 receipts</a> · <a href=\"/droids/\">Omega Droids</a>). Resident bare-metal <code>aienux</code> boot on Spark and physical RTX 5070 runs remain honestly <code>NOT RUN</code>.</p></div>"
+text smmhero2 "<nav class=\"lh-jump\" aria-label=\"On this page\"><a href=\"#real-machines\">Bodies</a><a href=\"#loop\">Closed Loop</a><a href=\"#turing\">Turing Accounts</a><a href=\"#quantities\">Three Quantities</a><a href=\"#research-ladder\">Discovery Ladder</a><a href=\"#today\">What Exists Today</a></nav></header>"
 fn sm_machine_section wanted view uchar * to void
 rt = sj_load smt180
 it = sj_first sm_need rt smt181
@@ -1157,7 +1160,10 @@ while ne ps 0 bound 100000
 sm_par ps
 ps = sj_next ps
 end
-sm_value sm_need it smt184
+lnks = sm_need it smt184
+if gt sj_len lnks 0
+sm_links lnks
+end
 if sr_equal wanted smt203
 sr_raw smrsemb0
 sd_ladder
@@ -1182,11 +1188,13 @@ exit 65
 end
 
 fn sm_machine to void
-sm_intro smt192 smt193
+sr_raw smmhero0
 rt = sj_load smt180
 sm_par sm_need rt smt194
 sm_par sm_need rt smt195
 sr_raw smt196
+sr_raw smmhero1
+sr_raw smmhero2
 rt = sj_load smxrf
 sr_raw smxhist
 sm_field rt smxdate

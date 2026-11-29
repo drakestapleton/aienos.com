@@ -17,8 +17,7 @@
         "In the design, each step has an owner. Aien suggests. Omega formalizes, synthesizes and verifies. FORGE realizes the verified program, and the physical machine executes it.",
         "The Turing then measures explanatory gain, Cortex preserves the evidence, and Aien and Omega use that evidence to improve the next search. ATLAS carries the lineage across hardware, and AienOS provides the owned, persistent substrate underneath.",
         "AEGIS and ARGUS sit around the loop. AEGIS guards the boundary of proof and authority, so nothing executes without permission. ARGUS observes what actually happens. Neither one is a step that work passes through in sequence.",
-        "This describes the design. The list under What exists today says which parts run now. ",
-        "See the loop diagram in the classic dashboard."
+        "This describes the design. The list under What exists today says which parts run now."
       ],
       "links": []
     },
@@ -29,14 +28,10 @@
         "The Turing is the epistemic accounting layer of Aien. It measures net held-out explanatory compression: one operational component of machine understanding. It is not a general intelligence score.",
         "For a baseline B, a candidate explanation M, sealed observations D and a scoring profile P, with L meaning description length:",
         "A candidate earns positive Turings only if it shrinks the description of unseen data by more than its own complexity costs.",
-        "Charged: ",
-        "memorization, unnecessary complexity and bad predictions.",
-        "Prohibited: ",
-        "post-hoc selection. Test contamination invalidates the measurement.",
-        "Rewarded: ",
-        "compact structure that generalizes.",
-        "The question it answers: what did the machine discover that continued to work on reality it had not seen? ",
-        "Explore the Turing."
+        "Charged: memorization, unnecessary complexity, and bad predictions.",
+        "Prohibited: post-hoc selection. Test contamination invalidates the measurement.",
+        "Rewarded: compact structure that generalizes.",
+        "The question it answers: what did the machine discover that continued to work on reality it had not seen?"
       ],
       "links": [
         {
@@ -49,15 +44,9 @@
       "id": "quantities",
       "title": "Three quantities",
       "paragraphs": [
-        "Turing gain (T)",
-        "Did the machine learn explanatory structure? Gain is net held-out explanatory compression after paying for the explanation.",
-        "The re-check used the same tool, so it is a self re-derivation and still awaits an independent one. This result certifies the instrument; it does not show that AIEN discovered anything.",
-        "Turing yield (T/J) ",
-        "What physical resources did that gain cost? Yield will divide Turings by joules, and may separate evaluation yield from discovery yield, the more important of the two.",
-        "No yield figure exists, and none will be claimed until energy attribution and the Turing receipt are joined under the qualifying protocol.",
-        "Search and verification gap",
-        "How hard was the explanation to discover compared with verifying it once found? The idea to test: discovered explanatory structure reduces the cost of future search, through prediction, compression, abstraction, reusable procedure, reduced search and faster discovery.",
-        "This is a research direction. No result on it exists yet."
+        "Turing gain (T): Did the machine learn explanatory structure? Gain is net held-out explanatory compression after paying for the explanation. The re-check used the same tool, so it is a self re-derivation and still awaits an independent one. This result certifies the instrument; it does not show that Aien discovered anything.",
+        "Turing yield (T/J): What physical resources did that gain cost? Yield will divide Turings by joules, and may separate evaluation yield from discovery yield, the more important of the two. No yield figure exists, and none will be claimed until energy attribution and the Turing receipt are joined under the qualifying protocol.",
+        "Search and verification gap: How hard was the explanation to discover compared with verifying it once found? The idea to test: discovered explanatory structure reduces the cost of future search, through prediction, compression, abstraction, reusable procedure, reduced search and faster discovery. This is a research direction. No result on it exists yet."
       ],
       "links": []
     },
@@ -66,15 +55,8 @@
       "title": "Evidence that teaches: Cortex",
       "paragraphs": [
         "Cortex exists to preserve the evidence needed to make future search better. That means evidence continuity: verified explanations, failed hypotheses, counterexamples, validity regions, measurement receipts, experimental conditions, search traces, physical costs, uncertainty and provenance.",
-        "Today Cortex is an append-only store that records what the World did. Search history, counterexamples and costs are what it is meant to hold next; its current standing is listed under ",
-        "What exists today",
-        ".",
-        "With that evidence in place, Aien will be able to ask:",
-        "What did I already try?",
-        "Why did it fail?",
-        "Under what regime did it work?",
-        "What evidence supports this abstraction?",
-        "What representation changes reduced search before?"
+        "Today Cortex is an append-only store that records what the World did. Search history, counterexamples and costs are what it is meant to hold next; its current standing is listed under What exists today below.",
+        "With that evidence in place, Aien will be able to ask: What did I already try? Why did it fail? Under what regime did it work? What evidence supports this abstraction? What representation changes reduced search before?"
       ],
       "links": [
         {
@@ -115,16 +97,11 @@
       "title": "Connections to other research",
       "paragraphs": [
         "Each of these is a connection or an opportunity. Where the research status record has a matching entry, its badge sits beside the name.",
-        "Petri nets and reaction systems",
-        "The World lifecycle work already has a state model, reachable-state exploration, invariants, shortest counterexample traces, mutants and differential checking against the real World code. Formal concurrency theory may offer reachability, liveness and deadlock analysis, partial-order reduction and invariant proofs. The World keeps its own name; it is not being relabelled a Petri net.",
-        "Counterexample-guided synthesis (CEGIS) ",
-        "Omega's search already runs candidate, transform, verify, accept or reject, and records the trace and cost. The opportunity: turn a failed candidate into a semantic counterexample, generalize it into a constraint, eliminate a whole family of candidates, and measure how much search that saves.",
-        "Bayesian adaptive search ",
-        "A Bayesian cost model for choosing between verified realizations is being tried against recorded signals, and its failed attempts stay on the record. A future direction is safe contextual exploration. Exploration must stay explicitly authorized, and production authority is never inferred from prediction confidence.",
-        "Active causal discovery ",
-        "EXP-003 is designed as the move from passive prediction to active inquiry: hold competing explanations, predict their consequences, choose the intervention that best separates them, run one authorized experiment and update belief. ",
-        "E-graphs and equality saturation ",
-        "A research reference for treating rewritten expressions, basis changes, coordinate systems and equivalent implementations as one discovery. Omega has no e-graph code."
+        "Petri nets and reaction systems: The World lifecycle work already has a state model, reachable-state exploration, invariants, shortest counterexample traces, mutants and differential checking against the real World code. Formal concurrency theory may offer reachability, liveness and deadlock analysis, partial-order reduction and invariant proofs. The World keeps its own name; it is not being relabelled a Petri net.",
+        "Counterexample-guided synthesis (CEGIS): Omega's search already runs candidate, transform, verify, accept or reject, and records the trace and cost. The opportunity: turn a failed candidate into a semantic counterexample, generalize it into a constraint, eliminate a whole family of candidates, and measure how much search that saves.",
+        "Bayesian adaptive search: A Bayesian cost model for choosing between verified realizations is being tried against recorded signals, and its failed attempts stay on the record. A future direction is safe contextual exploration. Exploration must stay explicitly authorized, and production authority is never inferred from prediction confidence.",
+        "Active causal discovery: EXP-003 is designed as the move from passive prediction to active inquiry: hold competing explanations, predict their consequences, choose the intervention that best separates them, run one authorized experiment and update belief.",
+        "E-graphs and equality saturation: A research reference for treating rewritten expressions, basis changes, coordinate systems and equivalent implementations as one discovery. Omega has no e-graph code."
       ],
       "links": []
     },
@@ -132,8 +109,7 @@
       "id": "today",
       "title": "What exists today",
       "paragraphs": [
-        "This list is drawn from the research status record, built from a check of the code on the main branches of Omega and AienOS. Built work and open research questions are kept apart, and each entry opens to show its limits and evidence.",
-        "The same list on the research status page, beside every experiment."
+        "This list is drawn from the research status record, built from a check of the code on the main branches of Omega and AienOS. Built work and open research questions are kept apart, and each entry opens to show its limits and evidence."
       ],
       "links": [
         {
@@ -148,8 +124,7 @@
       "paragraphs": [
         "Evolution runs variation, selection and retention. The immune system runs variation, binding and amplification. Science runs hypothesis, experiment and theory. Aien runs proposal, verification, evidence and memory.",
         "These are analogies and not equivalences. What they share is a pattern: expensive generation paired with decisive filtering, where retained structure changes what gets generated next.",
-        "Nature invented the loop. This work proposes a unit for one measurable thing the loop can produce: explanatory structure that survives unseen reality. The aim is to make the loop explicit, persistent, owned, auditable, metered, reproducible and bounded by authority.",
-        "Next: Scientific Discovery, the examinations ahead."
+        "Nature invented the loop. This work proposes a unit for one measurable thing the loop can produce: explanatory structure that survives unseen reality. The aim is to make the loop explicit, persistent, owned, auditable, metered, reproducible and bounded by authority."
       ],
       "links": [
         {

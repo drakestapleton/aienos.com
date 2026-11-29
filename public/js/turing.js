@@ -2,25 +2,42 @@
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
 
-/* ---------- scroll progress ---------- */
+var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- scroll progress (guarded: turing-look.js provides .tl-progress) ---------- */
 var prog = $("progress");
-function onScroll(){
-  var h = document.documentElement;
-  var p = h.scrollTop / (h.scrollHeight - h.clientHeight);
-  prog.style.width = (p*100).toFixed(2) + "%";
+if (prog) {
+  function onScroll(){
+    var h = document.documentElement;
+    var room = h.scrollHeight - h.clientHeight;
+    var p = room > 0 ? h.scrollTop / room : 0;
+    prog.style.width = (p*100).toFixed(2) + "%";
+  }
+  window.addEventListener("scroll", onScroll, {passive:true}); onScroll();
 }
-window.addEventListener("scroll", onScroll, {passive:true}); onScroll();
 
 /* ---------- reveal on scroll ---------- */
-var io = new IntersectionObserver(function(es){
-  es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("visible"); io.unobserve(e.target); } });
-},{threshold:.12});
-document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+if (reducedMotion || !("IntersectionObserver" in window)) {
+  document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("visible"); });
+} else {
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("visible"); io.unobserve(e.target); } });
+  },{threshold:.12});
+  document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+}
 
-/* ---------- hero particle field: scattered bits coalescing ---------- */
-var cv = $("field"), ctx = cv.getContext("2d"), W=0, H=0, parts=[];
+/* ---------- hero particle field: HiDPI + reduced-motion & visibility gated ---------- */
+var cv = $("field"), ctx = cv ? cv.getContext("2d") : null, W=0, H=0, parts=[], needResize=true, rafId=0;
 function sizeCanvas(){
-  W = cv.width = cv.offsetWidth; H = cv.height = cv.offsetHeight;
+  if (!cv || !ctx) return;
+  needResize = false;
+  var rect = cv.getBoundingClientRect();
+  W = Math.max(1, Math.round(rect.width || cv.offsetWidth || 300));
+  H = Math.max(1, Math.round(rect.height || cv.offsetHeight || 200));
+  var dpr = Math.min(window.devicePixelRatio || 1, 3);
+  var backW = Math.round(W * dpr), backH = Math.round(H * dpr);
+  cv.width = backW; cv.height = backH;
+  ctx.setTransform(backW / W, 0, 0, backH / H, 0, 0);
   parts = [];
   var n = Math.max(90, Math.min(240, Math.floor(W*H/9000)));
   for(var i=0;i<n;i++){
@@ -35,19 +52,22 @@ function sizeCanvas(){
     });
   }
 }
-sizeCanvas(); window.addEventListener("resize", sizeCanvas);
-function ease(x){ return x<.5 ? 2*x*x : 1-Math.pow(-2*x+2,2)/2; }
-var t0 = performance.now();
-function frame(now){
-  var t = ((now - t0)/16000) % 1;              /* 16s loop */
-  var k = t<.5 ? ease(t*2) : ease((1-t)*2);    /* 0 scattered, 1 coalesced */
+function drawField(now, staticK){
+  if (!cv || !ctx) return;
+  if (needResize) sizeCanvas();
+  var k = typeof staticK === "number" ? staticK : (function(){
+    var t = ((now - t0)/16000) % 1;
+    return t<.5 ? ease(t*2) : ease((1-t)*2);
+  })();
   ctx.clearRect(0,0,W,H);
   ctx.globalCompositeOperation = "lighter";
-  var cx = W/2, cy = H*0.40, rot = now*0.00012;
+  var cx = W/2, cy = H*0.40, rot = (typeof staticK === "number" ? 0 : now*0.00012);
   for(var i=0;i<parts.length;i++){
     var p = parts[i];
-    p.hx += p.dr; p.hy += p.dr*.6;
-    if(p.hx<0)p.hx=W; if(p.hx>W)p.hx=0; if(p.hy<0)p.hy=H; if(p.hy>H)p.hy=0;
+    if (typeof staticK !== "number") {
+      p.hx += p.dr; p.hy += p.dr*.6;
+      if(p.hx<0)p.hx=W; if(p.hx>W)p.hx=0; if(p.hy<0)p.hy=H; if(p.hy>H)p.hy=0;
+    }
     var a = p.sa + rot*p.sp;
     var tx = cx + Math.cos(a)*p.sr, ty = cy + Math.sin(a)*p.sr*.72;
     var x = p.hx + (tx-p.hx)*k, y = p.hy + (ty-p.hy)*k;
@@ -56,9 +76,30 @@ function frame(now){
     ctx.fillStyle = "rgba("+p.c+","+al.toFixed(3)+")"; ctx.fill();
   }
   ctx.globalCompositeOperation = "source-over";
-  requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+function ease(x){ return x<.5 ? 2*x*x : 1-Math.pow(-2*x+2,2)/2; }
+var t0 = performance.now();
+function frame(now){
+  rafId = 0;
+  if (document.hidden || reducedMotion) return;
+  drawField(now);
+  rafId = requestAnimationFrame(frame);
+}
+if (cv && ctx) {
+  sizeCanvas();
+  window.addEventListener("resize", function(){ needResize = true; if (reducedMotion) drawField(0, 0.65); });
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(function(){ needResize = true; if (reducedMotion) drawField(0, 0.65); }).observe(cv);
+  }
+  if (reducedMotion) {
+    drawField(0, 0.65);
+  } else {
+    rafId = requestAnimationFrame(frame);
+    document.addEventListener("visibilitychange", function(){
+      if (!document.hidden && !rafId && !reducedMotion) rafId = requestAnimationFrame(frame);
+    });
+  }
+}
 
 /* ---------- GAME 1: crack the code ---------- */
 var g1rules = document.querySelectorAll("#g1-rules .rule-btn");
@@ -198,22 +239,28 @@ buildGame2();
 /* ---------- big number count-up ---------- */
 var bignum=$("bignum"), counted=false;
 function fmt(n){ return n.toLocaleString("en-US",{minimumFractionDigits:3,maximumFractionDigits:3}); }
-var bio=new IntersectionObserver(function(es){
-  es.forEach(function(e){
-    if(e.isIntersecting && !counted){
-      counted=true; var target=2559679.825, start=performance.now(), dur=2200;
-      (function tick(now){
-        var p=Math.min(1,(now-start)/dur), v=target*(1-Math.pow(1-p,3));
-        bignum.textContent=fmt(v);
-        if(p<1) requestAnimationFrame(tick); else bignum.textContent=fmt(target);
-      })(start);
-      var gc=$("gcurve");
-      gc.style.transition="stroke-dashoffset 2.2s ease .3s"; gc.style.strokeDashoffset="0";
-      bio.disconnect();
-    }
-  });
-},{threshold:.3});
-bio.observe(document.querySelector(".bigstat"));
+if (reducedMotion || !("IntersectionObserver" in window)) {
+  if (bignum) bignum.textContent = fmt(2559679.825);
+  var gc0 = $("gcurve");
+  if (gc0) gc0.style.strokeDashoffset = "0";
+} else {
+  var bio=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting && !counted){
+        counted=true; var target=2559679.825, start=performance.now(), dur=2200;
+        (function tick(now){
+          var p=Math.min(1,(now-start)/dur), v=target*(1-Math.pow(1-p,3));
+          bignum.textContent=fmt(v);
+          if(p<1) requestAnimationFrame(tick); else bignum.textContent=fmt(target);
+        })(start);
+        var gc=$("gcurve");
+        gc.style.transition="stroke-dashoffset 2.2s ease .3s"; gc.style.strokeDashoffset="0";
+        bio.disconnect();
+      }
+    });
+  },{threshold:.3});
+  bio.observe(document.querySelector(".bigstat"));
+}
 var cio=new IntersectionObserver(function(es){
   es.forEach(function(e){
     if(e.isIntersecting){
