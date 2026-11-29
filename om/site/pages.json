@@ -884,6 +884,19 @@
     "english": "/wave-lab/"
   },
   {
+    "path": "/library/",
+    "title": "The Library of Wisdom: Omega Principia Archive",
+    "description": "Drake Stapleton's Cosmic Nocturnal Owl Library of Wisdom: 10 proof-carrying papers verified in Lean 4, Wolfram, and 3-node bit-exact pure Omega.",
+    "area": "Omega",
+    "mode": "render",
+    "source": "",
+    "kind": "Page",
+    "published": "2026-11-29",
+    "image": "/og.png",
+    "doi": "",
+    "english": "/library/"
+  },
+  {
     "path": "/research/computing-machinery-and-understanding/profiles/",
     "title": "Frozen experiment profiles",
     "description": "The published EXP-001, EXP-002 and EXP-003 profiles accompanying Computing Machinery and Understanding.",

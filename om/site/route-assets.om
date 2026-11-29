@@ -33,12 +33,14 @@ text sragora "/agora/"
 text sragnet "/aienet/"
 text srlab "/lab/"
 text srwlab "/wave-lab/"
+text srlib "/library/"
 text srrfom "/omega/reference/"
 text srsbpg "/still-building/"
 text sragas "<link rel=\"stylesheet\" href=\"/assets/agora.css\"><script defer src=\"/js/agora.js\"></script>"
 text sragcss "<link rel=\"stylesheet\" href=\"/assets/agora.css\">"
 text srlbas "<link rel=\"stylesheet\" href=\"/assets/lab.css\"><script defer src=\"/js/lab.js\"></script>"
 text srwlas "<link rel=\"stylesheet\" href=\"/assets/wave-lab.css\"><script defer src=\"/js/wave-lab.js\"></script>"
+text srlibcs "<link rel=\"stylesheet\" href=\"/assets/library.css\">"
 text srsbcss "<link rel=\"stylesheet\" href=\"/assets/still-building.css\">"
 text srdefimg "/og.png"
 text srimgver "?v=20261025b"
@@ -114,6 +116,10 @@ ret
 end
 if st_match row 0 srwlab
 sr_raw srwlas
+ret
+end
+if st_match row 0 srlib
+sr_raw srlibcs
 ret
 end
 if st_match row 0 srsbpg

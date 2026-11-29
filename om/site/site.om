@@ -322,6 +322,9 @@ end
 if wl_page route
 ret
 end
+if lb_page route
+ret
+end
 st_fail ST0001
 end
 
