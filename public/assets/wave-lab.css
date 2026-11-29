@@ -103,18 +103,22 @@
 .wl-leg-rose{color:#fda4af}
 .wl-canvas-wrap{position:relative;border-radius:10px;overflow:hidden;background:#05070d;border:1px solid var(--border-subtle)}
 .wl-canvas-wrap canvas{display:block;width:100%;height:100%}
-.wl-h-260{height:260px}
-.wl-h-220{height:220px}
-.wl-h-180{height:180px}
-.wl-h-150{height:150px}
+.wl-h-260{height:360px}
+.wl-h-220{height:320px}
+.wl-h-180{height:250px}
+.wl-h-150{height:210px}
+.wl-cam-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;padding:8px 12px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:11.5px;color:var(--text-secondary)}
+.wl-cam-acts{display:flex;flex-wrap:wrap;gap:6px}
+.wl-cam-btn{padding:5px 10px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);font-family:var(--font-mono);font-size:11px;cursor:pointer}
+.wl-cam-btn:hover{border-color:var(--accent-blue);color:#7dd3fc}
 .wl-probe{font-family:var(--font-mono);font-size:11px;color:#7dd3fc;min-height:16px}
 .wl-note{font-size:12.5px;line-height:1.6;color:var(--text-secondary);margin:10px 0 0}
 .wl-result{font-family:var(--font-mono);font-size:12px;padding:10px 12px;border-radius:8px;background:var(--bg-base);border:1px solid var(--border-subtle);color:#6ee7b7;margin-top:8px;word-break:break-word}
 .wl-result-bad{border-color:rgba(251,113,133,.5);color:#fda4af}
 .wl-result-info{border-color:rgba(56,189,248,.5);color:#7dd3fc}
 
-/* Brick 2-Canvas Row */
-.wl-brick-canvases{display:grid;grid-template-columns:1.35fr 1fr;gap:12px}
+/* Brick 2-Canvas Row (3D Crystal Left, Resonance Spectrum Right) */
+.wl-brick-canvases{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
 
 /* Pure-Omega Kernel Section */
 .wl-kernel{margin-top:24px;background:var(--bg-surface);border:1px solid rgba(52,211,153,.35);border-radius:14px;padding:18px}
