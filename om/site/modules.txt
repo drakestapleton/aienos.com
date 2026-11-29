@@ -33,6 +33,7 @@ om/site/blog-si2.om
 om/site/blog-strands.om
 om/site/blog-droids.om
 om/site/blog-refinery.om
+om/site/wave-lab.om
 om/site/inventory.om
 om/site/seo.om
 om/site/csp.om

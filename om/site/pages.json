@@ -871,6 +871,19 @@
     "english": "/blog/formula-refinery/"
   },
   {
+    "path": "/wave-lab/",
+    "title": "Omega Wave-Native 4D Interferometer Lab",
+    "description": "Interactive 4D double-slit interferometer connecting the fine-structure constant alpha, Fermat factoring by wave interference, Goldilocks GF_p semantic error detection, and Euler Brick cavity resonance, backed by a verified pure seeded OM-2 kernel.",
+    "area": "Research",
+    "mode": "render",
+    "source": "",
+    "kind": "Page",
+    "published": "2026-11-29",
+    "image": "/og.png",
+    "doi": "",
+    "english": "/wave-lab/"
+  },
+  {
     "path": "/research/computing-machinery-and-understanding/profiles/",
     "title": "Frozen experiment profiles",
     "description": "The published EXP-001, EXP-002 and EXP-003 profiles accompanying Computing Machinery and Understanding.",
