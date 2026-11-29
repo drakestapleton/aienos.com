@@ -858,6 +858,19 @@
     "english": "/blog/introducing-omega-droids/"
   },
   {
+    "path": "/blog/formula-refinery/",
+    "title": "The 24/7 Formula & Kernel Refinery: Turning Electricity into Lean 4 Proven Math",
+    "description": "Live 24/7 driverless VFIO + pure seeded-Omega 512-bit exact filter + Lean 4 sealer hunting 4x4 matrix multiply below 49, NIST ML-KEM 3329 and ML-DSA 8380417 4-bit Tensor Core stencils, 4-byte carry optimizers, and Yang-Mills pole-free observables.",
+    "area": "Learn",
+    "mode": "render",
+    "source": "",
+    "kind": "Article",
+    "published": "2026-11-29",
+    "image": "/og-blog-gb10.png",
+    "doi": "",
+    "english": "/blog/formula-refinery/"
+  },
+  {
     "path": "/research/computing-machinery-and-understanding/profiles/",
     "title": "Frozen experiment profiles",
     "description": "The published EXP-001, EXP-002 and EXP-003 profiles accompanying Computing Machinery and Understanding.",

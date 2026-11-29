@@ -12,6 +12,7 @@ text srblgg "/blog/zero-cuda-gb10-lessons/"
 text srblgs "/blog/sovereign-intelligence-2-0-verified-vs-unbuilt/"
 text srblgt "/blog/strands-and-zero-tracking-ai/"
 text srblgd "/blog/introducing-omega-droids/"
+text srblgf "/blog/formula-refinery/"
 text srallen "/aien/"
 text sromega "/omega/"
 text srcuda "/cudaplusplus/"
@@ -93,7 +94,7 @@ if or or st_match row 0 srblgb st_match row 0 srblgg or st_match row 0 srblgs st
 br_css
 ret
 end
-if st_match row 0 srblgd
+if or st_match row 0 srblgd st_match row 0 srblgf
 br_css
 ret
 end

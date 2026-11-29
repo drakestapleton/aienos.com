@@ -316,6 +316,9 @@ end
 if bdr_page route
 ret
 end
+if brf_page route
+ret
+end
 st_fail ST0001
 end
 
