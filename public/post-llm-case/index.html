@@ -1,915 +1,515 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="color-scheme" content="light dark" />
-  <link rel="icon" href="data:," />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Case for Verified Learning | AienOS</title>
-  <meta name="description" content="A research proposal for programs, checks, and a learning loop. Sources on infrastructure, distributed computing, experience, and world models." />
-  <link rel="stylesheet" href="/assets/site-nav.css">
+  <meta name="description" content="The case for verified learning: programs proposed, verification deciding, knowledge kept as inspectable programs.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <style>
-    :root {
-      color-scheme: light dark;
-      --paper: var(--plc-grey-96);
-      --ink: var(--plc-teal-10);
-      --muted: var(--plc-grey-35);
-      --line: var(--plc-grey-75);
-      --line-strong: var(--plc-grey-53);
-      --surface: var(--turing-white);
-      --surface-2: var(--plc-grey-92);
-      --deep: var(--plc-teal-11);
-      --deep-ink: var(--plc-grey-95);
-      --green: var(--plc-teal-26);
-      --green-2: var(--plc-teal-47);
-      --coral: var(--plc-red-61);
-      --gold: var(--plc-orange-42);
-      --shadow: 0 22px 60px color-mix(in srgb, var(--plc-teal-11) 10%, transparent);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --paper: var(--plc-grey-6);
-        --ink: var(--plc-grey-93);
-        --muted: var(--plc-grey-69);
-        --line: var(--plc-teal-23);
-        --line-strong: var(--plc-grey-45);
-        --surface: var(--plc-grey-9);
-        --surface-2: var(--plc-teal-12);
-        --deep: var(--plc-teal-7);
-        --deep-ink: var(--plc-grey-95-2);
-        --green: var(--plc-teal-56);
-        --green-2: var(--plc-teal-66);
-        --coral: var(--plc-red-70);
-        --gold: var(--plc-orange-60);
-        --shadow: 0 22px 60px color-mix(in srgb, var(--turing-black) 32%, transparent);
-      }
-    }
+    .plc-wrap{max-width:1120px;margin:0 auto;padding:12px 0 56px;color:var(--text-primary);font-family:var(--font-sans)}
+    .plc-hero{padding:20px 0 28px;border-bottom:1px solid var(--border-subtle);margin-bottom:28px}
+    .plc-eyebrow{font-family:var(--font-mono);font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--strand-a);margin:0 0 12px}
+    .plc-hero h1{margin:0 0 14px;font-size:clamp(30px,4.2vw,46px);line-height:1.1;letter-spacing:-.035em;font-weight:800;max-width:22ch}
+    .plc-hero h1 em{font-style:normal;background:linear-gradient(92deg,var(--strand-a),var(--strand-c) 50%,var(--strand-d));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+    .plc-lede{font-size:clamp(16px,1.5vw,19px);line-height:1.62;color:var(--text-secondary);max-width:68ch;margin:0 0 18px}
+    .plc-meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+    .plc-pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-family:var(--font-mono);font-size:11px;font-weight:600;background:var(--bg-card);border:1px solid var(--border-subtle);color:var(--text-secondary)}
+    .plc-pill-ok{background:var(--lime-bg);border-color:var(--lime-line);color:var(--accent-green)}
+    .plc-pill-plan{background:color-mix(in srgb,var(--accent-amber) 12%,var(--bg-card));border-color:color-mix(in srgb,var(--accent-amber) 45%,var(--border-subtle));color:var(--accent-amber)}
+    .plc-jump{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-radius:var(--radius);background:var(--bg-surface);border:1px solid var(--border-subtle)}
+    .plc-jump a{padding:5px 10px;border-radius:999px;font-family:var(--font-mono);font-size:12px;color:var(--text-secondary);text-decoration:none;border:1px solid transparent;transition:border-color .15s ease,color .15s ease}
+    .plc-jump a:hover{color:var(--text-primary);border-color:var(--strand-a)}
 
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: var(--font-sans);
-      line-height: 1.55;
-      text-rendering: optimizeLegibility;
-    }
-    a { color: inherit; text-underline-offset: 3px; }
-    a:hover { color: var(--green); }
-    button, a { -webkit-tap-highlight-color: transparent; }
-    .mono, .kicker, .stat .label, .source-tag, .pipeline-label, .eyebrow, .chart-note {
-      font-family: var(--font-mono);
-    }
-    .wrap { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
-    .rule { border-top: 1px solid var(--line); }
-    .top-index {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: color-mix(in srgb, var(--paper) 92%, transparent);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--line);
-    }
-    .top-index .wrap {
-      min-height: 54px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-    }
-    .index-mark { font: 600 12px/1 var(--font-mono); letter-spacing: .08em; }
-    .index-links { display: flex; gap: 20px; font: 500 12px/1 var(--font-mono); }
-    .index-links a { text-decoration: none; color: var(--muted); }
-    .index-links a:hover { color: var(--ink); }
+    /* November Progress Bridge */
+    .plc-bridge{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:36px}
+    .plc-bridge-card{padding:20px 22px;border-radius:var(--radius);background:linear-gradient(180deg,var(--bg-card),var(--bg-surface));border:1px solid var(--border-subtle);border-top:3px solid var(--strand-d)}
+    .plc-bridge-card.is-plan{border-top-color:var(--strand-b)}
+    .plc-bridge-card h2{margin:8px 0 10px;font-size:19px;letter-spacing:-.02em}
+    .plc-bridge-card ul{margin:0;padding-left:18px;color:var(--text-secondary);font-size:14.5px;line-height:1.65}
+    .plc-bridge-card a{color:var(--accent-blue);text-decoration:underline;text-underline-offset:3px}
 
-    .hero {
-      min-height: 82vh;
-      display: grid;
-      align-items: end;
-      background: var(--deep);
-      color: var(--deep-ink);
-      position: relative;
-      overflow: hidden;
-      padding: 72px 0 54px;
-    }
-    .hero::before {
-      content: "";
-      position: absolute;
-      width: 720px;
-      height: 720px;
-      right: -210px;
-      top: -280px;
-      border: 1px solid color-mix(in srgb, var(--plc-teal-66) 28%, transparent);
-      border-radius: 50%;
-      box-shadow: 0 0 0 70px color-mix(in srgb, var(--plc-teal-66) 3.5%, transparent), 0 0 0 150px color-mix(in srgb, var(--plc-teal-66) 2.5%, transparent);
-    }
-    .hero::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      opacity: .13;
-      background-image: linear-gradient(color-mix(in srgb, var(--turing-white) 30%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--turing-white) 30%, transparent) 1px, transparent 1px);
-      background-size: 52px 52px;
-      mask-image: linear-gradient(to bottom, black, transparent 78%);
-      pointer-events: none;
-    }
-    .hero-grid {
-      position: relative;
-      z-index: 1;
-      display: grid;
-      grid-template-columns: 1.5fr .7fr;
-      gap: 56px;
-      align-items: end;
-    }
-    .eyebrow { color: var(--green-2); font-size: 12px; letter-spacing: .12em; margin-bottom: 26px; }
-    h1 {
-      margin: 0;
-      max-width: 900px;
-      font-size: clamp(54px, 8.8vw, 126px);
-      line-height: .88;
-      letter-spacing: -.072em;
-      font-weight: 800;
-    }
-    .hero-copy { max-width: 680px; margin: 34px 0 0; font-size: clamp(18px, 2vw, 25px); line-height: 1.35; color: var(--plc-teal-82); }
-    .hero-side { border-left: 1px solid color-mix(in srgb, var(--turing-white) 25%, transparent); padding-left: 24px; }
-    .hero-side p { margin: 0 0 22px; color: var(--plc-teal-82); font-size: 15px; }
-    .hero-side strong { display: block; color: white; font-size: 16px; margin-bottom: 4px; }
-    .hero-side .date { font: 500 12px/1.5 var(--font-mono); color: var(--green-2); }
+    /* Sections */
+    .plc-sec{padding:32px 0;border-top:1px solid var(--border-subtle);scroll-margin-top:88px}
+    .plc-sec-head{margin-bottom:20px}
+    .plc-kicker{font-family:var(--font-mono);font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--strand-a);margin:0 0 6px}
+    .plc-sec h2{margin:0 0 8px;font-size:clamp(22px,3vw,32px);line-height:1.15;letter-spacing:-.028em}
+    .plc-sec-lede{margin:0;max-width:68ch;font-size:15.5px;line-height:1.62;color:var(--text-secondary)}
 
-    section { padding: 96px 0; scroll-margin-top: 70px; }
-    .section-head {
-      display: grid;
-      grid-template-columns: 160px 1fr;
-      gap: 36px;
-      align-items: start;
-      margin-bottom: 56px;
-    }
-    .kicker { font-size: 12px; letter-spacing: .1em; color: var(--green); padding-top: 11px; }
-    h2 {
-      margin: 0;
-      max-width: 820px;
-      font-size: clamp(36px, 5vw, 70px);
-      line-height: 1.01;
-      letter-spacing: -.055em;
-    }
-    .lede { max-width: 720px; margin: 24px 0 0 196px; font-size: 19px; color: var(--muted); }
-    .note { font-size: 13px; color: var(--muted); }
+    /* Grids & Cards */
+    .plc-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .plc-grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+    .plc-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .plc-grid-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+    .plc-card{display:flex;flex-direction:column;gap:8px;padding:18px 20px;border-radius:var(--radius);background:linear-gradient(180deg,var(--bg-card),var(--bg-surface));border:1px solid var(--border-subtle);border-top:3px solid var(--strand-a);min-width:0}
+    .plc-card.s-b{border-top-color:var(--strand-b)}
+    .plc-card.s-c{border-top-color:var(--strand-c)}
+    .plc-card.s-d{border-top-color:var(--strand-d)}
+    .plc-card h3{margin:0;font-size:17px;line-height:1.25;letter-spacing:-.018em;color:var(--text-primary)}
+    .plc-card p{margin:0;font-size:14px;line-height:1.58;color:var(--text-secondary)}
+    .plc-num{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--strand-a)}
+    .plc-val{font-family:var(--font-mono);font-size:clamp(28px,3.2vw,38px);font-weight:800;line-height:1.05;letter-spacing:-.04em;color:var(--text-primary);font-variant-numeric:tabular-nums}
+    .plc-val-amber{color:var(--accent-amber)}
+    .plc-val-green{color:var(--accent-green)}
+    .plc-src-link{margin-top:auto;padding-top:6px;font-family:var(--font-mono);font-size:11.5px;color:var(--accent-blue);text-decoration:none}
+    .plc-src-link:hover{color:var(--accent-hover);text-decoration:underline;text-underline-offset:3px}
 
-    .thesis {
-      background: var(--surface);
-      box-shadow: var(--shadow);
-      margin-top: -1px;
-    }
-    .thesis-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      border-top: 1px solid var(--line-strong);
-      border-bottom: 1px solid var(--line-strong);
-    }
-    .thesis-item { padding: 34px 30px 38px 0; }
-    .thesis-item + .thesis-item { border-left: 1px solid var(--line); padding-left: 30px; }
-    .thesis-num { font: 600 12px/1 var(--font-mono); color: var(--coral); }
-    .thesis-item h3 { font-size: 24px; line-height: 1.12; margin: 28px 0 14px; letter-spacing: -.035em; }
-    .thesis-item p { margin: 0; color: var(--muted); }
+    /* Interactive Chart Explorer */
+    .plc-chart-box{margin-top:18px;padding:20px;border-radius:var(--radius);background:var(--bg-surface);border:1px solid var(--border-strong)}
+    .plc-chart-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+    .plc-chart-tabs{display:flex;flex-wrap:wrap;gap:8px}
+    .plc-tab-btn{min-height:38px;padding:7px 13px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-card);color:var(--text-secondary);font-family:var(--font-mono);font-size:12px;font-weight:600;cursor:pointer;transition:border-color .15s ease,color .15s ease,background .15s ease}
+    .plc-tab-btn:hover{border-color:var(--strand-a);color:var(--text-primary)}
+    .plc-tab-btn.is-active{border-color:var(--strand-a);background:var(--lime-bg);color:var(--text-primary)}
+    .plc-chart-stage{width:100%;overflow-x:auto;padding:8px 0}
+    .plc-chart-stage svg{width:100%;max-width:760px;height:auto;display:block;margin:0 auto}
+    .plc-chart-readout{margin:10px 0 0;padding:10px 14px;border-radius:8px;background:var(--bg-base);border:1px solid var(--border-subtle);border-left:3px solid var(--strand-a);font-family:var(--font-mono);font-size:12.5px;line-height:1.5;color:var(--text-secondary)}
 
-    .signal-band { background: var(--deep); color: var(--deep-ink); }
-    .signal-band .kicker { color: var(--green-2); }
-    .signal-band .section-head { margin-bottom: 66px; }
-    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid color-mix(in srgb, var(--turing-white) 28%, transparent); }
-    .stat { padding: 32px 24px 24px 0; min-height: 230px; }
-    .stat + .stat { border-left: 1px solid color-mix(in srgb, var(--turing-white) 18%, transparent); padding-left: 24px; }
-    .stat .label { color: var(--plc-teal-69); font-size: 11px; letter-spacing: .08em; }
-    .stat .value { font-size: clamp(42px, 5.2vw, 72px); line-height: 1; letter-spacing: -.06em; font-weight: 800; margin: 24px 0 12px; white-space: nowrap; }
-    .stat p { margin: 0; color: var(--plc-teal-78); font-size: 14px; }
-    .source-tag { font-size: 12px; color: var(--plc-teal-69); text-decoration: none; display: inline-block; margin-top: 16px; }
+    /* Honesty Callout */
+    .plc-callout{margin-top:16px;padding:16px 20px;border-radius:var(--radius);background:var(--bg-card);border:1px solid var(--border-strong);border-left:4px solid var(--accent-amber)}
+    .plc-callout strong{display:block;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.08em;color:var(--accent-amber);margin-bottom:6px}
+    .plc-callout p{margin:0;font-size:14.5px;line-height:1.6;color:var(--text-secondary)}
 
-    .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 56px; }
-    .chart-card { border-top: 1px solid color-mix(in srgb, var(--turing-white) 28%, transparent); padding-top: 24px; }
-    .chart-card h3 { margin: 0 0 6px; font-size: 21px; }
-    .chart-note { margin: 0 0 20px; color: var(--plc-teal-66-2); font-size: 11px; }
-    .chart { width: 100%; min-height: 270px; }
-    .chart svg { width: 100%; min-width: 560px; height: auto; display: block; overflow: visible; }
-    .chart { overflow-x: auto; overscroll-behavior-x: contain; }
+    /* Quotes */
+    .plc-quote{margin:0;padding:22px 24px;border-radius:var(--radius);background:linear-gradient(180deg,var(--bg-card),var(--bg-surface));border:1px solid var(--border-subtle);border-left:3px solid var(--strand-c)}
+    .plc-quote p{margin:0 0 12px;font-size:clamp(18px,2.2vw,24px);line-height:1.3;font-weight:650;letter-spacing:-.02em;color:var(--text-primary)}
+    .plc-quote footer{font-size:13px;color:var(--text-muted);line-height:1.5}
+    .plc-quote footer a{color:var(--accent-blue)}
 
-    .impact-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 64px; align-items: start; }
-    .impact-callout { position: sticky; top: 90px; }
-    .impact-callout .big { font-size: clamp(70px, 10vw, 132px); line-height: .8; letter-spacing: -.08em; font-weight: 800; color: var(--coral); }
-    .impact-callout h3 { font-size: 28px; line-height: 1.1; margin: 24px 0 12px; }
-    .impact-callout p { color: var(--muted); margin: 0; }
-    .cases { border-top: 1px solid var(--line-strong); }
-    .case { display: grid; grid-template-columns: 118px 1fr; gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--line); }
-    .case-place { font: 600 12px/1.5 var(--font-mono); color: var(--green); }
-    .case h3 { margin: 0 0 10px; font-size: 22px; letter-spacing: -.025em; }
-    .case p { margin: 0; color: var(--muted); }
-    .case .qualifier { display: inline-block; margin-top: 12px; font: 500 12px/1.4 var(--font-mono); color: var(--coral); }
+    /* Architecture Stack & Eras */
+    .plc-stack{display:grid;gap:10px;margin-top:16px}
+    .plc-layer{display:grid;grid-template-columns:150px 1fr auto;gap:18px;align-items:center;padding:16px 20px;border-radius:var(--radius);background:var(--bg-card);border:1px solid var(--border-subtle);border-left:4px solid var(--accent-green)}
+    .plc-layer.is-plan{border-left-color:var(--accent-amber)}
+    .plc-layer h3{margin:0;font-size:20px;letter-spacing:-.02em}
+    .plc-layer p{margin:0;font-size:14px;line-height:1.55;color:var(--text-secondary)}
+    .plc-eras{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:18px}
+    .plc-era{padding:12px;border-radius:var(--radius);background:var(--bg-card);border:1px solid var(--border-subtle);border-top:3px solid var(--accent-green);display:flex;flex-direction:column;gap:8px;min-width:0}
+    .plc-era.is-plan{border-top-color:var(--accent-amber)}
+    .plc-era-r{font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--accent-green)}
+    .plc-era.is-plan .plc-era-r{color:var(--accent-amber)}
+    .plc-era h4{margin:0;font-size:13.5px;line-height:1.3;color:var(--text-primary)}
+    .plc-era-s{margin-top:auto;font-family:var(--font-mono);font-size:10.5px;color:var(--text-muted)}
 
-    .idle { background: var(--surface-2); }
-    .proof-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 24px; }
-    .proof-main {
-      background: var(--surface);
-      padding: 42px;
-      border-top: 7px solid var(--green);
-      box-shadow: var(--shadow);
-    }
-    .proof-main .massive { font-size: clamp(72px, 12vw, 148px); line-height: .9; letter-spacing: -.08em; font-weight: 800; }
-    .proof-main h3 { font-size: 28px; margin: 26px 0 12px; }
-    .proof-main p { color: var(--muted); max-width: 640px; }
-    .proof-stack { display: grid; gap: 18px; }
-    .proof-mini { padding: 28px; background: var(--deep); color: var(--deep-ink); }
-    .proof-mini.alt { background: var(--coral); color: var(--plc-red-8); }
-    .proof-mini .n { font-size: 42px; line-height: 1; letter-spacing: -.055em; font-weight: 800; }
-    .proof-mini h3 { margin: 18px 0 8px; font-size: 19px; }
-    .proof-mini p { margin: 0; opacity: .82; font-size: 14px; }
-    .honesty {
-      margin-top: 34px;
-      padding: 24px 0;
-      border-top: 1px solid var(--line-strong);
-      border-bottom: 1px solid var(--line-strong);
-      display: grid;
-      grid-template-columns: 160px 1fr;
-      gap: 36px;
-    }
-    .honesty strong { font: 600 12px/1.5 var(--font-mono); color: var(--coral); }
-    .honesty p { margin: 0; max-width: 790px; }
+    /* Interactive 9-Stage Pipeline */
+    .plc-pipe-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+    .plc-pipe-acts{display:flex;gap:8px}
+    .plc-pipe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .plc-step-btn{text-align:left;padding:12px 14px;border-radius:var(--radius);border:1px solid var(--border-subtle);background:var(--bg-card);color:var(--text-primary);cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:border-color .15s ease,background .15s ease}
+    .plc-step-btn:hover{border-color:var(--strand-a)}
+    .plc-step-btn.is-active{border-color:var(--strand-a);background:var(--lime-bg);box-shadow:0 0 18px -6px var(--glow-a)}
+    .plc-step-btn.is-plan{border-left:3px solid var(--accent-amber)}
+    .plc-step-n{font-family:var(--font-mono);font-size:11px;color:var(--strand-a)}
+    .plc-step-btn strong{font-size:14px;font-weight:650}
+    .plc-step-detail{margin-top:14px;padding:18px 20px;border-radius:var(--radius);background:var(--bg-base);border:1px solid var(--border-strong);border-left:4px solid var(--strand-a)}
+    .plc-step-dhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+    .plc-step-dhead h3{margin:0;font-size:18px}
+    .plc-step-detail p{margin:0;font-size:14.5px;line-height:1.6;color:var(--text-secondary)}
 
-    .voices { background: var(--surface); }
-    .quote-stage { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line-strong); }
-    blockquote { margin: 0; padding: 42px 42px 42px 0; }
-    blockquote + blockquote { border-left: 1px solid var(--line); padding-left: 42px; }
-    blockquote p { margin: 0; font-size: clamp(25px, 3.2vw, 39px); line-height: 1.16; letter-spacing: -.04em; font-weight: 600; }
-    blockquote footer { margin-top: 26px; color: var(--muted); font-size: 13px; }
-    blockquote footer a { color: var(--green); }
-    .convergence { margin-top: 44px; display: grid; grid-template-columns: 160px 1fr; gap: 36px; }
-    .convergence .arrow { font-size: 56px; line-height: 1; color: var(--coral); }
-    .convergence p { margin: 0; max-width: 780px; font-size: 23px; line-height: 1.35; }
+    /* Open Tests & Sources */
+    .plc-test-list{display:grid;gap:10px}
+    .plc-test{display:grid;grid-template-columns:48px 210px 1fr;gap:16px;align-items:baseline;padding:14px 18px;border-radius:var(--radius);background:var(--bg-card);border:1px solid var(--border-subtle)}
+    .plc-test h3{margin:0;font-size:16px}
+    .plc-test p{margin:0;font-size:14px;line-height:1.58;color:var(--text-secondary)}
+    .plc-sources{columns:2;column-gap:32px;margin:16px 0 0;padding:0;list-style:none;counter-reset:plcsrc}
+    .plc-sources li{counter-increment:plcsrc;break-inside:avoid;padding:10px 0 10px 30px;border-top:1px solid var(--border-subtle);position:relative;font-size:13.5px;line-height:1.5;color:var(--text-secondary)}
+    .plc-sources li::before{content:counter(plcsrc,decimal-leading-zero);position:absolute;left:0;top:11px;font-family:var(--font-mono);font-size:11px;color:var(--strand-a)}
+    .plc-sources a{color:var(--text-primary);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+    .plc-sources a:hover{color:var(--accent-hover)}
+    .plc-next{margin-top:28px;padding:20px 22px;border-radius:var(--radius);background:var(--bg-surface);border:1px solid var(--border-subtle);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+    .plc-next-links{display:flex;flex-wrap:wrap;gap:10px}
 
-    .definition { background: var(--deep); color: var(--deep-ink); }
-    .definition .kicker { color: var(--green-2); }
-    .nameplate { border-top: 1px solid color-mix(in srgb, var(--turing-white) 28%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--turing-white) 28%, transparent); padding: 34px 0 38px; margin-bottom: 62px; }
-    .nameplate .label { font: 500 11px/1.4 var(--font-mono); color: var(--green-2); letter-spacing: .1em; }
-    .nameplate h3 { margin: 14px 0 10px; font-size: clamp(36px, 6vw, 76px); line-height: .98; letter-spacing: -.055em; }
-    .nameplate p { color: var(--plc-teal-78); max-width: 760px; font-size: 18px; margin: 0; }
-    .model-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 48px; }
-    .model-card { background: var(--plc-teal-15); padding: 34px; }
-    .model-card .model-class { font: 600 12px/1.4 var(--font-mono); color: var(--green-2); }
-    .model-card h3 { margin: 18px 0 14px; font-size: 34px; letter-spacing: -.04em; }
-    .model-card p { margin: 0; color: var(--plc-teal-82-2); }
-    .two-learnings { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: color-mix(in srgb, var(--turing-white) 20%, transparent); }
-    .learning { background: var(--deep); padding: 8px 26px 28px; }
-    .learning .num { font-size: 48px; font-weight: 800; color: var(--coral); }
-    .learning h3 { margin: 4px 0 10px; font-size: 22px; }
-    .learning p { margin: 0; color: var(--plc-teal-76); font-size: 14px; }
-    .not-rl { margin-top: 36px; padding: 24px 28px; border: 1px solid color-mix(in srgb, var(--turing-white) 24%, transparent); display: grid; grid-template-columns: 150px 1fr; gap: 24px; }
-    .not-rl strong { font: 600 12px/1.5 var(--font-mono); color: var(--coral); }
-    .not-rl p { margin: 0; color: var(--plc-teal-83); }
-
-    .machine { background: var(--surface); }
-    .machine .section-head { margin-bottom: 34px; }
-    .machine-intro {
-      margin: 0 0 42px 196px;
-      max-width: 760px;
-      color: var(--muted);
-      font-size: 18px;
+    @media (max-width:960px){
+      .plc-bridge,.plc-grid-4,.plc-grid-5,.plc-eras{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .plc-grid-3,.plc-pipe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .plc-layer{grid-template-columns:1fr;gap:8px}
+      .plc-test{grid-template-columns:36px 1fr}
+      .plc-test p{grid-column:2}
     }
-    .machine-key {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 22px;
-      margin-bottom: 22px;
-      font: 600 12px/1.4 var(--font-mono);
-      letter-spacing: .08em;
-      color: var(--muted);
+    @media (max-width:640px){
+      .plc-bridge,.plc-grid-4,.plc-grid-3,.plc-grid-2,.plc-grid-5,.plc-eras,.plc-pipe-grid{grid-template-columns:1fr}
+      .plc-sources{columns:1}
     }
-    .machine-key span { display: inline-flex; align-items: center; gap: 9px; }
-    .machine-key i { width: 22px; height: 4px; background: var(--green); display: inline-block; }
-    .machine-key .planned-key i { background: var(--gold); }
-    .machine-read {
-      margin: 0 0 12px;
-      text-align: center;
-      font: 500 12px/1.4 var(--font-mono);
-      letter-spacing: .1em;
-      color: var(--green);
-    }
-    .machine-stack { display: grid; gap: 10px; }
-    .machine-layer {
-      width: var(--layer-width);
-      margin-inline: auto;
-      padding: 24px 26px;
-      background: var(--paper);
-      box-shadow: inset 0 4px 0 var(--green);
-      display: grid;
-      grid-template-columns: 160px minmax(0, 1fr) 172px;
-      gap: 24px;
-      align-items: center;
-    }
-    .machine-layer.planned-edge { box-shadow: inset 0 4px 0 var(--gold); }
-    .machine-layer h3 {
-      margin: 0;
-      font-size: clamp(24px, 3vw, 38px);
-      line-height: 1;
-      letter-spacing: -.045em;
-    }
-    .machine-layer p { margin: 0; color: var(--muted); }
-    .machine-layer .machine-line {
-      margin-top: 7px;
-      font: 600 11px/1.5 var(--font-mono);
-      color: var(--green);
-    }
-    .machine-status {
-      justify-self: end;
-      text-align: right;
-      font: 600 12px/1.45 var(--font-mono);
-      letter-spacing: .06em;
-      color: var(--green);
-    }
-    .machine-status.planned { color: var(--gold); }
-    .roadmap { margin-top: 70px; }
-    .roadmap-head {
-      display: flex;
-      justify-content: space-between;
-      gap: 24px;
-      align-items: end;
-      margin-bottom: 20px;
-      padding-top: 24px;
-      border-top: 1px solid var(--line-strong);
-    }
-    .roadmap-head h3 { margin: 0; font-size: 30px; letter-spacing: -.035em; }
-    .roadmap-head p { margin: 0; max-width: 590px; color: var(--muted); font-size: 14px; }
-    .era-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
-    .era {
-      min-height: 174px;
-      padding: 18px 14px 20px;
-      background: var(--surface-2);
-      border-top: 5px solid var(--green);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 24px;
-    }
-    .era.planned {
-      border-top-color: var(--gold);
-      background: color-mix(in srgb, var(--surface-2) 72%, var(--paper));
-    }
-    .era-range { font: 600 11px/1 var(--font-mono); color: var(--green); }
-    .era.planned .era-range { color: var(--gold); }
-    .era h4 { margin: 0; font-size: 15px; line-height: 1.25; letter-spacing: -.018em; }
-    .era-state { font: 500 12px/1.3 var(--font-mono); letter-spacing: .07em; color: var(--muted); }
-    .succession {
-      margin-top: 2px;
-      background: var(--deep);
-      color: var(--deep-ink);
-      padding: 25px 28px;
-      display: grid;
-      grid-template-columns: 210px 1fr;
-      gap: 28px;
-      align-items: center;
-    }
-    .succession strong { font: 600 12px/1.5 var(--font-mono); color: var(--gold); }
-    .succession p { margin: 0; color: var(--plc-teal-83); font-size: 17px; }
-
-    .pipelines { background: var(--paper); }
-    .pipeline-compare { display: grid; gap: 34px; }
-    .pipeline { border-top: 1px solid var(--line-strong); padding-top: 22px; }
-    .pipeline-label { font-size: 11px; letter-spacing: .1em; color: var(--green); margin-bottom: 18px; }
-    .flow { display: flex; align-items: stretch; gap: 0; }
-    .step { flex: 1 1 0; padding: 17px 13px; background: var(--surface); border: 1px solid var(--line); min-width: 0; font-size: 12px; font-weight: 700; display: grid; place-items: center; text-align: center; line-height: 1.25; }
-    .step + .step { border-left: 0; }
-    .arrow-step { flex: 0 0 26px; display: grid; place-items: center; color: var(--coral); }
-    .flow.aien .step:nth-child(4), .flow.aien .step:nth-child(12) { background: var(--deep); color: var(--deep-ink); }
-    .analogy { margin-top: 38px; padding: 28px 34px; background: var(--surface-2); display: grid; grid-template-columns: 160px 1fr; gap: 30px; }
-    .analogy strong { font: 600 12px/1.5 var(--font-mono); color: var(--green); }
-    .analogy p { margin: 0; font-size: 18px; }
-
-    .memory { background: var(--surface); }
-    .memory-grid { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
-    .memory-item { padding: 26px 22px 30px 0; }
-    .memory-item + .memory-item { border-left: 1px solid var(--line); padding-left: 22px; }
-    .memory-item .mnum { font: 600 11px/1 var(--font-mono); color: var(--coral); }
-    .memory-item h3 { margin: 22px 0 10px; font-size: 18px; }
-    .memory-item p { margin: 0; font-size: 13px; color: var(--muted); }
-    .authority { margin-top: 34px; font-size: 26px; line-height: 1.25; max-width: 820px; font-weight: 700; letter-spacing: -.03em; }
-    .authority span { color: var(--coral); }
-
-    .tests { background: var(--surface-2); }
-    .test-list { border-top: 1px solid var(--line-strong); }
-    .test { display: grid; grid-template-columns: 70px 1.2fr 1fr; gap: 28px; padding: 26px 0; border-bottom: 1px solid var(--line); }
-    .test .tn { font: 600 12px/1.5 var(--font-mono); color: var(--coral); }
-    .test h3 { margin: 0; font-size: 21px; }
-    .test p { margin: 0; color: var(--muted); }
-
-    .sources { padding-bottom: 72px; }
-    .sources h2 { font-size: 34px; }
-    .source-list { columns: 2; column-gap: 54px; margin: 36px 0 0; padding: 0; list-style: none; counter-reset: sources; }
-    .source-list li { counter-increment: sources; break-inside: avoid; padding: 15px 0 15px 34px; border-top: 1px solid var(--line); position: relative; font-size: 13px; color: var(--muted); }
-    .source-list li::before { content: counter(sources, decimal-leading-zero); position: absolute; left: 0; top: 16px; font: 500 10px/1 var(--font-mono); color: var(--green); }
-    .source-list a { color: var(--ink); font-weight: 700; }
-    .closing { margin-top: 58px; padding-top: 28px; border-top: 4px solid var(--ink); display: flex; justify-content: space-between; gap: 24px; align-items: baseline; }
-    .closing strong { font-size: 23px; letter-spacing: -.02em; }
-    .closing span { font: 500 11px/1.5 var(--font-mono); color: var(--muted); }
-
-    @media (max-width: 900px) {
-      .wrap { width: min(100% - 32px, 760px); }
-      .hero { min-height: auto; padding: 88px 0 46px; }
-      .hero-grid, .impact-grid, .model-grid, .proof-grid { grid-template-columns: 1fr; }
-      .hero-side { margin-top: 20px; }
-      .section-head { grid-template-columns: 105px 1fr; gap: 18px; }
-      .lede, .machine-intro { margin-left: 123px; }
-      .machine-layer { grid-template-columns: 126px minmax(0, 1fr) 150px; }
-      .era-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .era { min-height: 150px; }
-      .stat-grid { grid-template-columns: 1fr 1fr; }
-      .stat:nth-child(3) { border-left: 0; padding-left: 0; border-top: 1px solid color-mix(in srgb, var(--turing-white) 18%, transparent); }
-      .stat:nth-child(4) { border-top: 1px solid color-mix(in srgb, var(--turing-white) 18%, transparent); }
-      .impact-callout { position: static; }
-      .memory-grid { grid-template-columns: 1fr 1fr; }
-      .memory-item:nth-child(3), .memory-item:nth-child(5) { border-left: 0; padding-left: 0; }
-      .memory-item:nth-child(n+3) { border-top: 1px solid var(--line); }
-      .flow { flex-wrap: wrap; gap: 8px; }
-      .step { flex: 1 1 27%; border: 1px solid var(--line) !important; min-height: 58px; }
-      .arrow-step { display: none; }
-    }
-    @media (max-width: 640px) {
-      .wrap { width: min(100% - 28px, 560px); }
-      .top-index .wrap { min-height: 48px; }
-      .index-links { gap: 12px; overflow: hidden; }
-      .index-links a:nth-child(2), .index-links a:nth-child(4) { display: none; }
-      h1 { font-size: clamp(50px, 14.4vw, 82px); }
-      .hero-copy { font-size: 18px; }
-      section { padding: 68px 0; }
-      .section-head { display: block; margin-bottom: 36px; }
-      .section-head .kicker { margin-bottom: 18px; }
-      .lede, .machine-intro { margin: 18px 0 0; font-size: 17px; }
-      .machine-intro { margin-bottom: 34px; }
-      .machine-key { gap: 14px; }
-      .machine-layer { width: 100%; grid-template-columns: 1fr; gap: 12px; padding: 22px 20px; }
-      .machine-status { justify-self: start; text-align: left; }
-      .roadmap { margin-top: 52px; }
-      .roadmap-head { display: block; }
-      .roadmap-head p { margin-top: 10px; }
-      .era-grid { grid-template-columns: 1fr; gap: 8px; }
-      .era { min-height: 0; padding: 18px 20px; gap: 10px; }
-      .succession { grid-template-columns: 1fr; gap: 10px; padding: 22px 20px; }
-      .thesis-grid, .stat-grid, .chart-row, .quote-stage, .two-learnings, .memory-grid { grid-template-columns: 1fr; }
-      .thesis-item { padding: 27px 0; }
-      .thesis-item + .thesis-item { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; }
-      .stat { min-height: 0; padding: 25px 0; }
-      .stat + .stat, .stat:nth-child(4) { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--turing-white) 18%, transparent); padding-left: 0; }
-      .chart-row { gap: 40px; }
-      .case { grid-template-columns: 1fr; gap: 8px; }
-      .proof-main { padding: 28px; }
-      .honesty, .convergence, .not-rl, .analogy { grid-template-columns: 1fr; gap: 12px; }
-      blockquote { padding: 30px 0; }
-      blockquote + blockquote { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; }
-      .model-card { padding: 26px; }
-      .learning { padding: 22px 0; }
-      .learning + .learning { border-top: 1px solid color-mix(in srgb, var(--turing-white) 20%, transparent); }
-      .flow { display: grid; grid-template-columns: 1fr 1fr; }
-      .step { min-height: 64px; }
-      .memory-item, .memory-item + .memory-item, .memory-item:nth-child(3), .memory-item:nth-child(5) { border-left: 0; border-top: 1px solid var(--line); padding: 24px 0; }
-      .memory-item:first-child { border-top: 0; }
-      .test { grid-template-columns: 44px 1fr; gap: 14px; }
-      .test p { grid-column: 2; }
-      .source-list { columns: 1; }
-      .closing { display: block; }
-      .closing span { display: block; margin-top: 10px; }
-    }
-    @media (max-width: 359px) { h1 { font-size: 12.5vw; } }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   </style>
-<link rel="stylesheet" href="/assets/turing-look.css">
-<script defer src="/js/turing-look.js"></script>
 </head>
 <body>
-<!-- Shared six-section site header (NARR-NAV). Keep in sync with crates/site-builder/src/components/navbar.rs; a test checks the six links. -->
-<header class="aien-header" data-sticky="off"><div class="aien-header-inner"><a class="aien-brand" href="/" aria-label="AienOS PERSISTENT MACHINE INTELLIGENCE: home"><span class="aien-brand-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg></span><span class="aien-brand-copy"><span class="aien-brand-name">AienOS</span><span class="aien-brand-tag">PERSISTENT MACHINE INTELLIGENCE</span></span></a><nav class="aien-nav aien-nav-bar" aria-label="Primary navigation"><ul class="aien-nav-primary"><li><a class="aien-nav-link" href="/machine/">The Machine</a></li><li><a class="aien-nav-link" href="/turing/">The Turing</a></li><li><a class="aien-nav-link" href="/experiments/">Experiments</a></li><li><a class="aien-nav-link" href="/discovery/">Scientific Discovery</a></li><li><a class="aien-nav-link" href="/evidence/">Evidence</a></li><li><a class="aien-nav-link" href="/philosophy/">Philosophy</a></li></ul><details class="aien-nav-more"><summary class="aien-nav-more-button"><span class="aien-nav-more-wide">More</span><span class="aien-nav-more-narrow">Menu</span></summary><div class="aien-nav-panel"><ul class="aien-nav-sections" aria-label="Sections"><li><a class="aien-nav-minor" href="/machine/">The Machine</a></li><li><a class="aien-nav-minor" href="/turing/">The Turing</a></li><li><a class="aien-nav-minor" href="/experiments/">Experiments</a></li><li><a class="aien-nav-minor" href="/discovery/">Scientific Discovery</a></li><li><a class="aien-nav-minor" href="/evidence/">Evidence</a></li><li><a class="aien-nav-minor" href="/philosophy/">Philosophy</a></li></ul><ul class="aien-nav-secondary" aria-label="More"><li><a class="aien-nav-minor" href="/alpha/">Sovereign Intelligence</a></li><li><a class="aien-nav-minor" href="/start/">Start here</a></li><li><a class="aien-nav-minor" href="/omega/">Omega</a></li><li><a class="aien-nav-minor" href="/cudaplusplus/">CUDA++</a></li><li><a class="aien-nav-minor" href="/now/">Now</a></li><li><a class="aien-nav-minor" href="/progress/">Progress</a></li><li><a class="aien-nav-minor" href="/blog">Blog</a></li><li><a class="aien-nav-minor" href="/#follow">Follow</a></li><li><a class="aien-nav-minor" href="https://interplane.io/drakestapleton">Forge</a></li></ul></div></details><ul class="aien-nav-secondary aien-nav-reach" aria-label="Reach me"><li><a class="aien-x-link aien-x-button" href="https://x.com/drakestapleton" target="_blank" rel="me noopener noreferrer" aria-label="Contact me on X (@drakestapleton)" title="Contact me on X (@drakestapleton)"><svg class="aien-x-mark" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></li></ul></nav></div></header>
-  <nav class="top-index" aria-label="Page sections">
-    <div class="wrap">
-      <span class="index-mark">RESEARCH / 2026</span>
-      <div class="index-links">
-        <a href="#cost">Cost</a>
-        <a href="#idle">Idle compute</a>
-        <a href="#critique">Research context</a>
-        <a href="#model">The model</a>
-        <a href="#machine">The Machine</a>
-        <a href="#sources">Sources</a>
-      </div>
+<article class="plc-wrap" id="post-llm-case">
+  <header class="plc-hero">
+    <p class="plc-eyebrow">The Case for Verified Learning · Research Proposal &amp; Architecture</p>
+    <h1>Programs, Checks, and a <em>Verified Learning Loop</em></h1>
+    <p class="plc-lede">I am building a learning machine that proposes inspectable programs, checks their results against external verifiers and real hardware, and keeps only the procedures that survive. The question I want it to answer is: "what operation is worth trying next?"</p>
+    <div class="plc-meta-row">
+      <span class="plc-pill">Research Snapshot: 27 September 2026</span>
+      <span class="plc-pill plc-pill-ok">Pure-Omega Core Built (Nov 2026)</span>
+      <span class="plc-pill plc-pill-plan">AIEN_0 Neural Guide: Planned / Not Trained</span>
     </div>
-  </nav>
-
-  <header class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <div class="eyebrow">THE CASE FOR VERIFIED LEARNING</div>
-        <h1>Programs, checks, and a learning loop</h1>
-        <p class="hero-copy">I am researching a learning machine that proposes programs, checks their results, and keeps the procedures that survive. The question I want it to answer is: “what operation is worth trying next?”</p>
-      </div>
-      <aside class="hero-side">
-        <p><strong>Research snapshot</strong>Evidence and sources reviewed 27 September 2026.</p>
-        <p><strong>Central claim</strong>I propose a machine that learns from program execution, external verification, and measured outcomes. The architecture and the evidence it still needs are separate.</p>
-        <div class="date">FIXED SNAPSHOT · NOT LIVE DATA</div>
-      </aside>
-    </div>
+    <nav class="plc-jump" aria-labelledby="plc-jump-label">
+      <span id="plc-jump-label" class="plc-num">Sections:</span>
+      <a href="#case">00 Thesis</a>
+      <a href="#cost">01 Scale</a>
+      <a href="#communities">02 Impact</a>
+      <a href="#idle">03 Capacity</a>
+      <a href="#critique">04 Context</a>
+      <a href="#model">05 Model</a>
+      <a href="#machine">06 Stack</a>
+      <a href="#pipeline">07 Pipeline</a>
+      <a href="#memory">08 Memory</a>
+      <a href="#questions">09 Open Tests</a>
+      <a href="#sources">10 Sources</a>
+    </nav>
   </header>
 
-  <section class="thesis" id="case">
-    <div class="wrap">
-      <div class="section-head">
-        <div class="kicker">00 / THESIS</div>
-        <h2>Three areas inform this research.</h2>
-      </div>
-      <div class="thesis-grid">
-        <article class="thesis-item">
-          <div class="thesis-num">01</div>
-          <h3>Infrastructure has measurable constraints.</h3>
-          <p>The sources below document electricity demand, water use, capacity costs, and community responses. These are planning constraints for computing infrastructure.</p>
-        </article>
-        <article class="thesis-item">
-          <div class="thesis-num">02</div>
-          <h3>Distributed computing has a public record.</h3>
-          <p>Historical studies report idle capacity in enterprise fleets. Folding@home documents coordinated computing across volunteer machines.</p>
-        </article>
-        <article class="thesis-item">
-          <div class="thesis-num">03</div>
-          <h3>Experience and world models are research directions.</h3>
-          <p>Richard Sutton and Yann LeCun discuss goals, experience, world models, and consequences. I cite their work as research context.</p>
-        </article>
-      </div>
+  <section class="plc-bridge" id="november-bridge" aria-labelledby="plc-bridge-h">
+    <div class="plc-bridge-card">
+      <span class="plc-pill plc-pill-ok">Shipped Since Sept 2026</span>
+      <h2 id="plc-bridge-h">What Runs Today in Pure Seeded Omega</h2>
+      <ul>
+        <li><a href="/blog/408-bytes-to-bare-silicon/">408-Byte Seeded Compiler (omc)</a>: four independent seeds converge bit-for-bit on one zero-C compiler.</li>
+        <li><a href="/blog/zero-cuda-gb10-lessons/">Zero-CUDA GB10 Compute</a>: native Blackwell hardware queues and 67.71 tok/s local 35B inference.</li>
+        <li><a href="/droids/">Omega Droids &amp; OMSC01</a>: 3-Droid Science Council (3,664 B each) and 672-byte verified epistemic capsules.</li>
+        <li><a href="/blog/formula-refinery/">24/7 Formula &amp; Kernel Refinery</a>: driverless VFIO + 512-bit exact integer filter + Lean 4 sealer.</li>
+        <li><a href="/wave-lab/">4D Wave Interferometer Lab</a>: interactive 3D/4D wave-optics bench backed by a verified OM-2 kernel.</li>
+      </ul>
+    </div>
+    <div class="plc-bridge-card is-plan">
+      <span class="plc-pill plc-pill-plan">Still Planned / Unproven</span>
+      <h2>What Remains Open on the Research Record</h2>
+      <ul>
+        <li><strong>AIEN_0 Neural Search Guide:</strong> planned Synthesis Policy Model has not been trained yet.</li>
+        <li><strong>Roadmap Eras M20 to M40:</strong> Sovereign Training, Physics Zero Discovery, and General Aien remain planned.</li>
+        <li><strong>Distributed Fleet Efficiency:</strong> useful work per joule across heterogeneous household hardware stays an open empirical test.</li>
+        <li><strong>Evidence Separation:</strong> the September 2026 external infrastructure citations below remain fixed snapshot data, never live telemetry.</li>
+      </ul>
     </div>
   </section>
 
-  <section class="signal-band" id="cost">
-    <div class="wrap">
-      <div class="section-head">
-        <div class="kicker">01 / SCALE</div>
-        <h2>Published infrastructure estimates</h2>
-      </div>
-      <div class="stat-grid">
-        <article class="stat">
-          <div class="label">GLOBAL DATA CENTERS · 2026</div>
-          <div class="value" id="energyValue">565 TWh</div>
-          <p>Gartner’s estimate, up from 447 TWh in 2025.</p>
-          <a class="source-tag" href="https://www.gartner.com/en/newsroom/press-releases/2026-06-10-gartner-says-data-center-electricity-demand-to-grow-26-percent-in-2026" target="_blank" rel="noopener">GARTNER ↗</a>
-        </article>
-        <article class="stat">
-          <div class="label">COOLING WATER · 2025</div>
-          <div class="value">222B L</div>
-          <p>Rystad Energy’s estimate of direct cooling water. Its risked central case reaches nearly 644B liters by 2030 without adaptive measures.</p>
-          <a class="source-tag" href="https://www.rystadenergy.com/news/data-center-water-consumption-could-triple-by-2030" target="_blank" rel="noopener">RYSTAD ENERGY ↗</a>
-        </article>
-        <article class="stat">
-          <div class="label">PJM WHOLESALE CAPACITY CLEARING PRICE</div>
-          <div class="value">+1,053%</div>
-          <p>From $28.92 per MW-day in 2024/25 to $333.44 per MW-day in 2027/28.</p>
-          <a class="source-tag" href="https://pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2027-2028/2027-2028-bra-report.pdf?_sp=656a1595-d27e-4e09-9309-eb3bba2e7dc2" target="_blank" rel="noopener">PJM ↗</a>
-        </article>
-        <article class="stat">
-          <div class="label">PROJECTED AI BUILDOUT · 2025 to 2032</div>
-          <div class="value">$10.3T</div>
-          <p>A Brookings Papers on Economic Activity paper projects average investment equal to 3.63% of U.S. GDP per year across buildings, power, networks, and chips. This is one paper’s model projection, not committed spending or an institutional forecast.</p>
-          <a class="source-tag" href="https://www.brookings.edu/articles/financing-the-ai-buildout/" target="_blank" rel="noopener">BROOKINGS ↗</a>
-        </article>
-      </div>
-
-      <div class="chart-row">
-        <article class="chart-card">
-          <h3>Global data center electricity</h3>
-          <p class="chart-note">TWH · ZERO BASELINE · 2025 TO 2026</p>
-          <div class="chart" id="chartGlobal" role="img" aria-label="Bar chart comparing global data center electricity use of 447 terawatt-hours in 2025 and 565 terawatt-hours in 2026"></div>
-        </article>
-        <article class="chart-card">
-          <h3>AI-optimized server electricity</h3>
-          <p class="chart-note">TWH · ZERO BASELINE · 2025 TO 2027</p>
-          <div class="chart" id="chartAI" role="img" aria-label="Bar chart showing AI-optimized server electricity rising from 95 terawatt-hours in 2025 to 175 in 2026 and 258 in 2027"></div>
-        </article>
-      </div>
-      <p class="note">Both series are Gartner estimates reported in June 2026. The 2027 AI-server value is a projection.</p>
+  <section class="plc-sec" id="case" aria-labelledby="h-case">
+    <div class="plc-sec-head">
+      <p class="plc-kicker">00 / Thesis</p>
+      <h2 id="h-case">Three areas inform this research.</h2>
+    </div>
+    <div class="plc-grid-3">
+      <article class="plc-card">
+        <span class="plc-num">01</span>
+        <h3>Infrastructure has measurable constraints.</h3>
+        <p>Published sources below document electricity demand, water use, wholesale capacity prices, and local voter responses. These are concrete planning constraints for centralized computing infrastructure.</p>
+      </article>
+      <article class="plc-card s-b">
+        <span class="plc-num">02</span>
+        <h3>Distributed computing has a public record.</h3>
+        <p>Historical studies report substantial idle capacity in enterprise server fleets, and Folding@home documents large-scale volunteer compute coordination.</p>
+      </article>
+      <article class="plc-card s-d">
+        <span class="plc-num">03</span>
+        <h3>Experience and world models are active directions.</h3>
+        <p>Richard Sutton and Yann LeCun discuss goals, experience, world models, and consequences. I cite their public remarks as research context, not experimental proof for Aien.</p>
+      </article>
     </div>
   </section>
 
-  <section id="communities">
-    <div class="wrap">
-      <div class="section-head">
-        <div class="kicker">02 / IMPACT</div>
-        <h2>Community surveys and project records</h2>
-      </div>
-      <div class="impact-grid">
-        <aside class="impact-callout">
-          <div class="big">75%</div>
-          <h3>of registered voters in a Heatmap Pro/Embold survey opposed a data center in their community</h3>
-          <p>The survey included 2,045 registered voters and ran August 8 to 13, 2026, with a margin of error of plus or minus 2.3 points. On the unchanged question, 2025 was 42% oppose and 43% support; 2026 was 75% oppose and 15% support.</p>
-          <a class="source-tag" href="https://heatmap.news/daily/data-center-opposition-poll-collapse" target="_blank" rel="noopener">HEATMAP ↗</a>
-        </aside>
-        <div class="cases">
-          <article class="case">
-            <div class="case-place">URUGUAY</div>
-            <div>
-              <h3>Cooling design and reported water use.</h3>
-              <p>The earlier proposed design was reported to require 7.6 million liters per day, about the daily household needs of 55,000 people. The current design uses air cooling. The linked project records describe the revised air-cooled design.</p>
-              <a class="source-tag" href="https://storage.googleapis.com/gweb-mobius-cdn/sustainability/uploads/21455428735c7305f2cb5c0038fc14bb0803abb8.pdf" target="_blank" rel="noopener">GOOGLE ↗</a>
-              <a class="source-tag" href="https://documentos.diputados.gub.uy/docs/L50/Original/02242.pdf" target="_blank" rel="noopener">URUGUAY GOVERNMENT ↗</a>
-            </div>
-          </article>
-          <article class="case">
-            <div class="case-place">PJM GRID</div>
-            <div>
-              <h3>Modeled capacity costs</h3>
-              <p>For the 2025/26 auction, Monitoring Analytics estimated data-center load’s contribution in a counterfactual analysis. These are modeled sensitivity estimates, not directly metered causal charges. IEEFA reported the modeled contribution as about 63%, or $9.3 billion, with average household impacts of $16 per month in Ohio and $18 in western Maryland.</p>
-              <a class="source-tag" href="http://www.monitoringanalytics.com/reports/reports/2026/IMM_Analysis_of_the_20272028_RPM_Base_Residual_Auction_Part_A_20260105.pdf" target="_blank" rel="noopener">MONITORING ANALYTICS ↗</a>
-              <a class="source-tag" href="https://ieefa.org/resources/projected-data-center-growth-spurs-pjm-capacity-prices-factor-10" target="_blank" rel="noopener">IEEFA ↗</a>
-            </div>
-          </article>
+  <section class="plc-sec" id="cost" aria-labelledby="h-cost">
+    <div class="plc-sec-head">
+      <p class="plc-kicker">01 / Scale</p>
+      <h2 id="h-cost">Published infrastructure estimates</h2>
+      <p class="plc-sec-lede">Fixed snapshot reviewed 27 September 2026. Click any dataset tab or hover a bar in the interactive explorer below to inspect the exact figures and caveats.</p>
+    </div>
+    <div class="plc-grid-4">
+      <article class="plc-card">
+        <span class="plc-num">GLOBAL DATA CENTERS · 2026</span>
+        <div class="plc-val" id="energyValue">565 TWh</div>
+        <p>Gartner's estimate, up 26.4% from 447 TWh in 2025.</p>
+        <a class="plc-src-link" href="https://www.gartner.com/en/newsroom/press-releases/2026-06-10-gartner-says-data-center-electricity-demand-to-grow-26-percent-in-2026" target="_blank" rel="noopener noreferrer">Gartner (June 2026) ↗</a>
+      </article>
+      <article class="plc-card s-b">
+        <span class="plc-num">COOLING WATER · 2025</span>
+        <div class="plc-val plc-val-amber">222B L</div>
+        <p>Rystad Energy direct cooling water estimate; risked central case nears 644B L by 2030 without adaptive measures.</p>
+        <a class="plc-src-link" href="https://www.rystadenergy.com/news/data-center-water-consumption-could-triple-by-2030" target="_blank" rel="noopener noreferrer">Rystad Energy ↗</a>
+      </article>
+      <article class="plc-card s-c">
+        <span class="plc-num">PJM CAPACITY CLEARING PRICE</span>
+        <div class="plc-val">+1,053%</div>
+        <p>From $28.92 per MW-day in 2024/25 to $333.44 per MW-day in 2027/28.</p>
+        <a class="plc-src-link" href="https://pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2027-2028/2027-2028-bra-report.pdf?_sp=656a1595-d27e-4e09-9309-eb3bba2e7dc2" target="_blank" rel="noopener noreferrer">PJM Auction Report ↗</a>
+      </article>
+      <article class="plc-card s-d">
+        <span class="plc-num">PROJECTED AI BUILDOUT · 2025 to 2032</span>
+        <div class="plc-val plc-val-green">$10.3T</div>
+        <p>One Brookings model projection equal to 3.63% of U.S. GDP per year across buildings, power, networks, and chips (not committed spending).</p>
+        <a class="plc-src-link" href="https://www.brookings.edu/articles/financing-the-ai-buildout/" target="_blank" rel="noopener noreferrer">Brookings ↗</a>
+      </article>
+    </div>
+
+    <div class="plc-chart-box" id="plc-chart-box">
+      <div class="plc-chart-top">
+        <div>
+          <strong id="plc-chart-title">Global data center electricity (TWh, zero baseline)</strong>
+        </div>
+        <div class="plc-chart-tabs" role="tablist">
+          <button id="plc-tab-global" type="button" role="tab" aria-selected="true" class="plc-tab-btn is-active">Global Data Centers (TWh)</button>
+          <button id="plc-tab-ai" type="button" role="tab" aria-selected="false" class="plc-tab-btn">AI Servers (TWh)</button>
+          <button id="plc-tab-poll" type="button" role="tab" aria-selected="false" class="plc-tab-btn">Voter Survey (2025 vs 2026)</button>
         </div>
       </div>
+      <div class="plc-chart-stage" id="plc-chart-stage"></div>
+      <div class="plc-chart-readout" id="plc-chart-readout">Click or hover any bar to inspect the exact figure, delta, and source caveat.</div>
     </div>
   </section>
 
-  <section class="idle" id="idle">
-    <div class="wrap">
-      <div class="section-head">
-        <div class="kicker">03 / CAPACITY</div>
-        <h2>Historical distributed-computing evidence</h2>
-      </div>
-      <div class="proof-grid">
-        <article class="proof-main">
-          <div class="massive">2.43</div>
-          <h3>exaflops reported by Folding@home in April 2020</h3>
-          <p>Folding@home reported 2.43 exaflops in April 2020. The separate figures of 4.63 million CPU cores and about 430,000 GPUs date from late March 2020, when the project was reported at around 1.5 exaflops. These are distributed x86-equivalent throughput figures, not TOP500 HPL benchmark scores.</p>
-          <a class="source-tag" href="https://foldingathome.org/?p=12797" target="_blank" rel="noopener">FOLDING@HOME ↗</a>
-          <a class="source-tag" href="https://www.techspot.com/news/84561-foldinghome-exceeds-15-exaflops-battle-against-covid-19.html" target="_blank" rel="noopener">MARCH 2020 COUNTS ↗</a>
-        </article>
-        <div class="proof-stack">
-          <article class="proof-mini">
-            <div class="n">30%</div>
-            <h3>2015 study: physical servers were “comatose”</h3>
-            <p>A five-facility sample of about 4,000 servers found 30% had delivered no compute services for six months or more. The estimates of roughly 10 million servers worldwide and at least $30 billion in idle capital were extrapolations, not a 2026 measurement.</p>
-            <a class="source-tag" href="https://storageconsortium.de/files/Case-Study_DataSupports30PercentComatoseEstimate-FINAL_06032015.pdf" target="_blank" rel="noopener">ANTHESIS / KOOMEY ↗</a>
-          </article>
-          <article class="proof-mini alt">
-            <div class="n">12 to 18%</div>
-            <h3>2014 NRDC estimate: 12 to 18% utilization</h3>
-            <p>NRDC reported that average server utilization had remained at 12% to 18% between 2006 and 2012. This is historical evidence, not a current utilization estimate.</p>
-            <a class="source-tag" href="https://www.nrdc.org/energy/files/data-center-efficiency-assessment-ip.pdf" target="_blank" rel="noopener">NRDC ↗</a>
-          </article>
-        </div>
-      </div>
-      <div class="honesty">
-        <strong>WHAT THE EVIDENCE DOES NOT PROVE</strong>
-        <p>No defensible aggregate measure of utilization across all household PCs, phones, and consoles was found in this research. Assessing distributed hardware requires accounting for interconnect, latency, memory, security, energy mix, and heterogeneous devices. The Folding@home figures establish scale for its own workload.</p>
-      </div>
+  <section class="plc-sec" id="communities" aria-labelledby="h-comm">
+    <div class="plc-sec-head">
+      <p class="plc-kicker">02 / Impact</p>
+      <h2 id="h-comm">Community surveys and project records</h2>
+    </div>
+    <div class="plc-grid-3">
+      <article class="plc-card s-b">
+        <span class="plc-num">HEATMAP PRO / EMBOLD SURVEY · AUG 2026</span>
+        <div class="plc-val plc-val-amber">75%</div>
+        <h3>Registered voters opposed a local data center</h3>
+        <p>Survey of 2,045 registered voters (Aug 8 to 13, 2026; +/-2.3 pts). On the unchanged question, 2025 was 42% oppose and 43% support; 2026 shifted to 75% oppose and 15% support.</p>
+        <a class="plc-src-link" href="https://heatmap.news/daily/data-center-opposition-poll-collapse" target="_blank" rel="noopener noreferrer">Heatmap Survey ↗</a>
+      </article>
+      <article class="plc-card">
+        <span class="plc-num">URUGUAY · CANELONES PROJECT</span>
+        <h3>Cooling design and reported water use</h3>
+        <p>The earlier proposed design was reported to require 7.6 million liters per day, roughly the daily household needs of 55,000 people. The revised project record documents a switch to air cooling.</p>
+        <a class="plc-src-link" href="https://storage.googleapis.com/gweb-mobius-cdn/sustainability/uploads/21455428735c7305f2cb5c0038fc14bb0803abb8.pdf" target="_blank" rel="noopener noreferrer">Google Report ↗</a>
+        <a class="plc-src-link" href="https://documentos.diputados.gub.uy/docs/L50/Original/02242.pdf" target="_blank" rel="noopener noreferrer">Uruguay Government Record ↗</a>
+      </article>
+      <article class="plc-card s-c">
+        <span class="plc-num">PJM GRID · MODELED SENSITIVITY</span>
+        <h3>Modeled capacity costs</h3>
+        <p>For the 2025/26 auction, Monitoring Analytics estimated data-center load contribution in a counterfactual analysis (modeled sensitivity, not directly metered charges). IEEFA reported roughly 63% ($9.3B), or $16/month in Ohio and $18/month in western Maryland.</p>
+        <a class="plc-src-link" href="http://www.monitoringanalytics.com/reports/reports/2026/IMM_Analysis_of_the_20272028_RPM_Base_Residual_Auction_Part_A_20260105.pdf" target="_blank" rel="noopener noreferrer">Monitoring Analytics ↗</a>
+        <a class="plc-src-link" href="https://ieefa.org/resources/projected-data-center-growth-spurs-pjm-capacity-prices-factor-10" target="_blank" rel="noopener noreferrer">IEEFA ↗</a>
+      </article>
     </div>
   </section>
 
-  <section class="voices" id="critique">
-    <div class="wrap">
-      <div class="section-head">
-        <div class="kicker">04 / RESEARCH CONTEXT</div>
-        <h2>Experience and world models</h2>
-      </div>
-      <div class="quote-stage">
-        <blockquote>
-          <p>“A world model would enable you to predict what would happen.”</p>
-          <footer><strong>Richard Sutton</strong>, 2024 Turing Award laureate and a founder of modern reinforcement learning. <a href="https://podscripts.co/podcasts/dwarkesh-podcast/richard-sutton-father-of-rl-thinks-llms-are-a-dead-end" target="_blank" rel="noopener">Transcript ↗</a></footer>
-        </blockquote>
-        <blockquote>
-          <p>“We need the real world.”</p>
-          <footer><strong>Yann LeCun</strong>, Turing laureate, at Davos in January 2026. <a href="https://web.archive.org/web/20260124085042/https://fortune.com/2026/01/23/deepmind-demis-hassabis-anthropic-dario-amodei-yann-lecun-ai-davos/" target="_blank" rel="noopener">Fortune archive ↗</a></footer>
-        </blockquote>
-      </div>
-      <div class="convergence">
-        <div class="arrow">↘</div>
-        <p>These sources discuss experience, goals, consequences, and models of the world. I cite them as research context, not as experimental evidence for Aien.</p>
-      </div>
+  <section class="plc-sec" id="idle" aria-labelledby="h-idle">
+    <div class="plc-sec-head">
+      <p class="plc-kicker">03 / Capacity</p>
+      <h2 id="h-idle">Historical distributed-computing evidence</h2>
+    </div>
+    <div class="plc-grid-3">
+      <article class="plc-card s-d">
+        <span class="plc-num">FOLDING@HOME · APRIL 2020</span>
+        <div class="plc-val plc-val-green">2.43</div>
+        <h3>Exaflops reported across volunteer hardware</h3>
+        <p>Separate late-March 2020 counts reported 4.63M CPU cores and ~430,000 GPUs around 1.5 exaflops. These are distributed x86-equivalent throughput figures, not TOP500 HPL scores.</p>
+        <a class="plc-src-link" href="https://foldingathome.org/?p=12797" target="_blank" rel="noopener noreferrer">Folding@home ↗</a>
+        <a class="plc-src-link" href="https://www.techspot.com/news/84561-foldinghome-exceeds-15-exaflops-battle-against-covid-19.html" target="_blank" rel="noopener noreferrer">March 2020 Counts ↗</a>
+      </article>
+      <article class="plc-card">
+        <span class="plc-num">ANTHESIS / KOOMEY · 2015 STUDY</span>
+        <div class="plc-val">30%</div>
+        <h3>Physical servers found "comatose"</h3>
+        <p>A five-facility sample of ~4,000 servers found 30% delivered no compute services for six months or more. Worldwide extrapolations (~10M servers, $30B capital) are historical extrapolations, not a 2026 measurement.</p>
+        <a class="plc-src-link" href="https://storageconsortium.de/files/Case-Study_DataSupports30PercentComatoseEstimate-FINAL_06032015.pdf" target="_blank" rel="noopener noreferrer">Koomey &amp; Taylor (2015) ↗</a>
+      </article>
+      <article class="plc-card s-b">
+        <span class="plc-num">NRDC ASSESSMENT · 2014</span>
+        <div class="plc-val plc-val-amber">12 to 18%</div>
+        <h3>Historical average server utilization</h3>
+        <p>NRDC reported average server utilization stayed at 12% to 18% between 2006 and 2012. This is historical baseline evidence, not a current utilization figure.</p>
+        <a class="plc-src-link" href="https://www.nrdc.org/energy/files/data-center-efficiency-assessment-ip.pdf" target="_blank" rel="noopener noreferrer">NRDC (2014) ↗</a>
+      </article>
+    </div>
+    <div class="plc-callout">
+      <strong>WHAT THE EVIDENCE DOES NOT PROVE</strong>
+      <p>No defensible aggregate measure of utilization across all household PCs, phones, and consoles was found in this research. Assessing distributed hardware requires accounting for interconnect, latency, memory, security, energy mix, and heterogeneous devices. Folding@home establishes scale for its own workload only.</p>
     </div>
   </section>
 
-  <section class="definition" id="model">
-    <div class="wrap">
-      <div class="section-head">
-        <div class="kicker">05 / DEFINITION</div>
-        <h2>The proposed learning machine</h2>
-      </div>
-      <div class="nameplate">
-        <div class="label">AIEN PROPOSED PARADIGM:</div>
-        <h3>Evidence-grounded neuro-symbolic procedural learning</h3>
-        <p>Aien uses this descriptive term for a proposed system that would accumulate inspectable procedures and use learned search guidance, while external verification and machine evidence retain authority over correctness. It is not an established scientific taxonomy.</p>
-      </div>
-      <div class="model-grid">
-        <article class="model-card">
-          <div class="model-class">WORKING MODEL-CLASS LABEL:</div>
-          <h3>Synthesis Policy Model</h3>
-          <p>AIEN_0 is planned as a verification-guided synthesis model, more specifically a learned search policy for program synthesis. “Synthesis Policy Model” is Aien’s own working descriptive label, not an established scientific taxonomy. The planned model would see the current problem state, remaining objective, and semantics of possible next operations, then rank which action OMEGA should try next. It is planned to learn from OMEGA-generated traces. Verification would remain outside the model.</p>
-        </article>
-        <div class="two-learnings">
-          <article class="learning">
-            <div class="num">1</div>
-            <h3>Procedural learning</h3>
-            <p>Omega searches for programs, executes them, verifies them, measures them, and stores successful procedures and abstractions in a governed library. Capability accumulates as inspectable programs.</p>
-          </article>
-          <article class="learning">
-            <div class="num">2</div>
-            <h3>Search-policy learning</h3>
-            <p>AIEN_0 is planned to learn from synthesis traces: candidate transitions, verifier outcomes, machine results, costs, successes, failures, and pruning decisions.</p>
-          </article>
-        </div>
-      </div>
-      <div class="not-rl">
-        <strong>PLANNED TRAINING SIGNAL</strong>
-        <p>The planned supervision comes from synthesis traces. The eventual objective has not yet been frozen; candidate approaches include supervised/pairwise ranking, imitation learning, value learning, and potentially offline RL.</p>
-      </div>
+  <section class="plc-sec" id="critique" aria-labelledby="h-critique">
+    <div class="plc-sec-head">
+      <p class="plc-kicker">04 / Research Context</p>
+      <h2 id="h-critique">Experience and world models</h2>
+    </div>
+    <div class="plc-grid-2">
+      <blockquote class="plc-quote">
+        <p>"A world model would enable you to predict what would happen."</p>
+        <footer><strong>Richard Sutton</strong>, 2024 Turing Award laureate and a founder of modern reinforcement learning. <a href="https://podscripts.co/podcasts/dwarkesh-podcast/richard-sutton-father-of-rl-thinks-llms-are-a-dead-end" target="_blank" rel="noopener noreferrer">Transcript ↗</a></footer>
+      </blockquote>
+      <blockquote class="plc-quote">
+        <p>"We need the real world."</p>
+        <footer><strong>Yann LeCun</strong>, Turing laureate, at Davos in January 2026. <a href="https://web.archive.org/web/20260124085042/https://fortune.com/2026/01/23/deepmind-demis-hassabis-anthropic-dario-amodei-yann-lecun-ai-davos/" target="_blank" rel="noopener noreferrer">Fortune archive ↗</a></footer>
+      </blockquote>
+    </div>
+    <p class="plc-sec-lede" style="margin-top:16px">These sources discuss experience, goals, consequences, and models of the world. I cite them as research context, not as experimental evidence for Aien.</p>
+  </section>
+
+  <section class="plc-sec" id="model" aria-labelledby="h-model">
+    <div class="plc-sec-head">
+      <p class="plc-kicker">05 / Definition</p>
+      <h2 id="h-model">Evidence-grounded neuro-symbolic procedural learning</h2>
+      <p class="plc-sec-lede">Aien uses this descriptive term for a system that accumulates inspectable procedures and uses learned search guidance, while external verification and machine evidence retain final authority over correctness. It is not an established scientific taxonomy.</p>
+    </div>
+    <div class="plc-grid-3">
+      <article class="plc-card s-c">
+        <span class="plc-num">WORKING MODEL-CLASS LABEL</span>
+        <h3>Synthesis Policy Model (AIEN_0)</h3>
+        <p>AIEN_0 is planned as a verification-guided synthesis model: a small learned search policy that observes problem state, remaining objective, and candidate next operations, then ranks what Omega should try next. Verification stays strictly outside the model.</p>
+      </article>
+      <article class="plc-card s-d">
+        <span class="plc-num">LEARNING LOOP 01</span>
+        <h3>Procedural learning</h3>
+        <p>Omega searches for programs, executes them, verifies them, measures them, and stores surviving procedures and abstractions in a governed library. Capability accumulates as inspectable programs.</p>
+      </article>
+      <article class="plc-card s-b">
+        <span class="plc-num">LEARNING LOOP 02</span>
+        <h3>Search-policy learning</h3>
+        <p>AIEN_0 is planned to learn from synthesis traces: candidate transitions, verifier outcomes, machine results, costs, successes, failures, and pruning decisions. The final objective (ranking, imitation, value, or offline RL) is not yet frozen.</p>
+      </article>
     </div>
   </section>
 
-  <section class="machine" id="machine">
-    <div class="wrap">
-      <div class="section-head">
-        <div class="kicker">06 / THE MACHINE</div>
-        <h2>The architecture is a chain of earned authority.</h2>
-      </div>
-      <p class="machine-intro">Read the stack from the bottom up. Each layer has a separate job. The machine exists today. The planned AIEN_0, a learned guide inside the top layer, has not been trained.</p>
+  <section class="plc-sec" id="machine" aria-labelledby="h-machine">
+    <div class="plc-sec-head">
+      <p class="plc-kicker">06 / The Machine</p>
+      <h2 id="h-machine">The architecture is a chain of earned authority.</h2>
+      <p class="plc-sec-lede">Read from bottom (verified boot) to top (search and intelligence). The machine layers exist today; the planned AIEN_0 neural guide inside the top layer has not been trained yet.</p>
+    </div>
+    <div class="plc-stack">
+      <article class="plc-layer is-plan">
+        <h3>Aien</h3>
+        <p>Thinks, searches, and invents. Planned AIEN_0 ("Synthesis Policy Model") is a small neural search guide intended to learn from Omega traces.</p>
+        <span class="plc-pill plc-pill-plan">LAYER BUILT · AIEN_0 NOT TRAINED</span>
+      </article>
+      <article class="plc-layer">
+        <h3>OMEGA</h3>
+        <p>Defines, synthesizes, verifies, and compiles programs. Working programs enter a governed library. <a href="/omega/">Inspect Omega today</a>.</p>
+        <span class="plc-pill plc-pill-ok">BUILT</span>
+      </article>
+      <article class="plc-layer">
+        <h3>PHYSICS</h3>
+        <p>The trusted substrate authorizing what is permitted to execute on bare metal.</p>
+        <span class="plc-pill plc-pill-ok">BUILT</span>
+      </article>
+      <article class="plc-layer">
+        <h3>ATLAS</h3>
+        <p>The seed. Awakens the machine through verified boot ("ATLAS AWAKENS.").</p>
+        <span class="plc-pill plc-pill-ok">BUILT</span>
+      </article>
+    </div>
 
-      <div class="machine-key" aria-label="Architecture status key">
-        <span><i aria-hidden="true"></i> BUILT MACHINE</span>
-        <span class="planned-key"><i aria-hidden="true"></i> PLANNED LEARNING</span>
-      </div>
-      <p class="machine-read">TOP: INTELLIGENCE AND SEARCH</p>
-      <div class="machine-stack" aria-label="Aien architecture, shown from Aien at the top to ATLAS at the foundation">
-        <article class="machine-layer planned-edge" style="--layer-width: 76%">
-          <h3>Aien</h3>
-          <div>
-            <p>Thinks, searches, and invents. The planned AIEN_0 is described by Aien with the working label “Synthesis Policy Model”: a small neural search guide planned to learn from OMEGA traces.</p>
-          </div>
-          <div class="machine-status planned">MACHINE LAYER BUILT<br>AIEN_0 NOT TRAINED</div>
-        </article>
-        <article class="machine-layer" style="--layer-width: 84%">
-          <h3>OMEGA</h3>
-          <div>
-            <p>Defines, synthesizes, verifies, and realizes programs. Working programs become part of a governed library. Omega is Aien's language for all computing, GPU to CPU: <a href="/omega/">what it is today</a>.</p>
-          </div>
-          <div class="machine-status">BUILT</div>
-        </article>
-        <article class="machine-layer" style="--layer-width: 92%">
-          <h3>PHYSICS</h3>
-          <div>
-            <p>The trusted substrate. It authorizes what is allowed to run on the bare metal.</p>
-          </div>
-          <div class="machine-status">BUILT</div>
-        </article>
-        <article class="machine-layer" style="--layer-width: 100%">
-          <h3>ATLAS</h3>
-          <div>
-            <p>The seed. It awakens the machine through verified boot.</p>
-            <div class="machine-line">“ATLAS AWAKENS.”</div>
-          </div>
-          <div class="machine-status">BUILT</div>
-        </article>
-      </div>
-      <p class="machine-read" style="margin-top: 12px; margin-bottom: 0">BOTTOM: VERIFIED BOOT</p>
-
-      <div class="roadmap">
-        <div class="roadmap-head">
-          <h3>The road to succession</h3>
-          <p>The solid green track is the machine and its early work. Gold begins at M20, where the roadmap remains planned. The planned AIEN_0 belongs to that future training era.</p>
-        </div>
-        <div class="era-grid" aria-label="Aien roadmap eras from M0 through M40">
-          <article class="era">
-            <div class="era-range">M0 to M3</div>
-            <h4>Foundational</h4>
-            <div class="era-state">BUILT</div>
-          </article>
-          <article class="era">
-            <div class="era-range">M4 to M7</div>
-            <h4>Omega Core</h4>
-            <div class="era-state">BUILT</div>
-          </article>
-          <article class="era">
-            <div class="era-range">M8 to M14</div>
-            <h4>Program Synthesis &amp; Library Learning</h4>
-            <div class="era-state">BUILT / EARLY MACHINE</div>
-          </article>
-          <article class="era">
-            <div class="era-range">M15 to M19</div>
-            <h4>Accelerator Cognition</h4>
-            <div class="era-state">BUILT / EARLY MACHINE</div>
-          </article>
-          <article class="era planned">
-            <div class="era-range">M20 to M26</div>
-            <h4>Sovereign Training</h4>
-            <div class="era-state">PLANNED</div>
-          </article>
-          <article class="era planned">
-            <div class="era-range">M27 to M35</div>
-            <h4>Physics Zero Discovery</h4>
-            <div class="era-state">PLANNED</div>
-          </article>
-          <article class="era planned">
-            <div class="era-range">M36 to M40</div>
-            <h4>General Aien</h4>
-            <div class="era-state">PLANNED</div>
-          </article>
-        </div>
-        <div class="succession">
-          <strong>M40 / AIEN_SUCCESSION</strong>
-          <p>The point where the system can design, build, and verify its own successor.</p>
-        </div>
-      </div>
+    <div class="plc-eras">
+      <article class="plc-era"><span class="plc-era-r">M0 to M3</span><h4>Foundational</h4><span class="plc-era-s">BUILT</span></article>
+      <article class="plc-era"><span class="plc-era-r">M4 to M7</span><h4>Omega Core</h4><span class="plc-era-s">BUILT</span></article>
+      <article class="plc-era"><span class="plc-era-r">M8 to M14</span><h4>Synthesis &amp; Library</h4><span class="plc-era-s">BUILT / EARLY</span></article>
+      <article class="plc-era"><span class="plc-era-r">M15 to M19</span><h4>Accelerator Cognition</h4><span class="plc-era-s">BUILT / EARLY</span></article>
+      <article class="plc-era is-plan"><span class="plc-era-r">M20 to M26</span><h4>Sovereign Training</h4><span class="plc-era-s">PLANNED</span></article>
+      <article class="plc-era is-plan"><span class="plc-era-r">M27 to M35</span><h4>Physics Zero Discovery</h4><span class="plc-era-s">PLANNED</span></article>
+      <article class="plc-era is-plan"><span class="plc-era-r">M36 to M40</span><h4>General Aien</h4><span class="plc-era-s">PLANNED</span></article>
+    </div>
+    <div class="plc-callout">
+      <strong>M40 / AIEN_SUCCESSION (PLANNED)</strong>
+      <p>The future milestone where the system can design, build, and verify its own successor under external proof gates.</p>
     </div>
   </section>
 
-  <section class="pipelines" id="pipeline">
-    <div class="wrap">
-      <div class="section-head">
-        <div class="kicker">07 / MECHANISM</div>
-        <h2>The proposed program-synthesis pipeline</h2>
+  <section class="plc-sec" id="pipeline" aria-labelledby="h-pipe">
+    <div class="plc-sec-head">
+      <p class="plc-kicker">07 / Interactive Mechanism</p>
+      <h2 id="h-pipe">Step through the verified synthesis pipeline.</h2>
+      <p class="plc-sec-lede">Click any of the nine stages below, or press Step Forward, to inspect its role, authority boundary, and current November 2026 status.</p>
+    </div>
+    <div class="plc-pipe-bar">
+      <span class="plc-num">TARGET PIPELINE · 9 STAGES</span>
+      <div class="plc-pipe-acts">
+        <button id="plc-step-next" type="button" class="plc-tab-btn">Step Forward</button>
+        <button id="plc-step-reset" type="button" class="plc-tab-btn">Reset to 01</button>
       </div>
-      <div class="pipeline-compare">
-        <div class="pipeline">
-          <div class="pipeline-label">TARGET PIPELINE / AIEN SYNTHESIS PATH</div>
-          <div class="flow aien" aria-label="Target pipeline for the planned AIEN_0 synthesis system">
-            <div class="step">Task</div><div class="arrow-step">→</div>
-            <div class="step">Formal state</div><div class="arrow-step">→</div>
-            <div class="step">Possible operations</div><div class="arrow-step">→</div>
-            <div class="step">Planned AIEN_0 ranks</div><div class="arrow-step">→</div>
-            <div class="step">Omega search</div><div class="arrow-step">→</div>
-            <div class="step">Verifier</div><div class="arrow-step">→</div>
-            <div class="step">Machine execution</div><div class="arrow-step">→</div>
-            <div class="step">Evidence</div><div class="arrow-step">→</div>
-            <div class="step">Procedure library + traces</div>
-          </div>
-        </div>
+    </div>
+    <div class="plc-pipe-grid" role="tablist">
+      <button type="button" role="tab" aria-selected="true" class="plc-step-btn is-active" data-plc-step="0"><span class="plc-step-n">01</span><strong>Task</strong></button>
+      <button type="button" role="tab" aria-selected="false" class="plc-step-btn" data-plc-step="1"><span class="plc-step-n">02</span><strong>Formal state</strong></button>
+      <button type="button" role="tab" aria-selected="false" class="plc-step-btn" data-plc-step="2"><span class="plc-step-n">03</span><strong>Possible operations</strong></button>
+      <button type="button" role="tab" aria-selected="false" class="plc-step-btn is-plan" data-plc-step="3"><span class="plc-step-n">04 · PLANNED</span><strong>AIEN_0 ranks</strong></button>
+      <button type="button" role="tab" aria-selected="false" class="plc-step-btn" data-plc-step="4"><span class="plc-step-n">05</span><strong>Omega search</strong></button>
+      <button type="button" role="tab" aria-selected="false" class="plc-step-btn" data-plc-step="5"><span class="plc-step-n">06 · HARD GATE</span><strong>External verifier</strong></button>
+      <button type="button" role="tab" aria-selected="false" class="plc-step-btn" data-plc-step="6"><span class="plc-step-n">07</span><strong>Machine execution</strong></button>
+      <button type="button" role="tab" aria-selected="false" class="plc-step-btn" data-plc-step="7"><span class="plc-step-n">08</span><strong>Measured evidence</strong></button>
+      <button type="button" role="tab" aria-selected="false" class="plc-step-btn" data-plc-step="8"><span class="plc-step-n">09</span><strong>Procedure library + traces</strong></button>
+    </div>
+    <div class="plc-step-detail" id="plc-step-detail">
+      <div class="plc-step-dhead">
+        <h3 id="plc-step-title">01 · Task Specification</h3>
+        <span id="plc-step-badge" class="plc-pill plc-pill-ok">BUILT IN OMEGA</span>
       </div>
-      <div class="analogy">
-        <strong>PLANNED SEARCH GUIDANCE</strong>
-        <p>The planned neural part would rank possible operations during program construction. OMEGA’s external verifier would determine validity.</p>
-      </div>
+      <p id="plc-step-body">Every run starts from an explicit objective with falsifiable acceptance criteria and negative controls, never an uncheckable open-ended prompt.</p>
     </div>
   </section>
 
-  <section class="memory" id="memory">
-    <div class="wrap">
-      <div class="section-head">
-        <div class="kicker">08 / MEMORY</div>
-        <h2>What the system knows is not stored in one place.</h2>
-      </div>
-      <div class="memory-grid">
-        <article class="memory-item"><div class="mnum">01</div><h3>Weights</h3><p>Intuition about where to search.</p></article>
-        <article class="memory-item"><div class="mnum">02</div><h3>Verified programs</h3><p>Durable procedural knowledge.</p></article>
-        <article class="memory-item"><div class="mnum">03</div><h3>Cortex evidence</h3><p>Remembered empirical facts and outcomes.</p></article>
-        <article class="memory-item"><div class="mnum">04</div><h3>Omega semantics</h3><p>What computations mean.</p></article>
-        <article class="memory-item"><div class="mnum">05</div><h3>PHYSICS evidence</h3><p>What actually worked on a machine.</p></article>
-      </div>
-      <p class="authority">Learned weights may guide the search. <span>They never get final authority over correctness.</span></p>
+  <section class="plc-sec" id="memory" aria-labelledby="h-mem">
+    <div class="plc-sec-head">
+      <p class="plc-kicker">08 / Memory</p>
+      <h2 id="h-mem">What the system knows is not stored in one place.</h2>
+    </div>
+    <div class="plc-grid-5">
+      <article class="plc-card"><span class="plc-num">01</span><h3>Weights</h3><p>Intuition about where to search.</p></article>
+      <article class="plc-card s-d"><span class="plc-num">02</span><h3>Verified programs</h3><p>Durable procedural knowledge.</p></article>
+      <article class="plc-card s-c"><span class="plc-num">03</span><h3>Cortex evidence</h3><p>Remembered empirical facts and outcomes.</p></article>
+      <article class="plc-card s-b"><span class="plc-num">04</span><h3>Omega semantics</h3><p>What computations mean.</p></article>
+      <article class="plc-card"><span class="plc-num">05</span><h3>PHYSICS evidence</h3><p>What actually worked on a machine.</p></article>
+    </div>
+    <div class="plc-callout">
+      <strong>AUTHORITY INVARIANT</strong>
+      <p>Learned weights may guide the search. They never get final authority over correctness.</p>
     </div>
   </section>
 
-  <section class="tests" id="questions">
-    <div class="wrap">
-      <div class="section-head">
-        <div class="kicker">09 / TESTS</div>
-        <h2>The proposed learning loop still needs evidence.</h2>
-      </div>
-      <div class="test-list">
-        <article class="test"><div class="tn">01</div><h3>Distributed efficiency</h3><p>Does useful work per joule remain favorable after coordination, redundancy, networking, and device cooling are counted?</p></article>
-        <article class="test"><div class="tn">02</div><h3>Heterogeneous execution</h3><p>Can procedures run reproducibly and securely across different CPUs, GPUs, memory limits, and network conditions?</p></article>
-        <article class="test"><div class="tn">03</div><h3>Generalization</h3><p>Do governed program libraries produce reusable abstractions beyond the tasks that created them?</p></article>
-        <article class="test"><div class="tn">04</div><h3>Search advantage</h3><p>Will the planned AIEN_0 improve synthesis search under equal verification budgets compared with unguided or hand-designed heuristics?</p></article>
-        <article class="test"><div class="tn">05</div><h3>Community bargain</h3><p>What power, water, noise, pollution, and financial costs would a distributed system impose on the communities using it?</p></article>
-      </div>
+  <section class="plc-sec" id="questions" aria-labelledby="h-tests">
+    <div class="plc-sec-head">
+      <p class="plc-kicker">09 / Open Tests</p>
+      <h2 id="h-tests">The proposed learning loop still needs evidence.</h2>
+    </div>
+    <div class="plc-test-list">
+      <article class="plc-test"><span class="plc-num">01</span><h3>Distributed efficiency</h3><p>Does useful work per joule remain favorable after coordination, redundancy, networking, and device cooling are counted?</p></article>
+      <article class="plc-test"><span class="plc-num">02</span><h3>Heterogeneous execution</h3><p>Can procedures run reproducibly and securely across different CPUs, GPUs, memory limits, and network conditions?</p></article>
+      <article class="plc-test"><span class="plc-num">03</span><h3>Generalization</h3><p>Do governed program libraries produce reusable abstractions beyond the tasks that created them?</p></article>
+      <article class="plc-test"><span class="plc-num">04</span><h3>Search advantage</h3><p>Will the planned AIEN_0 improve synthesis search under equal verification budgets compared with unguided or hand-designed heuristics?</p></article>
+      <article class="plc-test"><span class="plc-num">05</span><h3>Community bargain</h3><p>What power, water, noise, pollution, and financial costs would a distributed system impose on the communities using it?</p></article>
     </div>
   </section>
 
-  <section class="sources" id="sources">
-    <div class="wrap">
-      <div class="section-head">
-        <div class="kicker">10 / SOURCES</div>
-        <h2>Read the sources and their limits.</h2>
-      </div>
-      <ol class="source-list">
-        <li><a href="https://www.gartner.com/en/newsroom/press-releases/2026-06-10-gartner-says-data-center-electricity-demand-to-grow-26-percent-in-2026" target="_blank" rel="noopener">Data-center electricity forecast</a>, Gartner, 10 June 2026.</li>
-        <li><a href="https://www.rystadenergy.com/news/data-center-water-consumption-could-triple-by-2030" target="_blank" rel="noopener">Direct cooling water estimates</a>, Rystad Energy.</li>
-        <li><a href="https://pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2027-2028/2027-2028-bra-report.pdf?_sp=656a1595-d27e-4e09-9309-eb3bba2e7dc2" target="_blank" rel="noopener">2027/2028 Base Residual Auction Report</a>, PJM, 17 December 2025.</li>
-        <li><a href="http://www.monitoringanalytics.com/reports/reports/2026/IMM_Analysis_of_the_20272028_RPM_Base_Residual_Auction_Part_A_20260105.pdf" target="_blank" rel="noopener">Counterfactual analysis of data-center load</a>, Monitoring Analytics, 5 January 2026.</li>
-        <li><a href="https://ieefa.org/resources/projected-data-center-growth-spurs-pjm-capacity-prices-factor-10" target="_blank" rel="noopener">PJM capacity-price and household estimates</a>, IEEFA.</li>
-        <li><a href="https://storage.googleapis.com/gweb-mobius-cdn/sustainability/uploads/21455428735c7305f2cb5c0038fc14bb0803abb8.pdf" target="_blank" rel="noopener">Environmental report and water-risk framework</a>, Google, 2026.</li>
-        <li><a href="https://documentos.diputados.gub.uy/docs/L50/Original/02242.pdf" target="_blank" rel="noopener">Official response on the revised Canelones project</a>, Uruguay government, 30 July 2025.</li>
-        <li><a href="https://heatmap.news/daily/data-center-opposition-poll-collapse" target="_blank" rel="noopener">Survey of local data-center opposition</a>, Heatmap Pro and Embold, August 2026.</li>
-        <li><a href="https://foldingathome.org/?p=12797" target="_blank" rel="noopener">Folding@home’s April 2020 scale report</a>, Folding@home.</li>
-        <li><a href="https://www.techspot.com/news/84561-foldinghome-exceeds-15-exaflops-battle-against-covid-19.html" target="_blank" rel="noopener">Late-March 2020 CPU, GPU, and throughput counts</a>, TechSpot citing Folding@home.</li>
-        <li><a href="https://storageconsortium.de/files/Case-Study_DataSupports30PercentComatoseEstimate-FINAL_06032015.pdf" target="_blank" rel="noopener">Data supports 30 percent comatose estimate</a>, Jonathan Koomey and Jon Taylor, 3 June 2015.</li>
-        <li><a href="https://info.anthesisgroup.com/hubfs/Website%20PDFs/Comatose-Servers-Redux.pdf" target="_blank" rel="noopener">Comatose Servers Redux</a>, Anthesis Group, 2017.</li>
-        <li><a href="https://www.nrdc.org/energy/files/data-center-efficiency-assessment-ip.pdf" target="_blank" rel="noopener">Data Center Efficiency Assessment</a>, NRDC, August 2014.</li>
-        <li><a href="https://www.brookings.edu/articles/financing-the-ai-buildout/" target="_blank" rel="noopener">Financing the AI buildout</a>, Brookings Papers on Economic Activity, 25 September 2026.</li>
-        <li><a href="https://podscripts.co/podcasts/dwarkesh-podcast/richard-sutton-father-of-rl-thinks-llms-are-a-dead-end" target="_blank" rel="noopener">Richard Sutton interview transcript</a>, Dwarkesh Podcast.</li>
-        <li><a href="https://web.archive.org/web/20260124085042/https://fortune.com/2026/01/23/deepmind-demis-hassabis-anthropic-dario-amodei-yann-lecun-ai-davos/" target="_blank" rel="noopener">Yann LeCun at Davos</a>, Fortune archive, January 2026.</li>
-        <li><a href="https://www.ibm.com/think/news/world-models-smarter-ai" target="_blank" rel="noopener">World models and the limits of text training</a>, IBM Think.</li>
-      </ol>
-      <div class="closing">
-        <strong>A proposal, with open questions.</strong>
-        <span>RESEARCH SNAPSHOT · 27 SEPTEMBER 2026</span>
-      </div>
+  <section class="plc-sec" id="sources" aria-labelledby="h-sources">
+    <div class="plc-sec-head">
+      <p class="plc-kicker">10 / Sources</p>
+      <h2 id="h-sources">Read the sources and their limits.</h2>
     </div>
+    <ol class="plc-sources">
+      <li><a href="https://www.gartner.com/en/newsroom/press-releases/2026-06-10-gartner-says-data-center-electricity-demand-to-grow-26-percent-in-2026" target="_blank" rel="noopener noreferrer">Data-center electricity forecast</a>, Gartner, 10 June 2026.</li>
+      <li><a href="https://www.rystadenergy.com/news/data-center-water-consumption-could-triple-by-2030" target="_blank" rel="noopener noreferrer">Direct cooling water estimates</a>, Rystad Energy.</li>
+      <li><a href="https://pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/2027-2028/2027-2028-bra-report.pdf?_sp=656a1595-d27e-4e09-9309-eb3bba2e7dc2" target="_blank" rel="noopener noreferrer">2027/2028 Base Residual Auction Report</a>, PJM, 17 December 2025.</li>
+      <li><a href="http://www.monitoringanalytics.com/reports/reports/2026/IMM_Analysis_of_the_20272028_RPM_Base_Residual_Auction_Part_A_20260105.pdf" target="_blank" rel="noopener noreferrer">Counterfactual analysis of data-center load</a>, Monitoring Analytics, 5 January 2026.</li>
+      <li><a href="https://ieefa.org/resources/projected-data-center-growth-spurs-pjm-capacity-prices-factor-10" target="_blank" rel="noopener noreferrer">PJM capacity-price and household estimates</a>, IEEFA.</li>
+      <li><a href="https://storage.googleapis.com/gweb-mobius-cdn/sustainability/uploads/21455428735c7305f2cb5c0038fc14bb0803abb8.pdf" target="_blank" rel="noopener noreferrer">Environmental report and water-risk framework</a>, Google, 2026.</li>
+      <li><a href="https://documentos.diputados.gub.uy/docs/L50/Original/02242.pdf" target="_blank" rel="noopener noreferrer">Official response on the revised Canelones project</a>, Uruguay government, 30 July 2025.</li>
+      <li><a href="https://heatmap.news/daily/data-center-opposition-poll-collapse" target="_blank" rel="noopener noreferrer">Survey of local data-center opposition</a>, Heatmap Pro and Embold, August 2026.</li>
+      <li><a href="https://foldingathome.org/?p=12797" target="_blank" rel="noopener noreferrer">Folding@home's April 2020 scale report</a>, Folding@home.</li>
+      <li><a href="https://www.techspot.com/news/84561-foldinghome-exceeds-15-exaflops-battle-against-covid-19.html" target="_blank" rel="noopener noreferrer">Late-March 2020 CPU, GPU, and throughput counts</a>, TechSpot citing Folding@home.</li>
+      <li><a href="https://storageconsortium.de/files/Case-Study_DataSupports30PercentComatoseEstimate-FINAL_06032015.pdf" target="_blank" rel="noopener noreferrer">Data supports 30 percent comatose estimate</a>, Jonathan Koomey and Jon Taylor, 3 June 2015.</li>
+      <li><a href="https://info.anthesisgroup.com/hubfs/Website%20PDFs/Comatose-Servers-Redux.pdf" target="_blank" rel="noopener noreferrer">Comatose Servers Redux</a>, Anthesis Group, 2017.</li>
+      <li><a href="https://www.nrdc.org/energy/files/data-center-efficiency-assessment-ip.pdf" target="_blank" rel="noopener noreferrer">Data Center Efficiency Assessment</a>, NRDC, August 2014.</li>
+      <li><a href="https://www.brookings.edu/articles/financing-the-ai-buildout/" target="_blank" rel="noopener noreferrer">Financing the AI buildout</a>, Brookings Papers on Economic Activity, 25 September 2026.</li>
+      <li><a href="https://podscripts.co/podcasts/dwarkesh-podcast/richard-sutton-father-of-rl-thinks-llms-are-a-dead-end" target="_blank" rel="noopener noreferrer">Richard Sutton interview transcript</a>, Dwarkesh Podcast.</li>
+      <li><a href="https://web.archive.org/web/20260124085042/https://fortune.com/2026/01/23/deepmind-demis-hassabis-anthropic-dario-amodei-yann-lecun-ai-davos/" target="_blank" rel="noopener noreferrer">Yann LeCun at Davos</a>, Fortune archive, January 2026.</li>
+      <li><a href="https://www.ibm.com/think/news/world-models-smarter-ai" target="_blank" rel="noopener noreferrer">World models and the limits of text training</a>, IBM Think.</li>
+    </ol>
+    <aside class="plc-next">
+      <div>
+        <strong>Continue exploring the live stack</strong>
+        <p class="plc-sec-lede">Inspect what runs on silicon today beside the formal math proofs.</p>
+      </div>
+      <div class="plc-next-links">
+        <a class="button" href="/blog/formula-refinery/">24/7 Formula Refinery</a>
+        <a class="button button-secondary" href="/droids/">Omega Droids</a>
+        <a class="button button-secondary" href="/turing/">The Turing</a>
+        <a class="button button-secondary" href="/wave-lab/">4D Wave Lab</a>
+      </div>
+    </aside>
   </section>
-
-  <script src="/js/post-llm-case.js"></script>
+</article>
+<script defer src="/js/post-llm-case.js"></script>
 </body>
 </html>

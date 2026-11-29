@@ -151,37 +151,49 @@ var rounds=[
 ];
 var g2score=0, g2done=0;
 var wrap=$("g2-rounds");
-rounds.forEach(function(r,i){
-  var card=document.createElement("div"); card.className="quiz-card";
-  card.innerHTML='<p class="quiz-q">'+r.q+'</p><p class="quiz-sub">'+r.sub+'</p>'+
-    '<div class="duel"><button data-pick="a"><span class="who">'+r.a.who+'</span>'+r.a.text+'</button>'+
-    '<button data-pick="b"><span class="who">'+r.b.who+'</span>'+r.b.text+'</button></div>'+
-    '<div class="quiz-why"></div>';
-  wrap.appendChild(card);
-  var btns=card.querySelectorAll("button"), why=card.querySelector(".quiz-why"), open=false;
-  btns.forEach(function(b){
-    b.addEventListener("click", function(){
-      if(open) return; open=true; g2done++;
-      var pick=b.getAttribute("data-pick"), win=pick===r.correct;
-      btns.forEach(function(x){
-        x.disabled=true;
-        if(x.getAttribute("data-pick")===r.correct) x.classList.add("right"); else x.classList.add("wrong");
+function buildGame2(){
+  g2score=0; g2done=0;
+  $("g2-score").textContent="0 / 3";
+  wrap.innerHTML="";
+  rounds.forEach(function(r){
+    var card=document.createElement("div"); card.className="quiz-card";
+    card.innerHTML='<p class="quiz-q">'+r.q+'</p><p class="quiz-sub">'+r.sub+'</p>'+
+      '<div class="duel"><button type="button" data-pick="a"><span class="who">'+r.a.who+'</span>'+r.a.text+'</button>'+
+      '<button type="button" data-pick="b"><span class="who">'+r.b.who+'</span>'+r.b.text+'</button></div>'+
+      '<div class="quiz-why"></div>';
+    wrap.appendChild(card);
+    var btns=card.querySelectorAll("button"), why=card.querySelector(".quiz-why"), open=false;
+    btns.forEach(function(b){
+      b.addEventListener("click", function(){
+        if(open) return; open=true; g2done++;
+        var pick=b.getAttribute("data-pick"), win=pick===r.correct;
+        btns.forEach(function(x){
+          x.disabled=true;
+          if(x.getAttribute("data-pick")===r.correct) x.classList.add("right"); else x.classList.add("wrong");
+        });
+        if(win){ g2score++; }
+        why.innerHTML=(win?"<strong style='color:#00e599'>Correct. </strong>":"<strong style='color:#ff5d5d'>Not this one. </strong>")+r.why;
+        why.classList.add("show");
+        $("g2-score").textContent=g2score+" / 3";
+        if(g2done===3){
+          var msg=g2score===3?"Flawless. You score explanations like the instrument does.":
+                  g2score===2?"Strong. Round 3 tricks almost everyone the first time.":
+                  "The twist got you. Replay it: net means prediction minus rent, always.";
+          var d=document.createElement("p"); d.className="explain"; d.style.marginTop="22px";
+          d.innerHTML="<strong>"+msg+"</strong>";
+          wrap.appendChild(d);
+          var again=document.createElement("button");
+          again.type="button"; again.id="g2-again"; again.className="btn ghost again";
+          again.textContent="Replay all 3 duels";
+          again.style.marginTop="14px";
+          again.addEventListener("click", buildGame2);
+          wrap.appendChild(again);
+        }
       });
-      if(win){ g2score++; }
-      why.innerHTML=(win?"<strong style='color:#00e599'>Correct. </strong>":"<strong style='color:#ff5d5d'>Not this one. </strong>")+r.why;
-      why.classList.add("show");
-      $("g2-score").textContent=g2score+" / 3";
-      if(g2done===3){
-        var msg=g2score===3?"Flawless. You score explanations like the instrument does.":
-                g2score===2?"Strong. Round 3 tricks almost everyone the first time.":
-                "The twist got you. Replay it: net means prediction minus rent, always.";
-        var d=document.createElement("p"); d.className="explain"; d.style.marginTop="22px";
-        d.innerHTML="<strong>"+msg+"</strong>";
-        wrap.appendChild(d);
-      }
     });
   });
-});
+}
+buildGame2();
 
 /* ---------- big number count-up ---------- */
 var bignum=$("bignum"), counted=false;
