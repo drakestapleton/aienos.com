@@ -7,13 +7,21 @@
   const GL_P = 18446744069414584321n;
   const TWO_64 = 18446744073709551616n;
   const ALPHA_HR_EXACT = Math.sqrt((ALPHA_FINE * 500e-9 / 2.0) * Math.sqrt(1.0 + (D_SLIT_M * D_SLIT_M) / 4.0)) * 1e6;
+  const TAB_ORDER = ['alpha', 'fermat', 'eraser', 'brick'];
+
+  const TOUR_NOTES = {
+    1: 'Step 1 active: Wavelength doubled to 1000 nm. Notice the emerald 4D pin stays locked at X0 while the dashed amber 3D phase-plate curve drifts away.',
+    2: 'Step 2 active: 32 harmonics stacked on 768^2 - 91^2 = 581,543 = 677 x 859. Watch the broad wave sharpen into a blazing 3D Dirichlet needle at X0.',
+    3: 'Step 3 active: Input (2^32, 0, 0) triggers a silent 64-bit wrap (0 vs 4294967295) on Slit R, flattening the 3D fringes (D = 1, V = 0). Click the rose button to repair Slit R.',
+    4: 'Step 4 active: Halcke (1719) brick (44, 117, 240) locks all three face lasers (125, 244, 267) in phase while the irrational 4D body diagonal dephases in rose.'
+  };
 
   const state = {
     activeTab: 'alpha',
+    activeTour: 0,
     paused: false,
     autoOrbit: true,
     t: 0,
-    // Shared 3D camera per tab (yaw, pitch, zoom)
     cam: {
       alpha:  { yaw: -0.58, pitch: 0.44, zoom: 1.0 },
       hyp:    { yaw: 0.42,  pitch: 0.35, zoom: 1.0 },
@@ -31,6 +39,7 @@
     photonStreamOn: false,
     photonHits: [],
     photonTotal: 0,
+    hoverXNorm: null,
     // Tab 2: Helical Winding & Fermat
     nR: 12,
     nL: 2,
@@ -52,11 +61,11 @@
   };
 
   const FIXTURES = [
-    { label: '(3, 5, 7)', a: 3n, c: 5n, e: 7n },
-    { label: '(2^32, 0, 0)', a: 4294967296n, c: 0n, e: 0n },
-    { label: '(p - 1, 0, 0)', a: GL_P - 1n, c: 0n, e: 0n },
-    { label: '(1, 0, p - 1)', a: 1n, c: 0n, e: GL_P - 1n },
-    { label: '(0, p - 1, 9)', a: 0n, c: GL_P - 1n, e: 9n }
+    { label: '(3, 5, 7)', a: 3n, c: 5n, e: 7n, sa: '3', sc: '5', se: '7' },
+    { label: '(2^32, 0, 0)', a: 4294967296n, c: 0n, e: 0n, sa: '2^32', sc: '0', se: '0' },
+    { label: '(p - 1, 0, 0)', a: GL_P - 1n, c: 0n, e: 0n, sa: 'p - 1', sc: '0', se: '0' },
+    { label: '(1, 0, p - 1)', a: 1n, c: 0n, e: GL_P - 1n, sa: '1', sc: '0', se: 'p - 1' },
+    { label: '(0, p - 1, 9)', a: 0n, c: GL_P - 1n, e: 9n, sa: '0', sc: 'p - 1', se: '9' }
   ];
 
   function el(id) { return document.getElementById(id); }
@@ -96,7 +105,6 @@
     return { ctx: ctx, w: w, h: h };
   }
 
-  // 3D Perspective Camera Projection (yaw around Y, pitch around X)
   function project3D(x, y, z, cam, w, h, fovScale) {
     const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
     const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
@@ -110,7 +118,7 @@
     return { sx: w * 0.5 + rx * f, sy: h * 0.54 - ry * f, depth: depth, scale: f };
   }
 
-  function attachOrbit(cv, camKey) {
+  function attachOrbit(cv, camKey, enableHoverProbe) {
     if (!cv) return;
     let dragging = false, lx = 0, ly = 0;
     cv.style.cursor = 'grab';
@@ -118,17 +126,29 @@
       dragging = true;
       lx = e.clientX;
       ly = e.clientY;
+      if (enableHoverProbe) state.hoverXNorm = null;
       cv.style.cursor = 'grabbing';
       if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId);
     });
     cv.addEventListener('pointermove', function (e) {
-      if (!dragging) return;
-      const dx = e.clientX - lx;
-      const dy = e.clientY - ly;
-      lx = e.clientX;
-      ly = e.clientY;
-      state.cam[camKey].yaw += dx * 0.0085;
-      state.cam[camKey].pitch = Math.max(-1.25, Math.min(1.25, state.cam[camKey].pitch + dy * 0.0085));
+      if (dragging) {
+        const dx = e.clientX - lx;
+        const dy = e.clientY - ly;
+        lx = e.clientX;
+        ly = e.clientY;
+        state.cam[camKey].yaw += dx * 0.0085;
+        state.cam[camKey].pitch = Math.max(-1.25, Math.min(1.25, state.cam[camKey].pitch + dy * 0.0085));
+        return;
+      }
+      if (enableHoverProbe) {
+        const rect = cv.getBoundingClientRect();
+        const rel = (e.clientX - rect.left) / Math.max(1, rect.width);
+        if (rel >= 0.06 && rel <= 0.94) {
+          state.hoverXNorm = Math.max(-1, Math.min(1, ((rel - 0.06) / 0.88) * 2.0 - 1.0));
+        } else {
+          state.hoverXNorm = null;
+        }
+      }
     });
     function endDrag() {
       dragging = false;
@@ -136,6 +156,11 @@
     }
     cv.addEventListener('pointerup', endDrag);
     cv.addEventListener('pointercancel', endDrag);
+    if (enableHoverProbe) {
+      cv.addEventListener('pointerleave', function () {
+        state.hoverXNorm = null;
+      });
+    }
     cv.addEventListener('wheel', function (e) {
       e.preventDefault();
       const factor = e.deltaY > 0 ? 0.92 : 1.08;
@@ -192,9 +217,49 @@
     if (lbl) lbl.textContent = state.photonTotal.toLocaleString() + ' hits sampled';
   }
 
+  function setTourActive(stepNum) {
+    state.activeTour = stepNum;
+    for (let i = 1; i <= 4; i++) {
+      const b = el('tour-step-' + i);
+      if (b) b.classList.toggle('wl-tour-btn-active', i === stepNum);
+    }
+    const note = el('wl-tour-note');
+    if (note) {
+      if (stepNum > 0 && TOUR_NOTES[stepNum]) {
+        note.textContent = TOUR_NOTES[stepNum];
+        note.classList.remove('wl-hidden');
+      } else {
+        note.textContent = '';
+        note.classList.add('wl-hidden');
+      }
+    }
+    if (stepNum > 0) {
+      const bar = document.querySelector('.wl-cam-bar');
+      if (bar) {
+        const r = bar.getBoundingClientRect();
+        if (r.top < 0 || r.top > window.innerHeight * 0.65) {
+          bar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    }
+  }
+
   // =========================================================================
   // TAB 1: 3D VOLUMETRIC INTERFEROMETER BENCH + 4D STEREOGRAPHIC HYPERSPHERE
   // =========================================================================
+  function syncAlphaPresetButtons() {
+    const isAlphaHr = Math.abs(state.hRUm - ALPHA_HR_EXACT) < 0.02 && state.hLUm === 0;
+    const isMacroHr = Math.abs(state.hRUm - 200.0) < 0.05 && state.hLUm === 0;
+    const b500 = el('preset-alpha-500');
+    const b1000 = el('preset-alpha-1000');
+    const b200 = el('preset-macro-200');
+    const bPh = el('btn-photon-toggle');
+    if (b500) b500.classList.toggle('wl-btn-active', state.lambdaNm === 500 && isAlphaHr);
+    if (b1000) b1000.classList.toggle('wl-btn-active', state.lambdaNm === 1000 && isAlphaHr);
+    if (b200) b200.classList.toggle('wl-btn-active', state.lambdaNm === 500 && isMacroHr);
+    if (bPh) bPh.classList.toggle('wl-btn-active', state.photonStreamOn);
+  }
+
   function updateAlphaReadouts() {
     const lamM = state.lambdaNm * 1e-9;
     const hLM = state.hLUm * 1e-6;
@@ -216,6 +281,7 @@
     el('kpi-ratio').textContent = ratio.toFixed(8);
     el('kpi-alpha-mult').textContent = (ratio / ALPHA_FINE).toFixed(4) + ' x alpha';
     el('kpi-rw0').textContent = rw0Sq >= 0 ? rw0Um.toFixed(2) + ' um' : '0 um (|h_R| > R)';
+    syncAlphaPresetButtons();
     return { lamM: lamM, hLM: hLM, hRM: hRM, x0M: x0M, rw0Um: rw0Um, rw0Sq: rw0Sq };
   }
 
@@ -231,7 +297,7 @@
     const spanM = 4.5e-3;
     const phaseAnim = state.t * 4.2;
 
-    // 1. Draw 3D optical bench floor grid (z from -1.45 slits to +1.45 screen, x from -1.6 to +1.6)
+    // 1. 3D optical bench floor grid
     ctx.strokeStyle = 'rgba(56, 189, 248, 0.11)';
     ctx.lineWidth = 1;
     for (let gx = -8; gx <= 8; gx++) {
@@ -247,7 +313,7 @@
       ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.stroke();
     }
 
-    // 2. Draw 3D volumetric wavefield mesh propagating from slits (z=-1.35) to screen (z=+1.35)
+    // 2. 3D volumetric wavefield mesh
     const rows = 26, cols = 42;
     const hShiftVisR = Math.min(0.85, state.hRUm / 260.0 * 0.85);
     const hShiftVisL = Math.min(0.85, state.hLUm / 260.0 * 0.85);
@@ -276,7 +342,7 @@
     }
     ctx.restore();
 
-    // 3. Draw 3D Double-Slit Aperture Barrier at z = -1.38 + 4D elevation pillars
+    // 3. 3D Double-Slit Aperture Barrier
     const bPts = [
       project3D(-1.55, -0.55, -1.38, cam, w, h, 1.18),
       project3D(1.55, -0.55, -1.38, cam, w, h, 1.18),
@@ -293,20 +359,17 @@
     ctx.fill();
     ctx.stroke();
 
-    // Slit L & Slit R glowing apertures + 4D w-offset tether
     const sLBase = project3D(-0.38, -0.05, -1.38, cam, w, h, 1.18);
     const sL4D   = project3D(-0.38, -0.05 + hShiftVisL, -1.38, cam, w, h, 1.18);
     const sRBase = project3D(0.38, -0.05, -1.38, cam, w, h, 1.18);
     const sR4D   = project3D(0.38, -0.05 + hShiftVisR, -1.38, cam, w, h, 1.18);
 
-    // 4D tethers
     ctx.strokeStyle = '#c084fc';
     ctx.lineWidth = 2.4;
     ctx.beginPath(); ctx.moveTo(sRBase.sx, sRBase.sy); ctx.lineTo(sR4D.sx, sR4D.sy); ctx.stroke();
     ctx.strokeStyle = '#34d399';
     ctx.beginPath(); ctx.moveTo(sLBase.sx, sLBase.sy); ctx.lineTo(sL4D.sx, sL4D.sy); ctx.stroke();
 
-    // Glowing slit orbs
     [[sL4D, '#34d399', 'Slit L'], [sR4D, '#fbbf24', 'Slit R (w=h_R)']].forEach(function (item) {
       const pt = item[0], col = item[1], lbl = item[2];
       ctx.fillStyle = col;
@@ -315,7 +378,7 @@
       ctx.fillText(lbl, pt.sx - 18, pt.sy - 10);
     });
 
-    // 4. Draw 3D Detector Screen Wall at z = +1.35 with live 3D intensity ribbon
+    // 4. 3D Detector Screen Wall
     const sPts = [
       project3D(-1.55, -0.55, 1.35, cam, w, h, 1.18),
       project3D(1.55, -0.55, 1.35, cam, w, h, 1.18),
@@ -332,7 +395,6 @@
     ctx.fill();
     ctx.stroke();
 
-    // Glowing vertical fringe bands painted onto the 3D screen
     const segs = 90;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -353,7 +415,6 @@
       ctx.fill();
     }
 
-    // 3D Phase Plate comparison curve on the detector wall (amber dashed)
     const refS0_500 = (500e-9 * Math.sqrt(L_SCREEN_M * L_SCREEN_M + (D_SLIT_M * D_SLIT_M) / 4.0)) / D_SLIT_M;
     const fixedPhasePlate = 2.0 * Math.PI * (m.x0M / refS0_500);
     if (state.comparePlate) {
@@ -373,7 +434,6 @@
       ctx.setLineDash([]);
     }
 
-    // True 4D peak crest line on screen
     ctx.strokeStyle = '#f8fafc';
     ctx.lineWidth = 2.0;
     ctx.beginPath();
@@ -387,7 +447,7 @@
     }
     ctx.stroke();
 
-    // Pinned 4D X0 emerald laser marker on detector screen
+    // Pinned 4D X0 emerald laser marker
     const x0Norm = Math.max(-1, Math.min(1, m.x0M / spanM));
     const mBot = project3D(x0Norm * 1.52, -0.55, 1.34, cam, w, h, 1.18);
     const mTop = project3D(x0Norm * 1.52, 0.82, 1.34, cam, w, h, 1.18);
@@ -395,7 +455,32 @@
     ctx.lineWidth = 2.2;
     ctx.beginPath(); ctx.moveTo(mBot.sx, mBot.sy); ctx.lineTo(mTop.sx, mTop.sy); ctx.stroke();
 
-    // Single-photon 3D sparks hitting the detector screen
+    // Live interactive hover probe marker on 3D detector wall
+    const probeEl = el('alpha-probe-readout');
+    if (state.hoverXNorm !== null) {
+      const hxM = state.hoverXNorm * spanM;
+      const dEllH = deltaEll4D(hxM, m.hLM, m.hRM);
+      const i4D = 0.5 * (1.0 + Math.cos((2.0 * Math.PI / m.lamM) * dEllH));
+      const dEll0H = deltaEll4D(hxM, 0, 0);
+      const i3D = 0.5 * (1.0 + Math.cos((2.0 * Math.PI / m.lamM) * dEll0H - fixedPhasePlate));
+      const pBot = project3D(state.hoverXNorm * 1.52, -0.54, 1.34, cam, w, h, 1.18);
+      const pTop = project3D(state.hoverXNorm * 1.52, 0.78, 1.34, cam, w, h, 1.18);
+      const pDot = project3D(state.hoverXNorm * 1.52, -0.52 + i4D * 1.12, 1.33, cam, w, h, 1.18);
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.75)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(pBot.sx, pBot.sy); ctx.lineTo(pTop.sx, pTop.sy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#7dd3fc';
+      ctx.beginPath(); ctx.arc(pDot.sx, pDot.sy, 4.8, 0, Math.PI * 2); ctx.fill();
+      if (probeEl) {
+        probeEl.textContent = 'Probe X=' + (hxM * 1e3).toFixed(3) + ' mm | 4D I(X)=' + i4D.toFixed(4) + ' | 3D Plate=' + i3D.toFixed(4) + ' | dEll=' + (dEllH * 1e9).toFixed(2) + ' nm';
+      }
+    } else if (probeEl) {
+      probeEl.textContent = 'Hover screen to probe X, I(X), dEll · Drag to orbit · Scroll to zoom';
+    }
+
+    // Single-photon 3D sparks
     for (let i = 0; i < state.photonHits.length; i++) {
       const ph = state.photonHits[i];
       const p = project3D(ph.xNorm * 1.52, 0.08 + ph.yNorm * 0.55, 1.33, cam, w, h, 1.18);
@@ -404,12 +489,10 @@
     }
     ctx.restore();
 
-    // HUD hint
     ctx.fillStyle = '#94a3b8';
     ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.fillText('3D Optical Bench (Drag to orbit, scroll to zoom) | Emerald pin = Achromatic 4D X0', 12, h - 10);
 
-    // 5. Render True Rotating 4D Hypersphere (S^3) Stereographic Projection + w=0 3D Slice
     renderHypersphere4D(m.rw0Um);
   }
 
@@ -425,7 +508,6 @@
     const rNorm = Math.max(0.25, state.hypRUm / 220.0);
     const wShift = (state.hRUm / 220.0) * 0.9;
 
-    // Project 4D S^3 Clifford torus / hypersphere rings into 3D via stereographic projection
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     const rings = 10, segs = 36;
@@ -435,11 +517,10 @@
       ctx.beginPath();
       for (let j = 0; j <= segs; j++) {
         const phi = (j / segs) * Math.PI * 2;
-        let x4 = rNorm * ca * Math.cos(phi);
-        let y4 = rNorm * ca * Math.sin(phi);
-        let z4 = rNorm * sa * Math.cos(phi * 2 + ang4D);
-        let w4 = rNorm * sa * Math.sin(phi * 2 + ang4D) + wShift * 0.35;
-        // 4D XW rotation
+        const x4 = rNorm * ca * Math.cos(phi);
+        const y4 = rNorm * ca * Math.sin(phi);
+        const z4 = rNorm * sa * Math.cos(phi * 2 + ang4D);
+        const w4 = rNorm * sa * Math.sin(phi * 2 + ang4D) + wShift * 0.35;
         const nx4 = x4 * c4 - w4 * s4;
         const nw4 = x4 * s4 + w4 * c4;
         const denom = Math.max(0.6, 2.2 - nw4);
@@ -451,7 +532,6 @@
       ctx.stroke();
     }
 
-    // Glowing golden 3D cross-section sphere at w = 0 (radius = sqrt(R^2 - h_R^2))
     if (rw0Um > 0) {
       const sliceR = (rw0Um / 220.0) * 1.05;
       for (let lat = -3; lat <= 3; lat++) {
@@ -491,6 +571,33 @@
   // =========================================================================
   // TAB 2: 3D DIRICHLET NEEDLE LANDSCAPE + 3D CHIRAL HELICAL TUNNEL
   // =========================================================================
+  function syncFermatButtons(diffSq) {
+    const aR = Math.abs(state.nR), aL = Math.abs(state.nL);
+    const bQs = el('preset-qs-35');
+    const b768 = el('preset-fermat-768');
+    if (bQs) bQs.classList.toggle('wl-btn-active', aR === 12 && aL === 2);
+    if (b768) b768.classList.toggle('wl-btn-active', aR === 768 && aL === 91);
+    document.querySelectorAll('[data-fermat-n]').forEach(function (chip) {
+      chip.classList.toggle('wl-chip-active', diffSq === Number(chip.getAttribute('data-fermat-n')));
+    });
+  }
+
+  function setWindingSliders(nR, nL) {
+    state.nR = nR;
+    state.nL = nL;
+    const inpR = el('inp-nr');
+    const inpL = el('inp-nl');
+    const needMax = Math.max(4000, Math.abs(nR) + 100, Math.abs(nL) + 100);
+    if (inpR) {
+      if (needMax > Number(inpR.max)) { inpR.max = String(needMax); inpR.min = String(-needMax); }
+      inpR.value = String(nR);
+    }
+    if (inpL) {
+      if (needMax > Number(inpL.max)) { inpL.max = String(needMax); inpL.min = String(-needMax); }
+      inpL.value = String(nL);
+    }
+  }
+
   function renderFermat3D() {
     const nR = state.nR, nL = state.nL;
     const aM = state.radiusAUm * 1e-6;
@@ -521,8 +628,8 @@
     }
     el('kpi-w-k').textContent = (KM * 1e6).toFixed(5) + ' um';
     el('kpi-w-x0').textContent = Math.abs(x0M) >= 1.0 ? x0M.toFixed(4) + ' m' : (x0M * 1e3).toFixed(5) + ' mm';
+    syncFermatButtons(diffSq);
 
-    // 1. 3D Dirichlet Comb Surface: X vs harmonic depth m=1..M vs I_m(X)
     const dim = sizeCanvas(el('cv-fermat-comb'));
     if (dim) {
       const ctx = dim.ctx, w = dim.w, h = dim.h;
@@ -556,7 +663,6 @@
         ctx.lineWidth = s === slices - 1 ? 2.4 : 1.25;
         ctx.stroke();
       }
-      // Laser spine at X0 across all harmonics
       const sp0 = project3D(0, 0.72, -1.25, cam, w, h, 1.2);
       const sp1 = project3D(0, 0.72, 1.25, cam, w, h, 1.2);
       ctx.strokeStyle = '#34d399';
@@ -569,7 +675,6 @@
       ctx.fillText('3D Harmonic Ridge (m=1..' + M + ') sharpening onto X0 = ' + (x0M * 1e3).toFixed(4) + ' mm (Drag to orbit)', 12, h - 10);
     }
 
-    // 2. 3D Chiral Helical Path Tunnel (Slit R amber + Slit L cyan)
     const hDim = sizeCanvas(el('cv-helix-path'));
     if (hDim) {
       const ctx = hDim.ctx, w = hDim.w, h = hDim.h;
@@ -584,14 +689,13 @@
 
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-
       function drawHelix(turns, sgn, col, zOff) {
         const steps = 260;
         ctx.beginPath();
         for (let i = 0; i <= steps; i++) {
           const u = i / steps;
           const x3 = (u - 0.5) * 3.1;
-          const env = Math.sin(Math.PI * u); // locks endpoints to y=w=0 at t=0,1
+          const env = Math.sin(Math.PI * u);
           const ang = 2.0 * Math.PI * turns * u * sgn + spin * sgn;
           const y3 = Math.sin(ang) * rad * env;
           const z3 = zOff + (Math.cos(ang) - 1.0) * rad * 0.7 * env;
@@ -602,11 +706,8 @@
         ctx.lineWidth = 2.1;
         ctx.stroke();
       }
-
       drawHelix(visR, signR, 'rgba(251, 191, 36, 0.9)', 0.25);
       drawHelix(visL, signL, 'rgba(56, 189, 248, 0.85)', -0.25);
-
-      // Endpoints locked to w=0
       [-1.55, 1.55].forEach(function (xEnd) {
         const p = project3D(xEnd, 0, 0, cam, w, h, 1.35);
         ctx.fillStyle = '#34d399';
@@ -623,34 +724,48 @@
   function runFermatFactorizer() {
     const raw = parseInt(el('inp-fermat-n').value, 10);
     const box = el('fermat-result-box');
-    if (!Number.isFinite(raw) || raw < 3 || raw % 2 === 0) {
-      box.textContent = 'Enter an odd positive integer N >= 3.';
+    if (!Number.isFinite(raw) || raw < 3 || raw > 9999999) {
+      box.textContent = 'Enter an integer N between 3 and 9,999,999 (odd or multiple of 4).';
       box.className = 'wl-result wl-result-bad';
       return;
     }
+    if (raw % 4 === 2) {
+      box.textContent = 'Even N = 4k + 2 has no integer solution n_R^2 - n_L^2 = N; enter an odd N >= 3 or multiple of 4.';
+      box.className = 'wl-result wl-result-bad';
+      return;
+    }
+    const isMult4 = (raw % 4 === 0);
     const startA = Math.ceil(Math.sqrt(raw));
     let foundR = -1, foundL = -1;
-    for (let candR = startA; candR <= raw; candR++) {
+    for (let candR = startA; candR <= raw && candR - startA <= 500000; candR++) {
       const rem = candR * candR - raw;
       const candL = Math.round(Math.sqrt(rem));
-      if (candL * candL === rem && candR - candL > 1) {
-        foundR = candR; foundL = candL; break;
+      if (candL * candL === rem) {
+        const f1 = candR - candL;
+        const f2 = candR + candL;
+        if ((!isMult4 && f1 > 1) || (isMult4 && f1 >= 2 && f1 % 2 === 0 && f2 % 2 === 0)) {
+          foundR = candR; foundL = candL; break;
+        }
       }
-      if (candR - startA > 200000) break;
     }
     if (foundR === -1) {
-      foundR = (raw + 1) / 2; foundL = (raw - 1) / 2;
-      box.textContent = raw + ' is prime -> trivial lock only: ' + foundR + '^2 - ' + foundL + '^2 = 1 x ' + raw;
-      box.className = 'wl-result wl-result-info';
+      if (isMult4) {
+        foundR = raw / 4 + 1;
+        foundL = raw / 4 - 1;
+        box.textContent = raw + ' = ' + foundR + '^2 - ' + foundL + '^2 = 2 x ' + (raw / 2) + ' (quarter-square lock)';
+        box.className = 'wl-result';
+      } else {
+        foundR = (raw + 1) / 2;
+        foundL = (raw - 1) / 2;
+        box.textContent = raw + ' is prime -> trivial lock only: ' + foundR + '^2 - ' + foundL + '^2 = 1 x ' + raw;
+        box.className = 'wl-result wl-result-info';
+      }
+      setWindingSliders(foundR, foundL);
     } else {
       const p1 = foundR - foundL, p2 = foundR + foundL;
       box.textContent = raw + ' = ' + foundR + '^2 - ' + foundL + '^2 = ' + p1 + ' x ' + p2 + ' (dEll(K*N) = 0 resonance!)';
       box.className = 'wl-result';
-      if (foundR <= 800 && foundL <= 800) {
-        state.nR = foundR; state.nL = foundL;
-        el('inp-nr').value = String(foundR);
-        el('inp-nl').value = String(foundL);
-      }
+      setWindingSliders(foundR, foundL);
     }
   }
 
@@ -671,11 +786,52 @@
     return (a2 + c9 + er) % TWO_64;
   }
 
-  function parseBigIntSafe(raw, fallback) {
-    try {
-      const s = String(raw || '').trim();
-      return s ? BigInt(s) : fallback;
-    } catch (_) { return fallback; }
+  function parseFieldExpr(raw) {
+    const cleaned = String(raw || '').replace(/[\s,_]+/g, '').toLowerCase();
+    if (!cleaned) return { ok: false, err: 'empty input' };
+    if (/^[+-]?0x[0-9a-f]+$/i.test(cleaned) || /^[+-]?[0-9]+$/.test(cleaned)) {
+      try { return { ok: true, val: BigInt(cleaned) }; } catch (_) { return { ok: false, err: 'invalid integer' }; }
+    }
+    const pMatch = /^p(?:([+-])([0-9]+))?$/.exec(cleaned);
+    if (pMatch) {
+      if (!pMatch[1]) return { ok: true, val: GL_P };
+      const delta = BigInt(pMatch[2]);
+      return { ok: true, val: pMatch[1] === '+' ? GL_P + delta : GL_P - delta };
+    }
+    const powMatch = /^2(?:\^|\*\*)([0-9]+)(?:([+-])([0-9]+))?$/.exec(cleaned);
+    if (powMatch) {
+      const exp = parseInt(powMatch[1], 10);
+      if (exp < 0 || exp > 128) return { ok: false, err: 'exponent out of range (0..128)' };
+      let base = 1n << BigInt(exp);
+      if (powMatch[2]) {
+        const delta = BigInt(powMatch[3]);
+        base = powMatch[2] === '+' ? base + delta : base - delta;
+      }
+      return { ok: true, val: base };
+    }
+    return { ok: false, err: 'unrecognized syntax' };
+  }
+
+  function applyCustomAce() {
+    const statusEl = el('ace-status-msg');
+    const pa = parseFieldExpr(el('inp-ace-a').value);
+    const pc = parseFieldExpr(el('inp-ace-c').value);
+    const pe = parseFieldExpr(el('inp-ace-e').value);
+    if (!pa.ok || !pc.ok || !pe.ok) {
+      if (statusEl) {
+        statusEl.textContent = 'Invalid 64-bit value in a/c/e; try an integer, 0x..., 2^32, or p - 1.';
+        statusEl.className = 'wl-kpi-sub wl-mt6 wl-status-err';
+      }
+      return;
+    }
+    state.customA = pa.val;
+    state.customC = pc.val;
+    state.customE = pe.val;
+    state.useCustomAce = true;
+    if (statusEl) {
+      statusEl.textContent = 'Evaluated custom (' + pa.val.toString() + ', ' + pc.val.toString() + ', ' + pe.val.toString() + ')';
+      statusEl.className = 'wl-kpi-sub wl-mt6';
+    }
   }
 
   function renderEraser3D() {
@@ -715,6 +871,8 @@
       const b = el('fix-btn-' + i);
       b.className = (!state.useCustomAce && i === state.fixtureIdx) ? 'wl-btn wl-btn-active' : 'wl-btn';
     }
+    const bApply = el('btn-apply-ace');
+    if (bApply) bApply.classList.toggle('wl-btn-active', state.useCustomAce);
 
     const dim = sizeCanvas(el('cv-eraser'));
     if (!dim) return;
@@ -745,7 +903,6 @@
       ctx.stroke();
     }
 
-    // Mini 3D Bloch / Duality Vector indicator in top-right corner
     const bx = w - 64, by = 64, br = 36;
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
     ctx.lineWidth = 1.2;
@@ -809,12 +966,24 @@
     ctx.stroke();
   }
 
+  function syncBrickPresetButtons(A, B, C) {
+    const bH = el('brick-btn-halcke');
+    const bS = el('brick-btn-saunderson');
+    const bE = el('brick-btn-euler');
+    const bQ = el('brick-btn-quad');
+    if (bH) bH.classList.toggle('wl-btn-active', A === 44 && B === 117 && C === 240);
+    if (bS) bS.classList.toggle('wl-btn-active', A === 240 && B === 252 && C === 275);
+    if (bE) bE.classList.toggle('wl-btn-active', A === 85 && B === 132 && C === 720);
+    if (bQ) bQ.classList.toggle('wl-btn-active', A === 12 && B === 15 && C === 16);
+  }
+
   function renderBrick3D() {
-    const A = Math.max(1, Math.floor(Number(el('inp-brick-a').value) || 44));
-    const B = Math.max(1, Math.floor(Number(el('inp-brick-b').value) || 117));
-    const C = Math.max(1, Math.floor(Number(el('inp-brick-c').value) || 240));
+    const A = Math.min(100000, Math.max(1, Math.floor(Number(el('inp-brick-a').value) || 44)));
+    const B = Math.min(100000, Math.max(1, Math.floor(Number(el('inp-brick-b').value) || 117)));
+    const C = Math.min(100000, Math.max(1, Math.floor(Number(el('inp-brick-c').value) || 240)));
     const M = state.brickM;
     el('val-brick-m').textContent = M + ' harmonics';
+    syncBrickPresetButtons(A, B, C);
 
     const fab = formatLen(A * A + B * B);
     const fac = formatLen(A * A + C * C);
@@ -839,7 +1008,6 @@
     updateCard('kpi-dbody', 'kpi-dbody-res', dbody, rD);
     el('kpi-coincidence').textContent = '4-Way Coincidence C_M = ' + coinc.toFixed(4);
 
-    // 1. Full Interactive 3D Rotating Crystal Brick with Standing-Wave Lasers
     const gDim = sizeCanvas(el('cv-brick-geo'));
     if (gDim) {
       const ctx = gDim.ctx, w = gDim.w, h = gDim.h;
@@ -857,7 +1025,6 @@
       ];
       const pv = v.map(function (p) { return project3D(p[0], p[1], p[2], cam, w, h, 1.32); });
 
-      // Translucent crystal faces
       const faces = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,3,7,4]];
       ctx.fillStyle = 'rgba(56, 189, 248, 0.05)';
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.38)';
@@ -871,7 +1038,6 @@
         ctx.stroke();
       });
 
-      // Glowing 3D standing-wave laser diagonals
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       drawStandingWave3D(ctx, v[0], v[2], fab.exact, fab.exact ? '#38bdf8' : 'rgba(248,113,113,0.75)', cam, w, h);
@@ -879,7 +1045,6 @@
       drawStandingWave3D(ctx, v[0], v[7], fbc.exact, fbc.exact ? '#fbbf24' : 'rgba(248,113,113,0.75)', cam, w, h);
       drawStandingWave3D(ctx, v[0], v[6], dbody.exact, dbody.exact ? '#6ee7b7' : '#fb7185', cam, w, h);
 
-      // Glowing corner nodes
       pv.forEach(function (pt, idx) {
         ctx.fillStyle = idx === 0 || idx === 6 ? '#f8fafc' : '#38bdf8';
         ctx.beginPath(); ctx.arc(pt.sx, pt.sy, idx === 0 || idx === 6 ? 4 : 2.6, 0, Math.PI * 2); ctx.fill();
@@ -893,7 +1058,6 @@
       ctx.fillText('Body D: ' + (dbody.exact ? 'COHERENT LOCK (in Z)' : 'DEPHASED LASER (irrational)'), 12, h - 10);
     }
 
-    // 2. Paired Harmonic Resonance Spectrum
     const cv = el('cv-brick');
     const dim = sizeCanvas(cv);
     if (dim) {
@@ -940,17 +1104,18 @@
     }
   }
 
-  function switchTab(tab) {
+  function switchTab(tab, fromTour) {
     state.activeTab = tab;
-    ['alpha', 'fermat', 'eraser', 'brick'].forEach(function (t) {
+    if (!fromTour) setTourActive(0);
+    TAB_ORDER.forEach(function (t) {
       el('panel-' + t).classList.toggle('wl-hidden', t !== tab);
       const btn = el('tab-btn-' + t);
       btn.className = t === tab ? 'wl-tab wl-tab-active' : 'wl-tab';
       btn.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+      btn.setAttribute('tabindex', t === tab ? '0' : '-1');
     });
   }
 
-  // Unified 60 FPS real-time 3D render loop
   let lastTs = 0;
   function frame(ts) {
     const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000.0) : 0.016;
@@ -962,6 +1127,9 @@
         state.cam.brick.yaw += dt * 0.32;
         state.cam.helix.yaw += dt * 0.22;
       }
+    }
+    // Single-photon emitter runs independently of wave phase pause
+    if (state.photonStreamOn && state.activeTab === 'alpha') {
       samplePhotons();
     }
     if (state.activeTab === 'alpha') renderAlpha3D();
@@ -974,35 +1142,41 @@
   window.addEventListener('DOMContentLoaded', function () {
     if (!el('tab-btn-alpha')) return;
 
-    // Attach 3D drag-orbit & zoom to every 3D viewport
-    attachOrbit(el('cv-alpha-screen'), 'alpha');
-    attachOrbit(el('cv-hypersphere'), 'hyp');
-    attachOrbit(el('cv-fermat-comb'), 'fermat');
-    attachOrbit(el('cv-helix-path'), 'helix');
-    attachOrbit(el('cv-eraser'), 'eraser');
-    attachOrbit(el('cv-brick-geo'), 'brick');
+    // Initial DOM sync so slider thumb and exact state match on load
+    el('inp-hr').value = state.hRUm.toFixed(3);
 
-    // Respect prefers-reduced-motion initially
+    // Attach 3D orbit & zoom to every 3D viewport (hover probe on cv-alpha-screen)
+    attachOrbit(el('cv-alpha-screen'), 'alpha', true);
+    attachOrbit(el('cv-hypersphere'), 'hyp', false);
+    attachOrbit(el('cv-fermat-comb'), 'fermat', false);
+    attachOrbit(el('cv-helix-path'), 'helix', false);
+    attachOrbit(el('cv-eraser'), 'eraser', false);
+    attachOrbit(el('cv-brick-geo'), 'brick', false);
+
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       state.autoOrbit = false;
     }
 
-    // Play/Pause & Auto-Orbit toolbar buttons
     const btnMotion = el('btn-toggle-motion');
+    const btnOrbit = el('btn-toggle-orbit');
+    const btnResetCam = el('btn-reset-cam');
+
+    if (btnOrbit) {
+      btnOrbit.textContent = state.autoOrbit ? 'Auto-Orbit: ON' : 'Auto-Orbit: OFF';
+      btnOrbit.classList.toggle('wl-cam-btn-active', state.autoOrbit);
+      btnOrbit.addEventListener('click', function () {
+        state.autoOrbit = !state.autoOrbit;
+        btnOrbit.textContent = state.autoOrbit ? 'Auto-Orbit: ON' : 'Auto-Orbit: OFF';
+        btnOrbit.classList.toggle('wl-cam-btn-active', state.autoOrbit);
+      });
+    }
     if (btnMotion) {
       btnMotion.addEventListener('click', function () {
         state.paused = !state.paused;
         btnMotion.textContent = state.paused ? 'Resume 3D Waves' : 'Pause 3D Waves';
+        btnMotion.classList.toggle('wl-cam-btn-active', state.paused);
       });
     }
-    const btnOrbit = el('btn-toggle-orbit');
-    if (btnOrbit) {
-      btnOrbit.addEventListener('click', function () {
-        state.autoOrbit = !state.autoOrbit;
-        btnOrbit.textContent = state.autoOrbit ? 'Auto-Orbit: ON' : 'Auto-Orbit: OFF';
-      });
-    }
-    const btnResetCam = el('btn-reset-cam');
     if (btnResetCam) {
       btnResetCam.addEventListener('click', function () {
         state.cam.alpha  = { yaw: -0.58, pitch: 0.44, zoom: 1.0 };
@@ -1014,47 +1188,70 @@
       });
     }
 
-    // Tab navigation
-    el('tab-btn-alpha').addEventListener('click', function () { switchTab('alpha'); });
-    el('tab-btn-fermat').addEventListener('click', function () { switchTab('fermat'); });
-    el('tab-btn-eraser').addEventListener('click', function () { switchTab('eraser'); });
-    el('tab-btn-brick').addEventListener('click', function () { switchTab('brick'); });
+    // Tab navigation + WAI-ARIA keyboard support
+    TAB_ORDER.forEach(function (t) {
+      el('tab-btn-' + t).addEventListener('click', function () { switchTab(t, false); });
+    });
+    const tabList = document.querySelector('.wl-tabs');
+    if (tabList) {
+      tabList.addEventListener('keydown', function (e) {
+        const idx = TAB_ORDER.indexOf(state.activeTab);
+        let nextIdx = -1;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % TAB_ORDER.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + TAB_ORDER.length) % TAB_ORDER.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = TAB_ORDER.length - 1;
+        if (nextIdx >= 0) {
+          e.preventDefault();
+          const nextTab = TAB_ORDER[nextIdx];
+          switchTab(nextTab, false);
+          el('tab-btn-' + nextTab).focus();
+        }
+      });
+    }
 
     // Guided 4-Step Tour
     el('tour-step-1').addEventListener('click', function () {
-      switchTab('alpha');
+      switchTab('alpha', true);
       state.lambdaNm = 1000; state.hRUm = ALPHA_HR_EXACT; state.hLUm = 0; state.comparePlate = true;
-      el('inp-lambda').value = '1000'; el('inp-hr').value = String(ALPHA_HR_EXACT); el('inp-hl').value = '0';
+      el('inp-lambda').value = '1000'; el('inp-hr').value = ALPHA_HR_EXACT.toFixed(3); el('inp-hl').value = '0';
       el('chk-compare-plate').checked = true;
       resetPhotons();
+      setTourActive(1);
     });
     el('tour-step-2').addEventListener('click', function () {
-      switchTab('fermat');
-      state.nR = 768; state.nL = 91; state.combM = 32;
-      el('inp-nr').value = '768'; el('inp-nl').value = '91'; el('inp-comb-m').value = '32';
+      switchTab('fermat', true);
+      state.combM = 32;
+      el('inp-comb-m').value = '32';
       el('inp-fermat-n').value = '581543';
       runFermatFactorizer();
+      setTourActive(2);
     });
     el('tour-step-3').addEventListener('click', function () {
-      switchTab('eraser');
+      switchTab('eraser', true);
       state.useCustomAce = false; state.fixtureIdx = 1; state.useRepairedSlitR = false; state.couplingDeg = 90;
       el('inp-eraser-gain').value = '90';
+      el('inp-ace-a').value = FIXTURES[1].sa;
+      el('inp-ace-c').value = FIXTURES[1].sc;
+      el('inp-ace-e').value = FIXTURES[1].se;
+      setTourActive(3);
     });
     el('tour-step-4').addEventListener('click', function () {
-      switchTab('brick');
+      switchTab('brick', true);
       el('inp-brick-a').value = '44'; el('inp-brick-b').value = '117'; el('inp-brick-c').value = '240';
       state.brickM = 48; el('inp-brick-m').value = '48';
+      setTourActive(4);
     });
 
     // Tab 1 controls
     el('preset-alpha-500').addEventListener('click', function () {
       state.lambdaNm = 500; state.hRUm = ALPHA_HR_EXACT; state.hLUm = 0;
-      el('inp-lambda').value = '500'; el('inp-hr').value = String(ALPHA_HR_EXACT); el('inp-hl').value = '0';
+      el('inp-lambda').value = '500'; el('inp-hr').value = ALPHA_HR_EXACT.toFixed(3); el('inp-hl').value = '0';
       resetPhotons();
     });
     el('preset-alpha-1000').addEventListener('click', function () {
       state.lambdaNm = 1000; state.hRUm = ALPHA_HR_EXACT; state.hLUm = 0;
-      el('inp-lambda').value = '1000'; el('inp-hr').value = String(ALPHA_HR_EXACT); el('inp-hl').value = '0';
+      el('inp-lambda').value = '1000'; el('inp-hr').value = ALPHA_HR_EXACT.toFixed(3); el('inp-hl').value = '0';
       resetPhotons();
     });
     el('preset-macro-200').addEventListener('click', function () {
@@ -1065,6 +1262,7 @@
     el('btn-photon-toggle').addEventListener('click', function () {
       state.photonStreamOn = !state.photonStreamOn;
       el('photon-btn-title').textContent = state.photonStreamOn ? 'Pause Photon Stream' : 'Emit Single Photons';
+      syncAlphaPresetButtons();
     });
     el('inp-lambda').addEventListener('input', function (e) { state.lambdaNm = Number(e.target.value); resetPhotons(); });
     el('inp-hr').addEventListener('input', function (e) { state.hRUm = Number(e.target.value); resetPhotons(); });
@@ -1074,12 +1272,13 @@
 
     // Tab 2 controls
     el('preset-qs-35').addEventListener('click', function () {
-      state.nR = 12; state.nL = 2; state.radiusAUm = 8.0;
-      el('inp-nr').value = '12'; el('inp-nl').value = '2'; el('inp-radius-a').value = '8';
+      setWindingSliders(12, 2);
+      state.radiusAUm = 8.0;
+      el('inp-radius-a').value = '8';
     });
     el('preset-fermat-768').addEventListener('click', function () {
-      state.nR = 768; state.nL = 91; state.radiusAUm = 8.0;
-      el('inp-nr').value = '768'; el('inp-nl').value = '91'; el('inp-radius-a').value = '8';
+      state.radiusAUm = 8.0;
+      el('inp-radius-a').value = '8';
       el('inp-fermat-n').value = '581543';
       runFermatFactorizer();
     });
@@ -1088,9 +1287,12 @@
     el('inp-radius-a').addEventListener('input', function (e) { state.radiusAUm = Number(e.target.value); });
     el('inp-comb-m').addEventListener('input', function (e) { state.combM = Number(e.target.value); });
     el('btn-chiral-flip').addEventListener('click', function () {
-      state.nR = -state.nR; el('inp-nr').value = String(state.nR);
+      setWindingSliders(-state.nR, state.nL);
     });
     el('btn-run-fermat').addEventListener('click', runFermatFactorizer);
+    el('inp-fermat-n').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); runFermatFactorizer(); }
+    });
     document.querySelectorAll('[data-fermat-n]').forEach(function (chip) {
       chip.addEventListener('click', function () {
         el('inp-fermat-n').value = chip.getAttribute('data-fermat-n');
@@ -1102,15 +1304,24 @@
     for (let i = 0; i < FIXTURES.length; i++) {
       (function (idx) {
         el('fix-btn-' + idx).addEventListener('click', function () {
-          state.useCustomAce = false; state.fixtureIdx = idx;
+          state.useCustomAce = false;
+          state.fixtureIdx = idx;
+          el('inp-ace-a').value = FIXTURES[idx].sa;
+          el('inp-ace-c').value = FIXTURES[idx].sc;
+          el('inp-ace-e').value = FIXTURES[idx].se;
+          const st = el('ace-status-msg');
+          if (st) {
+            st.textContent = 'Fixture ' + FIXTURES[idx].label + ' active';
+            st.className = 'wl-kpi-sub wl-mt6';
+          }
         });
       })(i);
     }
-    el('btn-apply-ace').addEventListener('click', function () {
-      state.customA = parseBigIntSafe(el('inp-ace-a').value, 3n);
-      state.customC = parseBigIntSafe(el('inp-ace-c').value, 5n);
-      state.customE = parseBigIntSafe(el('inp-ace-e').value, 7n);
-      state.useCustomAce = true;
+    el('btn-apply-ace').addEventListener('click', applyCustomAce);
+    ['inp-ace-a', 'inp-ace-c', 'inp-ace-e'].forEach(function (id) {
+      el(id).addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); applyCustomAce(); }
+      });
     });
     el('btn-toggle-repair').addEventListener('click', function () { state.useRepairedSlitR = !state.useRepairedSlitR; });
     el('inp-eraser-gain').addEventListener('input', function (e) { state.couplingDeg = Number(e.target.value); });
@@ -1125,6 +1336,12 @@
     el('brick-btn-saunderson').addEventListener('click', function () { setBrick(240, 252, 275); });
     el('brick-btn-euler').addEventListener('click', function () { setBrick(85, 132, 720); });
     el('brick-btn-quad').addEventListener('click', function () { setBrick(12, 15, 16); });
+    ['inp-brick-a', 'inp-brick-b', 'inp-brick-c'].forEach(function (id) {
+      el(id).addEventListener('change', function (e) {
+        const v = Math.min(100000, Math.max(1, Math.floor(Number(e.target.value) || 1)));
+        e.target.value = String(v);
+      });
+    });
     el('inp-brick-m').addEventListener('input', function (e) { state.brickM = Number(e.target.value); });
 
     requestAnimationFrame(frame);
