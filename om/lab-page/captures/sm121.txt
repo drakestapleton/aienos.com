@@ -1,10 +1,10 @@
-compiler   omega-mv 99a7a746467b485f2c317eef2fd82a39289d7832: omc sha256 85b84c6de85083e4d9d2368015c1ddcab3d863aada922be0e63d774dddf23134 builds irsm121
+compiler   omega-mv 86190786f1f413bfa8020b41640352c7fa8fef2c: omc sha256 85b84c6de85083e4d9d2368015c1ddcab3d863aada922be0e63d774dddf23134 builds irsm121
 command    { printf 'ir\n'; cat axpy.om; } | omc > axpy.ir && irsm121 < axpy.ir > axpy.sass
-translate  1.922 ms for irsm121, median of 7, Linux aarch64, 2 of 20 CPU cores allowed, DGX Spark (GB10), load1 9.95
-output     7808 bytes (488 sm_121 instructions), sha256 ee4e4b9d1c928e2514a7457f0db25c6c13ac26f7c063a4ce9d198ee1267f0a2d
-validate   bwhz_cli: BWHZ PASS insns=488 reachable=483 hazards=0; monk_check: MONK PASS rung=4e063b4c95a2b89d89af58c2eba0e540216a98f579b5eab72770ef27fcc89890 insns=488 swapped=0 stall_ref=2868 stall_cand=2868 hazards=0
+translate  1.690 ms for irsm121, median of 7, Linux aarch64, 2 of 20 CPU cores allowed, DGX Spark (GB10), load1 5.18
+output     7808 bytes (488 sm_121 instructions), sha256 d5ef5851f64091cbcea58c80d8e10e22c61b97bedc6599ff97733ffbbee88954
+validate   bwhz_cli: BWHZ PASS insns=488 reachable=483 hazards=0; monk_check: MONK PASS rung=0429d7fe80d27e63dc09c0f74509fdae8cb49ca8c6589f855c5942be1587009f insns=488 swapped=0 stall_ref=3232 stall_cand=3232 hazards=0
 simulate   sim_sm121 on Arm CPU: run 3 0 1000 -> 2498500 0 (ref 2498500, MATCH); 1024-thread grid 1048576 -> 2748777496576 0 (ref 2748777496576, MATCH); add->sub control -> 549754241024 0 (FAIL as required)
-not run    no physical GPU has executed this axpy.sass yet
+run_gb10   omega-vfio-launch (omega-gpu-vfio fef96aa2, 0 kernel GPU modules, XID_DELTA=0, fault=0x0, window 20261129T211613Z-3233c8 quiet): single 3 0 1000 -> 2498500 trap 0 (4729112 ns); 48-SM 3072-thread grid 1048576 -> 2748777496576 trap 0, median 506035 ns of 7 (min 470291 ns, max 633955 ns, MATCH); add->sub control -> 549754241024 (FAIL as required)
 
 ; sm_121 SASS disassembly from sm121dis (488 instructions; first 120 shown)
         /*0000*/ LDC R1, c[0x0][0x37c] ;

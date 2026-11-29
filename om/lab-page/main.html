@@ -417,13 +417,13 @@ not run    no GPU has executed this SPIR-V yet
                OpReturn
                OpFunctionEnd
 </pre><p class="lab-small"><a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/captures/spirv.txt">spirv.txt on the forge</a></p></details>
-<details class="lab-be"><summary><strong>Blackwell SASS (sm_121)</strong><span class="lab-tag lab-pass">hazard-checked, warp-simulated (CPU)</span><span class="lab-tag lab-not">GPU: NOT_RUN</span></summary><pre class="lab-code">compiler   omega-mv 99a7a746467b485f2c317eef2fd82a39289d7832: omc sha256 85b84c6de85083e4d9d2368015c1ddcab3d863aada922be0e63d774dddf23134 builds irsm121
+<details class="lab-be"><summary><strong>Blackwell SASS (sm_121)</strong><span class="lab-tag lab-pass">hazard-checked, ran on my GB10 GPU</span></summary><pre class="lab-code">compiler   omega-mv 86190786f1f413bfa8020b41640352c7fa8fef2c: omc sha256 85b84c6de85083e4d9d2368015c1ddcab3d863aada922be0e63d774dddf23134 builds irsm121
 command    { printf 'ir\n'; cat axpy.om; } | omc &gt; axpy.ir &amp;&amp; irsm121 &lt; axpy.ir &gt; axpy.sass
-translate  1.922 ms for irsm121, median of 7, Linux aarch64, 2 of 20 CPU cores allowed, DGX Spark (GB10), load1 9.95
-output     7808 bytes (488 sm_121 instructions), sha256 ee4e4b9d1c928e2514a7457f0db25c6c13ac26f7c063a4ce9d198ee1267f0a2d
-validate   bwhz_cli: BWHZ PASS insns=488 reachable=483 hazards=0; monk_check: MONK PASS rung=4e063b4c95a2b89d89af58c2eba0e540216a98f579b5eab72770ef27fcc89890 insns=488 swapped=0 stall_ref=2868 stall_cand=2868 hazards=0
+translate  1.690 ms for irsm121, median of 7, Linux aarch64, 2 of 20 CPU cores allowed, DGX Spark (GB10), load1 5.18
+output     7808 bytes (488 sm_121 instructions), sha256 d5ef5851f64091cbcea58c80d8e10e22c61b97bedc6599ff97733ffbbee88954
+validate   bwhz_cli: BWHZ PASS insns=488 reachable=483 hazards=0; monk_check: MONK PASS rung=0429d7fe80d27e63dc09c0f74509fdae8cb49ca8c6589f855c5942be1587009f insns=488 swapped=0 stall_ref=3232 stall_cand=3232 hazards=0
 simulate   sim_sm121 on Arm CPU: run 3 0 1000 -&gt; 2498500 0 (ref 2498500, MATCH); 1024-thread grid 1048576 -&gt; 2748777496576 0 (ref 2748777496576, MATCH); add-&gt;sub control -&gt; 549754241024 0 (FAIL as required)
-not run    no physical GPU has executed this axpy.sass yet
+run_gb10   omega-vfio-launch (omega-gpu-vfio fef96aa2, 0 kernel GPU modules, XID_DELTA=0, fault=0x0, window 20261129T211613Z-3233c8 quiet): single 3 0 1000 -&gt; 2498500 trap 0 (4729112 ns); 48-SM 3072-thread grid 1048576 -&gt; 2748777496576 trap 0, median 506035 ns of 7 (min 470291 ns, max 633955 ns, MATCH); add-&gt;sub control -&gt; 549754241024 (FAIL as required)
 
 ; sm_121 SASS disassembly from sm121dis (488 instructions; first 120 shown)
         /*0000*/ LDC R1, c[0x0][0x37c] ;
@@ -559,11 +559,11 @@ not run    no physical GPU has executed this axpy.sass yet
 <tr><td>DGX Spark, Arm CPU</td><td>this kernel, Omega to AArch64, whole process</td><td>1,048,576</td><td data-us="native_run_us">see record.tsv</td><td>MATCH; sub control fails</td><td><a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/captures/aarch64.txt">aarch64.txt</a></td></tr>
 <tr><td>DGX Spark, Arm CPU</td><td>this kernel, Omega to SPIR-V on PoCL</td><td>1,000</td><td>not timed</td><td>MATCH</td><td><a href="https://interplane.io/drakestapleton/aienos.com/blob/main/om/lab-page/captures/spirv.txt">spirv.txt</a></td></tr>
 <tr><td>DGX Spark, Arm CPU</td><td>this kernel, Omega to sm_121 SASS on Omega warp sim</td><td>1,048,576</td><td>not timed</td><td>MATCH; sub control fails</td><td><a href="https://interplane.io/drakestapleton/aienos.com/tree/main/om/lab-page/captures">sm121.txt</a></td></tr>
+<tr><td>GB10 GPU</td><td>this kernel, Omega to sm_121 SASS (irsm121, VFIO)</td><td>1,048,576</td><td>506,035 ns launch to done (median of 7, 48 SMs)</td><td>MATCH; sub control fails</td><td><a href="https://interplane.io/drakestapleton/aienos.com/tree/main/om/lab-page/captures">sm121.txt</a> <a href="https://interplane.io/drakestapleton/omega-mv/tree/main/seed/sm121">seed/sm121</a> <code>86190786f</code></td></tr>
 <tr><td>GB10 GPU</td><td>vector add in asm2 (not this kernel)</td><td>1,048,576</td><td>214,257 ns launch to done</td><td>0 wrong</td><td><a href="https://interplane.io/drakestapleton/omega-mv/commit/3e3da942ad630035ff773982b1aba89b36ba76d6">omega-mv SEED-0</a> <code>omega-mv 3e3da942ad630035ff773982b1aba89b36ba76d6</code></td></tr>
 <tr><td>GB10 GPU</td><td>hello_gpu float add, kernel from my own builder (not this kernel)</td><td>1,048,576</td><td>947.5 µs GPU</td><td>0 wrong</td><td><a href="https://interplane.io/drakestapleton/CUDApp/blob/2b4b2b14f1c67473b80878d2eff73b32b3522d54/evidence/l424/hello-chip.log">CUDApp log</a> <code>CUDApp 2b4b2b14f1c67473b80878d2eff73b32b3522d54</code></td></tr>
-<tr class="lab-nr"><td>GB10 GPU</td><td>this kernel, Omega to sm_121 SASS (irsm121)</td><td colspan="3">NOT_RUN: lowered to sm_121 SASS and warp-simulated on CPU; physical GB10 launch pending GPU window</td><td><a href="https://interplane.io/drakestapleton/omega-mv/tree/main/seed/sm121">seed/sm121</a> <code>irsm121.om 99a7a7464</code></td></tr>
 </tbody></table></div>
-<p class="lab-small">These are dated receipts for the named kernels, sizes and machine load. The GB10 runs use driver-loaded signed firmware on DGX OS. The asm2 run shared the machine at load1 61; the hello_gpu run had a quiet window.</p>
+<p class="lab-small">These are dated receipts for the named kernels, sizes and machine load. The earlier asm2 and hello_gpu runs used driver-loaded signed firmware on DGX OS; the sm_121 axpy run used my Omega userspace VFIO driver with signed GSP firmware. The asm2 run shared the machine at load1 61; the hello_gpu and sm_121 axpy runs had quiet windows.</p>
 </section>
 <section class="lab-section lab-model" id="lab-model">
 <p class="lab-kicker">04 / ASK FOR A KERNEL</p>
