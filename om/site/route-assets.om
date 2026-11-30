@@ -34,6 +34,8 @@ text sragora "/agora/"
 text sragnet "/aienet/"
 text srlab "/lab/"
 text srwlab "/wave-lab/"
+text srwflw "/water-flow/"
+text srofrt "/frontier/"
 text srlib "/library/"
 text srrfom "/omega/reference/"
 text srsbpg "/still-building/"
@@ -41,6 +43,8 @@ text sragas "<link rel=\"stylesheet\" href=\"/assets/agora.css\"><script defer s
 text sragcss "<link rel=\"stylesheet\" href=\"/assets/agora.css\">"
 text srlbas "<link rel=\"stylesheet\" href=\"/assets/lab.css\"><script defer src=\"/js/lab.js\"></script>"
 text srwlas "<link rel=\"stylesheet\" href=\"/assets/wave-lab.css\"><script defer src=\"/js/wave-lab.js\"></script>"
+text srwfas "<link rel=\"stylesheet\" href=\"/assets/water-flow.css\"><script defer src=\"/js/water-flow.js\"></script>"
+text srofas "<link rel=\"stylesheet\" href=\"/assets/frontier.css\"><script defer src=\"/js/frontier.js\"></script>"
 text srlibcs "<link rel=\"stylesheet\" href=\"/assets/library.css\">"
 text srsbcss "<link rel=\"stylesheet\" href=\"/assets/still-building.css\">"
 text srdefimg "/og.png"
@@ -121,6 +125,14 @@ ret
 end
 if st_match row 0 srwlab
 sr_raw srwlas
+ret
+end
+if st_match row 0 srwflw
+sr_raw srwfas
+ret
+end
+if st_match row 0 srofrt
+sr_raw srofas
 ret
 end
 if st_match row 0 srlib

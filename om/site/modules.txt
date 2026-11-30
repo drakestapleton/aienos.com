@@ -35,6 +35,8 @@ om/site/blog-strands.om
 om/site/blog-droids.om
 om/site/blog-refinery.om
 om/site/wave-lab.om
+om/site/water-flow.om
+om/site/frontier.om
 om/site/library.om
 om/site/inventory.om
 om/site/seo.om

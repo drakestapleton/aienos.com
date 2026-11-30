@@ -1,0 +1,56 @@
+{
+  "schema": "verdant-ui/holo/1",
+  "digest": "sha256:4c35c99c8168f23f23e1cc9404d62b53681b7fc5692703e4d18ea3293018183c",
+  "name": "Omega Water Flow - Zero-WASM Pure-OM OM3D & WebGPU 512x512 Hydraulics",
+  "summary": "Interactive 512x512 GPU-resident shallow-water hydraulics showcase powered by Pure Seeded OM-2 compiled OM3D stone landmarks verified live via FIPS 180-4 SHA-256, WebGPU Compute + Zero-Upload WebGL2 ping-pong FBOs, CBF 4K frame pacing, and 12 Lean 4.35.0 proofs (zero WASM, zero tracking).",
+  "provenance": {
+    "compiler": "om/water/water_om3d_gen.om",
+    "om3d_file": "water-basins.om3d",
+    "om3d_bytes": 86168,
+    "om3d_file_sha256": "da83365a2c479ca87958cb672e8bcfdcec09adf86b146a64a2ef8e934bc7160d",
+    "om3d_payload_sha256": "549dd437f8ef2b171ec3c65abdb3d86d2b23c7a16ba4977c796f002a0304737c",
+    "lean4_proof": "docs/proofs/WaterFlowSafety.lean",
+    "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+  },
+  "streams": {
+    "inputs": {
+      "type": "object",
+      "properties": {
+        "regime": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "surge",
+            "clear-dye",
+            "reset",
+            "toggle-backend"
+          ]
+        }
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "properties": {
+        "backend": {
+          "type": "string"
+        },
+        "gridSize": {
+          "type": "integer"
+        },
+        "om3dVerified": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "assets": {
+    "html_bytes": 9129,
+    "css_bytes": 9848,
+    "js_bytes": 112450,
+    "om3d_bytes": 86168
+  }
+}

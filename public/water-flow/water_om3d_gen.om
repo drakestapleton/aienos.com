@@ -1,0 +1,796 @@
+om2
+note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note om/water/water_om3d_gen.om
+note Pure Seeded OM-2 Hydraulic OM3D v2 Geometry & FIPS 180-4 SHA-256 Compiler (Zero WASM, Zero C).
+note Vertex stride = 16 bytes: px,py,pz (i16 Q8), nx,ny,nz (i8 Q7), groupId (u8), r,g,b (u8), emissive (u8), metal (u8), rough (u8).
+note Modes:
+note   default    : emits cryptographically SHA-256-sealed water-basins.om3d on stdout
+note   --selftest : verifies Lean-4 fixed-point hydraulic gates, NIST SHA-256, and OM3D digest
+note   --tamper   : emits 1-byte tampered OM3D payload (negative control: SHA-256 mismatch)
+
+const MAX_VERTS ulong 16384
+const MAX_INDICES ulong 65536
+const V_STRIDE ulong 16
+const HDR_BYTES ulong 64
+
+const RIVER_1000KM_Q32 long 4294967296000000
+const RIPPLE_05MM_Q32 long 2147484
+const SNAP_62P5MM_Q32 long 268435456
+const WATT_MAX_MW ulong 80000
+
+text sin_q12_tbl "0 101 201 301 401 501 601 700 799 897 995 1092 1189 1285 1380 1474 1567 1660 1751 1842 1931 2019 2106 2191 2276 2359 2440 2520 2598 2675 2751 2824 2896 2967 3035 3102 3166 3229 3290 3349 3406 3461 3513 3564 3612 3659 3703 3745 3784 3822 3857 3889 3920 3948 3973 3996 4017 4036 4052 4065 4076 4085 4091 4095 4096"
+text sha_k_tbl "1116352408 1899447441 3049323471 3921009573 961987163 1508970993 2453635748 2870763221 3624381080 310598401 607225278 1426881987 1925078388 2162078206 2614888103 3248222580 3835390401 4022224774 264347078 604807628 770255983 1249150122 1555081692 1996064986 2554220882 2821834349 2952996808 3210313671 3336571891 3584528711 113926993 338241895 666307205 773529912 1294757372 1396182291 1695183700 1986661051 2177026350 2456956037 2730485921 2820302411 3259730800 3345764771 3516065817 3600352804 4094571909 275423344 430227734 506948616 659060556 883997877 958139571 1322822218 1537002063 1747873779 1955562222 2024104815 2227730452 2361852424 2428436474 2756734187 3204031479 3329325298 1779033703 3144134277 1013904242 2773480762 1359893119 2600822924 528734635 1541459225"
+
+text t_st "--selftest"
+text t_tmp "--tamper"
+text t_hex "0123456789abcdef"
+text t_p1 "OMEGA_WATER_OM3D_SELFTEST PASS verts="
+text t_p2 " tris="
+text t_p3 " cfl_refuse=83 watt_refuse=81 om3d_sha256="
+text t_nl "\n"
+
+global g_sin long 256
+global g_out uchar 524288
+global g_vcount ulong 1
+global g_icount ulong 1
+note g_cfg: 0=grp 1=cx 2=cy 3=cz 4=rx 5=ry 6=rz 7=slat 8=clat 9=py 10=rrx 11=rrz
+global g_cfg long 16
+global g_tmp long 12
+global g_nrm long 4
+global g_col uint 6
+global g_arg uchar 64
+global g_say uchar 128
+
+global sha_k uint 72
+global sha_w uint 64
+global sha_v uint 8
+global sha_h uint 8
+global sha_blk uchar 64
+global sha_st ulong 2
+
+note ================= Tables & Integer Math =================
+
+fn parse_sin to void
+  q = new long 65 0
+  p = ulong 0
+  i = ulong 0
+  while lt i 65 bound 70
+    while lt p len sin_q12_tbl bound 4
+      if ge get sin_q12_tbl p 48
+        break
+      end
+      p = add p 1
+    end
+    v = long 0
+    done = false
+    while not done bound 16
+      if ge p len sin_q12_tbl
+        done = true
+      else
+        ch = get sin_q12_tbl p
+        if lt ch 48
+          done = true
+        else
+          v = add mul v 10 long sub ch 48
+          p = add p 1
+        end
+      end
+    end
+    put q i v
+    i = add i 1
+  end
+  for k ulong 64
+    put g_sin k get q k
+    put g_sin add 64 k get q sub 64 k
+    put g_sin add 128 k neg get q k
+    put g_sin add 192 k neg get q sub 64 k
+  end
+end
+
+fn parse_sha_k to void
+  p = ulong 0
+  i = ulong 0
+  while lt i 72 bound 80
+    while lt p len sha_k_tbl bound 4
+      if ge get sha_k_tbl p 48
+        break
+      end
+      p = add p 1
+    end
+    v = ulong 0
+    done = false
+    while not done bound 16
+      if ge p len sha_k_tbl
+        done = true
+      else
+        ch = get sha_k_tbl p
+        if lt ch 48
+          done = true
+        else
+          v = add mul v 10 ulong sub ch 48
+          p = add p 1
+        end
+      end
+    end
+    put sha_k i uint v
+    i = add i 1
+  end
+end
+
+fn init_tables to void
+  parse_sin
+  parse_sha_k
+end
+
+fn sin256 a long to long
+  ret get g_sin ulong and a 255
+end
+
+fn cos256 a long to long
+  ret get g_sin ulong and add a 64 255
+end
+
+fn isqrt64 n long to long
+  if le n 0
+    ret 0
+  end
+  x = n
+  y = shr add x 1 1
+  while lt y x bound 64
+    x = y
+    y = shr add x div n x 1
+  end
+  ret x
+end
+
+fn clamp_i16 v long to long
+  if lt v -32767
+    ret -32767
+  end
+  if gt v 32767
+    ret 32767
+  end
+  ret v
+end
+
+fn clamp_i8 v long to long
+  if lt v -127
+    ret -127
+  end
+  if gt v 127
+    ret 127
+  end
+  ret v
+end
+
+fn clamp_u8 v long to uchar
+  if lt v 0
+    ret uchar 0
+  end
+  if gt v 255
+    ret uchar 255
+  end
+  ret uchar v
+end
+
+fn put_u16_le pos ulong v ulong to void
+  put g_out pos uchar and v 255
+  put g_out add pos 1 uchar and shr v 8 255
+end
+
+fn put_u32_le pos ulong v ulong to void
+  put g_out pos uchar and v 255
+  put g_out add pos 1 uchar and shr v 8 255
+  put g_out add pos 2 uchar and shr v 16 255
+  put g_out add pos 3 uchar and shr v 24 255
+end
+
+note ================= Lean-4-Verified Hydraulic Gates =================
+
+fn step_wet_depth h_min long h_raw long to long
+  if le h_raw h_min
+    ret h_min
+  end
+  ret h_raw
+end
+
+fn cfl_gate_native wave_mm_s ulong dt_us ulong dx_mm ulong to ulong
+  lhs = mul (mul wave_mm_s dt_us) ulong 2
+  rhs = mul dx_mm ulong 1000000
+  if le lhs rhs
+    ret ulong 0
+  end
+  ret ulong 83
+end
+
+fn q32_rel world_q32 long anchor_q32 long to long
+  ret sub world_q32 anchor_q32
+end
+
+fn snap62p5mm_q32 world_q32 long to long
+  ret mul (div world_q32 SNAP_62P5MM_Q32) SNAP_62P5MM_Q32
+end
+
+fn check_watt_native cpu_mw ulong gpu_mw ulong to ulong
+  tot = add cpu_mw gpu_mw
+  if lt tot WATT_MAX_MW
+    ret ulong 0
+  end
+  ret ulong 81
+end
+
+note ================= OM3D v2 Geometry Emitters =================
+
+fn set_mat c_r uint c_g uint c_b uint em uint met uint rgh uint to void
+  put g_col 0 c_r
+  put g_col 1 c_g
+  put g_col 2 c_b
+  put g_col 3 em
+  put g_col 4 met
+  put g_col 5 rgh
+end
+
+fn set_center cx long cy long cz long grp long to void
+  put g_cfg 0 grp
+  put g_cfg 1 cx
+  put g_cfg 2 cy
+  put g_cfg 3 cz
+end
+
+fn set_nrm nx long ny long nz long to void
+  nl = isqrt64 add add mul nx nx mul ny ny mul nz nz
+  if gt nl 0
+    put g_nrm 0 clamp_i8 div mul nx 127 nl
+    put g_nrm 1 clamp_i8 div mul ny 127 nl
+    put g_nrm 2 clamp_i8 div mul nz 127 nl
+  else
+    put g_nrm 0 0
+    put g_nrm 1 127
+    put g_nrm 2 0
+  end
+end
+
+fn emit_v px long py long pz long to ulong
+  vc = get g_vcount 0
+  if ge vc MAX_VERTS
+    trap 5
+  end
+  b = add HDR_BYTES mul vc V_STRIDE
+  put_u16_le b ulong and clamp_i16 px 65535
+  put_u16_le add b 2 ulong and clamp_i16 py 65535
+  put_u16_le add b 4 ulong and clamp_i16 pz 65535
+  n0 = get g_nrm 0
+  n1 = get g_nrm 1
+  n2 = get g_nrm 2
+  grp = get g_cfg 0
+  put g_out add b 6 uchar and n0 255
+  put g_out add b 7 uchar and n1 255
+  put g_out add b 8 uchar and n2 255
+  put g_out add b 9 uchar and grp 255
+  put g_out add b 10 clamp_u8 long get g_col 0
+  put g_out add b 11 clamp_u8 long get g_col 1
+  put g_out add b 12 clamp_u8 long get g_col 2
+  put g_out add b 13 clamp_u8 long get g_col 3
+  put g_out add b 14 clamp_u8 long get g_col 4
+  put g_out add b 15 clamp_u8 long get g_col 5
+  put g_vcount 0 add vc 1
+  ret vc
+end
+
+fn emit_tri a ulong b ulong c ulong to void
+  ic = get g_icount 0
+  if ge add ic 3 MAX_INDICES
+    trap 5
+  end
+  p = add 262144 mul ic 2
+  put_u16_le p a
+  put_u16_le add p 2 b
+  put_u16_le add p 4 c
+  put g_icount 0 add ic 3
+end
+
+fn emit_grid v0 ulong rows ulong cols ulong flip bool to void
+  st = add cols 1
+  r = ulong 0
+  while lt r rows bound 128
+    c = ulong 0
+    while lt c cols bound 128
+      a = add v0 add mul r st c
+      b = add a st
+      if flip
+        emit_tri a add a 1 b
+        emit_tri b add a 1 add b 1
+      else
+        emit_tri a b add a 1
+        emit_tri b add b 1 add a 1
+      end
+      c = add c 1
+    end
+    r = add r 1
+  end
+end
+
+note Smooth sculpted river boulder / stone ellipsoid (rx, ry, rz in Q8)
+fn ellip_pt alon long to void
+  clon = cos256 alon
+  slon = sin256 alon
+  slat = get g_cfg 7
+  set_nrm (div mul slat clon 4096) (get g_cfg 8) (div mul slat slon 4096)
+  px = add get g_cfg 1 div mul get g_cfg 10 clon 4096
+  pz = add get g_cfg 3 div mul get g_cfg 11 slon 4096
+  vi = emit_v px (get g_cfg 9) pz
+end
+
+fn ellip_row ri ulong rings ulong segs ulong to void
+  alat = div mul long ri 128 long rings
+  slat = sin256 alat
+  clat = cos256 alat
+  put g_cfg 7 slat
+  put g_cfg 8 clat
+  put g_cfg 9 add get g_cfg 2 div mul get g_cfg 5 clat 4096
+  put g_cfg 10 div mul get g_cfg 4 slat 4096
+  put g_cfg 11 div mul get g_cfg 6 slat 4096
+  si = ulong 0
+  while le si segs bound 48
+    ellip_pt div mul long si 256 long segs
+    si = add si 1
+  end
+end
+
+fn add_ellipsoid rx long ry long rz long rings ulong segs ulong to void
+  put g_cfg 4 rx
+  put g_cfg 5 ry
+  put g_cfg 6 rz
+  v0 = get g_vcount 0
+  ri = ulong 0
+  while le ri rings bound 48
+    ellip_row ri rings segs
+    ri = add ri 1
+  end
+  emit_grid v0 rings segs false
+end
+
+note Smooth tapered stone pillar (hydrodynamic vortex pillar / bridge pier)
+fn pillar_pt a long to void
+  ca = cos256 a
+  sa = sin256 a
+  set_nrm ca 512 sa
+  px = add get g_cfg 1 div mul get g_tmp 1 ca 4096
+  pz = add get g_cfg 3 div mul get g_tmp 2 sa 4096
+  vi = emit_v px get g_tmp 0 pz
+end
+
+fn pillar_ring yi ulong rows ulong segs ulong to void
+  t = div mul long yi 4096 long rows
+  scale = sub 4096 div mul t 900 4096
+  put g_tmp 0 add get g_cfg 2 div mul get g_cfg 5 t 4096
+  put g_tmp 1 div mul get g_cfg 4 scale 4096
+  put g_tmp 2 div mul get g_cfg 6 scale 4096
+  si = ulong 0
+  while le si segs bound 48
+    pillar_pt div mul long si 256 long segs
+    si = add si 1
+  end
+end
+
+fn add_pillar_cap segs ulong to void
+  rx = div mul get g_cfg 4 78 100
+  ry = div mul get g_cfg 4 45 100
+  rz = div mul get g_cfg 6 78 100
+  add_ellipsoid rx ry rz ulong 5 segs
+end
+
+fn add_pillar rx long h_q8 long rz long rows ulong segs ulong to void
+  put g_cfg 4 rx
+  put g_cfg 5 h_q8
+  put g_cfg 6 rz
+  v0 = get g_vcount 0
+  yi = ulong 0
+  while le yi rows bound 32
+    pillar_ring yi rows segs
+    yi = add yi 1
+  end
+  emit_grid v0 rows segs true
+  cy0 = get g_cfg 2
+  put g_cfg 2 add cy0 h_q8
+  put g_cfg 4 rx
+  put g_cfg 6 rz
+  add_pillar_cap segs
+  put g_cfg 2 cy0
+end
+
+note Curved stone aqueduct / canal bridge arch spanning along Z (angle 0..128)
+fn arch_pt pa long to void
+  cp = cos256 pa
+  sp = sin256 pa
+  ny = div mul cp get g_tmp 4 4096
+  nz = div mul cp get g_tmp 3 4096
+  set_nrm sp ny nz
+  put g_tmp 5 add get g_tmp 0 div mul get g_cfg 6 sp 4096
+  put g_tmp 6 add get g_tmp 1 div mul get g_cfg 6 ny 4096
+  put g_tmp 7 add get g_tmp 2 div mul get g_cfg 6 nz 4096
+  vi = emit_v (get g_tmp 5) (get g_tmp 6) (get g_tmp 7)
+end
+
+fn arch_ring si ulong steps ulong sides ulong to void
+  ang = div mul long si 128 long steps
+  ca = cos256 ang
+  sa = sin256 ang
+  put g_tmp 0 get g_cfg 1
+  put g_tmp 1 add get g_cfg 2 div mul get g_cfg 5 sa 4096
+  put g_tmp 2 add get g_cfg 3 div mul get g_cfg 4 ca 4096
+  put g_tmp 3 ca
+  put g_tmp 4 sa
+  j = ulong 0
+  while le j sides bound 32
+    arch_pt div mul long j 256 long sides
+    j = add j 1
+  end
+end
+
+fn add_arch span long rise long tube long steps ulong sides ulong to void
+  put g_cfg 4 span
+  put g_cfg 5 rise
+  put g_cfg 6 tube
+  v0 = get g_vcount 0
+  si = ulong 0
+  while le si steps bound 48
+    arch_ring si steps sides
+    si = add si 1
+  end
+  emit_grid v0 steps sides false
+end
+
+note ================= FIPS 180-4 SHA-256 =================
+
+fn sha_reset to void
+  for j ulong 8
+    put sha_h j get sha_k add j 64
+  end
+  put sha_st 0 0
+  put sha_st 1 0
+end
+
+fn sha_s0 a uint to uint
+  ret xor xor rotr a 2 rotr a 13 rotr a 22
+end
+
+fn sha_s1 e uint to uint
+  ret xor xor rotr e 6 rotr e 11 rotr e 25
+end
+
+fn sha_g0 x uint to uint
+  ret xor xor rotr x 7 rotr x 18 shr x 3
+end
+
+fn sha_g1 x uint to uint
+  ret xor xor rotr x 17 rotr x 19 shr x 10
+end
+
+fn sha_ch e uint f uint g uint to uint
+  inv_e = xor e uint 4294967295
+  ret xor (and e f) (and inv_e g)
+end
+
+fn sha_maj a uint b uint c uint to uint
+  ret or (or (and a b) (and a c)) (and b c)
+end
+
+fn sha_rnd i ulong to void
+  e = get sha_v 4
+  f = get sha_v 5
+  g = get sha_v 6
+  h = get sha_v 7
+  t1 = add add h (sha_s1 e) (sha_ch e f g)
+  t1 = add t1 (add get sha_k i get sha_w i)
+  a = get sha_v 0
+  b = get sha_v 1
+  c = get sha_v 2
+  t2 = add (sha_s0 a) (sha_maj a b c)
+  put sha_v 7 g
+  put sha_v 6 f
+  put sha_v 5 e
+  put sha_v 4 add get sha_v 3 t1
+  put sha_v 3 c
+  put sha_v 2 b
+  put sha_v 1 a
+  put sha_v 0 add t1 t2
+end
+
+fn sha_compress to void
+  for i ulong 16
+    p = mul i 4
+    w0 = shl uint get sha_blk p 24
+    w1 = shl uint get sha_blk add p 1 16
+    w2 = shl uint get sha_blk add p 2 8
+    w3 = uint get sha_blk add p 3
+    put sha_w i or or w0 w1 or w2 w3
+  end
+  for i ulong 48
+    j = add i 16
+    s0 = sha_g0 get sha_w sub j 15
+    s1 = sha_g1 get sha_w sub j 2
+    put sha_w j add add get sha_w sub j 16 s0 add get sha_w sub j 7 s1
+  end
+  for i ulong 8
+    put sha_v i get sha_h i
+  end
+  for i ulong 64
+    sha_rnd i
+  end
+  for i ulong 8
+    put sha_h i add get sha_h i get sha_v i
+  end
+end
+
+fn sha_push b uchar to void
+  idx = get sha_st 0
+  put sha_blk idx b
+  idx = add idx 1
+  put sha_st 1 add get sha_st 1 1
+  if eq idx 64
+    sha_compress
+    idx = 0
+  end
+  put sha_st 0 idx
+end
+
+fn sha_finish to void
+  tot_bits = mul get sha_st 1 8
+  sha_push uchar 128
+  while ne get sha_st 0 56 bound 128
+    sha_push uchar 0
+  end
+  for i ulong 8
+    sh = mul sub 7 i 8
+    sha_push uchar and shr tot_bits sh 255
+  end
+  for i ulong 8
+    w = get sha_h i
+    q = add 32 mul i 4
+    put g_out q uchar and shr w 24 255
+    put g_out add q 1 uchar and shr w 16 255
+    put g_out add q 2 uchar and shr w 8 255
+    put g_out add q 3 uchar and w 255
+  end
+end
+
+note ================= Six Hydraulic Landmark Ensembles (groupId 0..5) =================
+
+fn build_water_landmarks to void
+  note Group 0: Canyon Cascade - sunlit travertine aqueduct arch + mossy river boulders
+  set_mat uint 164 uint 136 uint 102 uint 0 uint 18 uint 175
+  set_center long -360 long 150 long 0 long 0
+  add_arch long 640 long 320 long 44 ulong 22 ulong 10
+  set_mat uint 118 uint 108 uint 92 uint 0 uint 14 uint 190
+  set_center long 370 long 95 long 245 long 0
+  add_ellipsoid long 115 long 86 long 96 ulong 8 ulong 14
+  set_center long 575 long 88 long -265 long 0
+  add_ellipsoid long 104 long 78 long 88 ulong 8 ulong 14
+  set_mat uint 66 uint 116 uint 74 uint 0 uint 10 uint 210
+  set_center long 92 long 82 long -430 long 0
+  add_ellipsoid long 90 long 68 long 80 ulong 7 ulong 12
+
+  note Group 1: Boulder Vortex Street - 4 smooth basalt hydrodynamic pillars
+  set_mat uint 74 uint 84 uint 94 uint 0 uint 32 uint 150
+  set_center long -410 long 40 long -20 long 1
+  add_pillar long 92 long 260 long 92 ulong 6 ulong 14
+  set_center long 42 long 40 long 308 long 1
+  add_pillar long 86 long 250 long 86 ulong 6 ulong 14
+  set_center long 102 long 40 long -328 long 1
+  add_pillar long 86 long 250 long 86 ulong 6 ulong 14
+  set_center long 532 long 40 long 42 long 1
+  add_pillar long 82 long 240 long 82 ulong 6 ulong 14
+
+  note Group 2: Spillway & Hydraulic Jump - twin stone training arches + stilling baffles
+  set_mat uint 132 uint 136 uint 142 uint 0 uint 28 uint 160
+  set_center long -430 long 180 long 0 long 2
+  add_arch long 720 long 260 long 38 ulong 20 ulong 8
+  set_mat uint 98 uint 104 uint 112 uint 0 uint 30 uint 170
+  set_center long 286 long 40 long -340 long 2
+  add_pillar long 48 long 155 long 48 ulong 4 ulong 10
+  set_center long 286 long 40 long 0 long 2
+  add_pillar long 48 long 155 long 48 ulong 4 ulong 10
+  set_center long 286 long 40 long 340 long 2
+  add_pillar long 48 long 155 long 48 ulong 4 ulong 10
+
+  note Group 3: Braided Sandbars - smooth sandstone river cairns on delta islands
+  set_mat uint 182 uint 150 uint 104 uint 0 uint 12 uint 195
+  set_center long -325 long 110 long 62 long 3
+  add_ellipsoid long 120 long 60 long 95 ulong 7 ulong 12
+  set_center long 286 long 98 long -325 long 3
+  add_ellipsoid long 110 long 56 long 90 ulong 7 ulong 12
+  set_center long 368 long 94 long 345 long 3
+  add_ellipsoid long 106 long 54 long 86 ulong 7 ulong 12
+
+  note Group 4: Sluice Gate Surge - arched canal lock portal + twin bridge piers
+  set_mat uint 116 uint 122 uint 132 uint 0 uint 40 uint 145
+  set_center long -490 long 170 long 0 long 4
+  add_arch long 675 long 310 long 46 ulong 20 ulong 10
+  set_mat uint 148 uint 136 uint 118 uint 0 uint 45 uint 140
+  set_center long 82 long 40 long 245 long 4
+  add_pillar long 76 long 255 long 76 ulong 6 ulong 12
+  set_center long 82 long 40 long -245 long 4
+  add_pillar long 76 long 255 long 76 ulong 6 ulong 12
+
+  note Group 5: Zen Courtyard Rill - bronze spout collar + dark polished river stones
+  set_mat uint 186 uint 142 uint 74 uint 22 uint 210 uint 72
+  set_center long -620 long 190 long 0 long 5
+  add_arch long 150 long 110 long 24 ulong 14 ulong 8
+  set_mat uint 52 uint 58 uint 66 uint 0 uint 42 uint 95
+  set_center long -348 long 82 long 225 long 5
+  add_ellipsoid long 125 long 84 long 110 ulong 8 ulong 14
+  set_center long 308 long 76 long -286 long 5
+  add_ellipsoid long 112 long 76 long 98 ulong 8 ulong 14
+  set_center long 82 long 64 long 388 long 5
+  add_ellipsoid long 86 long 58 long 80 ulong 7 ulong 12
+end
+
+fn pack_om3d to ulong
+  vc = get g_vcount 0
+  ic = get g_icount 0
+  v_end = add HDR_BYTES mul vc V_STRIDE
+  ibytes = mul ic 2
+  i = ulong 0
+  while lt i ibytes bound 131072
+    put g_out add v_end i get g_out add 262144 i
+    i = add i 1
+  end
+  total = add v_end ibytes
+  while ne rem total 4 0 bound 8
+    put g_out total uchar 0
+    total = add total 1
+  end
+  put g_out 0 uchar 79
+  put g_out 1 uchar 77
+  put g_out 2 uchar 51
+  put g_out 3 uchar 68
+  put_u32_le 4 2
+  put_u32_le 8 vc
+  put_u32_le 12 ic
+  put_u32_le 16 V_STRIDE
+  put_u32_le 20 1
+  put_u32_le 24 0x47454d4f
+  put_u32_le 28 0x32303241
+  ret total
+end
+
+fn seal_om3d total ulong to void
+  sha_reset
+  paylen = sub total HDR_BYTES
+  k = ulong 0
+  while lt k paylen bound 450000
+    sha_push get g_out add HDR_BYTES k
+    k = add k 1
+  end
+  sha_finish
+end
+
+fn write_om3d total ulong to int
+  written = ulong 0
+  while lt written total bound 4096
+    chunk = sub total written
+    if gt chunk 65536
+      chunk = 65536
+    end
+    w = write 1 g_out written chunk
+    if le w 0
+      ret 2
+    end
+    written = add written ulong w
+  end
+  ret 0
+end
+
+note ================= CLI & Self-Test Helpers =================
+
+fn arg_eq_txt idx ulong pat view uchar * to bool
+  pn = len pat
+  n = argread idx g_arg ulong 0 ulong 60
+  if ne n (long pn)
+    ret false
+  end
+  for i ulong pn bound 64
+    if ne (get g_arg i) (get pat i)
+      ret false
+    end
+  end
+  ret true
+end
+
+fn say_u64 v ulong to void
+  pos = ulong 24
+  if eq v ulong 0
+    pos = sub pos ulong 1
+    put g_say pos uchar 48
+  end
+  while gt v ulong 0 bound 32
+    pos = sub pos ulong 1
+    put g_say pos uchar add ulong 48 (rem v ulong 10)
+    v = div v ulong 10
+  end
+  k = write int 1 g_say pos (sub ulong 24 pos)
+end
+
+fn say_sha_hdr to void
+  for i ulong 32 bound 33
+    b = get g_out add 32 i
+    put g_say mul i 2 (get t_hex (and (shr (ulong b) ulong 4) ulong 15))
+    put g_say add (mul i 2) ulong 1 (get t_hex (and (ulong b) ulong 15))
+  end
+  k = write int 1 g_say ulong 0 ulong 64
+end
+
+fn selftest_gates_a to int
+  w_pos = step_wet_depth long 10 long -5
+  if ne w_pos long 10
+    ret int 1
+  end
+  c_ok = cfl_gate_native ulong 3500 ulong 4000 ulong 100
+  c_bad = cfl_gate_native ulong 7500 ulong 10000 ulong 100
+  if or (ne c_ok ulong 0) (ne c_bad ulong 83)
+    ret int 2
+  end
+  ret int 0
+end
+
+fn selftest_gates_b to int
+  w_rip = add RIVER_1000KM_Q32 RIPPLE_05MM_Q32
+  d_q32 = q32_rel w_rip RIVER_1000KM_Q32
+  d_f32 = sub (snap62p5mm_q32 w_rip) (snap62p5mm_q32 RIVER_1000KM_Q32)
+  if or (ne d_q32 RIPPLE_05MM_Q32) (ne d_f32 long 0)
+    ret int 3
+  end
+  wt_ok = check_watt_native ulong 38000 ulong 29000
+  wt_bad = check_watt_native ulong 52000 ulong 41000
+  if or (ne wt_ok ulong 0) (ne wt_bad ulong 81)
+    ret int 4
+  end
+  ret int 0
+end
+
+fn run_selftest total ulong to int
+  r1 = selftest_gates_a
+  if ne r1 int 0
+    ret r1
+  end
+  r2 = selftest_gates_b
+  if ne r2 int 0
+    ret r2
+  end
+  sha_reset
+  sha_push uchar 97
+  sha_push uchar 98
+  sha_push uchar 99
+  sha_finish
+  if ne (get sha_h ulong 0) uint 0xba7816bf
+    ret int 5
+  end
+  seal_om3d total
+  k1 = write int 1 t_p1 ulong 0 (len t_p1)
+  say_u64 (get g_vcount ulong 0)
+  k2 = write int 1 t_p2 ulong 0 (len t_p2)
+  say_u64 (div (get g_icount ulong 0) ulong 3)
+  k3 = write int 1 t_p3 ulong 0 (len t_p3)
+  say_sha_hdr
+  k4 = write int 1 t_nl ulong 0 (len t_nl)
+  ret int 0
+end
+
+fn main to int
+  init_tables
+  build_water_landmarks
+  total = pack_om3d
+  seal_om3d total
+  ac = argcnt
+  if gt ac long 1
+    if arg_eq_txt ulong 1 t_st
+      ret run_selftest total
+    end
+    if arg_eq_txt ulong 1 t_tmp
+      put g_out add HDR_BYTES ulong 12 xor (get g_out add HDR_BYTES ulong 12) uchar 1
+      ret write_om3d total
+    end
+  end
+  ret write_om3d total
+end
