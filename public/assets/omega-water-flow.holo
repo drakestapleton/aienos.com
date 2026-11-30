@@ -1,6 +1,6 @@
 {
   "schema": "verdant-ui/holo/1",
-  "digest": "sha256:4c35c99c8168f23f23e1cc9404d62b53681b7fc5692703e4d18ea3293018183c",
+  "digest": "sha256:0ce814afcc81bf693ed7bcd6304ded4ddf23adbafc684bc4f53916dda4af041e",
   "name": "Omega Water Flow - Zero-WASM Pure-OM OM3D & WebGPU 512x512 Hydraulics",
   "summary": "Interactive 512x512 GPU-resident shallow-water hydraulics showcase powered by Pure Seeded OM-2 compiled OM3D stone landmarks verified live via FIPS 180-4 SHA-256, WebGPU Compute + Zero-Upload WebGL2 ping-pong FBOs, CBF 4K frame pacing, and 12 Lean 4.35.0 proofs (zero WASM, zero tracking).",
   "provenance": {
@@ -50,7 +50,7 @@
   "assets": {
     "html_bytes": 9129,
     "css_bytes": 9848,
-    "js_bytes": 112450,
+    "js_bytes": 118050,
     "om3d_bytes": 86168
   }
 }

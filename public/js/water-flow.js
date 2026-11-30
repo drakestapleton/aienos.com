@@ -491,7 +491,7 @@
           let surf = select(select(0.60, bed + 0.16, u0 < 0.50), 1.06, u0 < 0.29);
           depth = max(0.004, surf - bed);
           qx = select(0.0, depth * select(0.50, 1.48, u0 < 0.50) * (0.56 + 0.62 * qIn), depth > 0.04);
-          if (u0 > 0.44 && u0 < 0.62 && abs(vz) < 0.68) { foam = 0.72; }
+          if (u0 > 0.44 && u0 < 0.62 && abs(vz) < 0.68) { foam = 0.38; }
         } else if (reg == 3) {
           let bank = 0.36 * pow(max(0.0, abs(vz) - 0.76) / 0.24, 1.6);
           let slope = 0.24 * (1.0 - u0);
@@ -537,6 +537,50 @@
         opOut[i] = vec4<f32>(foam, dC, dG, 1.0);
       }
 
+      fn velOf(s: vec4<f32>) -> vec2<f32> {
+        let h = max(0.0, s.x);
+        let denom = h * h + 0.0008;
+        let v = (h * vec2<f32>(s.y, s.z)) / denom;
+        let sp = length(v);
+        return select(v, v * (2.2 / sp), sp > 2.2);
+      }
+
+      // Audusse-Bouchut (2004) Hydrostatic Reconstruction + Rusanov (LLF) X-face flux
+      fn fluxX(sL: vec4<f32>, sR: vec4<f32>) -> vec3<f32> {
+        let bStar = max(sL.w, sR.w);
+        let hL = max(0.0, sL.x + sL.w - bStar);
+        let hR = max(0.0, sR.x + sR.w - bStar);
+        let vL = velOf(sL);
+        let vR = velOf(sR);
+        let qxL = hL * vL.x;
+        let qyL = hL * vL.y;
+        let qxR = hR * vR.x;
+        let qyR = hR * vR.y;
+        let a = max(abs(vL.x) + sqrt(9.80665 * hL), abs(vR.x) + sqrt(9.80665 * hR));
+        let fh  = 0.5 * (qxL + qxR) - 0.5 * a * (hR - hL);
+        let fqx = 0.5 * (qxL * vL.x + 4.903325 * hL * hL + qxR * vR.x + 4.903325 * hR * hR) - 0.5 * a * (qxR - qxL);
+        let fqy = 0.5 * (qxL * vL.y + qxR * vR.y) - 0.5 * a * (qyR - qyL);
+        return vec3<f32>(fh, fqx, fqy);
+      }
+
+      // Audusse-Bouchut (2004) Hydrostatic Reconstruction + Rusanov (LLF) Y-face flux
+      fn fluxY(sD: vec4<f32>, sU: vec4<f32>) -> vec3<f32> {
+        let bStar = max(sD.w, sU.w);
+        let hD = max(0.0, sD.x + sD.w - bStar);
+        let hU = max(0.0, sU.x + sU.w - bStar);
+        let vD = velOf(sD);
+        let vU = velOf(sU);
+        let qxD = hD * vD.x;
+        let qyD = hD * vD.y;
+        let qxU = hU * vU.x;
+        let qyU = hU * vU.y;
+        let a = max(abs(vD.y) + sqrt(9.80665 * hD), abs(vU.y) + sqrt(9.80665 * hU));
+        let fh  = 0.5 * (qyD + qyU) - 0.5 * a * (hU - hD);
+        let fqx = 0.5 * (qyD * vD.x + qyU * vU.x) - 0.5 * a * (qxU - qxD);
+        let fqy = 0.5 * (qyD * vD.y + 4.903325 * hD * hD + qyU * vU.y + 4.903325 * hU * hU) - 0.5 * a * (qyU - qyD);
+        return vec3<f32>(fh, fqx, fqy);
+      }
+
       @compute @workgroup_size(16, 16)
       fn cs_step(@builtin(global_invocation_id) gid: vec3<u32>) {
         let x = i32(gid.x);
@@ -559,60 +603,76 @@
         let flags = i32(u.p0.w + 0.5);
 
         var b = sC.w;
-        var hAvg = 0.94 * sC.x + 0.015 * (sL.x + sR.x + sD.x + sU.x);
-        var huAvg = 0.92 * sC.y + 0.020 * (sL.y + sR.y + sD.y + sU.y);
-        var hvAvg = 0.92 * sC.z + 0.020 * (sL.z + sR.z + sD.z + sU.z);
 
-        let inv2dxDt = 0.095;
-        let gDtInv2dx = 0.34;
-        let divQ = (sR.y - sL.y) + (sU.z - sD.z);
-        var hN = max(0.004, hAvg - divQ * inv2dxDt);
+        // Well-balanced 2D Finite-Volume Audusse-Bouchut + Rusanov update (Wolfram CFL <= 0.2035 < 0.25)
+        let fL = fluxX(sL, sC);
+        let fR = fluxX(sC, sR);
+        let fD = fluxY(sD, sC);
+        let fU = fluxY(sC, sU);
 
-        let etaL = sL.x + sL.w;
-        let etaR = sR.x + sR.w;
-        let etaD = sD.x + sD.w;
-        let etaU = sU.x + sU.w;
+        let etaC = sC.x + sC.w;
+        let hCmX = max(0.0, etaC - max(sL.w, sC.w));
+        let hCpX = max(0.0, etaC - max(sC.w, sR.w));
+        let hCmY = max(0.0, etaC - max(sD.w, sC.w));
+        let hCpY = max(0.0, etaC - max(sC.w, sU.w));
+        let srcX = 4.903325 * (hCpX * hCpX - hCmX * hCmX);
+        let srcY = 4.903325 * (hCpY * hCpY - hCmY * hCmY);
 
-        var huN = (huAvg - gDtInv2dx * sC.x * (etaR - etaL)) * 0.994;
-        var hvN = (hvAvg - gDtInv2dx * sC.x * (etaU - etaD)) * 0.994;
+        let dtDx = 0.032;
+        var hN  = max(0.002, sC.x - dtDx * ((fR.x - fL.x) + (fU.x - fD.x)));
+        var huN = sC.y - dtDx * ((fR.y - fL.y - srcX) + (fU.y - fD.y));
+        var hvN = sC.z - dtDx * ((fR.z - fL.z) + (fU.z - fD.z - srcY));
 
-        // Vorticity confinement so Karman vortices curl crisply behind boulders & pillars
-        let vL = sL.z / max(0.04, sL.x);
-        let vR = sR.z / max(0.04, sR.x);
-        let uD = sD.y / max(0.04, sD.x);
-        let uU = sU.y / max(0.04, sU.x);
-        let curl = (vR - vL) - (uU - uD);
-        let gradC = vec2<f32>(abs(vR) - abs(vL), abs(uU) - abs(uD));
-        let gLen = length(gradC) + 0.001;
-        let nV = gradC / gLen;
-        let vortStrength = select(0.014, 0.030, reg == 1);
-        huN += (nV.y * curl) * vortStrength * hN;
-        hvN -= (nV.x * curl) * vortStrength * hN;
+        // Unconditionally stable implicit quadratic Manning bed friction
+        let vNew = velOf(vec4<f32>(hN, huN, hvN, b));
+        let spd0 = length(vNew);
+        let drag = 1.0 / (1.0 + 0.014 * spd0 / max(0.08, hN));
+        huN *= drag;
+        hvN *= drag;
 
-        // Wet-bed no-slip & CFL velocity clamp
-        if (hN <= 0.012) {
+        // Strictly bounded deep-water vorticity confinement (never acts on dry rims)
+        if (hN > 0.09 && sL.x > 0.06 && sR.x > 0.06 && sD.x > 0.06 && sU.x > 0.06) {
+          let vL = velOf(sL);
+          let vR = velOf(sR);
+          let vD = velOf(sD);
+          let vU = velOf(sU);
+          let curl = clamp((vR.y - vL.y) - (vU.x - vD.x), -0.8, 0.8);
+          let gradC = vec2<f32>(abs(vR.y) - abs(vL.y), abs(vU.x) - abs(vD.x));
+          let gLen = length(gradC) + 0.01;
+          let nV = gradC / gLen;
+          let vortStrength = select(0.0018, 0.0042, reg == 1);
+          huN += (nV.y * curl) * vortStrength * hN;
+          hvN -= (nV.x * curl) * vortStrength * hN;
+        }
+
+        // Wet-bed no-slip & strict velocity ceiling
+        if (hN <= 0.008) {
           huN = 0.0;
           hvN = 0.0;
         } else {
           let spd = length(vec2<f32>(huN, hvN)) / hN;
-          if (spd > 2.85) {
-            let sc = 2.85 / spd;
+          if (spd > 2.20) {
+            let sc = 2.20 / spd;
             huN *= sc;
             hvN *= sc;
           }
         }
 
-        // Upstream inflow & open radiation outflow
+        // Upstream inflow & non-reflecting open outflow
         if (x <= 3) {
           if (reg == 5) {
             hN = sR.x; huN = 0.0; hvN = 0.0;
           } else if (abs(vz) < 0.64) {
-            let tEta = select(select(0.74 + 0.16 * qIn, 0.52 + 0.24 * qIn, reg == 4), 1.00 + 0.14 * qIn, reg == 0 || reg == 2);
-            let hIn = max(0.08, tEta - b);
-            hN = mix(hN, hIn, 0.55);
-            let qTgt = hIn * (0.30 + 1.45 * qIn) * (0.86 + 0.14 * sin(t * 2.2 + vz * 4.2));
-            huN = mix(huN, qTgt, 0.55);
-            hvN *= 0.7;
+            let tEta = select(select(0.72 + 0.14 * qIn, 0.52 + 0.22 * qIn, reg == 4), 0.98 + 0.12 * qIn, reg == 0 || reg == 2);
+            if (tEta > b + 0.03) {
+              let hIn = tEta - b;
+              hN = mix(hN, hIn, 0.35);
+              let qTgt = hIn * (0.28 + 1.15 * qIn) * (0.90 + 0.10 * sin(t * 2.0 + vz * 4.0));
+              huN = mix(huN, qTgt, 0.35);
+              hvN *= 0.7;
+            } else {
+              hN = 0.002; huN = 0.0; hvN = 0.0;
+            }
           } else {
             hN = sR.x; huN = 0.0; hvN = 0.0;
           }
@@ -633,8 +693,8 @@
         // Surge wave impulse
         if ((flags & 1) != 0 && x > 4 && x < 72 && abs(vz) < 0.72) {
           let w = 1.0 - f32(x - 4) / 68.0;
-          hN = min(1.88, hN + 0.52 * w);
-          huN += 1.65 * w * hN;
+          hN = min(1.62, hN + 0.42 * w);
+          huN += 1.25 * w * hN;
         }
 
         // Zen courtyard bamboo spout & periodic raindrops
@@ -642,15 +702,15 @@
           let dSp = length(vec2<f32>(u0 - 0.18, vz));
           if (dSp < 0.032) {
             let w = exp(-dSp * dSp * 2200.0);
-            hN = min(1.5, hN + (0.012 + 0.008 * sin(t * 5.2)) * qIn * w);
-            huN += 0.18 * qIn * w;
+            hN = min(1.45, hN + (0.010 + 0.006 * sin(t * 5.2)) * qIn * w);
+            huN += 0.14 * qIn * w;
           }
           if (u.p2.w > 0.5 && u.p2.y < 0.5) {
             let rx = 0.22 + fract(sin(t * 17.3) * 43758.5) * 0.56;
             let ry = -0.55 + fract(cos(t * 23.7) * 29173.1) * 1.10;
             let dr = length(vec2<f32>(u0 - rx, vz - ry));
             if (dr < 0.025 && hN > 0.08) {
-              hN += 0.095 * exp(-dr * dr * 3200.0);
+              hN += 0.065 * exp(-dr * dr * 3200.0);
             }
           }
         }
@@ -663,23 +723,23 @@
           if (r2 < 0.0036) {
             let w = exp(-r2 / 0.0012);
             if (bMode == 1) {
-              hN = min(1.88, hN + 0.020 * w);
-              huN += (u.p1.z * 26.0 + 0.24) * w;
-              hvN += (u.p1.w * 26.0) * w;
+              hN = min(1.62, hN + 0.016 * w);
+              huN += (u.p1.z * 20.0 + 0.18) * w;
+              hvN += (u.p1.w * 20.0) * w;
             } else if (bMode == 2) {
-              huN += u.p1.z * 8.0 * w;
-              hvN += u.p1.w * 8.0 * w;
+              huN += u.p1.z * 6.0 * w;
+              hvN += u.p1.w * 6.0 * w;
             } else if (bMode == 3) {
               b = min(1.42, b + 0.018 * w);
-              hN = max(0.004, hN - 0.009 * w);
+              hN = max(0.002, hN - 0.009 * w);
             } else if (bMode == 4) {
               b = max(0.02, b - 0.018 * w);
-              hN = min(1.88, hN + 0.009 * w);
+              hN = min(1.62, hN + 0.009 * w);
             }
           }
         }
 
-        stOut[iC] = vec4<f32>(clamp(hN, 0.004, 1.9), huN, hvN, clamp(b, 0.0, 1.48));
+        stOut[iC] = vec4<f32>(clamp(hN, 0.002, 1.65), huN, hvN, clamp(b, 0.0, 1.48));
       }
 
       fn sampleOptBilin(fx: f32, fy: f32) -> vec4<f32> {
@@ -716,11 +776,11 @@
         let flags = i32(u.p0.w + 0.5);
 
         let h = sC.x;
-        let vel = select(vec2<f32>(0.0), vec2<f32>(sC.y, sC.z) / h, h > 0.014);
+        let vel = velOf(sC);
         let spd = length(vel);
-        let adv = sampleOptBilin(f32(x) - vel.x * 1.45, f32(y) - vel.y * 1.45);
+        let adv = sampleOptBilin(f32(x) - vel.x * 1.15, f32(y) - vel.y * 1.15);
 
-        var foam = adv.x * 0.955;
+        var foam = adv.x * 0.88;
         var dC = adv.y * 0.994;
         var dG = adv.z * 0.994;
 
@@ -729,17 +789,20 @@
           dG = 0.0;
         }
 
-        if (h <= 0.014) {
-          foam *= 0.85;
+        if (h <= 0.018) {
+          foam *= 0.80;
           dC *= 0.80;
           dG *= 0.80;
         } else {
           let c = sqrt(9.80665 * h);
-          let fr = spd / max(0.18, c);
+          let fr = spd / max(0.22, c);
           let div = (sR.y - sL.y) + (sU.z - sD.z);
           let bGrad = length(vec2<f32>(sR.w - sL.w, sU.w - sD.w));
-          let src = clamp(max(0.0, bGrad - 0.016) * spd * 4.5 + max(0.0, -div - 0.06) * 2.8 + max(0.0, fr - 0.82) * 0.45, 0.0, 1.0);
-          foam = clamp(foam + src * 0.16, 0.0, 1.0);
+          let conv = max(0.0, -div - 0.10);
+          let drop = max(0.0, bGrad - 0.038) * spd;
+          let jump = max(0.0, fr - 1.18) * conv * 4.0;
+          let src = clamp(drop * 2.4 + conv * 1.6 + jump, 0.0, 0.85);
+          foam = clamp(foam + src * 0.045, 0.0, 0.82);
 
           // Continuous streamline dye injectors
           if (reg != 2 && reg != 5 && x >= 8 && x <= 14 && abs(vz) < 0.52) {
@@ -755,7 +818,7 @@
           let r2 = dot(dd, dd);
           if (r2 < 0.0036) {
             let w = exp(-r2 / 0.0012);
-            if (bMode == 1) { foam = min(1.0, foam + 0.26 * w); }
+            if (bMode == 1) { foam = min(0.82, foam + 0.18 * w); }
             if (bMode == 2) {
               dC = min(1.0, dC + 0.78 * w);
               if (sin(u.p0.x * 3.0) > 0.0) { dG = min(1.0, dG + 0.58 * w); }
@@ -763,12 +826,16 @@
           }
         }
 
-        // Free-surface 5-point Laplacian caustic focusing Jacobian
+        // Dry-neighbor-safe free-surface Laplacian caustic focusing Jacobian
         let etaC = sC.x + sC.w;
-        let lap = (sL.x + sL.w + sR.x + sR.w + sD.x + sD.w + sU.x + sU.w) - 4.0 * etaC;
-        let caus = max(0.08, 1.0 - lap * 82.0) + foam * 0.20;
+        let etaL = select(etaC, sL.x + sL.w, sL.x > 0.022);
+        let etaR = select(etaC, sR.x + sR.w, sR.x > 0.022);
+        let etaD = select(etaC, sD.x + sD.w, sD.x > 0.022);
+        let etaU = select(etaC, sU.x + sU.w, sU.x > 0.022);
+        let lap = (etaL + etaR + etaD + etaU) - 4.0 * etaC;
+        let caus = max(0.18, 1.0 - lap * 34.0) + foam * 0.15;
 
-        opOut[iC] = vec4<f32>(foam, dC, dG, clamp(caus, 0.08, 3.2));
+        opOut[iC] = vec4<f32>(foam, dC, dG, clamp(caus, 0.18, 2.6));
       }
     `;
 
@@ -862,7 +929,7 @@
         let p1 = xz * 5.0 - flow * ph1 + vec2<f32>(3.7, 1.9);
         let r0 = noise2(p0) * 0.65 + noise2(p0 * 2.3 + vec2<f32>(t * 0.3, -t * 0.2)) * 0.35;
         let r1 = noise2(p1) * 0.65 + noise2(p1 * 2.3 + vec2<f32>(t * 0.3, -t * 0.2)) * 0.35;
-        return (mix(r0, r1, bl) - 0.5) * 0.036;
+        return (mix(r0, r1, bl) - 0.5) * 0.018;
       }
 
       fn causticNet(p: vec2<f32>, t: f32) -> f32 {
@@ -924,15 +991,17 @@
 
       fn waterNormal(xz: vec2<f32>, vel: vec2<f32>, t: f32) -> vec3<f32> {
         let e = 0.04;
+        let sC = sampleState(xz);
+        let etaC = sC.x + sC.w;
         let s1 = sampleState(xz + vec2<f32>(e, 0.0));
         let s0 = sampleState(xz - vec2<f32>(e, 0.0));
         let s3 = sampleState(xz + vec2<f32>(0.0, e));
         let s2 = sampleState(xz - vec2<f32>(0.0, e));
-        let hx1 = s1.x + s1.w + flowRipple(xz + vec2<f32>(e, 0.0), vel, t);
-        let hx0 = s0.x + s0.w + flowRipple(xz - vec2<f32>(e, 0.0), vel, t);
-        let hz1 = s3.x + s3.w + flowRipple(xz + vec2<f32>(0.0, e), vel, t);
-        let hz0 = s2.x + s2.w + flowRipple(xz - vec2<f32>(0.0, e), vel, t);
-        return normalize(vec3<f32>((hx0 - hx1) * 1.18, 2.0 * e, (hz0 - hz1) * 1.18));
+        let hx1 = select(etaC, s1.x + s1.w, s1.x > 0.022) + flowRipple(xz + vec2<f32>(e, 0.0), vel, t);
+        let hx0 = select(etaC, s0.x + s0.w, s0.x > 0.022) + flowRipple(xz - vec2<f32>(e, 0.0), vel, t);
+        let hz1 = select(etaC, s3.x + s3.w, s3.x > 0.022) + flowRipple(xz + vec2<f32>(0.0, e), vel, t);
+        let hz0 = select(etaC, s2.x + s2.w, s2.x > 0.022) + flowRipple(xz - vec2<f32>(0.0, e), vel, t);
+        return normalize(vec3<f32>((hx0 - hx1) * 1.05, 2.0 * e, (hz0 - hz1) * 1.05));
       }
 
       fn stoneAlbedo(xz: vec2<f32>, bH: f32, wH: f32, nrm: vec3<f32>) -> vec3<f32> {
@@ -1145,9 +1214,9 @@
               col += vec3<f32>(1.48, 1.32, 1.04) * spec;
 
               let froth = fbm(p.xz * 12.0 - vel * (u.p0.z * 0.9));
-              let foamAmt = smoothstep(0.10, 0.72, opt.x + (froth - 0.5) * 0.28);
+              let foamAmt = smoothstep(0.24, 0.82, opt.x * (0.85 + 0.30 * froth));
               let foamCol = vec3<f32>(0.84, 0.92, 0.96) * (0.68 + 0.52 * max(dot(nw, sunDir), 0.15));
-              col = mix(col, foamCol, clamp(foamAmt * 0.88, 0.0, 0.90));
+              col = mix(col, foamCol, clamp(foamAmt * 0.68, 0.0, 0.72));
             }
           }
         }
@@ -1380,9 +1449,9 @@
           cpInit.setPipeline(initPipe);
           cpInit.setBindGroup(0, initBg);
           cpInit.dispatchWorkgroups(wg, wg);
-          // Warm up 24 substeps directly on GPU so flow, cascades & caustics are alive on frame 1
+          // Warm up 16 substeps directly on GPU so flow, cascades & caustics are alive on frame 1
           cpInit.setPipeline(stepPipe);
-          for (var w0 = 0; w0 < 12; w0++) {
+          for (var w0 = 0; w0 < 8; w0++) {
             cpInit.setBindGroup(0, stepBgs[0]);
             cpInit.dispatchWorkgroups(wg, wg);
             cpInit.setBindGroup(0, stepBgs[1]);
@@ -1392,8 +1461,8 @@
         } else if (!paused) {
           var cp = enc.beginComputePass();
           cp.setPipeline(stepPipe);
-          // 6 substeps (3 ping-pong pairs -> ends cleanly in stateBufs[0])
-          for (var s = 0; s < 3; s++) {
+          // 4 substeps (2 ping-pong pairs -> ends cleanly in stateBufs[0])
+          for (var s = 0; s < 2; s++) {
             cp.setBindGroup(0, stepBgs[0]);
             cp.dispatchWorkgroups(wg, wg);
             cp.setBindGroup(0, stepBgs[1]);
@@ -1602,7 +1671,7 @@
         float surf = u0 < 0.29 ? 1.06 : (u0 < 0.50 ? (bed + 0.16) : 0.60);
         depth = max(0.004, surf - bed);
         qx = depth > 0.04 ? depth * (u0 < 0.50 ? 1.48 : 0.50) * (0.56 + 0.62 * u_inflow) : 0.0;
-        if (u0 > 0.44 && u0 < 0.62 && abs(vz) < 0.68) foam = 0.72;
+        if (u0 > 0.44 && u0 < 0.62 && abs(vz) < 0.68) foam = 0.38;
       } else if (u_regime == 3) {
         float bank = 0.36 * pow(max(0.0, abs(vz) - 0.76) / 0.24, 1.6);
         float slope = 0.24 * (1.0 - u0);
@@ -1665,6 +1734,38 @@
     uniform float u_rain;
     ` + ENC_GLSL + `
     vec4 rdSt(vec2 uv) { return decState(texture(u_st, clamp(uv, vec2(0.0), vec2(1.0)))); }
+    vec2 velOf(vec4 s) {
+      float h = max(0.0, s.x);
+      vec2 v = (h * vec2(s.y, s.z)) / (h * h + 0.0008);
+      float sp = length(v);
+      return sp > 2.2 ? v * (2.2 / sp) : v;
+    }
+    vec3 fluxX(vec4 sL, vec4 sR) {
+      float bStar = max(sL.w, sR.w);
+      float hL = max(0.0, sL.x + sL.w - bStar);
+      float hR = max(0.0, sR.x + sR.w - bStar);
+      vec2 vL = velOf(sL), vR = velOf(sR);
+      float qxL = hL * vL.x, qyL = hL * vL.y;
+      float qxR = hR * vR.x, qyR = hR * vR.y;
+      float a = max(abs(vL.x) + sqrt(9.80665 * hL), abs(vR.x) + sqrt(9.80665 * hR));
+      float fh  = 0.5 * (qxL + qxR) - 0.5 * a * (hR - hL);
+      float fqx = 0.5 * (qxL * vL.x + 4.903325 * hL * hL + qxR * vR.x + 4.903325 * hR * hR) - 0.5 * a * (qxR - qxL);
+      float fqy = 0.5 * (qxL * vL.y + qxR * vR.y) - 0.5 * a * (qyR - qyL);
+      return vec3(fh, fqx, fqy);
+    }
+    vec3 fluxY(vec4 sD, vec4 sU) {
+      float bStar = max(sD.w, sU.w);
+      float hD = max(0.0, sD.x + sD.w - bStar);
+      float hU = max(0.0, sU.x + sU.w - bStar);
+      vec2 vD = velOf(sD), vU = velOf(sU);
+      float qxD = hD * vD.x, qyD = hD * vD.y;
+      float qxU = hU * vU.x, qyU = hU * vU.y;
+      float a = max(abs(vD.y) + sqrt(9.80665 * hD), abs(vU.y) + sqrt(9.80665 * hU));
+      float fh  = 0.5 * (qyD + qyU) - 0.5 * a * (hU - hD);
+      float fqx = 0.5 * (qyD * vD.x + qyU * vU.x) - 0.5 * a * (qxU - qxD);
+      float fqy = 0.5 * (qyD * vD.y + 4.903325 * hD * hD + qyU * vU.y + 4.903325 * hU * hU) - 0.5 * a * (qyU - qyD);
+      return vec3(fh, fqx, fqy);
+    }
     void main() {
       vec2 eX = vec2(u_invN, 0.0);
       vec2 eY = vec2(0.0, u_invN);
@@ -1679,44 +1780,59 @@
       float vz = v0 * 2.0 - 1.0;
       float b = sC.w;
 
-      float hAvg = 0.94 * sC.x + 0.015 * (sL.x + sR.x + sD.x + sU.x);
-      float huAvg = 0.92 * sC.y + 0.020 * (sL.y + sR.y + sD.y + sU.y);
-      float hvAvg = 0.92 * sC.z + 0.020 * (sL.z + sR.z + sD.z + sU.z);
+      vec3 fL = fluxX(sL, sC);
+      vec3 fR = fluxX(sC, sR);
+      vec3 fD = fluxY(sD, sC);
+      vec3 fU = fluxY(sC, sU);
 
-      float divQ = (sR.y - sL.y) + (sU.z - sD.z);
-      float hN = max(0.004, hAvg - divQ * 0.095);
+      float etaC = sC.x + sC.w;
+      float hCmX = max(0.0, etaC - max(sL.w, sC.w));
+      float hCpX = max(0.0, etaC - max(sC.w, sR.w));
+      float hCmY = max(0.0, etaC - max(sD.w, sC.w));
+      float hCpY = max(0.0, etaC - max(sC.w, sU.w));
+      float srcX = 4.903325 * (hCpX * hCpX - hCmX * hCmX);
+      float srcY = 4.903325 * (hCpY * hCpY - hCmY * hCmY);
 
-      float etaL = sL.x + sL.w, etaR = sR.x + sR.w;
-      float etaD = sD.x + sD.w, etaU = sU.x + sU.w;
-      float huN = (huAvg - 0.34 * sC.x * (etaR - etaL)) * 0.994;
-      float hvN = (hvAvg - 0.34 * sC.x * (etaU - etaD)) * 0.994;
+      float dtDx = 0.032;
+      float hN  = max(0.002, sC.x - dtDx * ((fR.x - fL.x) + (fU.x - fD.x)));
+      float huN = sC.y - dtDx * ((fR.y - fL.y - srcX) + (fU.y - fD.y));
+      float hvN = sC.z - dtDx * ((fR.z - fL.z) + (fU.z - fD.z - srcY));
 
-      float vL = sL.z / max(0.04, sL.x), vR = sR.z / max(0.04, sR.x);
-      float uD = sD.y / max(0.04, sD.x), uU = sU.y / max(0.04, sU.x);
-      float curl = (vR - vL) - (uU - uD);
-      vec2 gC = vec2(abs(vR) - abs(vL), abs(uU) - abs(uD));
-      vec2 nV = gC / (length(gC) + 0.001);
-      float vs = (u_regime == 1) ? 0.030 : 0.014;
-      huN += (nV.y * curl) * vs * hN;
-      hvN -= (nV.x * curl) * vs * hN;
+      float spd0 = length(velOf(vec4(hN, huN, hvN, b)));
+      float drag = 1.0 / (1.0 + 0.014 * spd0 / max(0.08, hN));
+      huN *= drag; hvN *= drag;
 
-      if (hN <= 0.012) {
+      if (hN > 0.09 && sL.x > 0.06 && sR.x > 0.06 && sD.x > 0.06 && sU.x > 0.06) {
+        vec2 vL = velOf(sL), vR = velOf(sR), vD = velOf(sD), vU = velOf(sU);
+        float curl = clamp((vR.y - vL.y) - (vU.x - vD.x), -0.8, 0.8);
+        vec2 gC = vec2(abs(vR.y) - abs(vL.y), abs(vU.x) - abs(vD.x));
+        vec2 nV = gC / (length(gC) + 0.01);
+        float vs = (u_regime == 1) ? 0.0042 : 0.0018;
+        huN += (nV.y * curl) * vs * hN;
+        hvN -= (nV.x * curl) * vs * hN;
+      }
+
+      if (hN <= 0.008) {
         huN = 0.0; hvN = 0.0;
       } else {
         float spd = length(vec2(huN, hvN)) / hN;
-        if (spd > 2.85) { float sc = 2.85 / spd; huN *= sc; hvN *= sc; }
+        if (spd > 2.20) { float sc = 2.20 / spd; huN *= sc; hvN *= sc; }
       }
 
       if (u0 <= u_invN * 3.5) {
         if (u_regime == 5) {
           hN = sR.x; huN = 0.0; hvN = 0.0;
         } else if (abs(vz) < 0.64) {
-          float tEta = (u_regime == 0 || u_regime == 2) ? (1.00 + 0.14 * u_inflow) : (u_regime == 4 ? (0.52 + 0.24 * u_inflow) : (0.74 + 0.16 * u_inflow));
-          float hIn = max(0.08, tEta - b);
-          hN = mix(hN, hIn, 0.55);
-          float qTgt = hIn * (0.30 + 1.45 * u_inflow) * (0.86 + 0.14 * sin(u_time * 2.2 + vz * 4.2));
-          huN = mix(huN, qTgt, 0.55);
-          hvN *= 0.7;
+          float tEta = (u_regime == 0 || u_regime == 2) ? (0.98 + 0.12 * u_inflow) : (u_regime == 4 ? (0.52 + 0.22 * u_inflow) : (0.72 + 0.14 * u_inflow));
+          if (tEta > b + 0.03) {
+            float hIn = tEta - b;
+            hN = mix(hN, hIn, 0.35);
+            float qTgt = hIn * (0.28 + 1.15 * u_inflow) * (0.90 + 0.10 * sin(u_time * 2.0 + vz * 4.0));
+            huN = mix(huN, qTgt, 0.35);
+            hvN *= 0.7;
+          } else {
+            hN = 0.002; huN = 0.0; hvN = 0.0;
+          }
         } else {
           hN = sR.x; huN = 0.0; hvN = 0.0;
         }
@@ -1730,22 +1846,22 @@
 
       if ((u_flags & 1) != 0 && u0 > 0.01 && u0 < 0.14 && abs(vz) < 0.72) {
         float w = 1.0 - (u0 - 0.01) / 0.13;
-        hN = min(1.88, hN + 0.52 * w);
-        huN += 1.65 * w * hN;
+        hN = min(1.62, hN + 0.42 * w);
+        huN += 1.25 * w * hN;
       }
 
       if (u_regime == 5) {
         float dSp = length(vec2(u0 - 0.18, vz));
         if (dSp < 0.032) {
           float w = exp(-dSp * dSp * 2200.0);
-          hN = min(1.5, hN + (0.012 + 0.008 * sin(u_time * 5.2)) * u_inflow * w);
-          huN += 0.18 * u_inflow * w;
+          hN = min(1.45, hN + (0.010 + 0.006 * sin(u_time * 5.2)) * u_inflow * w);
+          huN += 0.14 * u_inflow * w;
         }
         if (u_rain > 0.5) {
           float rx = 0.22 + fract(sin(u_time * 17.3) * 43758.5) * 0.56;
           float ry = -0.55 + fract(cos(u_time * 23.7) * 29173.1) * 1.10;
           float dr = length(vec2(u0 - rx, vz - ry));
-          if (dr < 0.025 && hN > 0.08) hN += 0.095 * exp(-dr * dr * 3200.0);
+          if (dr < 0.025 && hN > 0.08) hN += 0.065 * exp(-dr * dr * 3200.0);
         }
       }
 
@@ -1755,23 +1871,23 @@
         if (r2 < 0.0036) {
           float w = exp(-r2 / 0.0012);
           if (u_bmode == 1) {
-            hN = min(1.88, hN + 0.020 * w);
-            huN += (u_brush.z * 26.0 + 0.24) * w;
-            hvN += (u_brush.w * 26.0) * w;
+            hN = min(1.62, hN + 0.016 * w);
+            huN += (u_brush.z * 20.0 + 0.18) * w;
+            hvN += (u_brush.w * 20.0) * w;
           } else if (u_bmode == 2) {
-            huN += u_brush.z * 8.0 * w;
-            hvN += u_brush.w * 8.0 * w;
+            huN += u_brush.z * 6.0 * w;
+            hvN += u_brush.w * 6.0 * w;
           } else if (u_bmode == 3) {
             b = min(1.42, b + 0.018 * w);
-            hN = max(0.004, hN - 0.009 * w);
+            hN = max(0.002, hN - 0.009 * w);
           } else if (u_bmode == 4) {
             b = max(0.02, b - 0.018 * w);
-            hN = min(1.88, hN + 0.009 * w);
+            hN = min(1.62, hN + 0.009 * w);
           }
         }
       }
 
-      outCol = encState(vec4(clamp(hN, 0.004, 1.9), huN, hvN, clamp(b, 0.0, 1.48)));
+      outCol = encState(vec4(clamp(hN, 0.002, 1.65), huN, hvN, clamp(b, 0.0, 1.48)));
     }`;
 
     var FS_OPT = `#version 300 es
@@ -1799,25 +1915,28 @@
       vec4 sU = rdSt(v_uv + eY);
 
       float vz = v_uv.y * 2.0 - 1.0;
-      float h = sC.x;
-      vec2 vel = h > 0.014 ? vec2(sC.y, sC.z) / h : vec2(0.0);
-      float spd = length(vel);
-      vec4 adv = rdOp(v_uv - vel * (1.45 * u_invN));
+      float h = max(0.0, sC.x);
+      vec2 vel = (h * vec2(sC.y, sC.z)) / (h * h + 0.0008);
+      float spd = min(2.2, length(vel));
+      vec4 adv = rdOp(v_uv - vel * (1.15 * u_invN));
 
-      float foam = adv.x * 0.955;
+      float foam = adv.x * 0.88;
       float dC = adv.y * 0.994;
       float dG = adv.z * 0.994;
 
       if ((u_flags & 2) != 0) { dC = 0.0; dG = 0.0; }
 
-      if (h <= 0.014) {
-        foam *= 0.85; dC *= 0.80; dG *= 0.80;
+      if (h <= 0.018) {
+        foam *= 0.80; dC *= 0.80; dG *= 0.80;
       } else {
-        float fr = spd / max(0.18, sqrt(9.80665 * h));
+        float fr = spd / max(0.22, sqrt(9.80665 * h));
         float div = (sR.y - sL.y) + (sU.z - sD.z);
         float bGrad = length(vec2(sR.w - sL.w, sU.w - sD.w));
-        float src = clamp(max(0.0, bGrad - 0.016) * spd * 4.5 + max(0.0, -div - 0.06) * 2.8 + max(0.0, fr - 0.82) * 0.45, 0.0, 1.0);
-        foam = clamp(foam + src * 0.16, 0.0, 1.0);
+        float conv = max(0.0, -div - 0.10);
+        float drop = max(0.0, bGrad - 0.038) * spd;
+        float jump = max(0.0, fr - 1.18) * conv * 4.0;
+        float src = clamp(drop * 2.4 + conv * 1.6 + jump, 0.0, 0.85);
+        foam = clamp(foam + src * 0.045, 0.0, 0.82);
 
         if (u_regime != 2 && u_regime != 5 && v_uv.x >= 0.015 && v_uv.x <= 0.032 && abs(vz) < 0.52) {
           if (abs(vz + 0.28) < 0.032 || abs(vz - 0.28) < 0.032) dC = min(1.0, dC + 0.40);
@@ -1830,7 +1949,7 @@
         float r2 = dot(dd, dd);
         if (r2 < 0.0036) {
           float w = exp(-r2 / 0.0012);
-          if (u_bmode == 1) foam = min(1.0, foam + 0.26 * w);
+          if (u_bmode == 1) foam = min(0.82, foam + 0.18 * w);
           if (u_bmode == 2) {
             dC = min(1.0, dC + 0.78 * w);
             if (sin(u_time * 3.0) > 0.0) dG = min(1.0, dG + 0.58 * w);
@@ -1839,9 +1958,13 @@
       }
 
       float etaC = sC.x + sC.w;
-      float lap = (sL.x + sL.w + sR.x + sR.w + sD.x + sD.w + sU.x + sU.w) - 4.0 * etaC;
-      float caus = max(0.08, 1.0 - lap * 82.0) + foam * 0.20;
-      outCol = encOpt(vec4(foam, dC, dG, clamp(caus, 0.08, 3.2)));
+      float etaL = sL.x > 0.022 ? (sL.x + sL.w) : etaC;
+      float etaR = sR.x > 0.022 ? (sR.x + sR.w) : etaC;
+      float etaD = sD.x > 0.022 ? (sD.x + sD.w) : etaC;
+      float etaU = sU.x > 0.022 ? (sU.x + sU.w) : etaC;
+      float lap = (etaL + etaR + etaD + etaU) - 4.0 * etaC;
+      float caus = max(0.18, 1.0 - lap * 34.0) + foam * 0.15;
+      outCol = encOpt(vec4(foam, dC, dG, clamp(caus, 0.18, 2.6)));
     }`;
 
     var FS_WATER = `#version 300 es
@@ -1893,7 +2016,7 @@
       vec2 p1 = xz * 5.0 - flow * ph1 + vec2(3.7, 1.9);
       float r0 = noise2(p0) * 0.65 + noise2(p0 * 2.3 + vec2(t * 0.3, -t * 0.2)) * 0.35;
       float r1 = noise2(p1) * 0.65 + noise2(p1 * 2.3 + vec2(t * 0.3, -t * 0.2)) * 0.35;
-      return (mix(r0, r1, bl) - 0.5) * 0.036;
+      return (mix(r0, r1, bl) - 0.5) * 0.018;
     }
     float causticNet(vec2 p, float t) {
       vec2 p1 = p * 2.3 + vec2(t * 0.22, -t * 0.14);
@@ -1936,13 +2059,15 @@
     }
     vec3 waterNormal(vec2 xz, vec2 vel, float t) {
       float e = 0.04;
+      vec4 sC = sampleState(xz);
+      float etaC = sC.x + sC.w;
       vec4 s1 = sampleState(xz + vec2(e, 0.0)), s0 = sampleState(xz - vec2(e, 0.0));
       vec4 s3 = sampleState(xz + vec2(0.0, e)), s2 = sampleState(xz - vec2(0.0, e));
-      float hx1 = s1.x + s1.w + flowRipple(xz + vec2(e, 0.0), vel, t);
-      float hx0 = s0.x + s0.w + flowRipple(xz - vec2(e, 0.0), vel, t);
-      float hz1 = s3.x + s3.w + flowRipple(xz + vec2(0.0, e), vel, t);
-      float hz0 = s2.x + s2.w + flowRipple(xz - vec2(0.0, e), vel, t);
-      return normalize(vec3((hx0 - hx1) * 1.18, 2.0 * e, (hz0 - hz1) * 1.18));
+      float hx1 = (s1.x > 0.022 ? (s1.x + s1.w) : etaC) + flowRipple(xz + vec2(e, 0.0), vel, t);
+      float hx0 = (s0.x > 0.022 ? (s0.x + s0.w) : etaC) + flowRipple(xz - vec2(e, 0.0), vel, t);
+      float hz1 = (s3.x > 0.022 ? (s3.x + s3.w) : etaC) + flowRipple(xz + vec2(0.0, e), vel, t);
+      float hz0 = (s2.x > 0.022 ? (s2.x + s2.w) : etaC) + flowRipple(xz - vec2(0.0, e), vel, t);
+      return normalize(vec3((hx0 - hx1) * 1.05, 2.0 * e, (hz0 - hz1) * 1.05));
     }
     vec3 stoneAlbedo(vec2 xz, float bH, float wH, vec3 nrm) {
       float n1 = fbm(xz * 2.2), n2 = fbm(xz * 9.5), peb = smoothstep(0.32, 0.72, noise2(xz * 14.0));
@@ -2095,8 +2220,8 @@
             col += vec3(1.48, 1.32, 1.04) * (pow(max(dot(nw, hv), 0.0), 260.0) * 2.9 + pow(max(dot(nw, hv), 0.0), 36.0) * 0.26);
 
             float froth = fbm(p.xz * 12.0 - vel * (u_time * 0.9));
-            float foamAmt = smoothstep(0.10, 0.72, opt.x + (froth - 0.5) * 0.28);
-            col = mix(col, vec3(0.84, 0.92, 0.96) * (0.68 + 0.52 * max(dot(nw, sunDir), 0.15)), clamp(foamAmt * 0.88, 0.0, 0.90));
+            float foamAmt = smoothstep(0.24, 0.82, opt.x * (0.85 + 0.30 * froth));
+            col = mix(col, vec3(0.84, 0.92, 0.96) * (0.68 + 0.52 * max(dot(nw, sunDir), 0.15)), clamp(foamAmt * 0.68, 0.0, 0.72));
           }
         }
       }
@@ -2250,7 +2375,7 @@
           gl.uniform4f(gl.getUniformLocation(pStep, "u_brush"), brushU, brushV, brushDU, brushDV);
           gl.uniform1i(gl.getUniformLocation(pStep, "u_bmode"), brushActive ? brushMode : 0);
 
-          for (var s = 0; s < 6; s++) {
+          for (var s = 0; s < 4; s++) {
             gl.uniform1i(gl.getUniformLocation(pStep, "u_flags"), s === 0 ? flags : 0);
             gl.uniform1f(gl.getUniformLocation(pStep, "u_rain"), s === 0 ? doRain : 0.0);
             var nxtS = 1 - stCur;
