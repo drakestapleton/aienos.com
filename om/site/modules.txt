@@ -23,6 +23,7 @@ om/site/route-assets.om
 om/site/seo-graph.om
 om/site/agora-pages.om
 om/site/si2.om
+om/site/verdant.om
 om/site/droids.om
 om/site/security.om
 om/site/press.om

@@ -637,6 +637,19 @@
     "english": "/si-2/"
   },
   {
+    "path": "/verdant/",
+    "title": "Omega Verdant: Pure-Omega Backend for Verdant Studio",
+    "description": "Standalone pure seeded-Omega multi-threaded backend for Verdant Studio and verdant-engine: OLLMCK03 Looped-Core, MTP-4 Omegese droids, sharded 4x4 PBR atlas tiles, STCH2 4-of-8 Reed-Solomon custody, Lean 4 world safety proofs, and zero-data-RAM cartridges.",
+    "area": "SI",
+    "mode": "render",
+    "source": "",
+    "kind": "Page",
+    "published": "2026-11-30",
+    "image": "/og.png",
+    "doi": "",
+    "english": "/verdant/"
+  },
+  {
     "path": "/security/",
     "title": "Security Architecture, Receipts & Pioneers",
     "description": "Six-ring pure seeded-Omega security architecture with claim-to-receipt proofs across Hive Shield v2 (Strands 5 to 9), 3-host DDC, per-binary Lean 4 auto-formalizer, ZK-STARKs, Ring-LWE FHE, SAT/DRAT, omega-aegis, ARMv9.2 PAC/BTI, omega-resir, plus tributes to cybersecurity pioneers, ethical hackers, and open-source builders.",

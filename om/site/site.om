@@ -289,6 +289,9 @@ end
 if si2_page route
 ret
 end
+if vrd_page route
+ret
+end
 if drd_page route
 ret
 end
