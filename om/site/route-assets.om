@@ -45,7 +45,7 @@ text srlbas "<link rel=\"stylesheet\" href=\"/assets/lab.css\"><script defer src
 text srwlas "<link rel=\"stylesheet\" href=\"/assets/wave-lab.css\"><script defer src=\"/js/wave-lab.js\"></script>"
 text srwfas "<link rel=\"stylesheet\" href=\"/assets/water-flow.css\"><script defer src=\"/js/water-flow.js\"></script>"
 text srofas "<link rel=\"stylesheet\" href=\"/assets/frontier.css\"><script defer src=\"/js/frontier.js\"></script>"
-text srlibcs "<link rel=\"stylesheet\" href=\"/assets/library.css\">"
+text srlibcs "<link rel=\"stylesheet\" href=\"/assets/library.css\"><script defer src=\"/js/owl-search.js\"></script>"
 text srsbcss "<link rel=\"stylesheet\" href=\"/assets/still-building.css\">"
 text srdefimg "/og.png"
 text srimgver "?v=20261025b"
