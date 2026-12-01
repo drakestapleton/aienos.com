@@ -7,9 +7,9 @@
     "ledger": "L386",
     "issue": "issue:593"
   },
-  "claim": "Omega is Aien's language for all computing, GPU to CPU.",
+  "claim": "Omega is the language of intelligence: one shared tongue for humans, agents, proofs, and silicon.",
   "claim_rest": [
-    "You write a program once. Omega's own tools check it and compile it straight to the machine code of the processor that runs it, GPU or CPU. The goal is that every layer, from the language to the machine code, is Omega's own work. On the GPU today: Hardware scope: GB10 only. The NVIDIA open kernel module 580.173.02 and NVIDIA-signed firmware remain in the path.",
+    "Human-readable infix and Lean 4 proofs for people, compact prefix and Omegese for agents, and direct CPU or GPU machine code share one verifiable semantic identity. You write a program once; Omega's own tools check it and compile it straight to the machine code of the processor that runs it, GPU or CPU. On the GPU today: Hardware scope: GB10 only. The NVIDIA open kernel module 580.173.02 and NVIDIA-signed firmware remain in the path.",
     "Omega does not yet cover every GPU layer above the kernel driver: the language itself does not reach the chip on main (bar C1). On the CPU, the seed-born compiler below is where Omega began, and moving my own C code into Omega is unfinished. This page says how far each of those has got, and the checks that have to pass before I can claim each one."
   ],
   "true_today": "My own C GPU stack, built inside the Omega project, served a 35B model on the GB10 with only libc, libm, libgcc_s and the loader mapped in the process (CHIP_TESTED, receipt of 2026-10-21, retired model). That model was retired on 2026-11-06 and no model is served on the Spark today. The Omega language does not reach the GPU on main yet (bar C1).",

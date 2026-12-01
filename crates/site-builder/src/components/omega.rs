@@ -20,8 +20,8 @@ use serde::Deserialize;
 
 use super::boxlink::{foot_labelled, Target};
 
-pub const TITLE: &str = "What Omega is | AienOS";
-pub const DESCRIPTION: &str = "Omega is Aien's language for all computing, GPU to CPU. Its layer map, dated measurements on DGX Spark GB10, receipts, current limits and acceptance checks.";
+pub const TITLE: &str = "Omega: The Language of Intelligence | AienOS";
+pub const DESCRIPTION: &str = "Omega is the language of intelligence: one shared tongue for humans, agents, proofs, and silicon. Its layer map, dated measurements on DGX Spark GB10, receipts, current limits and acceptance checks.";
 pub const URL: &str = "https://www.aienos.com/omega/";
 
 /// The data file, compiled in and published as /omega.json.
@@ -651,7 +651,7 @@ mod tests {
     fn data_parses_and_validates() {
         let d = parse(RAW).unwrap();
         validate(&d).unwrap();
-        assert_eq!(d.claim, "Omega is Aien's language for all computing, GPU to CPU.");
+        assert_eq!(d.claim, "Omega is the language of intelligence: one shared tongue for humans, agents, proofs, and silicon.");
         assert_eq!(d.layers.len(), 13);
         assert_eq!(d.bar.len(), 6);
     }
@@ -660,7 +660,7 @@ mod tests {
     fn page_says_what_omega_is_first() {
         let s = render_omega_page().into_string();
         let h1 = s.find("<h1").unwrap();
-        assert!(s[h1..].starts_with("<h1 class=\"om-title\">Omega is Aien&#39;s language for all computing, GPU to CPU.</h1>") || s[h1..].starts_with("<h1 class=\"om-title\">Omega is Aien's language for all computing, GPU to CPU.</h1>"), "{}", &s[h1..h1 + 120]);
+        assert!(s[h1..].starts_with("<h1 class=\"om-title\">Omega is the language of intelligence: one shared tongue for humans, agents, proofs, and silicon.</h1>"), "{}", &s[h1..h1 + 140]);
         assert!(s.contains("Omega does not yet cover every GPU layer above the kernel driver"));
         assert_eq!(s.matches("<h1").count(), 1);
     }

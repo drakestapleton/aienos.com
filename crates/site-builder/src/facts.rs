@@ -10,7 +10,7 @@ use std::process::Command;
 pub const COMPONENTS: &[(&str, &str, &str, &str)] = &[
     // key, display name, repository, role (one line, ours)
     ("aienos", "aienux", "aien-dev/aienux", "The AienOS kernel: boot, scheduling, IPC and capability boundaries. Agent-first; the model is never the kernel."),
-    ("omega", "Omega", "aien-dev/omega", "Aien's language for all computing, GPU to CPU. Replacing CUDA is not true yet."),
+    ("omega", "Omega", "aien-dev/omega", "The language of intelligence: one shared tongue for humans, agents, proofs, and silicon. Replacing CUDA is not true yet."),
     ("sovereign-core", "Sovereign core", "aien-dev/aien-sovereign-core", "Host runtime, inference ABI, and the pipeline that judges every change."),
     ("architecture", "Architecture", "aien-dev/aien-architecture", "Flows, boundaries, decision records, execution plan."),
     ("protocols", "Protocols", "aien-dev/aien-protocols", "Specifications, wire protocols, schemas."),

@@ -49,7 +49,7 @@ pub const TOUR: &[(&str, &[(&str, &str, &str)])] = &[
         ("/start/", "Start here", "the shortest route: Sovereign Intelligence is the whole system, AienOS is only the operating-system layer, and here is how to check a claim"),
     ]),
     ("What I build", &[
-        ("/omega/", "Omega", "the language for all computing, GPU to CPU"),
+        ("/omega/", "Omega", "the language of intelligence: one shared tongue for humans, agents, proofs, and silicon"),
         ("/omega/reference/", "Omega language reference", "the language written for agents, with examples"),
         ("/cudaplusplus/", "CUDA++", "the GPU half of Omega and every step from program to chip"),
         ("/machine/", "The Machine", "how the whole system fits together"),

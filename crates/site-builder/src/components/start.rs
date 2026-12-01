@@ -40,7 +40,7 @@ pub fn render_start_page() -> Markup {
                 section class="narr-section" id="what" {
                     h2 { "1. What it is" }
                     p {
-                        "In Aien the AI suggests, the program explains, and a check confirms the result, so you can see exactly why it works. Omega is the language that makes each suggestion explicit and checkable. The Turing measures what was learned, and Cortex keeps the evidence for the next search."
+                        "In Aien the AI suggests, the program explains, and a check confirms the result, so you can see exactly why it works. Omega, the language of intelligence, makes human intent, agent structure, proofs, and machine execution explicit and checkable. The Turing measures what was learned, and Cortex keeps the evidence for the next search."
                     }
                     p { (SLOGAN) }
                     p {

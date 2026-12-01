@@ -1,8 +1,8 @@
 [
   {
     "path": "/",
-    "title": "Sovereign Intelligence",
-    "description": "Sovereign Intelligence, built on AienOS: the project, its machines, research and public evidence.",
+    "title": "Omega: The Language of Intelligence | AienOS",
+    "description": "Omega is the language of intelligence: one shared tongue for humans, agents, proofs, and silicon, powering AienOS and offline AI you own with zero tracking.",
     "area": "SI",
     "mode": "render",
     "source": "",
@@ -105,8 +105,8 @@
   },
   {
     "path": "/omega/",
-    "title": "What Omega is",
-    "description": "Omega is Aien's language for all computing, GPU to CPU. Its layer map, dated measurements on DGX Spark GB10, receipts, current limits and acceptance checks.",
+    "title": "Omega: The Language of Intelligence",
+    "description": "Omega is the language of intelligence: one shared tongue for humans, agents, proofs, and silicon. Its layer map, dated measurements on DGX Spark GB10, receipts, current limits and acceptance checks.",
     "area": "Omega",
     "mode": "render",
     "source": "",
