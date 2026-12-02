@@ -107,3 +107,48 @@
 .owl-search-status { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; color: var(--owl-gold-soft); }
 .owl-search-empty { margin: 1.4rem 0 0; padding: 1.25rem; text-align: center; border: 1px dashed var(--owl-border); border-radius: 14px; color: var(--owl-muted); }
 .owl-card[hidden], .owl-chamber[hidden], .owl-search-empty[hidden], .owl-btn[hidden] { display: none; }
+/* owl-public-trust-css-start */
+.owl-view-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-top: 1.4rem; padding: 0.85rem 1.1rem; background: var(--owl-wing); border: 1px solid var(--owl-border); border-radius: 14px; }
+.owl-view-group { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+.owl-view-label { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--owl-gold-soft); margin-right: 0.25rem; }
+.owl-view-btn, .owl-fail-toggle, .owl-lab-tab, .owl-preset-btn, .owl-qbtn { font: inherit; font-size: 0.82rem; font-weight: 600; padding: 0.36rem 0.8rem; border-radius: 8px; border: 1px solid var(--owl-border); background: var(--owl-abyss); color: var(--owl-muted); cursor: pointer; }
+.owl-view-btn { border-radius: 999px; }
+.owl-view-btn:hover, .owl-fail-toggle:hover, .owl-lab-tab:hover, .owl-preset-btn:hover, .owl-qbtn:hover { border-color: var(--owl-gold); color: var(--owl-text); }
+.owl-view-btn[aria-pressed="true"], .owl-lab-tab[aria-selected="true"], .owl-preset-btn[aria-pressed="true"], .owl-qbtn[aria-pressed="true"] { border-color: var(--owl-gold); background: rgba(224,170,62,0.18); color: var(--owl-gold-soft); }
+.owl-pledge { margin: 0; font-size: 0.84rem; color: var(--owl-muted); }
+.owl-pledge strong { color: var(--owl-ok); }
+[data-owl-view="scientist"] .owl-plain-only { display: none; }
+[data-owl-view="plain"] .owl-sci-only { display: none; }
+.owl-plain-banner { margin-top: 1rem; padding: 0.9rem 1.1rem; border-radius: 12px; border: 1px solid rgba(125,211,252,0.35); background: rgba(125,211,252,0.07); color: var(--owl-text); font-size: 0.9rem; }
+.owl-plain-banner strong { color: var(--owl-cyan); }
+.owl-trust, .owl-lab { margin-top: 1.8rem; background: var(--owl-wing); border: 1px solid var(--owl-border); border-radius: 16px; padding: 1.25rem 1.35rem; }
+.owl-sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.95rem; border-bottom: 1px solid var(--owl-border); padding-bottom: 0.65rem; }
+.owl-sec-head h2 { margin: 0; font-size: 1.22rem; color: var(--owl-gold-soft); }
+.owl-sec-head p { margin: 0; font-size: 0.88rem; color: var(--owl-muted); }
+.owl-honesty-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.owl-hcard { background: var(--owl-abyss); border: 1px solid var(--owl-border); border-radius: 12px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.owl-hcard-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem; }
+.owl-badge-series { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.74rem; color: var(--owl-cyan); background: rgba(125,211,252,0.12); padding: 0.16rem 0.55rem; border-radius: 999px; }
+.owl-badge-open { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.74rem; color: var(--owl-gold-soft); background: rgba(224,170,62,0.14); padding: 0.16rem 0.55rem; border-radius: 999px; }
+.owl-hcard h3 { margin: 0; font-size: 1rem; line-height: 1.32; color: #fff; }
+.owl-hcard p { margin: 0; font-size: 0.88rem; color: var(--owl-muted); }
+.owl-fail-toggle { align-self: flex-start; border-color: rgba(224,170,62,0.45); background: var(--owl-wing-hi); color: var(--owl-gold-soft); }
+.owl-fail-panel { background: var(--owl-void); border: 1px solid var(--owl-border); border-left: 3px solid var(--owl-gold); border-radius: 8px; padding: 0.7rem 0.85rem; font-size: 0.84rem; color: var(--owl-text); display: flex; flex-direction: column; gap: 0.35rem; overflow-wrap: anywhere; }
+.owl-fail-panel[hidden], .owl-lab-panel[hidden] { display: none; }
+.owl-fail-panel strong { color: var(--owl-gold-soft); }
+.owl-lab-tabs, .owl-preset-row, .owl-ctrl-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.85rem; }
+.owl-preset-danger { border-color: rgba(248,113,113,0.55); color: #fca5a5; }
+.owl-file-label { display: inline-block; font-size: 0.8rem; font-weight: 600; padding: 0.36rem 0.78rem; border-radius: 8px; border: 1px dashed var(--owl-cyan); background: var(--owl-abyss); color: var(--owl-cyan); cursor: pointer; }
+.owl-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.owl-lab-out { background: var(--owl-void); border: 1px solid var(--owl-border); border-radius: 10px; padding: 0.9rem 1rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; line-height: 1.55; color: var(--owl-text); overflow-wrap: anywhere; }
+.owl-verdict { display: inline-block; font-weight: 700; padding: 0.18rem 0.6rem; border-radius: 6px; margin-bottom: 0.5rem; }
+.owl-verdict-pass { background: rgba(74,222,128,0.16); color: var(--owl-ok); border: 1px solid rgba(74,222,128,0.45); }
+.owl-verdict-fail { background: rgba(248,113,113,0.16); color: #fca5a5; border: 1px solid rgba(248,113,113,0.5); }
+.owl-stage-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.45rem; margin-top: 0.6rem; }
+.owl-stage-cell { background: var(--owl-abyss); border: 1px solid var(--owl-border); border-radius: 7px; padding: 0.36rem 0.46rem; font-size: 0.73rem; }
+.owl-stage-ok { border-color: rgba(74,222,128,0.45); color: var(--owl-ok); }
+.owl-stage-bad { border-color: rgba(248,113,113,0.65); color: #fca5a5; }
+.owl-explainer { margin: 0 0 0.7rem; font-size: 0.88rem; color: var(--owl-muted); }
+@media (max-width: 780px) { .owl-honesty-grid { grid-template-columns: 1fr; } .owl-stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* owl-public-trust-css-end */
