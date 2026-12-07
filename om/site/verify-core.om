@@ -63,7 +63,7 @@ text vtsl "/"
 note ---------------------------------------------------------------- report
 fn sv_errv off ulong cnt ulong to void
 wp = ulong 0
-while lt wp cnt bound 65536
+while lt wp cnt bound 262144
 wk = write 2 va add off wp sub cnt wp
 if le wk 0
 exit 70
@@ -397,7 +397,7 @@ end
 ret sv_eqmc add get vso s i pat
 end
 note sv_findn: first i in [from, lim - len pat] where pat starts; VNONE when none. ci selects
-note ASCII case-insensitive matching. Two-level loop: 64 x 262144 >= the 16 MiB arena.
+note ASCII case-insensitive matching. Two-level loop: 64 x 4194304 >= the 16 MiB arena.
 fn sv_findx s ulong pat view uchar * from ulong lim ulong ci bool to ulong
 if gt lim get vsn s
 lim = get vsn s
@@ -410,7 +410,7 @@ lim = sub lim len pat
 wb = get vso s
 while le from lim bound 64
 wk = ulong 0
-while and le from lim lt wk 262144 bound 262144
+while and le from lim lt wk 4194304 bound 4194304
 if sv_eqci add wb from pat ci
 ret from
 end
@@ -489,7 +489,7 @@ wb = get vso s
 wi = from
 while le wi wl bound 64
 wk = ulong 0
-while and le wi wl lt wk 262144 bound 262144
+while and le wi wl lt wk 4194304 bound 4194304
 if sv_amatch add wb wi aoff an
 ret wi
 end
@@ -533,7 +533,7 @@ wb = get vso s
 wi = ulong 0
 while lt wi wn bound 64
 wk = ulong 0
-while and lt wi wn lt wk 262144 bound 262144
+while and lt wi wn lt wk 4194304 bound 4194304
 if eq get va add wb wi c
 ret wi
 end
@@ -561,7 +561,7 @@ wb = get vso s
 wi = from
 while lt add wi 2 lim bound 64
 wk = ulong 0
-while and lt add wi 2 lim lt wk 262144 bound 262144
+while and lt add wi 2 lim lt wk 4194304 bound 4194304
 if eq get va add wb wi 226
 if eq get va add add wb wi 1 128
 wc = get va add add wb wi 2
@@ -634,7 +634,7 @@ wn = get vsn s
 wi = ulong 0
 while lt wi wn bound 64
 wk = ulong 0
-while and lt wi wn lt wk 262144 bound 262144
+while and lt wi wn lt wk 4194304 bound 4194304
 wl = sv_u8one s wi wn
 if eq wl 0
 ret false
@@ -892,7 +892,7 @@ wfd = fopen vpath 0 get vpn 0 540672 0
 if lt wfd 0
 sr_fail vtdir
 end
-while true bound 65536
+while true bound 262144
 wk = getdnts int wfd vdb 0 len vdb
 if lt wk 0
 sr_fail vtdir
@@ -922,7 +922,7 @@ put vfl 0 0
 put vfc 0 1
 put vfk 0 2
 wq = ulong 0
-while lt wq get vfc 0 bound 65536
+while lt wq get vfc 0 bound 262144
 if eq get vfk wq 2
 sv_readdir wq
 end
@@ -988,7 +988,7 @@ ret len t
 end
 fn sv_tlen t view uchar * wa ulong to ulong
 wn = ulong 0
-while lt add wa wn len t bound 65536
+while lt add wa wn len t bound 262144
 if eq get t add wa wn 10
 ret wn
 end

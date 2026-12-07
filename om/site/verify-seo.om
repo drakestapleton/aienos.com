@@ -291,7 +291,7 @@ if ne sj_kind wo 2
 sv_failx vro7 vtengo sv_off ws sv_n ws
 else
 wx = sj_first wo
-while ne wx 0 bound 65536
+while ne wx 0 bound 262144
 wok = sj_prefix wx vshome
 if wok
 if gt sj_size wx 1
@@ -1342,7 +1342,7 @@ fn sv_links s ulong to void
 wi = ulong 0
 while lt wi sv_n s bound 64
 wk = ulong 0
-while and lt wi sv_n s lt wk 262144 bound 262144
+while and lt wi sv_n s lt wk 4194304 bound 4194304
 wk = add wk 1
 we = sv_lend s wi
 if eq we VNONE
@@ -1440,7 +1440,7 @@ fn sv_plural t ulong rec ulong to void
 wi = ulong 0
 while lt wi sv_n t bound 64
 wc = ulong 0
-while and lt wi sv_n t lt wc 262144 bound 262144
+while and lt wi sv_n t lt wc 4194304 bound 4194304
 wc = add wc 1
 we = sv_pmatch t wi
 if eq we VNONE
@@ -1682,7 +1682,7 @@ wn = sv_n ws
 wj = ulong 0
 while lt wj wn bound 64
 wk = ulong 0
-while and lt wj wn lt wk 262144 bound 262144
+while and lt wj wn lt wk 4194304 bound 4194304
 if eq sv_b ws wj 9
 put va add sv_off ws wj 32
 end

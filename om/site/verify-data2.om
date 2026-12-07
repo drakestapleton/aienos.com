@@ -686,7 +686,7 @@ wout = ulong 0
 wpend = false
 while lt wi wn bound 64
 wk = ulong 0
-while and lt wi wn lt wk 262144 bound 262144
+while and lt wi wn lt wk 4194304 bound 4194304
 wl = sv_cpl s wi
 if sv_ins sv_cp s wi
 if gt wout 0

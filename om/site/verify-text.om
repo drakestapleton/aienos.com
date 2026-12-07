@@ -57,7 +57,7 @@ wb = sv_off s
 wi = from
 while lt wi wn bound 64
 wk = ulong 0
-while and lt wi wn lt wk 262144 bound 262144
+while and lt wi wn lt wk 4194304 bound 4194304
 if eq get va add wb wi c
 ret wi
 end
@@ -407,7 +407,7 @@ wout = ulong 0
 wi = ulong 0
 while lt wi sv_n s bound 64
 wk = ulong 0
-while and lt wi sv_n s lt wk 262144 bound 262144
+while and lt wi sv_n s lt wk 4194304 bound 4194304
 if sv_eqat s wi pat
 sv_aput add sv_off s wout rep
 wout = add wout len rep

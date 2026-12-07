@@ -597,7 +597,7 @@ ret
 end
 wr = sv_jload
 wc = sj_first sj_find wr vktrows
-while ne wc 0 bound 65536
+while ne wc 0 bound 262144
 wn = sv_snew
 sv_pusht vdrow
 sv_pushn sj_find wc vkid
