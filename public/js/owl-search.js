@@ -9,71 +9,143 @@
   var chambers = Array.prototype.slice.call(root.querySelectorAll('.owl-chamber'));
   var pills = Array.prototype.slice.call(root.querySelectorAll('.owl-pill'));
   var cards = [];
-  chambers.forEach(function(ch, ci){
+  var cardById = {};
+  chambers.forEach(function(ch){
+    var chTopic = ch.getAttribute('data-topic') || '';
     Array.prototype.slice.call(ch.querySelectorAll('.owl-card')).forEach(function(card){
-      cards.push({ el: card, ch: ci + 1, text: (card.textContent || '').toLowerCase() });
+      var t = card.getAttribute('data-topic') || chTopic;
+      cards.push({ el: card, ch: ch, topic: t, text: (card.textContent || '').toLowerCase() });
+      if (card.id) cardById[card.id] = card;
     });
   });
   var total = cards.length;
-  var activeCh = 0;
+  var activeTopic = 'full';
+
+  function syncPills(){
+    pills.forEach(function(p){
+      p.setAttribute('aria-pressed', (p.getAttribute('data-topic') || 'full') === activeTopic ? 'true' : 'false');
+    });
+  }
+
   function apply(){
     var raw = (input.value || '').trim();
     var tokens = raw ? raw.toLowerCase().split(/\s+/).filter(Boolean) : [];
     var shown = 0;
-    var chCounts = [0, 0, 0, 0];
+    var chShown = {};
     for (var i = 0; i < cards.length; i++){
       var item = cards[i];
-      var ok = (activeCh === 0 || item.ch === activeCh);
+      var ok = (activeTopic === 'full' || item.topic === activeTopic);
       if (ok && tokens.length){
         for (var j = 0; j < tokens.length; j++){
           if (item.text.indexOf(tokens[j]) === -1){ ok = false; break; }
         }
       }
       item.el.hidden = !ok;
-      if (ok){ shown++; chCounts[item.ch]++; }
+      if (ok){
+        shown++;
+        var ct = item.ch.getAttribute('data-topic') || item.topic;
+        chShown[ct] = (chShown[ct] || 0) + 1;
+      }
     }
     for (var c = 0; c < chambers.length; c++){
-      chambers[c].hidden = (chCounts[c + 1] === 0);
+      var ct2 = chambers[c].getAttribute('data-topic') || '';
+      chambers[c].hidden = !(chShown[ct2] > 0);
     }
-    if (clearBtn) clearBtn.hidden = (!raw && activeCh === 0);
+    if (clearBtn) clearBtn.hidden = (!raw && activeTopic === 'full');
     if (emptyEl) emptyEl.hidden = (shown > 0);
     if (statusEl){
-      statusEl.textContent = (shown === total && !raw && activeCh === 0)
+      statusEl.textContent = (shown === total && !raw && activeTopic === 'full')
         ? ('Showing ' + total + ' of ' + total + ' papers')
         : ('Matched ' + shown + ' of ' + total + ' papers' + (raw ? (' for "' + raw + '"') : ''));
     }
     try {
       var u = new URL(window.location.href);
       if (raw) u.searchParams.set('q', raw); else u.searchParams.delete('q');
-      if (activeCh > 0) u.searchParams.set('chamber', String(activeCh)); else u.searchParams.delete('chamber');
+      if (activeTopic !== 'full') u.searchParams.set('topic', activeTopic.replace(/^topic-/, ''));
+      else u.searchParams.delete('topic');
       window.history.replaceState(null, '', u.pathname + u.search + u.hash);
     } catch (_) {}
   }
+
+  function revealCardByHash(hash){
+    if (!hash || hash.indexOf('#paper-') !== 0) return false;
+    var id = hash.slice(1);
+    var card = cardById[id] || document.getElementById(id);
+    if (!card) return false;
+    if (card.hidden || activeTopic !== 'full' || (input.value || '').trim()){
+      input.value = '';
+      activeTopic = 'full';
+      syncPills();
+      apply();
+      card.hidden = false;
+    }
+    var reduce = false;
+    try { reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) {}
+    card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    card.classList.remove('owl-card-highlight');
+    void card.offsetWidth;
+    card.classList.add('owl-card-highlight');
+    setTimeout(function(){ card.classList.remove('owl-card-highlight'); }, 2300);
+    return true;
+  }
+
+  function revealTopicByHash(hash){
+    if (!hash || hash.indexOf('#topic-') !== 0) return false;
+    var id = hash.slice(1);
+    var sec = document.getElementById(id);
+    if (!sec) return false;
+    input.value = '';
+    activeTopic = pills.some(function(b){ return b.getAttribute('data-topic') === id; }) ? id : 'full';
+    syncPills();
+    apply();
+    sec.hidden = false;
+    var reduce = false;
+    try { reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) {}
+    sec.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    return true;
+  }
+
+  root.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#paper-"], a[href^="#topic-"]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    var handled = (href.indexOf('#paper-') === 0) ? revealCardByHash(href) : revealTopicByHash(href);
+    if (handled){
+      e.preventDefault();
+      try {
+        var u = new URL(window.location.href);
+        u.hash = href;
+        window.history.replaceState(null, '', u.pathname + u.search + u.hash);
+      } catch (_) {}
+    }
+  });
+
   pills.forEach(function(btn){
     btn.addEventListener('click', function(){
-      activeCh = parseInt(btn.getAttribute('data-chamber') || '0', 10) || 0;
-      pills.forEach(function(p){ p.setAttribute('aria-pressed', p === btn ? 'true' : 'false'); });
+      activeTopic = btn.getAttribute('data-topic') || 'full';
+      syncPills();
       apply();
     });
   });
+
   input.addEventListener('input', apply);
   input.addEventListener('keydown', function(e){
     if (e.key === 'Enter'){
       e.preventDefault();
       if (e.isComposing || e.keyCode === 229) return;
       apply();
-    } else if (e.key === 'Escape' && (input.value || activeCh !== 0)){
+    } else if (e.key === 'Escape' && (input.value || activeTopic !== 'full')){
       input.value = '';
-      activeCh = 0;
-      pills.forEach(function(p){ p.setAttribute('aria-pressed', p.getAttribute('data-chamber') === '0' ? 'true' : 'false'); });
+      activeTopic = 'full';
+      syncPills();
       apply();
     }
   });
   if (form) form.addEventListener('submit', function(e){ e.preventDefault(); apply(); });
   if (clearBtn) clearBtn.addEventListener('click', function(){
     input.value = '';
-    activeCh = 0;
-    pills.forEach(function(p){ p.setAttribute('aria-pressed', p.getAttribute('data-chamber') === '0' ? 'true' : 'false'); });
+    activeTopic = 'full';
+    syncPills();
     apply();
     input.focus();
   });
@@ -89,40 +161,51 @@
   try {
     var p = new URLSearchParams(window.location.search);
     var q0 = p.get('q');
-    var c0 = parseInt(p.get('chamber') || '0', 10) || 0;
+    var t0 = p.get('topic');
     if (q0) input.value = q0;
-    if (c0 >= 1 && c0 <= chambers.length){
-      activeCh = c0;
-      pills.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-chamber') === String(c0) ? 'true' : 'false'); });
+    if (t0){
+      var cand = (t0.indexOf('topic-') === 0) ? t0 : ('topic-' + t0);
+      if (pills.some(function(b){ return b.getAttribute('data-topic') === cand; })){
+        activeTopic = cand;
+      }
     }
   } catch (_) {}
+  syncPills();
   apply();
+  if (window.location.hash && window.location.hash.indexOf('#paper-') === 0){
+    setTimeout(function(){ revealCardByHash(window.location.hash); }, 30);
+  }
 })();
 
 (function(){
   var root = document.getElementById('owl-library') || document.querySelector('.owl-shell');
   if (!root) return;
 
-  /* 1. Plain-English / Scientist View Toggle (URL query + hash persisted, zero cookies/storage) */
+  /* 1. Plain-English / Scientist View Toggle (Plain-English default, ?view=scientist deep-link) */
   var viewBtns = Array.prototype.slice.call(root.querySelectorAll('.owl-view-btn'));
   var viewNote = document.getElementById('owl-view-status');
+  var techDetails = Array.prototype.slice.call(root.querySelectorAll('details.owl-tech'));
   function setView(mode, pushUrl){
-    var m = (mode === 'plain') ? 'plain' : 'scientist';
+    var m = (mode === 'scientist') ? 'scientist' : 'plain';
     root.setAttribute('data-owl-view', m);
     viewBtns.forEach(function(b){
       b.setAttribute('aria-pressed', b.getAttribute('data-view') === m ? 'true' : 'false');
     });
+    var openState = (m === 'scientist');
+    for (var i = 0; i < techDetails.length; i++){
+      techDetails[i].open = openState;
+    }
     if (viewNote){
       viewNote.textContent = (m === 'plain')
-        ? 'Plain-English View active: showing everyday summaries alongside falsification boundaries.'
-        : 'Scientist View active: showing full Lean 4 counts, omh08 Goldilocks digests, and formal criteria.';
+        ? 'Plain-English View active: showing concise non-specialist summaries with expandable technical details.'
+        : 'Scientist View active: showing full Lean 4 counts, omh08 Goldilocks digests, and technical abstracts.';
     }
     if (pushUrl){
       try {
         var u = new URL(window.location.href);
-        if (m === 'plain') u.searchParams.set('view', 'plain');
+        if (m === 'scientist') u.searchParams.set('view', 'scientist');
         else u.searchParams.delete('view');
-        window.history.replaceState(null, '', u.pathname + u.search + '#view=' + m);
+        window.history.replaceState(null, '', u.pathname + u.search + u.hash);
       } catch (_) {}
     }
   }
@@ -131,27 +214,14 @@
       setView(btn.getAttribute('data-view'), true);
     });
   });
-  var initView = 'scientist';
+  var initView = 'plain';
   try {
     var sp = new URLSearchParams(window.location.search);
-    if (sp.get('view') === 'plain' || window.location.hash.indexOf('view=plain') !== -1) initView = 'plain';
+    if (sp.get('view') === 'scientist' || window.location.hash.indexOf('view=scientist') !== -1) initView = 'scientist';
   } catch (_) {}
   setView(initView, false);
 
-  /* 2. Expandable "How It Can Fail" Honesty Panels */
-  var failBtns = Array.prototype.slice.call(root.querySelectorAll('.owl-fail-toggle'));
-  failBtns.forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var pid = btn.getAttribute('aria-controls');
-      var panel = pid ? document.getElementById(pid) : null;
-      if (!panel) return;
-      var open = btn.getAttribute('aria-expanded') === 'true';
-      btn.setAttribute('aria-expanded', open ? 'false' : 'true');
-      panel.hidden = open;
-    });
-  });
-
-  /* 3. Interactive Explorer Tabs */
+  /* 2. Interactive Explorer Tabs */
   var tabs = Array.prototype.slice.call(root.querySelectorAll('.owl-lab-tab'));
   var panels = Array.prototype.slice.call(root.querySelectorAll('.owl-lab-panel'));
   tabs.forEach(function(tab){
@@ -162,7 +232,7 @@
     });
   });
 
-  /* 4. Zero-Install 672-Byte OMSC01 Binary Capsule Verifier (Exact GF(2^64 - 2^32 + 1) BigInt) */
+  /* 3. Zero-Install 672-Byte OMSC01 Binary Capsule Verifier (Exact GF(2^64 - 2^32 + 1) BigInt) */
   var capOut = document.getElementById('owl-cap-out');
   var capFile = document.getElementById('owl-cap-file');
   var capPresets = {
@@ -322,7 +392,7 @@
   }
   if (capOut) loadPreset('paper01');
 
-  /* 5. Interactive 4-Qubit Stabilizer & Fixed-Frame vs. Clock-Free Lightcone Explorer */
+  /* 4. Interactive 4-Qubit Stabilizer & Fixed-Frame against Clock-Free Lightcone Explorer */
   var simOut = document.getElementById('owl-sim-out');
   var simMode = 'ghz4';
   var errX = [0, 0, 0, 0];
@@ -382,7 +452,6 @@
         addLine(simOut, 'Interpretation: Commuting 4-qubit GHZ stabilizers preserve exact code subspace with zero logical leakage.');
       }
     } else {
-      /* Fixed-Frame Clocked vs. Clock-Free Lightcone Explorer */
       var events = [
         { id: 'E0', t: 0, x: 0 },
         { id: 'E1', t: 2, x: 1 },
