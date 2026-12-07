@@ -347,10 +347,12 @@ for wj ulong wk
 we = get vego wj
 if eq sv_n we sv_n ws
 wsm = true
-for wi ulong sv_n ws
+wi = ulong 0
+while lt wi sv_n ws bound 4194304
 if ne sv_b we wi sv_b ws wi
 wsm = false
 end
+wi = add wi 1
 end
 if wsm
 sv_failx vro7 vtengd sv_off ws sv_n ws
@@ -969,8 +971,10 @@ end
 note ---------------------------------------------------------------- C1 consent boundary (per .html)
 fn sv_lower s ulong to ulong
 ws = sv_snew
-for wj ulong sv_n s
+wj = ulong 0
+while lt wj sv_n s bound 4194304
 sv_push sv_lc sv_b s wj
+wj = add wj 1
 end
 ret ws
 end
@@ -1139,10 +1143,12 @@ fn sv_sleq a ulong b ulong to bool
 if ne sv_n a sv_n b
 ret false
 end
-for wj ulong sv_n a
+wj = ulong 0
+while lt wj sv_n a bound 4194304
 if ne sv_b a wj sv_b b wj
 ret false
 end
+wj = add wj 1
 end
 ret true
 end
@@ -2084,10 +2090,12 @@ fn sv_nodeis node ulong s ulong to bool
 if ne sj_size node sv_n s
 ret false
 end
-for wj ulong sv_n s
+wj = ulong 0
+while lt wj sv_n s bound 4194304
 if ne sj_byte node wj sv_b s wj
 ret false
 end
+wj = add wj 1
 end
 ret true
 end

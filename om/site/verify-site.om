@@ -201,7 +201,8 @@ ret
 end
 wd = long 0
 wneg = false
-for wj ulong sv_n ws
+wj = ulong 0
+while lt wj sv_n ws bound 4194304
 c = sv_b ws wj
 if eq c 123
 wd = add wd 1
@@ -212,6 +213,7 @@ end
 if lt wd 0
 wneg = true
 end
+wj = add wj 1
 end
 if or wneg ne wd 0
 sv_fail vrv6 vtbrace

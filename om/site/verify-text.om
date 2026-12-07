@@ -253,10 +253,12 @@ wn = get vtnn 0
 if gt add i wn sv_n s
 ret false
 end
-for wj ulong wn
+wj = ulong 0
+while lt wj wn bound 4194304
 if ne sv_lc sv_b s add i wj get vtn wj
 ret false
 end
+wj = add wj 1
 end
 ret true
 end
@@ -435,8 +437,10 @@ wn = sv_tlen t wb
 if gt wn 64
 trap 10
 end
-for wj ulong wn
+wj = ulong 0
+while lt wj wn bound 4194304
 put wrep wj get t add wb wj
+wj = add wj 1
 end
 sv_repl s part t wa sv_tlen t wa part wrep 0 wn
 wk = add wk 2
@@ -509,10 +513,12 @@ fn sv_labis t ulong to bool
 if ne sv_n t get vlabn 0
 ret false
 end
-for wj ulong sv_n t
+wj = ulong 0
+while lt wj sv_n t bound 4194304
 if ne sv_b t wj get vlab wj
 ret false
 end
+wj = add wj 1
 end
 ret true
 end
