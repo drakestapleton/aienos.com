@@ -375,7 +375,8 @@ wo = sv_off s
 wn = sv_n s
 wout = ulong 0
 win = false
-for wi ulong wn
+wi = ulong 0
+while lt wi wn bound 4194304
 c = get va add wo wi
 if eq c 60
 win = true
@@ -391,6 +392,7 @@ wout = add wout 1
 end
 end
 end
+wi = add wi 1
 end
 sv_trunc s wout
 end
