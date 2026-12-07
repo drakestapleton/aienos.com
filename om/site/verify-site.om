@@ -377,7 +377,7 @@ end
 note sv_rdial: true when some attr value (attr is class=" or id=") in s[a, b) holds "renda" or never closes.
 fn sv_rdial s ulong a ulong b ulong attr view uchar * to bool
 wi = a
-while true bound 999999
+while true bound 4194304
 wf = sv_findn s attr wi b
 if eq wf VNONE
 ret false
@@ -452,7 +452,7 @@ if not and gt wn len vrnet sv_eqat s wv vrnet
 ret false
 end
 wi = add wv len vrnet
-while lt wi wz bound 999999
+while lt wi wz bound 4194304
 wc = sv_bat s wi
 if eq wc 47
 note Rust boxlink rule: only /tree/... may follow the Radicle repository id.
@@ -493,7 +493,7 @@ wopen = false
 wres = true
 wbx = ulong 0
 wi = ulong 0
-while true bound 999999
+while true bound 4194304
 wl = sv_findb2 s 60 wi
 if eq wl VNONE
 break
@@ -642,7 +642,7 @@ text vta1nam "aria-label does not hold the element's text"
 text vta1unt "unterminated tag or element"
 fn sv_a1 s ulong to void
 wi = ulong 0
-while lt wi sv_n s bound 999999
+while lt wi sv_n s bound 4194304
 wl = sv_findb2 s 60 wi
 if eq wl VNONE
 ret
@@ -693,7 +693,7 @@ note sv_a1row: the children of the row whose content starts at from, up to its c
 fn sv_a1row s ulong from ulong to void
 wd = ulong 0
 wi = from
-while true bound 999999
+while true bound 4194304
 wl = sv_findb2 s 60 wi
 if eq wl VNONE
 sv_fail vra1 vta1unt
@@ -790,9 +790,9 @@ if gt wn wm
 ret false
 end
 wi = ulong 0
-while le add wi wn wm bound 999999
+while le add wi wn wm bound 4194304
 wj = ulong 0
-while and lt wj wn eq sv_lc sv_bat l add wi wj sv_lc sv_bat t wj bound 999999
+while and lt wj wn eq sv_lc sv_bat l add wi wj sv_lc sv_bat t wj bound 4194304
 wj = add wj 1
 end
 if eq wj wn

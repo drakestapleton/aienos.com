@@ -303,7 +303,7 @@ ws = sv_snew
 wb = get vtop 0
 wt = wb
 wok = true
-while true bound 999999
+while true bound 4194304
 if ge wt VACAP
 break
 end
@@ -453,7 +453,7 @@ wstep = len pat
 if eq wstep 0
 wstep = 1
 end
-while true bound 999999
+while true bound 4194304
 wf = sv_find s pat wi
 if eq wf VNONE
 ret wc
@@ -466,7 +466,7 @@ end
 fn sv_rfind s ulong pat view uchar * to ulong
 wl = VNONE
 wi = ulong 0
-while true bound 999999
+while true bound 4194304
 wf = sv_find s pat wi
 if eq wf VNONE
 ret wl

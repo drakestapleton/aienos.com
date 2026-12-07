@@ -411,14 +411,14 @@ end
 
 note Trim White_Space from both ends of [p, e) in buffer sel; start in lkt 6, end in lkt 7.
 fn lk_trim sel uchar p ulong e ulong to void
-while lt p e bound 999999
+while lt p e bound 4194304
 xk = lk_wsat sel p e
 if eq xk 0
 break
 end
 p = add p xk
 end
-while gt e p bound 999999
+while gt e p bound 4194304
 xk = lk_wsb sel p e
 if eq xk 0
 break
@@ -447,7 +447,7 @@ lk_trim 0 p e
 xs = ulong get lkt 6
 xe = ulong get lkt 7
 xo = get lkcn 0
-while lt xs xe bound 999999
+while lt xs xe bound 4194304
 xc = get lkraw xs
 if lk_dash xs xe
 lk_cput 45
@@ -501,7 +501,7 @@ if ge p e
 ret 0
 end
 xv = long 0
-while lt p e bound 999999
+while lt p e bound 4194304
 xc = lk_by sel p
 if or lt xc 48 gt xc 57
 ret 0
@@ -540,7 +540,7 @@ fn lk_utc sel uchar p ulong e ulong to long
 lk_trim sel p e
 xs = ulong get lkt 6
 xe = ulong get lkt 7
-while gt xe xs bound 999999
+while gt xe xs bound 4194304
 if ne lk_by sel sub xe 1 90
 break
 end
@@ -893,14 +893,14 @@ ret lk_sp lk_c i
 end
 
 fn lk_skws i ulong to ulong
-while lk_isws i bound 999999
+while lk_isws i bound 4194304
 i = add i 1
 end
 ret i
 end
 
 fn lk_nsend i ulong to ulong
-while lt i get lkcpn 0 bound 999999
+while lt i get lkcpn 0 bound 4194304
 if lk_isws i
 ret i
 end
@@ -1143,12 +1143,12 @@ if not lk_lit i lkkdd
 ret false
 end
 xq = add i 2
-while lt xq get lkcpn 0 bound 999999
+while lt xq get lkcpn 0 bound 4194304
 if lk_s2k xq
 ret true
 end
 xr = xq
-while lk_an lk_f xr bound 999999
+while lk_an lk_f xr bound 4194304
 xr = add xr 1
 end
 if eq xr xq
@@ -1215,12 +1215,12 @@ if not lk_isws xq
 ret false
 end
 xq = lk_skws xq
-while lt xq get lkcpn 0 bound 999999
+while lt xq get lkcpn 0 bound 4194304
 if lk_s4p xq
 ret true
 end
 xr = xq
-while lk_az lk_f xr bound 999999
+while lk_az lk_f xr bound 4194304
 xr = add xr 1
 end
 if eq xr xq
@@ -1244,7 +1244,7 @@ ret false
 end
 xq = lk_skws xq
 xk = ulong 0
-while true bound 999999
+while true bound 4194304
 xc = lk_f xq
 if not or lk_an xc or or eq xc 46 eq xc 95 eq xc 45
 break
@@ -1260,7 +1260,7 @@ if not lk_az lk_f i
 ret false
 end
 xk = add i 1
-while true bound 999999
+while true bound 4194304
 xc = lk_f xk
 if not or lk_an xc or or eq xc 43 eq xc 46 eq xc 45
 break
@@ -1277,7 +1277,7 @@ note [^\s/@]+:[^\s/@]+@ from u.
 fn lk_s6u u ulong to bool
 xr = u
 xcol = false
-while lt xr get lkcpn 0 bound 999999
+while lt xr get lkcpn 0 bound 4194304
 xc = lk_c xr
 if or lk_sp xc or eq xc 47 eq xc 64
 break
@@ -1347,14 +1347,14 @@ end
 
 fn lk_emr b ulong to bool
 xe = b
-while lk_emd lk_f xe bound 999999
+while lk_emd lk_f xe bound 4194304
 xe = add xe 1
 end
 xj = add b 1
-while lt xj xe bound 999999
+while lt xj xe bound 4194304
 if eq lk_c xj 46
 xl = add xj 1
-while lk_az lk_f xl bound 999999
+while lk_az lk_f xl bound 4194304
 xl = add xl 1
 end
 if and ge sub xl add xj 1 2 lk_wb xl
@@ -1368,7 +1368,7 @@ end
 
 fn lk_ema a ulong to bool
 xs = a
-while gt xs 0 bound 999999
+while gt xs 0 bound 4194304
 if not lk_eml lk_f sub xs 1
 break
 end
@@ -1379,7 +1379,7 @@ ret false
 end
 xok = false
 xj = xs
-while lt xj a bound 999999
+while lt xj a bound 4194304
 if lk_wb xj
 xok = true
 break
@@ -1442,7 +1442,7 @@ if ne xc 47
 ret false
 end
 xr = add i 1
-while lk_seg lk_f xr bound 999999
+while lk_seg lk_f xr bound 4194304
 xr = add xr 1
 end
 ret and gt xr add i 1 eq lk_c xr 47
@@ -1515,7 +1515,7 @@ if not lk_hc lk_f sub d 1
 ret false
 end
 xs = sub d 1
-while true bound 999999
+while true bound 4194304
 xc = lk_f xs
 if lk_hc xc
 if lk_wb xs
@@ -1564,7 +1564,7 @@ end
 
 fn lk_drun q ulong to ulong
 xk = ulong 0
-while lk_nd lk_c add q xk bound 999999
+while lk_nd lk_c add q xk bound 4194304
 if ge add q xk get lkcpn 0
 break
 end
@@ -1601,7 +1601,7 @@ if ne lk_c i 91
 ret false
 end
 xr = add i 1
-while true bound 999999
+while true bound 4194304
 xc = lk_f xr
 if not or lk_hx xc eq xc 58
 break
@@ -1627,7 +1627,7 @@ ret false
 end
 xq = lk_skws add i 3
 xr = xq
-while lk_ad lk_c xr bound 999999
+while lk_ad lk_c xr bound 4194304
 xr = add xr 1
 end
 if eq xr xq
@@ -1651,7 +1651,7 @@ end
 note Decode raw [p, e) into lkcp (input already UTF-8 validated).
 fn lk_decode p ulong e ulong to void
 xn = ulong 0
-while lt p e bound 999999
+while lt p e bound 4194304
 if ge xn len lkcp
 lk_fail lkemfld 0
 end
@@ -1684,7 +1684,7 @@ fn lk_lineok p ulong e ulong line ulong to bool
 xcnt = ulong 0
 xred = false
 xs = p
-while true bound 999999
+while true bound 4194304
 xf = lk_find 0 xs e 9
 if eq xcnt 8
 lk_fail lkem9 line
@@ -1736,7 +1736,7 @@ end
 xpub = true
 xline = ulong 2
 xs = add xl 1
-while lt xs xe bound 999999
+while lt xs xe bound 4194304
 xl = lk_find 0 xs xe 10
 if not lk_lineok xs xl xline
 xpub = false
@@ -1958,7 +1958,7 @@ xe = add xo lk_fl i 6
 put lknf i get lknn 0
 put lknc i 0
 xs = xo
-while true bound 999999
+while true bound 4194304
 xq = lk_nsep xs xe
 lk_trim 1 xs xq
 xa = ulong get lkt 6
@@ -1981,7 +1981,7 @@ end
 end
 
 fn lk_nsep p ulong e ulong to ulong
-while le add p 3 e bound 999999
+while le add p 3 e bound 4194304
 if eq get lkcl p 32
 if eq get lkcl add p 1 124
 if eq get lkcl add p 2 32
@@ -2061,7 +2061,7 @@ xe = add xp lk_rlen 0
 xl = lk_find 0 xp xe 10
 xs = add xl 1
 xline = ulong 2
-while lt xs xe bound 999999
+while lt xs xe bound 4194304
 xl = lk_find 0 xs xe 10
 lk_row xs xl xline
 xline = add xline 1
@@ -2087,7 +2087,7 @@ ret
 end
 xp = lk_roff 1
 xe = add xp lk_rlen 1
-while lt xp xe bound 999999
+while lt xp xe bound 4194304
 xl = lk_lend xp xe
 xt = lk_find 0 xp xl 9
 if lt xt xl
@@ -2117,7 +2117,7 @@ text lkmk3 "limit"
 note Copy raw [p, e) into lkcl unchanged (trimmed by the caller); length in lklast.
 fn lk_copy p ulong e ulong to ulong
 xo = get lkcn 0
-while lt p e bound 999999
+while lt p e bound 4194304
 lk_cput get lkraw p
 p = add p 1
 end
@@ -2139,7 +2139,7 @@ ret
 end
 xp = lk_roff 2
 xe = add xp lk_rlen 2
-while lt xp xe bound 999999
+while lt xp xe bound 4194304
 xl = lk_lend xp xe
 xt = lk_find 0 xp xl 9
 if lt xt xl
@@ -2209,7 +2209,7 @@ xmax = ulong 40
 if dash
 xmax = 48
 end
-while lt p e bound 999999
+while lt p e bound 4194304
 if ge xk xmax
 break
 end
@@ -2312,7 +2312,7 @@ xdg = new uchar 512 0
 xnd = ulong 0
 xip = long 0
 xdot = false
-while lt p e bound 999999
+while lt p e bound 4194304
 xc = get lkraw p
 if and ge xc 48 le xc 57
 if lt xnd 512
@@ -2359,7 +2359,7 @@ end
 fn lk_round dg view uchar 512 nd ulong ip long to ulong
 xv = ulong 0
 xi = long 0
-while lt xi ip bound 999999
+while lt xi ip bound 4194304
 if lt ulong xi nd
 xv = add mul xv 10 ulong get dg ulong xi
 else
@@ -2394,7 +2394,7 @@ xp = lk_roff 3
 xe = add xp lk_rlen 3
 xfs = new ulong 16 0
 xfe = new ulong 16 0
-while lt xp xe bound 999999
+while lt xp xe bound 4194304
 xl = lk_lend xp xe
 xn = lk_fields xp xl xfs xfe
 lk_uline xn xfs xfe
@@ -2526,9 +2526,9 @@ end
 
 fn lk_dom p ulong e ulong to bool
 xs = p
-while lt xs e bound 999999
+while lt xs e bound 4194304
 xt = xs
-while lt xt e bound 999999
+while lt xt e bound 4194304
 if not lk_dtok get lkraw xt
 break
 end
@@ -2583,7 +2583,7 @@ end
 if not lk_rawci add xd 1 e s
 ret false
 end
-while lt p xd bound 999999
+while lt p xd bound 4194304
 xc = lk_lb get lkraw p
 if and ge xc 97 le xc 122
 ret true
@@ -2634,7 +2634,7 @@ if ge xs xe
 ret 0
 end
 xv = ulong 0
-while lt xs xe bound 999999
+while lt xs xe bound 4194304
 xc = get lkraw xs
 if or lt xc 48 gt xc 57
 ret 0
@@ -2659,7 +2659,7 @@ xp = lk_roff 4
 xe = add xp lk_rlen 4
 xfs = new ulong 16 0
 xfe = new ulong 16 0
-while lt xp xe bound 999999
+while lt xp xe bound 4194304
 xl = lk_lend xp xe
 xn = lk_fields xp xl xfs xfe
 lk_aline xn xfs xfe
@@ -2758,7 +2758,7 @@ xp = lk_roff 5
 xe = add xp lk_rlen 5
 xfs = new ulong 16 0
 xfe = new ulong 16 0
-while lt xp xe bound 999999
+while lt xp xe bound 4194304
 xl = lk_lend xp xe
 xn = lk_fields xp xl xfs xfe
 if ge xn 3
@@ -2847,7 +2847,7 @@ end
 note keeper_name(): Renda to Keeper in prose, identifiers untouched; output HTML-escaped.
 fn lk_k o ulong l ulong to void
 xi = ulong 0
-while lt xi l bound 999999
+while lt xi l bound 4194304
 xw = lk_khit o l xi
 if eq xw 0
 xc8 = get lkcl add o xi
@@ -3396,7 +3396,7 @@ note now::linkify: an issue has no forge page and a URL naming github.com is nev
 note so both stay plain text; any other URL is linked as written.
 text lkghd "github.com"
 fn lk_hasgh s ulong e ulong to bool
-while lt s e bound 999999
+while lt s e bound 4194304
 if lk_starts s e lkghd
 ret true
 end
@@ -3627,7 +3627,7 @@ end
 
 note A URL runs to the next White_Space, ')', '"' or '>'.
 fn lk_urlend s ulong e ulong to ulong
-while lt s e bound 999999
+while lt s e bound 4194304
 xc = get lkcl s
 if or eq xc 41 or eq xc 34 eq xc 62
 ret s
@@ -3657,7 +3657,7 @@ if or lk_starts xs xe lkhttps lk_starts xs xe lkhttp
 xt = lk_urlend xs xe
 xskip = xt
 end
-while gt xt xs bound 999999
+while gt xt xs bound 4194304
 if not lk_punct get lkcl sub xt 1
 break
 end
@@ -3675,7 +3675,7 @@ end
 
 fn lk_last s ulong e ulong c uchar to ulong
 xp = e
-while gt xp s bound 999999
+while gt xp s bound 4194304
 xp = sub xp 1
 if eq get lkcl xp c
 ret xp
@@ -3688,7 +3688,7 @@ fn lk_alldg s ulong e ulong to bool
 if ge s e
 ret false
 end
-while lt s e bound 999999
+while lt s e bound 4194304
 if not lk_dg get lkcl s
 ret false
 end
@@ -3719,7 +3719,7 @@ end
 if or eq get lkcl s 47 eq get lkcl sub e 1 47
 ret false
 end
-while lt s e bound 999999
+while lt s e bound 4194304
 xc = get lkcl s
 if not or or lk_lo xc lk_dg xc or or eq xc 47 eq xc 46 or eq xc 95 eq xc 45
 ret false
@@ -3730,7 +3730,7 @@ ret true
 end
 
 fn lk_hasdd s ulong e ulong to bool
-while lt add s 1 e bound 999999
+while lt add s 1 e bound 4194304
 if and eq get lkcl s 46 eq get lkcl add s 1 46
 ret true
 end
@@ -3860,7 +3860,7 @@ end
 note now::linkify: a folder (trailing / or no dot in its last segment) opens as tree, a file as blob.
 fn lk_evdir s ulong e ulong to bool
 q = e
-while gt q s bound 999999
+while gt q s bound 4194304
 c = get lkcl sub q 1
 if eq c 47
 ret true
@@ -3883,7 +3883,7 @@ end
 xb = get lkfc 2
 lk_e xb sub get lkfc 3 xb
 sr_raw lkslash
-while gt e s bound 999999
+while gt e s bound 4194304
 if ne get lkcl sub e 1 47
 break
 end
@@ -4015,7 +4015,7 @@ for xj ulong xn
 if gt xj 0
 xv = get lkperm xj
 xk = xj
-while gt xk 0 bound 999999
+while gt xk 0 bound 4194304
 if le lk_akey get lkperm sub xk 1 lk_akey xv
 break
 end
@@ -5142,7 +5142,7 @@ note One fold per run of equal days in the age-sorted old settled lines.
 fn lk_days1 to void
 xn = get lkn 0
 xj = ulong 0
-while lt xj xn bound 999999
+while lt xj xn bound 4194304
 if lk_old xj
 xe = lk_dayend xj
 lk_dayfold xj xe
@@ -5156,7 +5156,7 @@ end
 fn lk_dayend j ulong to ulong
 xa = get lkperm j
 xk = add j 1
-while lt xk get lkn 0 bound 999999
+while lt xk get lkn 0 bound 4194304
 if lk_old xk
 if not lk_dayeq xa get lkperm xk
 ret xk
@@ -5273,7 +5273,7 @@ end
 fn lk_short o ulong l ulong to void
 xe = add o l
 if lk_endz o xe
-while gt xe o bound 999999
+while gt xe o bound 4194304
 if ne get lkcl sub xe 1 90
 break
 end
@@ -5304,7 +5304,7 @@ xc = lk_find 1 add xb 1 xt 45
 lk_mon xm
 sr_raw lhsp
 xd = add xb 1
-while lt xd xc bound 999999
+while lt xd xc bound 4194304
 if ne get lkcl xd 48
 break
 end
@@ -6149,7 +6149,7 @@ xn = ulong 0
 for xi ulong get lkn 0
 if lk_in xi 8
 xk = xn
-while gt xk 0 bound 999999
+while gt xk 0 bound 4194304
 if not lk_fbefore xi get lkperm sub xk 1
 break
 end

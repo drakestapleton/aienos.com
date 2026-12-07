@@ -106,7 +106,7 @@ wi = ulong 19
 if eq sv_b ws wi 46
 wi = add wi 1
 wd = ulong 0
-while and lt wi wn sv_isdig sv_b ws wi bound 999999
+while and lt wi wn sv_isdig sv_b ws wi bound 4194304
 wi = add wi 1
 wd = add wd 1
 end
@@ -303,7 +303,7 @@ fn sv_vrad node ulong to bool
 ws = sv_jsl node
 wi = len vkrad
 wok = gt sv_n ws wi
-while lt wi sv_n ws bound 999999
+while lt wi sv_n ws bound 4194304
 c = sv_b ws wi
 wv = sv_isdig c
 wv = or wv and ge c 65 le c 90
@@ -329,7 +329,7 @@ wseg = ulong 0
 wnl = ulong 0
 wdots = true
 wok = true
-while lt wi sv_n ws bound 999999
+while lt wi sv_n ws bound 4194304
 c = sv_b ws wi
 if eq c 47
 if or eq wnl 0 wdots
@@ -429,7 +429,7 @@ ret true
 end
 wb = true
 wi = ulong 0
-while lt wi sv_n ws bound 999999
+while lt wi sv_n ws bound 4194304
 if not sv_ins sv_cp ws wi
 wb = false
 end
@@ -771,7 +771,7 @@ end
 ret sv_ins sv_cp sv_ls i
 end
 fn sv_lskip i ulong to ulong
-while sv_lsp i bound 999999
+while sv_lsp i bound 4194304
 i = sv_lnx i
 end
 ret i
@@ -839,14 +839,14 @@ end
 ret wan
 end
 fn sv_lrun i ulong k ulong to ulong
-while sv_lcls i k bound 999999
+while sv_lcls i k bound 4194304
 i = sv_lnx i
 end
 ret i
 end
 fn sv_lrunn i ulong k ulong to ulong
 wn = ulong 0
-while sv_lcls i k bound 999999
+while sv_lcls i k bound 4194304
 i = sv_lnx i
 wn = add wn 1
 end
@@ -984,7 +984,7 @@ if not sv_lisc we 64
 ret false
 end
 wi = sv_lnx wq
-while lt wi we bound 999999
+while lt wi we bound 4194304
 if sv_lisc wi 58
 if lt sv_lnx wi we
 ret true
@@ -1031,7 +1031,7 @@ end
 fn sv_lsecf to bool
 wctx = sv_lctx
 p = sv_lb
-while lt p sv_le bound 999999
+while lt p sv_le bound 4194304
 if sv_lsec p
 if and wctx sv_lrfc p
 p = add p len vrfcval
@@ -1047,7 +1047,7 @@ note email: \b [a-z0-9._%+-]+ @ [a-z0-9.-]+ \. [a-z]{2,} \b
 fn sv_lmail wat ulong to bool
 wok = false
 wi = wat
-while gt wi sv_lb bound 999999
+while gt wi sv_lb bound 4194304
 wp = sv_pv sv_ls wi
 if not sv_lcls wp 3
 break
@@ -1065,7 +1065,7 @@ ret false
 end
 wr = sv_lrun add wat 1 4
 wd = sv_lnx add wat 1
-while lt wd wr bound 999999
+while lt wd wr bound 4194304
 if sv_lisc wd 46
 wl = sv_lrunn add wd 1 5
 if ge wl 2
@@ -1180,7 +1180,7 @@ if not sv_lcls wj 0
 ret false
 end
 wdot = false
-while true bound 999999
+while true bound 4194304
 if sv_lisc wj 46
 if wdot
 ret false
@@ -1216,7 +1216,7 @@ end
 wi = p
 for wg ulong 4
 wn = ulong 0
-while sv_ldig wi bound 999999
+while sv_ldig wi bound 4194304
 wi = sv_lnx wi
 wn = add wn 1
 end
@@ -1267,7 +1267,7 @@ wq = sv_lskip wq
 if not sv_ladig wq
 ret false
 end
-while sv_ladig wq bound 999999
+while sv_ladig wq bound 4194304
 wq = add wq 1
 end
 ret not sv_lw wq
@@ -1282,7 +1282,7 @@ sv_failx vrl vtls add sv_off sv_ls sv_lb sub sv_le sv_lb
 ret false
 end
 wp = sv_lb
-while lt wp sv_le bound 999999
+while lt wp sv_le bound 4194304
 if sv_lisc wp 64
 if sv_lmail wp
 sv_fail vrl vtle
@@ -1296,7 +1296,7 @@ end
 wp = sv_lnx wp
 end
 wp = sv_lb
-while lt wp sv_le bound 999999
+while lt wp sv_le bound 4194304
 if sv_lpriv wp
 sv_failx vrl vtlp add sv_off sv_ls sv_lb sub sv_le sv_lb
 ret false
@@ -1338,7 +1338,7 @@ ret false
 end
 put vlx 2 ws
 wi = len vlhead
-while lt wi wn bound 999999
+while lt wi wn bound 4194304
 we = sv_find ws vtnl wi
 sv_lrow wi we
 wi = add we 1

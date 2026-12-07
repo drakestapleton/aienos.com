@@ -44,7 +44,7 @@ if lt fd 0
 st_fail fail
 end
 n = ulong 0
-while true bound 999999
+while true bound 4194304
 r = read int fd rdbuf n sub len rdbuf n
 if lt r 0
 st_fail fail
@@ -78,7 +78,7 @@ end
 
 fn rd_find pattern view uchar * pos ulong finish ulong to ulong
 p = pos
-while lt p finish bound 999999
+while lt p finish bound 4194304
 if rd_at pattern p
 ret p
 end
@@ -108,7 +108,7 @@ end
 
 fn rd_ihas pattern view uchar * pos ulong finish ulong to bool
 p = pos
-while lt p finish bound 999999
+while lt p finish bound 4194304
 if rd_iat pattern p
 ret le add p len pattern finish
 end
@@ -119,7 +119,7 @@ end
 
 fn rd_eol pos ulong to ulong
 p = pos
-while lt p get rdlen 0 bound 999999
+while lt p get rdlen 0 bound 4194304
 if eq get rdbuf p 10
 ret p
 end
@@ -251,7 +251,7 @@ st_fail RD0002
 end
 p = add rd_eol p 1
 c = ulong 0
-while lt p get rdlen 0 bound 999999
+while lt p get rdlen 0 bound 4194304
 if ne get rdbuf p 124
 break
 end

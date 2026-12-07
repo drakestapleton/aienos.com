@@ -221,7 +221,7 @@ end
 
 fn sd_member node ulong arr ulong to bool
 item = sj_first arr
-while ne item 0 bound 999999
+while ne item 0 bound 4194304
 if sj_same node item
 ret true
 end
@@ -232,7 +232,7 @@ end
 
 fn sd_find arr ulong key view uchar * value ulong to ulong
 item = sj_first arr
-while ne item 0 bound 999999
+while ne item 0 bound 4194304
 if sj_same sd_get item key value
 ret item
 end
@@ -243,7 +243,7 @@ end
 
 fn sd_named arr ulong value view uchar * to ulong
 item = sj_first arr
-while ne item 0 bound 999999
+while ne item 0 bound 4194304
 if sj_eq sd_get item dkid value
 ret item
 end
@@ -288,13 +288,13 @@ item = sj_first arr
 if eq item 0
 exit 72
 end
-while ne item 0 bound 999999
+while ne item 0 bound 4194304
 ident = sd_get item dkid
 if not sd_member sd_get item key allowed
 exit 72
 end
 other = sj_next item
-while ne other 0 bound 999999
+while ne other 0 bound 4194304
 if sj_same ident sd_get other dkid
 exit 72
 end
@@ -321,7 +321,7 @@ allowed = sd_arr root dkastate
 item = sj_first arr
 top = ulong 0
 gap = false
-while ne item 0 bound 999999
+while ne item 0 bound 4194304
 value = sd_get item dkstate
 if not sd_member value allowed
 exit 72
@@ -353,7 +353,7 @@ end
 fn sd_check_attempts root ulong to void
 arr = sd_arr root dkattemp
 item = sj_first arr
-while ne item 0 bound 999999
+while ne item 0 bound 4194304
 row = sd_find sd_arr root dkturing dkid sd_get item dkid
 if eq row 0
 exit 72
@@ -486,7 +486,7 @@ sr_raw dfoot
 sr_raw dqs
 if gt len txt 3
 k = ulong 3
-while lt k len txt bound 999999
+while lt k len txt bound 4194304
 b = get txt k
 if or lt b 48 gt b 57
 break
@@ -561,7 +561,7 @@ end
 if lt colon len txt
 start = add colon 1
 finish = start
-while lt finish len txt bound 999999
+while lt finish len txt bound 4194304
 b = get txt finish
 if or lt b 48 gt b 57
 break
@@ -579,7 +579,7 @@ end
 
 fn sd_citation txt view uchar * to bool
 start = ulong 0
-while lt start len txt bound 999999
+while lt start len txt bound 4194304
 if gt get txt start 32
 break
 end
@@ -605,13 +605,13 @@ end
 end
 end
 finish = start
-while lt finish len txt bound 999999
+while lt finish len txt bound 4194304
 if le get txt finish 32
 break
 end
 finish = add finish 1
 end
-while gt finish start bound 999999
+while gt finish start bound 4194304
 b = get txt sub finish 1
 if not or or eq b 44 eq b 59 eq b 58
 break
@@ -726,7 +726,7 @@ text dattkeep "</strong><span>failed attempt, kept on the record</span></div><p>
 text dledto " Led to "
 fn sd_attempts root ulong level ulong to void
 item = sj_first sd_arr root dkattemp
-while ne item 0 bound 999999
+while ne item 0 bound 4194304
 if sj_same sd_get item dkbeside level
 sr_raw dattempt
 sd_value item dkid
@@ -750,7 +750,7 @@ sr_raw dladopen
 sd_current root
 sr_raw dladhint
 item = sj_first sd_arr root dkladder
-while ne item 0 bound 999999
+while ne item 0 bound 4194304
 sr_raw dstep
 sd_value item dkstate
 sr_raw dstlev
@@ -844,7 +844,7 @@ end
 fn sd_cards root ulong to void
 sr_raw dcards
 item = sj_first sd_arr root dkturing
-while ne item 0 bound 999999
+while ne item 0 bound 4194304
 sd_turing_card item
 item = sj_next item
 end
@@ -881,7 +881,7 @@ end
 fn sd_group arr ulong cls ulong to void
 count = ulong 0
 item = sj_first arr
-while ne item 0 bound 999999
+while ne item 0 bound 4194304
 if sj_same sd_get item dkclass cls
 count = add count 1
 end
@@ -902,7 +902,7 @@ sr_raw dh3end
 sd_class_intro cls
 sr_raw dul
 item = sj_first arr
-while ne item 0 bound 999999
+while ne item 0 bound 4194304
 if sj_same sd_get item dkclass cls
 sr_raw diitem
 sd_value item dkid
@@ -932,7 +932,7 @@ text dimplbox "<div class=\"rs-impl\">"
 fn sd_implementation_data root ulong to void
 sr_raw dimplbox
 item = sj_first sd_arr root dkacls
-while ne item 0 bound 999999
+while ne item 0 bound 4194304
 sd_group sd_arr root dkimpl item
 item = sj_next item
 end
@@ -972,7 +972,7 @@ sd_value root dkhier
 sr_raw dpend
 sr_raw dul
 item = sj_first sd_arr root dkcaveat
-while ne item 0 bound 999999
+while ne item 0 bound 4194304
 sr_raw dli
 sj_emit item
 sr_raw dliend
@@ -988,7 +988,7 @@ sr_raw dulend
 sr_raw dabhead
 sr_raw ddlist
 item = sj_first sd_arr root dkabbrev
-while ne item 0 bound 999999
+while ne item 0 bound 4194304
 sr_raw ddt
 sd_value item dkshort
 sr_raw ddd
@@ -1033,7 +1033,7 @@ end
 fn sd_content_cards arr ulong to void
 sr_raw dcardgr
 item = sj_first arr
-while ne item 0 bound 999999
+while ne item 0 bound 4194304
 sd_content_card item
 item = sj_next item
 end
@@ -1042,7 +1042,7 @@ end
 
 fn sd_paragraphs arr ulong to void
 item = sj_first arr
-while ne item 0 bound 999999
+while ne item 0 bound 4194304
 sr_raw dp
 sj_emit item
 sr_raw dpend
@@ -1090,7 +1090,7 @@ sd_value node dkintro
 sr_raw dehd2
 sr_raw deorder
 item = sj_first sd_arr node dkorder
-while ne item 0 bound 999999
+while ne item 0 bound 4194304
 sr_raw dli
 sr_raw dstrong
 sd_value item dktitle
@@ -1194,7 +1194,7 @@ if gt sj_len caps 0
 sr_raw dcaphead
 sr_raw dul
 item = sj_first caps
-while ne item 0 bound 999999
+while ne item 0 bound 4194304
 sr_raw dli
 sj_emit item
 sr_raw dliend
@@ -1250,7 +1250,7 @@ sr_raw drcptin
 root = sj_load dcopy
 sr_raw dcardgr
 item = sj_first sd_arr root dkrcpts
-while ne item 0 bound 999999
+while ne item 0 bound 4194304
 sd_receipt item
 item = sj_next item
 end

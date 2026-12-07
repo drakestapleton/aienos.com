@@ -244,7 +244,7 @@ ret false
 end
 wi = len veng
 wseg = ulong 0
-while lt wi wn bound 999999
+while lt wi wn bound 4194304
 c = sv_b ws wi
 if eq c 47
 if eq wseg 0
@@ -479,7 +479,7 @@ note vax[1] where the scan resumes. Title, script and style bodies are skipped t
 note VNONE at the end, or when the head is malformed (vhd[2] = 1).
 fn sv_hnext h ulong i ulong to ulong
 we = get vhd 1
-while true bound 999999
+while true bound 4194304
 wl = sv_findx h vxlt i we false
 if eq wl VNONE
 ret VNONE
@@ -514,7 +514,7 @@ end
 fn sv_hclose h ulong from ulong to ulong
 we = get vhd 1
 wi = from
-while true bound 999999
+while true bound 4194304
 wl = sv_findx h vxclo wi we false
 if eq wl VNONE
 ret VNONE
@@ -529,7 +529,7 @@ end
 note sv_hrange_blank: [a, b) of h is empty or only Unicode whitespace (str::trim().is_empty()).
 fn sv_rblank h ulong a ulong b ulong to bool
 wi = a
-while lt wi b bound 999999
+while lt wi b bound 4194304
 if not sv_ins sv_cp h wi
 ret false
 end
@@ -542,7 +542,7 @@ fn sv_htitle h ulong to bool
 wn = ulong 0
 wb = false
 wi = get vhd 0
-while true bound 999999
+while true bound 4194304
 wl = sv_hnext h wi
 if eq wl VNONE
 break
@@ -573,7 +573,7 @@ note sv_hmeta: oracle check_head meta(key): the first meta tag whose name (else 
 note and whose content is not blank; its content offset (vav[0] its length) or VNONE.
 fn sv_hmeta h ulong key view uchar * to ulong
 wi = get vhd 0
-while true bound 999999
+while true bound 4194304
 wl = sv_hnext h wi
 if eq wl VNONE
 ret VNONE
@@ -620,7 +620,7 @@ fn sv_hcanon h ulong u ulong to bool
 wn = ulong 0
 wok = true
 wi = get vhd 0
-while true bound 999999
+while true bound 4194304
 wl = sv_hnext h wi
 if eq wl VNONE
 break
@@ -670,7 +670,7 @@ note sv_hnolang: the site has no translations (Drake, 2026-11-11), so no link in
 note hreflang alternate, whatever the language (oracle.rs check_head).
 fn sv_hnolang h ulong to bool
 wi = get vhd 0
-while true bound 999999
+while true bound 4194304
 wl = sv_hnext h wi
 if eq wl VNONE
 ret true
@@ -796,7 +796,7 @@ note sv_nosc: some <noscript> outside hidden elements (oracle noscript) links /c
 fn sv_nosc h ulong to bool
 wm = sv_strip h 23
 wi = ulong 0
-while true bound 999999
+while true bound 4194304
 wa = sv_findc wm vxnoso wi
 if eq wa VNONE
 sv_drop wm
@@ -847,7 +847,7 @@ end
 note sv_resolve: oracle resolve_asset for the URL [a, a+n) of slot s.
 fn sv_resolve s ulong a ulong n ulong to bool
 wl = ulong 0
-while lt wl n bound 999999
+while lt wl n bound 4194304
 c = sv_b s add a wl
 if or eq c 63 eq c 35
 break
@@ -858,7 +858,7 @@ if or eq wl 0 eq sv_b s add a sub wl 1 47
 ret false
 end
 wi = ulong 0
-while and lt wi wl eq sv_b s add a wi 47 bound 999999
+while and lt wi wl eq sv_b s add a wi 47 bound 4194304
 wi = add wi 1
 end
 if eq wi wl
@@ -894,7 +894,7 @@ end
 fn sv_assets h ulong to void
 wm = sv_strip h 0
 wi = ulong 0
-while true bound 999999
+while true bound 4194304
 wl = sv_findb2 wm 60 wi
 if eq wl VNONE
 break
@@ -949,12 +949,12 @@ note sv_hastokc: ASCII-whitespace-separated token equal to tok ignoring ASCII ca
 fn sv_hastokc s ulong v ulong n ulong tok view uchar * to bool
 wi = v
 we = add v n
-while lt wi we bound 999999
-while and lt wi we sv_aws sv_b s wi bound 999999
+while lt wi we bound 4194304
+while and lt wi we sv_aws sv_b s wi bound 4194304
 wi = add wi 1
 end
 wst = wi
-while and lt wi we not sv_aws sv_b s wi bound 999999
+while and lt wi we not sv_aws sv_b s wi bound 4194304
 wi = add wi 1
 end
 if and gt wi wst eq sub wi wst len tok
@@ -984,7 +984,7 @@ if or sv_has wl vxfg sv_has wl vxfs
 sv_fail vrc1 vtfont
 end
 wi = ulong 0
-while true bound 999999
+while true bound 4194304
 wa = sv_find wl vxscro wi
 if eq wa VNONE
 break
@@ -1025,7 +1025,7 @@ if and ge n 2 eq sv_b s add v 1 47
 ret false
 end
 wi = v
-while lt wi add v n bound 999999
+while lt wi add v n bound 4194304
 if or eq sv_b s wi 92 sv_ins sv_cp s wi
 ret false
 end
@@ -1084,7 +1084,7 @@ end
 fn sv_cfoot wr ulong to void
 wlast = VNONE
 wi = ulong 0
-while true bound 999999
+while true bound 4194304
 wa = sv_fclass wr wi vsfoot
 if eq wa VNONE
 break
@@ -1148,7 +1148,7 @@ ret true
 end
 fn sv_rlt s ulong wpos ulong to ulong
 wi = wpos
-while gt wi 0 bound 999999
+while gt wi 0 bound 4194304
 wi = sub wi 1
 if eq sv_b s wi 60
 ret wi
@@ -1159,7 +1159,7 @@ end
 note sv_quotes: without_sourced_quotes on the newest slot s, in place. False on a quote failure.
 fn sv_quotes s ulong to bool
 wfrom = ulong 0
-while true bound 999999
+while true bound 4194304
 wat = sv_find s vxqattr wfrom
 if eq wat VNONE
 ret true
@@ -1236,7 +1236,7 @@ fn sv_qstr s ulong to void
 for wk ulong get vqc 0
 wq = get vqin wk
 wn = sv_n wq
-while true bound 999999
+while true bound 4194304
 wf = sv_finda s 0 sv_n s sv_off wq wn
 if eq wf VNONE
 break
@@ -1277,7 +1277,7 @@ ret we
 end
 fn sv_vblocks s ulong to void
 wi = ulong 0
-while true bound 999999
+while true bound 4194304
 wl = sv_findb2 s 60 wi
 if eq wl VNONE
 ret
@@ -1293,7 +1293,7 @@ end
 end
 fn sv_vtags s ulong to void
 wi = ulong 0
-while true bound 999999
+while true bound 4194304
 wl = sv_findb2 s 60 wi
 if eq wl VNONE
 ret
@@ -1312,7 +1312,7 @@ fn sv_lend s ulong wi ulong to ulong
 we = VNONE
 if sv_eqat s wi vxlk1
 wj = add wi 2
-while and lt wj sv_n s not or eq sv_b s wj 41 sv_ins sv_cp s wj bound 999999
+while and lt wj sv_n s not or eq sv_b s wj 41 sv_ins sv_cp s wj bound 4194304
 wj = add wj sv_cpl s wj
 end
 if and lt wj sv_n s eq sv_bat s wj 41
@@ -1329,7 +1329,7 @@ wj = add wi 7
 end
 if ne wj VNONE
 if and lt wj sv_n s not sv_sat s wj
-while and lt wj sv_n s not sv_sat s wj bound 999999
+while and lt wj sv_n s not sv_sat s wj bound 4194304
 wj = add wj sv_cpl s wj
 end
 we = wj
@@ -1400,7 +1400,7 @@ ret true
 end
 if and eq sub e i 2 sv_eqatc t i vxus2
 wj = i
-while gt wj 0 bound 999999
+while gt wj 0 bound 4194304
 wp = sv_pv t wj
 if not sv_ins sv_cp t wp
 if sv_isdig sv_b t wp
@@ -1501,7 +1501,7 @@ wk = add wk 2
 end
 end
 fn sv_qrep s ulong p view uchar * to void
-while true bound 999999
+while true bound 4194304
 wf = sv_find s p 0
 if eq wf VNONE
 ret
@@ -1558,7 +1558,7 @@ fn sv_wdtext s ulong a ulong b ulong to void
 for wk ulong sv_tcount vwdph
 wp = sv_tat vwdph wk
 wi = a
-while lt wi b bound 999999
+while lt wi b bound 4194304
 wf = sv_findx s part vwdph wp sv_tlen vwdph wp wi b true
 if eq wf VNONE
 wi = b
@@ -1601,7 +1601,7 @@ fn sv_rfin s ulong a ulong b ulong to void
 for wk ulong sv_tcount vrfph
 wp = sv_tat vrfph wk
 wi = a
-while lt wi b bound 999999
+while lt wi b bound 4194304
 wf = sv_findx s part vrfph wp sv_tlen vrfph wp wi b true
 if eq wf VNONE
 wi = b
@@ -1619,7 +1619,7 @@ if eq we VNONE
 we = b
 end
 wr = i
-while lt wr we bound 999999
+while lt wr we bound 4194304
 wf = sv_findx s vwdrw wr b false
 if or eq wf VNONE ge wf we
 wr = we
@@ -1638,7 +1638,7 @@ for wk ulong 3
 put vwdc wk 0
 end
 wc = ulong 0
-while lt wc sv_n s bound 999999
+while lt wc sv_n s bound 4194304
 wn = sv_wdnext s wc
 for wk ulong sv_tcount vwdph
 wp = sv_tat vwdph wk
