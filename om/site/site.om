@@ -436,9 +436,13 @@ end
 end
 
 note Navigation projection runs after rendering, before CSP finalization. Source artifacts and examples remain unchanged.
+note /repos/ intentionally exposes direct GitHub mirror links alongside Interplane Forge buttons.
 fn st_project_links row ulong to void
 suffix = new uchar 1024 0
 full = new uchar 8192 0
+if st_match row 0 rpor
+ret
+end
 sn = st_html_path row suffix
 pn = st_path part suffix 0 sn full
 sh_load part full 0 pn
