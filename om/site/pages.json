@@ -858,6 +858,19 @@
     "english": "/droids/"
   },
   {
+    "path": "/repos/",
+    "title": "Open-Source Breakthroughs & Public Repositories",
+    "description": "Twelve standalone pure seeded-Omega public repositories across encrypted healthcare and finance AI, zero-C TLS 1.3 and deadlock tracing, proof-grounded AI, 4D SU(3) Yang-Mills, 0-ULP FP64-on-BF16 and Lille FMM, 2D qLDPC, prime gaps, combinatorics, exact ATSP, and the Library of Liberty.",
+    "area": "SI",
+    "mode": "render",
+    "source": "",
+    "kind": "Page",
+    "published": "2026-12-07",
+    "image": "/og.png",
+    "doi": "",
+    "english": "/repos/"
+  },
+  {
     "path": "/blog/introducing-omega-droids/",
     "title": "Droids, Not Bots or Agents: Science-Driven Intelligence in Under 30 KB",
     "description": "Why I refused to build another cloud chatbot wrapper and built pure seeded-Omega droids rooted in 13 Lean 4 theorems, 4 negative controls, and the 3-Droid Science Council.",

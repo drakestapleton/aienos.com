@@ -295,6 +295,9 @@ end
 if drd_page route
 ret
 end
+if rpo_page route
+ret
+end
 if sec_page route
 ret
 end

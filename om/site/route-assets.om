@@ -5,6 +5,7 @@ text sralpha "/v1/"
 text srsi2 "/si-2/"
 text srvrd "/verdant/"
 text srdrd "/droids/"
+text srrpo "/repos/"
 text srsec "/security/"
 text srpress "/press/"
 text srblgr "/blog/rented-intelligence-or-owned-compute/"
@@ -89,6 +90,10 @@ ret
 end
 if st_match row 0 srdrd
 drd_css
+ret
+end
+if st_match row 0 srrpo
+rpo_css
 ret
 end
 if st_match row 0 srsec
