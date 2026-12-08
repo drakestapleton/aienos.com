@@ -38,6 +38,9 @@ text srwlab "/wave-lab/"
 text srwflw "/water-flow/"
 text srofrt "/frontier/"
 text srlib "/library/"
+text srprnc "/principia/"
+text srcnt "/connect/"
+text srnewsl "/newsletter/"
 text srrfom "/omega/reference/"
 text srsbpg "/still-building/"
 text sragas "<link rel=\"stylesheet\" href=\"/assets/agora.css\"><script defer src=\"/js/agora.js\"></script>"
@@ -142,6 +145,14 @@ ret
 end
 if st_match row 0 srlib
 sr_raw srlibcs
+ret
+end
+if st_match row 0 srprnc
+prn_css
+ret
+end
+if or st_match row 0 srcnt st_match row 0 srnewsl
+cnt_css
 ret
 end
 if st_match row 0 srsbpg

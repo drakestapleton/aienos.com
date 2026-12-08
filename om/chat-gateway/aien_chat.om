@@ -47,6 +47,21 @@ note arSt[0]=N [1]=seed [2]=maxBatches [3]=tick [4]=digest [5]=0 [6]=0 [7]=0
 global arTickNs ulong 4
 global arFrameBuf uchar 4096
 
+note Pure-OM-2 Newsletter & Connect storage (chmod 600 append-only local TSV)
+global nlDbPath uchar 512
+global nlDbLen ulong 1
+global nlFileBuf uchar 1048576
+global nlEmail uchar 256
+global nlEmailLow uchar 256
+global nlGithub uchar 160
+global nlNote uchar 1024
+global nlWeb uchar 256
+global nlTok uchar 64
+global nlQTok uchar 64
+global nlLineEmail uchar 256
+global nlLens ulong 8
+note nlLens: [0]=email [1]=github [2]=note [3]=web [4]=fileLen [5]=qtokLen [6]=lineEmailLen [7]=matchedActive
+
 text cgBanner "=== AIEN PURE-OM-2 CHAT GATEWAY (ZERO PYTHON, ZERO LIBC) ===\n"
 text cgListening "Listening on "
 text cgColon ":"
@@ -137,6 +152,55 @@ text arQKeyWy "wy"
 text arQKeyWd "wdown"
 text arQKeySd "seed"
 text arQKeyBt "batches"
+
+text nlDefPath "/var/lib/aien-newsletter/subscribers.tsv"
+text nlPNl1 "/allen/api/newsletter"
+text nlPNl2 "/aien/api/newsletter"
+text nlPUns1 "/allen/api/unsubscribe"
+text nlPUns2 "/aien/api/unsubscribe"
+text nlHdrHtml "Content-Type: text/html; charset=utf-8"
+text nlStatus429 "HTTP/1.1 429 Too Many Requests"
+text nlStatus500 "HTTP/1.1 500 Internal Server Error"
+text nlKAccept "accept:"
+text nlAppJson "application/json"
+text nlTextHtml "text/html"
+text nlKEmail "email"
+text nlKGithub "github"
+text nlKNote "note"
+text nlKWeb "website"
+text nlQUnsub "unsubscribe"
+text nlQTokK "token"
+text nlJEmail "\"email\""
+text nlJGithub "\"github\""
+text nlJNote "\"note\""
+text nlJWeb "\"website\""
+text nlActive "ACTIVE"
+text nlUnsub "UNSUB"
+text nlUnsubNote "1-click-unsubscribe"
+text nlTitleOk "Subscribed | AI Research & Omega Dispatch"
+text nlTitleErr "Unable to Subscribe | AI Research & Omega Dispatch"
+text nlTitleUns "Unsubscribed | AI Research & Omega Dispatch"
+text nlHtmlHead "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>"
+text nlHtmlHead2 "</title><link rel=\"stylesheet\" href=\"/assets/site-tokens.css\"><style>body{margin:0;background:var(--bg-base,#060a12);color:var(--text-primary,#f3f6fb);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.65;padding:32px 20px}.nl-box{max-width:680px;margin:24px auto;padding:28px;background:var(--bg-card,#0c1320);border:1px solid var(--border-strong,#2d3d58);border-top:3px solid var(--strand-a,#22d3ee);border-radius:10px}h1{margin:0 0 12px;font-size:28px;line-height:1.15}p{margin:0 0 14px;color:var(--text-secondary,#a3b1c6)}code{font-family:ui-monospace,monospace;color:var(--accent-green,#34d399)}.nl-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.nl-btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:8px;background:var(--btn-primary-bg,#2563eb);color:#fff;text-decoration:none;font-weight:700}.nl-btn-s{background:var(--bg-surface,#090f1a);border:1px solid var(--border-strong,#2d3d58);color:var(--text-primary,#f3f6fb)}</style></head><body><main class=\"nl-box\">"
+text nlHtmlFoot "</main></body></html>\n"
+text nlH1Sub "<h1>Subscribed to AI Research &amp; Omega Dispatch</h1><p>Confirmed address: <code>"
+text nlH1Dup "<h1>Already subscribed</h1><p>This email address is already active on AI Research &amp; Omega Dispatch: <code>"
+text nlH1Sub2 "</code></p><p>Zero trackers, zero cookies, never sold. Use this 1-click link any time to remove your address immediately: <a href=\"/aien/api/newsletter?unsubscribe="
+text nlH1Sub3 "\">1-click unsubscribe</a></p><div class=\"nl-acts\"><a class=\"nl-btn\" href=\"/connect/\">Back to Connect</a><a class=\"nl-btn nl-btn-s\" href=\"/principia/\">Omega-Principia-1</a><a class=\"nl-btn nl-btn-s\" href=\"/\">Home</a></div>"
+text nlH1Bad "<h1>Submission rejected</h1><p>"
+text nlH1Bad2 "</p><div class=\"nl-acts\"><a class=\"nl-btn\" href=\"/connect/\">Return to form</a><a class=\"nl-btn nl-btn-s\" href=\"/\">Home</a></div>"
+text nlH1Uns "<h1>Unsubscribed</h1><p>Your address has been removed from future AI Research &amp; Omega Dispatch updates. Zero tracking cookies remain.</p><div class=\"nl-acts\"><a class=\"nl-btn\" href=\"/connect/\">Back to Connect</a><a class=\"nl-btn nl-btn-s\" href=\"/\">Home</a></div>"
+text nlH1UnsNo "<h1>Token not found</h1><p>No active subscription matched that unsubscribe token, or it was already removed.</p><div class=\"nl-acts\"><a class=\"nl-btn\" href=\"/connect/\">Back to Connect</a><a class=\"nl-btn nl-btn-s\" href=\"/\">Home</a></div>"
+text nlMsgBadEmail "Please enter a valid email address."
+text nlMsgSpam "Submission could not be accepted."
+text nlMsgRate "Too many recent signups. Please wait a minute and try again."
+text nlMsgStore "Unable to store subscription right now."
+text nlJsonSub "{\"ok\":true,\"status\":\"subscribed\",\"unsubscribe_token\":\""
+text nlJsonDup "{\"ok\":true,\"status\":\"already_subscribed\",\"unsubscribe_token\":\""
+text nlJsonEnd "\"}\n"
+text nlJsonBad "{\"ok\":false,\"error\":\"invalid_request\",\"message\":\""
+text nlJsonUns "{\"ok\":true,\"status\":\"unsubscribed\"}\n"
+text nlJsonUnsNo "{\"ok\":false,\"error\":\"not_found\",\"message\":\"Token not found.\"}\n"
 
 note ========================================================================
 note Grounded Pure-Omega Knowledge Base (17 topics + smart fallback)
@@ -529,6 +593,7 @@ ret true
 end
 
 fn cgLoadArgs to void
+darg = new uchar 512 0
 put cgCfg 0 100
 put cgCfg 1 64
 put cgCfg 2 0
@@ -559,6 +624,19 @@ u = cgParseU part arg 0 ulong k
 if and gt u 0 le u 65535
 put cgCfg 5 u
 end
+end
+end
+for di ulong len nlDefPath bound 512
+put nlDbPath di get nlDefPath di
+end
+put nlDbLen 0 len nlDefPath
+if gt ac 4
+dk = argread 4 darg 0 512
+if and gt dk 0 le dk 500
+for dj ulong ulong dk bound 512
+put nlDbPath dj get darg dj
+end
+put nlDbLen 0 ulong dk
 end
 end
 end
@@ -2074,6 +2152,1022 @@ ok = cgOutFlushOk cfd
 end
 
 note ========================================================================
+note Pure-OM-2 Sovereign Newsletter (/aien/api/newsletter & /unsubscribe)
+note ========================================================================
+
+fn nlIsHex c uchar to bool
+if and ge c 48 le c 57
+ret true
+end
+if and ge c 97 le c 102
+ret true
+end
+if and ge c 65 le c 70
+ret true
+end
+ret false
+end
+
+fn nlHexVal c uchar to ulong
+if and ge c 48 le c 57
+ret ulong sub c 48
+end
+if and ge c 97 le c 102
+ret add 10 ulong sub c 97
+end
+if and ge c 65 le c 70
+ret add 10 ulong sub c 65
+end
+ret 0
+end
+
+fn nlIsHexLower c uchar to bool
+if and ge c 48 le c 57
+ret true
+end
+if and ge c 97 le c 102
+ret true
+end
+ret false
+end
+
+fn nlWantsJson to bool
+total = get cgCfg 6
+hdrEnd = cgFindHdrEnd total
+if eq hdrEnd 0
+ret false
+end
+for i ulong hdrEnd bound 16384
+if cgMatchReqCi i hdrEnd nlKAccept
+leol = i
+while lt leol hdrEnd bound 16384
+ch = get cgReqBuf leol
+if or eq ch 13 eq ch 10
+break
+end
+leol = add leol 1
+end
+hasJson = false
+hasHtml = false
+for j ulong sub leol i bound 1024
+p = add i j
+if cgMatchReqCi p leol nlAppJson
+hasJson = true
+end
+if cgMatchReqCi p leol nlTextHtml
+hasHtml = true
+end
+end
+ret and hasJson not hasHtml
+end
+end
+ret false
+end
+
+fn nlOutEmailHtml to void
+n = get nlLens 0
+for i ulong n bound 256
+c = get nlEmailLow i
+if eq c 60
+cgOutByte 38
+cgOutByte 108
+cgOutByte 116
+cgOutByte 59
+else
+if eq c 62
+cgOutByte 38
+cgOutByte 103
+cgOutByte 116
+cgOutByte 59
+else
+if eq c 38
+cgOutByte 38
+cgOutByte 97
+cgOutByte 109
+cgOutByte 112
+cgOutByte 59
+else
+if eq c 34
+cgOutByte 38
+cgOutByte 113
+cgOutByte 117
+cgOutByte 111
+cgOutByte 116
+cgOutByte 59
+else
+cgOutByte c
+end
+end
+end
+end
+end
+end
+
+fn nlSendHtmlHead cfd int st view uchar * title view uchar * to void
+cgOutReset
+cgOutLine st
+cgOutLine nlHdrHtml
+cgOutLine cgHdrNoStore
+cgOutLine cgHdrPriv
+cgOutLine cgHdrZero
+cgOutLine cgHdrBack
+cgOutLine cgHdrClose
+cgOutCrlf
+cgOutText nlHtmlHead
+cgOutText title
+cgOutText nlHtmlHead2
+end
+
+fn nlSendSubRes cfd int isDup bool to void
+if nlWantsJson
+cgOutReset
+cgOutLine cgStatus200
+cgOutLine cgHdrJson
+cgOutLine cgHdrNoStore
+cgOutLine cgHdrPriv
+cgOutLine cgHdrZero
+cgOutLine cgHdrBack
+cgOutLine cgHdrClose
+cgOutCrlf
+if isDup
+cgOutText nlJsonDup
+else
+cgOutText nlJsonSub
+end
+for i ulong 32
+cgOutByte get nlTok i
+end
+cgOutText nlJsonEnd
+cgOutFlush cfd
+ret
+end
+nlSendHtmlHead cfd cgStatus200 nlTitleOk
+if isDup
+cgOutText nlH1Dup
+else
+cgOutText nlH1Sub
+end
+nlOutEmailHtml
+cgOutText nlH1Sub2
+for i ulong 32
+cgOutByte get nlTok i
+end
+cgOutText nlH1Sub3
+cgOutText nlHtmlFoot
+cgOutFlush cfd
+end
+
+fn nlSendErrRes cfd int st view uchar * msg view uchar * to void
+if nlWantsJson
+cgOutReset
+cgOutLine st
+cgOutLine cgHdrJson
+cgOutLine cgHdrNoStore
+cgOutLine cgHdrPriv
+cgOutLine cgHdrZero
+cgOutLine cgHdrBack
+cgOutLine cgHdrClose
+cgOutCrlf
+cgOutText nlJsonBad
+cgOutText msg
+cgOutText nlJsonEnd
+cgOutFlush cfd
+ret
+end
+nlSendHtmlHead cfd st nlTitleErr
+cgOutText nlH1Bad
+cgOutText msg
+cgOutText nlH1Bad2
+cgOutText nlHtmlFoot
+cgOutFlush cfd
+end
+
+fn nlSendUnsubRes cfd int ok bool to void
+if nlWantsJson
+if ok
+cgSendJson cfd cgStatus200 nlJsonUns
+else
+cgSendJson cfd cgStatus404 nlJsonUnsNo
+end
+ret
+end
+if ok
+nlSendHtmlHead cfd cgStatus200 nlTitleUns
+cgOutText nlH1Uns
+else
+nlSendHtmlHead cfd cgStatus404 nlTitleUns
+cgOutText nlH1UnsNo
+end
+cgOutText nlHtmlFoot
+cgOutFlush cfd
+end
+
+fn nlPutByte kind ulong idx ulong b uchar to void
+if eq kind 0
+if lt idx 254
+put nlEmail idx b
+put nlLens 0 add idx 1
+end
+ret
+end
+if eq kind 1
+if lt idx 120
+put nlGithub idx b
+put nlLens 1 add idx 1
+end
+ret
+end
+if eq kind 2
+if lt idx 1000
+put nlNote idx b
+put nlLens 2 add idx 1
+end
+ret
+end
+if eq kind 3
+if lt idx 254
+put nlWeb idx b
+put nlLens 3 add idx 1
+end
+end
+end
+
+fn nlUrlDecField kind ulong pos ulong endPos ulong to void
+put nlLens kind 0
+p = pos
+idx = ulong 0
+while lt p endPos bound 4096
+c = get cgReqBuf p
+if eq c 43
+c = uchar 32
+p = add p 1
+else
+if and eq c 37 lt add p 2 endPos
+h1 = get cgReqBuf add p 1
+h2 = get cgReqBuf add p 2
+if and nlIsHex h1 nlIsHex h2
+v = add shl nlHexVal h1 4 nlHexVal h2
+c = uchar v
+p = add p 3
+else
+p = add p 1
+end
+else
+p = add p 1
+end
+end
+nlPutByte kind idx c
+idx = get nlLens kind
+end
+end
+
+fn nlKeyMatch pos ulong endPos ulong pat view uchar * to bool
+if ne sub endPos pos len pat
+ret false
+end
+for i ulong len pat bound 32
+if ne get cgReqBuf add pos i get pat i
+ret false
+end
+end
+ret true
+end
+
+fn nlParseForm bodyOff ulong total ulong to void
+for k ulong 4
+put nlLens k 0
+end
+p = bodyOff
+while lt p total bound 65536
+eqPos = p
+while lt eqPos total bound 65536
+ch = get cgReqBuf eqPos
+if or eq ch 61 eq ch 38
+break
+end
+eqPos = add eqPos 1
+end
+if ge eqPos total
+break
+end
+if eq get cgReqBuf eqPos 38
+p = add eqPos 1
+continue
+end
+ampPos = add eqPos 1
+while lt ampPos total bound 65536
+if eq get cgReqBuf ampPos 38
+break
+end
+ampPos = add ampPos 1
+end
+if nlKeyMatch p eqPos nlKEmail
+nlUrlDecField 0 add eqPos 1 ampPos
+else
+if nlKeyMatch p eqPos nlKGithub
+nlUrlDecField 1 add eqPos 1 ampPos
+else
+if nlKeyMatch p eqPos nlKNote
+nlUrlDecField 2 add eqPos 1 ampPos
+else
+if nlKeyMatch p eqPos nlKWeb
+nlUrlDecField 3 add eqPos 1 ampPos
+end
+end
+end
+end
+p = add ampPos 1
+end
+end
+
+fn nlJsonDecField kind ulong pos ulong endPos ulong to ulong
+put nlLens kind 0
+p = pos
+idx = ulong 0
+while lt p endPos bound 4096
+c = get cgReqBuf p
+if eq c 34
+ret p
+end
+if eq c 92
+p = add p 1
+if ge p endPos
+ret p
+end
+e = get cgReqBuf p
+if eq e 110
+c = uchar 32
+else
+if eq e 116
+c = uchar 32
+else
+if eq e 114
+c = uchar 32
+else
+c = e
+end
+end
+end
+end
+nlPutByte kind idx c
+idx = get nlLens kind
+p = add p 1
+end
+ret p
+end
+
+fn nlParseJson bodyOff ulong total ulong to void
+for k ulong 4
+put nlLens k 0
+end
+p = bodyOff
+while lt p total bound 65536
+if eq get cgReqBuf p 34
+if cgReqEq p total nlJEmail
+q = cgFindValQuote add p len nlJEmail total
+if lt q total
+p = add nlJsonDecField 0 add q 1 total 1
+continue
+end
+end
+if cgReqEq p total nlJGithub
+q = cgFindValQuote add p len nlJGithub total
+if lt q total
+p = add nlJsonDecField 1 add q 1 total 1
+continue
+end
+end
+if cgReqEq p total nlJNote
+q = cgFindValQuote add p len nlJNote total
+if lt q total
+p = add nlJsonDecField 2 add q 1 total 1
+continue
+end
+end
+if cgReqEq p total nlJWeb
+q = cgFindValQuote add p len nlJWeb total
+if lt q total
+p = add nlJsonDecField 3 add q 1 total 1
+continue
+end
+end
+end
+p = add p 1
+end
+end
+
+fn nlIsEmailBadChar c uchar to bool
+if or lt c 33 gt c 126
+ret true
+end
+if or eq c 60 or eq c 62 or eq c 40 eq c 41
+ret true
+end
+if or eq c 44 or eq c 59 or eq c 58 eq c 92
+ret true
+end
+ret or eq c 34 or eq c 91 eq c 93
+end
+
+fn nlIsDomChar c uchar to bool
+if and ge c 97 le c 122
+ret true
+end
+if and ge c 65 le c 90
+ret true
+end
+if and ge c 48 le c 57
+ret true
+end
+ret or eq c 45 eq c 46
+end
+
+fn nlIsAlpha c uchar to bool
+if and ge c 97 le c 122
+ret true
+end
+ret and ge c 65 le c 90
+end
+
+fn nlValidLocal atPos ulong to bool
+if or lt atPos 1 gt atPos 64
+ret false
+end
+if or eq get nlEmail 0 46 eq get nlEmail sub atPos 1 46
+ret false
+end
+for li ulong sub atPos 1 bound 64
+if and eq get nlEmail li 46 eq get nlEmail add li 1 46
+ret false
+end
+end
+ret true
+end
+
+fn nlValidDom dom0 ulong n ulong to bool
+c0 = get nlEmail dom0
+c1 = get nlEmail sub n 1
+if or eq c0 46 or eq c0 45 or eq c1 46 eq c1 45
+ret false
+end
+lastDot = ulong 0
+di = dom0
+while lt di n bound 256
+dc = get nlEmail di
+if not nlIsDomChar dc
+ret false
+end
+if eq dc 46
+lastDot = di
+if lt add di 1 n
+if eq get nlEmail add di 1 46
+ret false
+end
+end
+end
+di = add di 1
+end
+if or le lastDot dom0 gt add lastDot 3 n
+ret false
+end
+ti = add lastDot 1
+while lt ti n bound 256
+if not nlIsAlpha get nlEmail ti
+ret false
+end
+ti = add ti 1
+end
+ret true
+end
+
+fn nlValidEmail to bool
+n = get nlLens 0
+if or lt n 5 gt n 254
+ret false
+end
+atCnt = ulong 0
+atPos = ulong 0
+for i ulong n bound 256
+c = get nlEmail i
+if nlIsEmailBadChar c
+ret false
+end
+if eq c 64
+atCnt = add atCnt 1
+atPos = i
+end
+end
+if ne atCnt 1
+ret false
+end
+if gt add atPos 4 n
+ret false
+end
+if not nlValidLocal atPos
+ret false
+end
+if not nlValidDom add atPos 1 n
+ret false
+end
+for k ulong n bound 256
+put nlEmailLow k cgLower get nlEmail k
+end
+ret true
+end
+
+fn nlSanitizeField kind ulong to void
+if eq kind 1
+n = get nlLens 1
+for i ulong n bound 160
+c = get nlGithub i
+if or lt c 32 eq c 127
+put nlGithub i 32
+end
+end
+while gt n 0 bound 160
+if ne get nlGithub sub n 1 32
+break
+end
+n = sub n 1
+end
+if eq n 0
+put nlGithub 0 45
+n = ulong 1
+end
+put nlLens 1 n
+ret
+end
+if eq kind 2
+n = get nlLens 2
+for i ulong n bound 1024
+c = get nlNote i
+if or lt c 32 eq c 127
+put nlNote i 32
+end
+end
+while gt n 0 bound 1024
+if ne get nlNote sub n 1 32
+break
+end
+n = sub n 1
+end
+if eq n 0
+put nlNote 0 45
+n = ulong 1
+end
+put nlLens 2 n
+end
+end
+
+fn nlReadAllFd fd int to ulong
+tot = ulong 0
+for pass ulong 1024
+if ge tot len nlFileBuf
+break
+end
+remCap = sub len nlFileBuf tot
+k = pread fd nlFileBuf tot remCap long tot
+if le k 0
+break
+end
+tot = add tot ulong k
+end
+put nlLens 4 tot
+ret tot
+end
+
+fn nlParseLineU pos ulong endPos ulong to ulong
+v = ulong 0
+p = pos
+while lt p endPos bound 24
+c = get nlFileBuf p
+if or lt c 48 gt c 57
+break
+end
+v = add mul v 10 ulong sub c 48
+p = add p 1
+end
+ret v
+end
+
+fn nlFileEq pos ulong endPos ulong pat view uchar * to bool
+if ne sub endPos pos len pat
+ret false
+end
+for i ulong len pat bound 64
+if ne get nlFileBuf add pos i get pat i
+ret false
+end
+end
+ret true
+end
+
+fn nlFileEqEmail pos ulong endPos ulong to bool
+n = get nlLens 0
+if ne sub endPos pos n
+ret false
+end
+for i ulong n bound 256
+if ne get nlFileBuf add pos i get nlEmailLow i
+ret false
+end
+end
+ret true
+end
+
+fn nlFileEqLineEmail pos ulong endPos ulong to bool
+n = get nlLens 6
+if ne sub endPos pos n
+ret false
+end
+for i ulong n bound 256
+if ne get nlFileBuf add pos i get nlLineEmail i
+ret false
+end
+end
+ret true
+end
+
+fn nlFileEqQTok pos ulong endPos ulong to bool
+if ne sub endPos pos 32
+ret false
+end
+for i ulong 32
+if ne get nlFileBuf add pos i get nlQTok i
+ret false
+end
+end
+ret true
+end
+
+fn nlNextTab pos ulong endPos ulong to ulong
+p = pos
+while lt p endPos bound 4096
+if eq get nlFileBuf p 9
+ret p
+end
+p = add p 1
+end
+ret endPos
+end
+
+fn nlFindEol pos ulong tot ulong to ulong
+eol = pos
+while lt eol tot bound 4096
+if eq get nlFileBuf eol 10
+break
+end
+eol = add eol 1
+end
+ret eol
+end
+
+fn nlCopyTok t3 ulong t4 ulong to void
+if ne sub t4 add t3 1 32
+ret
+end
+for k ulong 32
+put nlTok k get nlFileBuf add add t3 1 k
+end
+end
+
+fn nlCopyLineEmail t2 ulong t3 ulong to void
+en = sub t3 add t2 1
+if and gt en 0 le en 254
+for k ulong en bound 256
+put nlLineEmail k get nlFileBuf add add t2 1 k
+end
+put nlLens 6 en
+put nlLens 7 1
+end
+end
+
+fn nlScanSubLine pos ulong eol ulong nowSec ulong to ulong
+t1 = nlNextTab pos eol
+t2 = nlNextTab add t1 1 eol
+t3 = nlNextTab add t2 1 eol
+t4 = nlNextTab add t3 1 eol
+if or ge t1 eol or ge t2 eol ge t3 eol
+ret 0
+end
+inc = ulong 0
+if nlFileEq add t1 1 t2 nlActive
+if ge add nlParseLineU pos t1 60 nowSec
+inc = ulong 1
+end
+if nlFileEqEmail add t2 1 t3
+put nlLens 7 1
+nlCopyTok t3 t4
+end
+ret inc
+end
+if nlFileEq add t1 1 t2 nlUnsub
+if nlFileEqEmail add t2 1 t3
+put nlLens 7 0
+end
+end
+ret 0
+end
+
+fn nlScanSub tot ulong nowSec ulong to ulong
+recent = ulong 0
+put nlLens 7 0
+pos = ulong 0
+while lt pos tot bound 65536
+eol = nlFindEol pos tot
+recent = add recent nlScanSubLine pos eol nowSec
+pos = add eol 1
+end
+ret recent
+end
+
+fn nlScanUnsLine pos ulong eol ulong to void
+t1 = nlNextTab pos eol
+t2 = nlNextTab add t1 1 eol
+t3 = nlNextTab add t2 1 eol
+t4 = nlNextTab add t3 1 eol
+if or ge t1 eol or ge t2 eol ge t3 eol
+ret
+end
+if nlFileEq add t1 1 t2 nlActive
+if nlFileEqQTok add t3 1 t4
+nlCopyLineEmail t2 t3
+else
+if and gt get nlLens 6 0 nlFileEqLineEmail add t2 1 t3
+put nlLens 7 1
+end
+end
+ret
+end
+if nlFileEq add t1 1 t2 nlUnsub
+if and gt get nlLens 6 0 nlFileEqLineEmail add t2 1 t3
+put nlLens 7 0
+end
+end
+end
+
+fn nlScanUnsub tot ulong to void
+put nlLens 6 0
+put nlLens 7 0
+pos = ulong 0
+while lt pos tot bound 65536
+eol = nlFindEol pos tot
+nlScanUnsLine pos eol
+pos = add eol 1
+end
+end
+
+fn nlBuildSubLine nowSec ulong to ulong
+cgOutReset
+cgOutU nowSec
+cgOutByte 9
+cgOutText nlActive
+cgOutByte 9
+for i ulong get nlLens 0 bound 256
+cgOutByte get nlEmailLow i
+end
+cgOutByte 9
+for i ulong 32
+cgOutByte get nlTok i
+end
+cgOutByte 9
+for i ulong get nlLens 1 bound 160
+cgOutByte get nlGithub i
+end
+cgOutByte 9
+for i ulong get nlLens 2 bound 1024
+cgOutByte get nlNote i
+end
+cgOutByte 10
+ret get cgLens 1
+end
+
+fn nlBuildUnsubLine nowSec ulong to ulong
+cgOutReset
+cgOutU nowSec
+cgOutByte 9
+cgOutText nlUnsub
+cgOutByte 9
+for i ulong get nlLens 6 bound 256
+cgOutByte get nlLineEmail i
+end
+cgOutByte 9
+for i ulong 32
+cgOutByte get nlQTok i
+end
+cgOutByte 9
+cgOutByte 45
+cgOutByte 9
+cgOutText nlUnsubNote
+cgOutByte 10
+ret get cgLens 1
+end
+
+fn nlGenTok to bool
+rnd = new uchar 16 0
+r = random rnd 0 16 0
+if ne r 16
+ret false
+end
+for i ulong 16
+b = ulong get rnd i
+put nlTok mul i 2 get arHex and shr b 4 15
+put nlTok add mul i 2 1 get arHex and b 15
+end
+ret true
+end
+
+fn nlWriteFd fd int cnt ulong to bool
+p = ulong 0
+while lt p cnt bound 4096
+w = write fd cgOutBuf p sub cnt p
+if le w 0
+ret false
+end
+p = add p ulong w
+end
+ret true
+end
+
+fn nlCloseUnlocked fd int to void
+rc = flock fd 8
+rc = fclose fd
+end
+
+fn nlStoreSub to ulong
+fd = fopen nlDbPath 0 get nlDbLen 0 525378 384
+if lt fd 0
+ret 500
+end
+rc = fchmod int fd 384
+rc = flock int fd 2
+if lt rc 0
+rc = fclose int fd
+ret 500
+end
+tot = nlReadAllFd int fd
+nowSec = div ulong realns 1000000000
+recent = nlScanSub tot nowSec
+if eq get nlLens 7 1
+nlCloseUnlocked int fd
+ret 201
+end
+if or ge recent 20 ge tot 1040000
+nlCloseUnlocked int fd
+ret 429
+end
+if not nlGenTok
+nlCloseUnlocked int fd
+ret 500
+end
+ln = nlBuildSubLine nowSec
+wok = nlWriteFd int fd ln
+rc = fsync int fd
+nlCloseUnlocked int fd
+if not wok
+ret 500
+end
+ret 200
+end
+
+fn nlParseReqBody to void
+total = get cgCfg 6
+bodyOff = get cgCfg 7
+p = bodyOff
+while lt p total bound 65536
+ch = get cgReqBuf p
+if or eq ch 32 or eq ch 9 or eq ch 13 eq ch 10
+p = add p 1
+else
+break
+end
+end
+isJ = false
+if lt p total
+if eq get cgReqBuf p 123
+isJ = true
+end
+end
+if isJ
+nlParseJson bodyOff total
+else
+nlParseForm bodyOff total
+end
+end
+
+fn nlHandleSubscribe cfd int to void
+nlParseReqBody
+if gt get nlLens 3 0
+nlSendErrRes cfd cgStatus400 nlMsgSpam
+ret
+end
+if not nlValidEmail
+nlSendErrRes cfd cgStatus400 nlMsgBadEmail
+ret
+end
+nlSanitizeField 1
+nlSanitizeField 2
+code = nlStoreSub
+if eq code 201
+nlSendSubRes cfd true
+ret
+end
+if eq code 200
+nlSendSubRes cfd false
+ret
+end
+if eq code 429
+nlSendErrRes cfd nlStatus429 nlMsgRate
+ret
+end
+nlSendErrRes cfd nlStatus500 nlMsgStore
+end
+
+fn nlExtractQTok to bool
+put nlLens 5 0
+n = get cgCfg 6
+qpos = arFindQueryStart n
+if eq qpos 0
+ret false
+end
+endPos = arFindQueryEnd qpos n
+p = qpos
+while lt p endPos bound 512
+valOff = ulong 0
+if arQueryMatch p endPos nlQUnsub
+valOff = add p add len nlQUnsub 1
+else
+if arQueryMatch p endPos nlQTokK
+valOff = add p add len nlQTokK 1
+end
+end
+if gt valOff 0
+e = valOff
+while lt e endPos bound 512
+if eq get cgReqBuf e 38
+break
+end
+e = add e 1
+end
+if ne sub e valOff 32
+ret false
+end
+for k ulong 32
+c = get cgReqBuf add valOff k
+if not nlIsHexLower c
+ret false
+end
+put nlQTok k c
+end
+put nlLens 5 32
+ret true
+end
+while lt p endPos bound 512
+c = get cgReqBuf p
+p = add p 1
+if eq c 38
+break
+end
+end
+end
+ret false
+end
+
+fn nlHandleUnsub cfd int to void
+if not nlExtractQTok
+nlSendUnsubRes cfd false
+ret
+end
+fd = fopen nlDbPath 0 get nlDbLen 0 525378 384
+if lt fd 0
+nlSendUnsubRes cfd false
+ret
+end
+rcm = fchmod int fd 384
+rfl = flock int fd 2
+if lt rfl 0
+rc0 = fclose int fd
+nlSendUnsubRes cfd false
+ret
+end
+tot = nlReadAllFd int fd
+nlScanUnsub tot
+if eq get nlLens 7 0
+rfu0 = flock int fd 8
+rc1 = fclose int fd
+nlSendUnsubRes cfd false
+ret
+end
+nowSec = div ulong realns 1000000000
+ln = nlBuildUnsubLine nowSec
+wok = nlWriteFd int fd ln
+fs = fsync int fd
+rfu1 = flock int fd 8
+rc2 = fclose int fd
+nlSendUnsubRes cfd wok
+end
+
+note ========================================================================
 note Response helpers & main HTTP dispatcher
 note ========================================================================
 
@@ -2133,6 +3227,10 @@ if or cgPathMatch cgPSess1 or cgPathMatch cgPSess2 or cgPathMatch cgPArena1 cgPa
 cgServeArena cfd
 ret
 end
+if or cgPathMatch nlPNl1 or cgPathMatch nlPNl2 or cgPathMatch nlPUns1 cgPathMatch nlPUns2
+nlHandleUnsub cfd
+ret
+end
 cgSendJson cfd cgStatus404 cgBody404
 ret
 end
@@ -2147,6 +3245,10 @@ end
 if not cgTryGpuStream cfd
 cgServeGrounded cfd
 end
+ret
+end
+if or cgPathMatch nlPNl1 cgPathMatch nlPNl2
+nlHandleSubscribe cfd
 ret
 end
 cgSendJson cfd cgStatus404 cgBody404

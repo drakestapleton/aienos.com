@@ -949,6 +949,45 @@
     "english": "/library/"
   },
   {
+    "path": "/principia/",
+    "title": "Omega-Principia-1: Seven-Strand Architecture & Receipt #62",
+    "description": "Seven orthogonal OLLMSP02 strands woven via Lean-proved MR-MoE zero-jitter router into one frozen q36-35b core spine (0.000000 unmounted delta), guarded by live BCG-TR and Lean 4.36.0.",
+    "area": "Omega",
+    "mode": "render",
+    "source": "",
+    "kind": "Page",
+    "published": "2026-12-08",
+    "image": "/assets/principia-seven-strand-hero.jpg",
+    "doi": "",
+    "english": "/principia/"
+  },
+  {
+    "path": "/connect/",
+    "title": "Connect & AI Research Dispatch",
+    "description": "Zero-JS, zero-tracker AI Research and Omega Dispatch newsletter signup, optional GitHub handle connection, and Omega feature requests.",
+    "area": "Learn",
+    "mode": "render",
+    "source": "",
+    "kind": "Page",
+    "published": "2026-12-08",
+    "image": "/og.png",
+    "doi": "",
+    "english": "/connect/"
+  },
+  {
+    "path": "/newsletter/",
+    "title": "AI Research & Omega Dispatch Newsletter",
+    "description": "Zero-JS, zero-tracker AI Research and Omega Dispatch newsletter signup, optional GitHub handle connection, and Omega feature requests.",
+    "area": "Learn",
+    "mode": "render",
+    "source": "",
+    "kind": "Page",
+    "published": "2026-12-08",
+    "image": "/og.png",
+    "doi": "",
+    "english": "/newsletter/"
+  },
+  {
     "path": "/research/computing-machinery-and-understanding/profiles/",
     "title": "Frozen experiment profiles",
     "description": "The published EXP-001, EXP-002 and EXP-003 profiles accompanying Computing Machinery and Understanding.",

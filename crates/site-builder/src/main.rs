@@ -990,6 +990,9 @@ const GENERATED_PAGES: &[(&str, usize)] = &[
     ("water-flow/index.html", 0),
     ("frontier/index.html", 0),
     ("library/index.html", 0),
+    ("principia/index.html", 0),
+    ("connect/index.html", 0),
+    ("newsletter/index.html", 0),
 ];
 
 fn main() {
