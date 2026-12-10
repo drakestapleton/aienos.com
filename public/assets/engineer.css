@@ -282,7 +282,7 @@
 .engineer .pillar-card{background: var(--surface-raised); border: 1px solid var(--line); padding: 32px 28px; border-radius: 6px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; transition: all var(--duration-micro) var(--ease-craft);}
 .engineer .pillar-card:hover{transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--line-strong);}
 .engineer .pillar-marker{font-family: var(--font-mono); font-size: var(--font-size-small); color: var(--red); font-weight: 600; margin-bottom: 12px;}
-.engineer .pillar-card h3{font-family: var(--font-sans); font-size: var(--font-size-h3); margin: 0 0 12px; color: var(--navy);}
+.engineer .pillar-card h2,.engineer .pillar-card h3{font-family: var(--font-sans); font-size: var(--font-size-h3); margin: 0 0 12px; color: var(--navy);}
 .engineer .pillar-card p{color: var(--copy); font-size: 0.95rem; line-height: 1.6; margin: 0 0 24px; flex-grow: 1;}
 .engineer .card-link{font-family: var(--font-mono); font-size: var(--font-size-small); font-weight: 600; color: var(--navy); display: inline-flex; align-items: center; transition: color var(--duration-micro) var(--ease-craft);}
 .engineer .pillar-card:hover .card-link{color: var(--red);}

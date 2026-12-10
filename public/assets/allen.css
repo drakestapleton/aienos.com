@@ -448,17 +448,22 @@ body:has(.allen) > .site-index {
 
 .allen-form:focus-within {
   border-color: var(--strand-a);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--strand-a) 32%, transparent);
 }
 
+.allen-form .aien-input,
+.allen-form .allen-input,
 .aien-input {
   flex: 1 1 auto;
   width: 100%;
   height: auto;
+  min-height: 0;
   field-sizing: content;
   min-block-size: 1.6lh;
   max-block-size: 7lh;
   padding: 6px 0;
   border: 0;
+  border-radius: 0;
   background: transparent;
   color: var(--text-primary);
   font-family: var(--font-sans);
@@ -468,6 +473,14 @@ body:has(.allen) > .site-index {
   outline: none;
 }
 
+.allen-form .aien-input:focus-visible,
+.allen-form .allen-input:focus-visible,
+.aien-input:focus-visible {
+  outline: none;
+}
+
+.allen-form .aien-input::placeholder,
+.allen-form .allen-input::placeholder,
 .aien-input::placeholder {
   color: var(--text-muted);
 }
@@ -584,10 +597,11 @@ body:has(.allen) > .site-index {
 .aien-d-head {
   flex: none;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 14px 16px;
+  gap: 8px;
+  padding: 12px 14px;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--bg-surface);
 }
@@ -603,6 +617,7 @@ body:has(.allen) > .site-index {
   margin: 0;
   font-size: 16px;
   font-weight: 800;
+  white-space: nowrap;
   color: var(--text-primary);
 }
 
@@ -618,8 +633,14 @@ body:has(.allen) > .site-index {
   text-align: left;
 }
 
-.aien-d-welcome h2 {
+.aien-d-welcome h2,
+.aien-d-welcome h3 {
+  margin: 0 0 10px;
   font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--text-primary);
 }
 
 .aien-d-welcome .allen-examples {
@@ -666,8 +687,21 @@ body:has(.allen) > .site-index {
   .aien-quick-links {
     order: 3;
     width: 100%;
-    overflow-x: auto;
-    flex-wrap: nowrap;
+    overflow-x: visible;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .aien-quick-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+
+  .wb-btn,
+  .wb-nav-btn {
+    min-height: 36px;
   }
 
   .allen-examples {

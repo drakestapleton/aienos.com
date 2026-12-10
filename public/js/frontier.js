@@ -378,8 +378,10 @@ function computeWasdBasis(eyeX, eyeZ, targetX, targetZ) {
 const canvas = document.getElementById("gl");
 const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: true });
 if (!gl) {
-  document.getElementById("exhibit-copy").textContent = "WebGL2 is unavailable in this browser context.";
-  throw new Error("WebGL2 unavailable");
+  const copyEl = document.getElementById("exhibit-copy");
+  if (copyEl) copyEl.textContent = "WebGL2 is unavailable in this browser context; static proof telemetry remains readable below.";
+  window.__omegaFrontier = { getState: () => ({ webgl2: false, zeroWasm: true, om3dVerified, om3dShaHex }) };
+  return;
 }
 
 function compileShader(type, src) {

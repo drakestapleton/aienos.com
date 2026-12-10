@@ -104,7 +104,7 @@
     },
     {
       "name": "CUDApp",
-      "description": "CUDA++ for the NVIDIA DGX Spark (GB10, sm_121): Aien's own GPU machine-code toolchain, runtime and driver client. Exercised hardware scope: GB10 only.",
+      "description": "Retired historical prototype (active pure-Omega SM121 GPU work lives in omega-mv and omega-gpu-driver). Preserved for GB10 receipt traceability.",
       "url": "https://interplane.io/drakestapleton/CUDApp",
       "default_branch": "main",
       "fork": false,
@@ -114,7 +114,7 @@
     },
     {
       "name": "aienux",
-      "description": "Aienux, the AienOS kernel: boot, scheduling, IPC and capability boundaries. Pre-alpha; host, emulator and physical evidence are labelled separately.",
+      "description": "aienux, the AienOS kernel: boot, scheduling, IPC and capability boundaries. Pre-alpha; host, emulator and physical evidence are labelled separately.",
       "url": "https://interplane.io/drakestapleton/aienux",
       "default_branch": "main",
       "fork": false,

@@ -28,12 +28,12 @@
   --rs-stair: clamp(4px, 2vw, 28px);
   --link-soft: var(--turing-blue-71);
   --on-green: var(--turing-teal-4);
-  --receipt-paper: var(--turing-amber-93);
-  --receipt-ink: var(--turing-grey-10);
-  --receipt-rule: var(--turing-grey-50);
-  --receipt-pass: var(--turing-green-30);
-  --receipt-fail: var(--turing-red-38);
-  --receipt-muted: var(--turing-grey-35);
+  --receipt-paper: var(--bg-card);
+  --receipt-ink: var(--text-primary);
+  --receipt-rule: var(--border-strong);
+  --receipt-pass: var(--accent-green);
+  --receipt-fail: var(--turing-red-soft);
+  --receipt-muted: var(--text-secondary);
   --receipt-shadow: color-mix(in srgb, var(--turing-black) 50%, transparent);
 }
 

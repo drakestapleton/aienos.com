@@ -177,9 +177,9 @@
       place-items: center;
       font-weight: 700;
       font-size: 16px;
-      color: #08101f;
-      background: linear-gradient(135deg, #f8d48b 0%, #e79d42 52%, #64d2ff 100%);
-      box-shadow: 0 0 16px rgba(242, 184, 102, 0.35);
+      color: var(--strand-a, #22d3ee);
+      background: var(--bg-card, #111722);
+      border: 1px solid var(--strand-a, #22d3ee);
     }
 
     .of .brand-title {
