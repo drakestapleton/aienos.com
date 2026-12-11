@@ -41,6 +41,7 @@ om/site/frontier.om
 om/site/library.om
 om/site/principia.om
 om/site/connect.om
+om/site/docs.om
 om/site/inventory.om
 om/site/seo.om
 om/site/csp.om

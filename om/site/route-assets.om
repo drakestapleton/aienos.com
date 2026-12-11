@@ -41,6 +41,13 @@ text srlib "/library/"
 text srprnc "/principia/"
 text srcnt "/connect/"
 text srnewsl "/newsletter/"
+text srdoc0 "/docs/"
+text srdoc1 "/docs/install/"
+text srdoc2 "/docs/quickstart/"
+text srdoc3 "/docs/language/"
+text srdoc4 "/docs/silicon/"
+text srdoc5 "/docs/droids/"
+text srdoc6 "/docs/verification/"
 text srrfom "/omega/reference/"
 text srsbpg "/still-building/"
 text sragas "<link rel=\"stylesheet\" href=\"/assets/agora.css\"><script defer src=\"/js/agora.js\"></script>"
@@ -153,6 +160,14 @@ ret
 end
 if or st_match row 0 srcnt st_match row 0 srnewsl
 cnt_css
+ret
+end
+if or or st_match row 0 srdoc0 st_match row 0 srdoc1 or st_match row 0 srdoc2 st_match row 0 srdoc3
+doc_css
+ret
+end
+if or st_match row 0 srdoc4 or st_match row 0 srdoc5 st_match row 0 srdoc6
+doc_css
 ret
 end
 if st_match row 0 srsbpg

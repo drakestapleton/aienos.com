@@ -993,6 +993,13 @@ const GENERATED_PAGES: &[(&str, usize)] = &[
     ("principia/index.html", 0),
     ("connect/index.html", 0),
     ("newsletter/index.html", 0),
+    ("docs/index.html", 0),
+    ("docs/install/index.html", 0),
+    ("docs/quickstart/index.html", 0),
+    ("docs/language/index.html", 0),
+    ("docs/silicon/index.html", 0),
+    ("docs/droids/index.html", 0),
+    ("docs/verification/index.html", 0),
 ];
 
 fn main() {
