@@ -134,6 +134,8 @@
 {"id": "O5-b", "mode": "dist", "rule": "O5", "expect": "O5", "ops": [["ins", "start/index.html", "</head>", "<link rel=\"stylesheet\" href=\"/assets/\">"]], "oracle": "yes", "note": ""}
 {"id": "O5-c", "mode": "dist", "rule": "O5", "expect": "O5", "ops": [["ins", "start/index.html", "</head>", "<script defer src=\"/js/../js/allen-intro.js\"></script>"]], "oracle": "yes", "note": ""}
 {"id": "O5-d", "mode": "dist", "rule": "O5", "expect": "O5", "ops": [["symlink", "js/allen-intro.js", "js/linked.js"], ["ins", "start/index.html", "</head>", "<script defer src=\"/js/linked.js\"></script>"]], "oracle": "yes", "note": ""}
+{"id": "O5-e", "mode": "dist", "rule": "O5", "expect": "O5", "ops": [["del", "js/aien-model.js"]], "oracle": "yes", "note": "missing local topic worker"}
+{"id": "O5-f", "mode": "dist", "rule": "O5", "expect": "O5", "ops": [["put", "js/aien-model.js", "onmessage=()=>{};"]], "oracle": "yes", "note": "empty worker without Verdant"}
 {"id": "O6-a", "mode": "dist", "rule": "O6", "expect": "O6", "ops": [["sub", "sitemap.xml", "<loc>https://www.aienos.com/glossary/</loc>", ""]], "oracle": "yes", "note": ""}
 {"id": "V1-a", "mode": "dist", "rule": "V1", "expect": "L", "ops": [["app", "data/now.tsv", "L999\t2026-10-26T00:00Z\tagent\topen\tsee /home/person/x\n"]], "oracle": "yes", "note": ""}
 {"id": "R0-a", "mode": "dist", "rule": "R0", "expect": "R0", "ops": [["ins", "index.html", "</head>", "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css\">"]], "oracle": "yes", "note": ""}

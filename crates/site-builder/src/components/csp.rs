@@ -241,6 +241,18 @@ pub fn verify(dist: &Path) {
             bad.push(format!("{}: a page loads it, but it is not in the build", file.display()));
             continue;
         };
+        // This worker is a static dependency reached from the guide, outside HTML.
+        if script == "/js/aien-guide.js" {
+            let worker = dist.join("js/aien-model.js");
+            let model = fs::read_to_string(&worker).unwrap_or_default();
+            if !js.contains("new Worker('/js/aien-model.js')")
+                || !model.contains("WebAssembly.Module(")
+                || !model.contains("qdot_i8x16_scaled")
+                || !model.contains("onmessage=")
+            {
+                bad.push(format!("{}: missing or incomplete Aien model worker", worker.display()));
+            }
+        }
         let (wasm, blob_worker) = script_needs(&js);
         if wasm != WASM_SCRIPTS.contains(&script.as_str()) {
             bad.push(format!("{script}: compiles WebAssembly is {wasm}, but WASM_SCRIPTS says otherwise"));

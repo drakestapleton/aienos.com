@@ -96,6 +96,8 @@ text vxquote "\""
 text vrenda "renda"
 text vnidq "id=\""
 text vxmainc "</main>"
+text vguide "js/aien-model.js"
+text vmodel "qdot_i8x16_scaled\nnew WebAssembly.Module(kernel)\nconst weights=[\nonmessage=\n"
 
 note ---------------------------------------------------------------- helpers
 fn sv_pg rel view uchar * rule view uchar * to ulong
@@ -151,6 +153,14 @@ fn sv_v1 to void
 if sv_there vfnow
 sv_prel vfnow
 wled = sv_vledger
+end
+end
+note O5 checks static HTML references. The guide loads its worker through JavaScript.
+fn sv_guide to void
+wm = sv_pg vguide vro5
+if ne wm 0
+sv_must wm vmodel vro5
+sv_drop wm
 end
 end
 fn sv_vroot to void
@@ -897,6 +907,7 @@ sv_c2
 sv_cseo
 sv_v1
 sv_vroot
+sv_guide
 sv_vclassic
 sv_files vv5f vrv10
 sv_v6
