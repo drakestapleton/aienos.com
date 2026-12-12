@@ -388,6 +388,7 @@ end
 
 fn st_assets to void
 css_repairs
+hz_write
 st_open stdoor
 door_css
 sr_close

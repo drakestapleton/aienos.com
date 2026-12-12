@@ -67,7 +67,7 @@ end
 if sr_equal path sitokens
 ret true
 end
-if sr_equal path sidoor
+if or sr_equal path sidoor sr_equal path hzpath
 ret true
 end
 if sr_equal path stfacts
@@ -155,6 +155,7 @@ si_line sicss
 si_line sijs
 si_line sitokens
 si_line sidoor
+si_line hzpath
 si_line stfacts
 si_line stagents
 si_line ST0004

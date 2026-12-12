@@ -281,11 +281,15 @@ else
 sc_styles route
 end
 if sr_equal route scroot
+sr_raw hzfast
 sr_raw scfrontc
 else
 sr_raw scclient
 end
 sc_extrahead route
+if eq get scstate 1 0
+sr_raw hzlink
+end
 sr_raw scbody
 sr_esc area
 sr_raw scendat
