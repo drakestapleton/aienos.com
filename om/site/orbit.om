@@ -1,0 +1,89 @@
+text raycode "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+text rayhead "const lightPaths='"
+text rend "';\n"
+note Two image orders of a thin disc. Each shadow uses an isolated, nonrotating model.
+note Units are Schwarzschild radii. u = 1/r. The image offset b is in shadow radii.
+note u'' = 1.5 u^2 - u, u(0) = 0, u'(0) = 2 / (sqrt(27) b). Capture at u >= 1.
+note Integrate once in Omega. Concentrate columns on either side of the critical ray.
+note Store 161 angles from 0 to 2 pi at 193 offsets, two printable digits per sample.
+text hzbegin "(() => {\n\"use strict\";\n"
+text orburl "js/orbit.js"
+text orbs0 "const canvas=document.querySelector('.om-sky');\nif(!canvas)return;\nconst sky=canvas.parentElement;\nconst motion=document.querySelector('.om-hero .sky-control input');\nconst calm=matchMedia('(prefers-reduced-motion: reduce)');\nconst narrow=matchMedia('(max-width:740px)');\nconst gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:true,powerPreference:'low-power'});\nif(!gl)return;\nconst vs=`#version 300 es\nvoid main(){\n vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);\n gl_Position=vec4(p*2.-1.,0.,1.);\n}`;\nconst fs=`#version 300 es\nprecision highp float;\nout vec4 color;\nuniform vec2 size;\nuniform float time,phone;\nuniform vec2 focus;\nuniform float extent;\nconst vec2 look=vec2(0);\nfloat hash(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}\nmat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}\nfloat noise(vec2 p){\n vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);\n return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+1.),u.x),u.y);\n}\nfloat mist(vec2 p){\n float v=0.,a=.5;\n for(int i=0;i<5;i++){v+=noise(p)*a;p=rot(.6)*p*2.13;a*=.5;}return v;\n}\n\nvec3 space(vec2 p){\n vec2 q=p+vec2(.0023,-.001)*time;\n float dust=mist(q*3.75);\n float wake=exp(-pow(abs(q.y-.21*sin(q.x*3.8+time*.01)),2.)*8.);\n vec3 c=vec3(.006,.015,.038)+vec3(.047,.165,.385)*dust*dust*(.4+wake);\n c+=vec3(.04,.38,.53)*pow(dust,3.)*wake;\n for(int i=0;i<3;i++){\n  float f=float(i);\n  vec2 v=(p+vec2(.0014*time,-.00032*time)*(1.+f))*(42.+f*27.);\n  vec2 cell=floor(v);\n  vec2 d=(fract(v)-.5)*extent/(42.+f*27.);\n  float st=hash(cell);\n  float intensity=smoothstep(.92,1.,st);\n  float width=.82+hash(cell+1.)*.78;\n  c+=intensity*exp(-dot(d,d)/(width*width))*vec3(.68,.85,1.)*(.34+hash(cell+7.)*.5);\n }\n return c;\n}\n\n// Circular binary. Perspective projection of opposite positions, stylized lensing.\n// Coordinates in the Omega table are polar angle and signed square root\n// of offset from the critical ray. One shadow radius is sqrt(27)/2 in Rs.\nuniform highp sampler2D lens;\nfloat lightPath(float b,float theta){\n float col=64.*(1.+sign(b-1.)*sqrt(abs(b-1.)));\n vec2 at=vec2(theta*25.464790895,col);\n return textureLod(lens,(at+.5)/vec2(161.,193.),0.).r;\n}\n// At a plane crossing the thin disc is sampled in orbital coordinates.\n// Rotate gas as a function of radius. Angular samples are periodic.\nvec3 streamLight(float invR,vec2 uv,float facing,vec3 hue,float spin){\n float r=.38490017946/max(.05,invR);\n float t=log(r);\n // Fade sub-pixel filaments into the mean energy of each strand.\n float footprint=fwidth(t);\n if(invR<.068||invR>.365)return vec3(0.);\n vec2 flow=rot(1.7*t-time*spin*.97*pow(r,-1.5))*uv;\n float band=noise(flow*2.6+vec2(8.1,t*17.));\n float fine=1.-smoothstep(.005,.029,footprint);\n"
+text orbs1 " float mid=1.-smoothstep(.012,.085,footprint);\n float streak=noise(flow*3.9+vec2(t*31.,t*12.));\n float grain=noise(flow*10.+vec2(t*27.,t*113.));\n float thread=sin(86.*t+2.1*band+.5*flow.y);\n float activity=.15+.81*band+mix(.26,.93*streak*streak,mid)+mix(.11,.59*grain*grain,fine)+.2*thread*fine;\n float orbit=smoothstep(1.11,1.39,r)*(1.-smoothstep(3.32,5.5,r));\n float heat=exp(-1.18*(r-1.32));\n float beam=pow(max(.06,1.-spin*.53*facing*inversesqrt(r)),2.);\n float glow=activity*orbit*heat*beam;\n vec3 color=mix(hue*hue,hue,smoothstep(.03,.87,heat));\n return glow*(color*1.25+vec3(.78,.77,.82)*smoothstep(.96,3.,glow));\n}\nvec3 hole(vec3 bg,vec2 p,float angle,vec3 hue,float spin,float lift){\n float b=max(.0001,length(p));\n if(b>5.1)return bg;\n float tilt=clamp(lift+look.y*.26+.034*sin(look.x),.064,.52);\n vec2 u=rot(angle+.065*sin(look.x))*p/b;\n // The camera is on +Z. Every ray stays in the plane of u and Z.\n // Solve dot(normal,ray)=0 for the first two plane crossings.\n float theta=atan(sin(tilt),-cos(tilt)*u.y);\n vec2 plane=normalize(vec2(sin(theta)*u.x,cos(theta)/cos(tilt)));\n float beam=cos(tilt)*u.x;\n vec3 direct=streamLight(lightPath(b,theta),plane,beam,hue,spin);\n vec3 echo=streamLight(lightPath(b,theta+3.14159265),-plane,beam,hue,spin);\n float edge=abs(b-1.);\n float side=.85-.47*spin*beam;\n vec3 halo=hue*side*(.61*exp(-edge*5.6)+.122*exp(-edge*1.72));\n vec3 photon=mix(hue,vec3(1.),.53)*side*(1.74*exp(-edge*93.)+.37*exp(-edge*25.));\n float mask=smoothstep(.975,1.018,b);\n vec3 disk=(direct+.58*echo)*1.2;\n vec3 light=(halo+photon)*smoothstep(.91,1.,b)+disk;\n vec3 c=bg*mask+1.09*(1.-exp(-light*1.28))+.067*light;\n return mix(c,bg,smoothstep(4.2,5.,b));\n}\n// Blue and amber stellar populations lie at different parallax depths.\nvec3 cluster(vec2 q,float width,float density,vec3 hue){\n vec2 z=q*width,cell=floor(z);\n float seed=hash(cell);\n vec2 d=fract(z)-.13-.74*vec2(hash(cell+9.),hash(cell-5.));\n float energy=dot(d,d);\n float mask=smoothstep(1.-density,1.,seed);\n return mask*mix(hue,vec3(1.),.45)*(exp(-energy*48.)+.12*exp(-energy*6.));\n}\nvec3 binary(vec2 p){\n p*=phone>.5?1.04:1.03;\n float a=time*.09666+.48+look.x;\n vec3 pos=vec3(cos(a),sin(a),0.)*.255;\n pos.yz=rot(.85+look.y*.44)*pos.yz;pos.xy=rot(.42)*pos.xy;\n vec2 A=(p*(1.-pos.z)-pos.xy)/.083,B=(p*(1.+pos.z)+pos.xy)/.072;\n vec2 q=p-.084*A/max(1.,dot(A,A))-.071*B/max(1.,dot(B,B));\n vec3 bg=space(q);\n vec2 arm=rot(-.52)*q;\n arm.y*=1.72;\n float radius=length(arm);\n float twist=atan(arm.y,arm.x)-radius*5.3+time*.009;\n float spiral=.5+.5*cos(3.*twist);\n float veins=mist(arm*15.);\n float gas=(.12+.88*pow(spiral,3.))*veins*exp(-radius*2.7);\n vec3 haze=mix(vec3(.10,.33,.88),vec3(1.,.36,.1),smoothstep(-.52,.96,(length(B)-length(A))*.19));\n float braid=smoothstep(0.,.18,radius);\n float cloud=gas*braid;\n vec2 knots=rot(.02*time)*q;\n"
+text orbs2 " bg+=haze*(1.22+noise(arm*46.))*cloud+vec3(.25,.33,.68)*exp(-radius*7.)*veins;\n bg+=cluster(knots+look*.035,96.,.036+cloud*1.55,haze)*(.28+.65*cloud);\n bg+=cluster(knots*.87+look*.017,132.,.11+cloud*1.9,haze)*(.08+cloud*.55);\n vec3 plume=vec3(.34,.53,1.)*exp(-dot(B,B)*.17)+vec3(1.,.34,.06)*exp(-dot(A,A)*.17);\n bg+=plume*(.067+.44*veins*veins);\n vec3 gold=vec3(1.,.4,.056),ice=vec3(.064,.57,1.);\n if(pos.z>0.)return hole(hole(bg,B,-.31,ice,-1.,.26),A,.25,gold,1.,.18);\n return hole(hole(bg,A,.25,gold,1.,.18),B,-.31,ice,-1.,.26);\n}\n\nvoid main(){\n vec2 p=(gl_FragCoord.xy-focus*size)/extent;\n vec3 c=binary(p);\n color=vec4(max(vec3(0.),c*vec3(1.10,1.085,1.075)-.008),1.);\n}`;\nlet program,clock,visible=true,frame=0,last=0,elapsed=0,dirty=true;\nlet w=0,h=0;\nfunction initialize(){\n  program=gl.createProgram();\n  for(const [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){\n    const shader=gl.createShader(type);\n    gl.shaderSource(shader,src);\n    gl.compileShader(shader);\n    gl.attachShader(program,shader);gl.deleteShader(shader);\n  }\n  gl.linkProgram(program);\n  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){\n    console.warn('Orbit shader',gl.getProgramInfoLog(program));\n    program=null;return;\n  }\n  gl.useProgram(program);\n  clock=gl.getUniformLocation(program,'time');\n  const digits='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';\n  const paths=new Float32Array(161*193);\n  for(let i=0;i<paths.length;i++){\n    paths[i]=(64*digits.indexOf(lightPaths[2*i])+digits.indexOf(lightPaths[2*i+1]))/4095;\n  }\n  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());\n  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);\n  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);\n  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);\n  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);\n  gl.texImage2D(gl.TEXTURE_2D,0,gl.R16F,161,193,0,gl.RED,gl.FLOAT,paths);\n  gl.uniform1i(gl.getUniformLocation(program,'lens'),0);\n  dirty=true;\n}\nfunction resize(){\n  const scale=Math.min(devicePixelRatio,1.45,Math.sqrt(1220000/(w*h)));\n  const x=Math.round(w*scale),y=Math.round(h*scale),mobile=narrow.matches;\n  if(canvas.width!==x)canvas.width=x;\n  if(canvas.height!==y)canvas.height=y;\n  gl.viewport(0,0,x,y);\n  gl.uniform2f(gl.getUniformLocation(program,'size'),x,y);\n  gl.uniform1f(gl.getUniformLocation(program,'phone'),mobile?1:0);\n  gl.uniform2f(gl.getUniformLocation(program,'focus'),mobile ? .5 : .74,1-(mobile?Math.min(265,Math.max(208,w*.54)):Math.min(453,h*.415))/h);\n  gl.uniform1f(gl.getUniformLocation(program,'extent'),mobile?Math.min(x*1.05,447*scale):Math.min(x*.609,y*.95));\n  dirty=false;\n}\nfunction draw(now){\n  frame=0;\n  if(!visible||document.hidden||!w||!h||gl.isContextLost())return;\n"
+text orbs3 "  const moving=!motion.checked&&!calm.matches;\n  if(!program){\n    if(calm.matches)return;\n    initialize();if(!program)return;\n  }\n  if(moving)frame=requestAnimationFrame(draw);\n  if(!dirty&&(!moving||(last&&now-last<30)))return;\n  if(dirty)resize();\n  if(last&&moving)elapsed+=Math.min(.065,(now-last)/1000);\n  last=now;\n  gl.uniform1f(clock,elapsed);\n  gl.drawArrays(gl.TRIANGLES,0,3);\n  if(!sky.hasAttribute('data-ready')&&!gl.isContextLost()&&gl.getError()===gl.NO_ERROR)sky.setAttribute('data-ready','');\n}\nfunction wake(){\n  last=0;if(!frame)frame=requestAnimationFrame(draw);\n}\ncanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();program=null;sky.removeAttribute('data-ready');});\ncanvas.addEventListener('webglcontextrestored',wake);\nnew ResizeObserver(entries=>{\n  const box=entries[0].contentRect;\n  if(w!==box.width||h!==box.height){w=box.width;h=box.height;dirty=true;wake();}\n}).observe(sky);\nnew IntersectionObserver(entries=>{visible=entries[0].isIntersecting;wake();}).observe(sky);\ndocument.addEventListener('visibilitychange',wake);\nmotion.addEventListener('change',wake);\ncalm.addEventListener('change',wake);\nnarrow.addEventListener('change',()=>{dirty=true;wake();});\n})();\n"
+fn bend u f64 to f64
+ret mul u sub mul 1.5f64 u 1.0f64
+end
+fn slope x ulong to f64
+if eq x 0
+ret 0.0f64
+end
+q = sub div f64 x 64.0f64 1.0f64
+b = add 1.0f64 mul q q
+if lt x 64
+b = sub 1.0f64 mul q q
+end
+ret div 0.3849001794597505f64 b
+end
+fn encodeu col edit uchar 322 row ulong u f64 to void
+code = ulong add 0.5f64 mul u 4095.0f64
+if gt code 4095
+exit 33
+end
+put col mul row 2 get raycode div code 64
+put col add mul row 2 1 get raycode rem code 64
+end
+fn hzpaths to void
+sr_raw rayhead
+col = new uchar 322 0
+step = 0.009817477042468104f64
+halfstep = mul step 0.5f64
+for x ulong 193 bound 193
+u = 0.0f64
+v = slope x
+for row ulong 161 bound 161
+if ne row 0
+if eq x 0
+u = 1.0f64
+end
+for j ulong 4 bound 4
+v = add v mul halfstep bend u
+u = add u mul step v
+v = add v mul halfstep bend u
+if le u 0.0f64
+u = 0.0f64
+v = 0.0f64
+end
+if ge u 1.0f64
+u = 1.0f64
+v = 0.0f64
+end
+end
+end
+encodeu col row u
+end
+note Test a captured ray, the unstable circular limit and an escaping ray.
+if and eq x 32 ne u 1.0f64
+exit 34
+end
+if and eq x 64 or lt u 0.63f64 gt u 0.68f64
+exit 35
+end
+if and eq x 160 ne u 0.0f64
+exit 36
+end
+sr_raw col
+end
+sr_raw rend
+end
+fn hz_emit to void
+st_open orburl
+sr_raw hzbegin
+hzpaths
+sr_raw orbs0
+sr_raw orbs1
+sr_raw orbs2
+sr_raw orbs3
+sr_close
+end

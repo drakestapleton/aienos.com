@@ -12,4 +12,16 @@ The full-size images in `public/assets/` are unchanged first frames from the Liv
 | horizon-weave.webp | star13.webp | `44dc0dc1a4fa753d8514f8ddcffd48de62c4cf004d366338394a8fa37d0c6e00` |
 | horizon-atom.webp | star11.webp | `9d90a6c8e9bce540bd76042dea6eadb91cdf92e3f78a5dbe59499e0da539202a` |
 
-The shared stylesheet comes from `om/site/horizon.om`. `om/site/floor.om` owns the home page. The home page pause control is local to the page. Reduced motion suppresses the moving scene on first paint. The original looping effects take 1.18 times as long per cycle, with their relative phases preserved.
+The shared stylesheet comes from `om/site/horizon.om`. The home page uses one WebGL 2 surface. The poster remains available during startup, when WebGL is unavailable, on context loss and when reduced motion is set at load. The pause control freezes the current frame. Droids uses three rotating solids built from triangular faces, with a separate pause control.
+
+`om/site/orbit.om` integrates two orders of light paths at build time. It uses the isolated-shadow calculation in the Living Horizons study above. The browser looks up those paths in a 161 by 193 texture. The orbit and combined background are illustrative. Each shadow is modeled independently.
+
+## The local Aien guide
+
+`om/site/guide-model.om` trains a topic classifier during the site build. Each topic has six labeled, space-separated examples delimited by vertical bars. Each word counts at most once per example. The model learns smoothed log-odds increments relative to an unseen word, discounts words that occur across multiple topics and quantizes the result to integer weights.
+
+`om/site/guide-simd.om` adapts the first-party Omega Verdant emitter at `fd32bdff1109ef19595811c71d338b85a26379d0`. The browser loads a same-origin worker containing the vocabulary, weights and an import-free WebAssembly SIMD module. It uses Verdant’s signed 8-bit dot product for each topic. The browser creates the binary word vector, ranks the scores and displays a written answer with a link. Ambiguous scores offer a choice. Unknown subjects and browsers without SIMD have manual paths. This is a retrieval model with a fixed English vocabulary. It cannot generate free-form responses, read private work or fetch current status.
+
+`om/site/guide.om` pairs each row with a title, source path, explanation, two follow-ups, arrival tip and link label. Keep its row order aligned with the training labels. The fragment `#aien-guide` carries the tour across pages without passing the visitor’s question. No prompt or chat history goes into the URL or browser storage. The optional workbench at `/aien/?view=workbench` opens the separate particle stream. Navigation still needs access to the destination page.
+
+Use the usual native site build and the HTTP and Chrome gates. The Chrome test disconnects the browser after loading the model and exercises installation, a follow-up, Droids and an unrelated request. For the moving sky, also use a WebGL-enabled browser and verify that the pause control, reduced motion, context loss and resize work.

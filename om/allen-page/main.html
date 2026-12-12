@@ -1,19 +1,19 @@
-<div class="allen" id="allen" data-ready="false" data-busy="false" data-mode="grounded" data-pane="split">
+<div class="allen" id="allen" data-ready="false" data-busy="false" data-mode="local" data-pane="guide">
 <div class="aien-shell">
 <header class="aien-topbar" aria-label="Aien Omega Observer header">
 <div class="aien-brand-bar">
-<a class="aien-home-link" href="/"><span class="aien-dot" aria-hidden="true"></span><span class="aien-title">Aien · Omega Observer</span></a>
-<span class="aien-badge" id="allen-model">Pure Omega</span>
+<a class="aien-home-link" href="/"><span class="aien-dot" aria-hidden="true"></span><span class="aien-title">Aien · Home</span></a>
+<span class="aien-badge" id="allen-model">Omega · On this device</span>
 </div>
 <nav class="aien-quick-links" aria-label="Workbench views">
 <button type="button" class="wb-nav-btn wb-on" data-wb-tab="arena">Game Arena</button>
 <button type="button" class="wb-nav-btn" data-wb-tab="merkle">4K Merkle</button>
 <button type="button" class="wb-nav-btn" data-wb-tab="uor">UOR Matmul</button>
 <a href="/assets/omega-play-observer.holo" download="omega-play-observer.holo">Download .holo</a>
-<a href="https://afflom.github.io/VerdantUI/" target="_blank" rel="noopener noreferrer">VerdantUI</a>
+<a href="/verdant/" target="_blank" rel="noopener noreferrer">Verdant</a>
 <a href="/v1/">1.0 Download</a>
 </nav>
-<div class="aien-actions">
+<div class="aien-actions"><a class="aien-btn-ghost" id="allen-tools" href="/aien/?view=workbench">Open workbench</a>
 <button type="button" class="aien-btn-ghost" id="allen-new">New chat</button>
 <a class="aien-btn-x" href="https://x.com/drakestapleton" target="_blank" rel="noopener noreferrer">Ask Drake on X</a>
 </div>
@@ -23,18 +23,18 @@
 <div class="aien-stage">
 <div class="aien-stage-in">
 <section class="aien-welcome" id="aien-welcome" aria-labelledby="aien-welcome-title">
-<p class="aien-eyebrow">Pure Seeded Omega Observer + Live Chat</p>
-<h1 id="aien-welcome-title">Chat with Aien or drive live Omega silicon engines.</h1>
-<p class="aien-welcome-copy">Ask plain-English questions about AienOS and Omega (streamed from my pure-Omega gateway), watch the live pure seeded-OM-2 particle arena streamed from DGX Spark ARM64 (zero WebAssembly), or run 60-scene WebCrypto 4K Merkle proofs and UOR-Matmul CD-22 exact checks right in this tab. Zero logins, zero prompt logging.</p>
+<p class="aien-eyebrow">Aien · Site guide</p>
+<h1 id="aien-welcome-title">What would you like to explore?</h1>
+<p class="aien-welcome-copy">Ask me about Omega, Droids or the evidence behind a result. A small model in this browser selects a guide and a source. Open the workbench for live particle data from Drake’s Spark and local math tools.</p>
 <div class="allen-examples" id="allen-examples" role="group" aria-label="Starter actions and questions">
-<button type="button" class="allen-example">Run 6s Paired A/B Game Arena Benchmark</button>
-<button type="button" class="allen-example">Run UOR-Matmul E8_I8 CD-22 Exact Check</button>
-<button type="button" class="allen-example">Run 60-Scene 4K Merkle Surgical Revision</button>
-<button type="button" class="allen-example">WTF is AienOS and how do I install Sovereign Intelligence 1.0?</button>
+<button type="button" class="allen-example">Where do I begin?</button>
+<button type="button" class="allen-example">How do Omega Droids work?</button>
+<button type="button" class="allen-example">What is happening now?</button>
+<button type="button" class="allen-example">How does Aien work?</button>
 </div>
 </section>
 <ol class="allen-log" id="allen-log" aria-live="polite" aria-label="Conversation with Aien"></ol>
-<noscript><div class="aien-noscript"><p>This Omega Observer workbench streams live replies and pure seeded-OM-2 arena frames from the pure-Omega gateway and runs live WebCrypto proofs in JavaScript. Every documentation page works without JavaScript: start at the <a href="/classic/">classic overview</a>, <a href="/omega/">Omega</a>, or <a href="/v1/">Sovereign Intelligence 1.0</a>.</p><p>Need something specific? Reach Drake on <a href="https://x.com/drakestapleton">X (@drakestapleton)</a> or email <a href="mailto:drake@aienos.com">drake@aienos.com</a>.</p></div></noscript>
+<noscript><div class="aien-noscript"><p>The guide needs JavaScript and WebAssembly. Every documentation page works without JavaScript: start at the <a href="/classic/">classic overview</a>, <a href="/omega/">Omega</a>, or <a href="/v1/">Sovereign Intelligence 1.0</a>.</p><p>Need something specific? Reach Drake on <a href="https://x.com/drakestapleton">X (@drakestapleton)</a> or email <a href="mailto:drake@aienos.com">drake@aienos.com</a>.</p></div></noscript>
 </div>
 </div>
 <div class="aien-dock">
@@ -42,14 +42,14 @@
 <p class="allen-status" id="allen-status" role="status" aria-live="polite"></p>
 <form class="allen-form" id="allen-form">
 <label class="allen-sr" for="allen-input">Message or command for Aien Observer</label>
-<textarea class="aien-input" id="allen-input" rows="1" maxlength="4000" placeholder="Ask Aien anything, or type /ab, /uor, /merkle, /status..." autocomplete="off" enterkeyhint="send"></textarea>
+<textarea class="aien-input" id="allen-input" rows="1" maxlength="4000" placeholder="Ask about the project…" autocomplete="off" enterkeyhint="send"></textarea>
 <div class="aien-form-btns">
 <button type="submit" class="allen-send" id="allen-send" aria-label="Send message">Send</button>
-<button type="button" class="allen-stop" id="allen-stop" aria-label="Stop streaming" hidden disabled>Stop</button>
+<button type="button" class="allen-stop" id="allen-stop" aria-label="Stop answer" hidden disabled>Stop</button>
 </div>
 </form>
 <div class="aien-foot-bar">
-<p class="aien-foot-note">Powered by pure seeded Omega (<code>om2</code>) on Drake&#39;s hardware. Zero prompts or IP addresses are logged. <a href="/privacy/">Privacy</a></p>
+<p class="aien-foot-note">Questions stay in this browser. <a href="/privacy/">Privacy</a></p>
 <p class="aien-reach-foot">Need direct help? <a href="https://x.com/drakestapleton" target="_blank" rel="noopener noreferrer">Ask Drake on X (@drakestapleton)</a> · <a href="mailto:drake@aienos.com">drake@aienos.com</a></p>
 </div>
 </div>

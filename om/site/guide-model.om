@@ -1,0 +1,198 @@
+text gdpath "js/aien-model.js"
+text gdhead "\"use strict\";\nconst kernel=new Uint8Array(["
+text gdsep1 "]);\nconst words=["
+text gdsep2 "];\nconst weights=["
+text gdhex "0123456789abcdef"
+text gdtail "];\n// This same-origin worker has no model imports, network requests or persistence.\nconst features=new Map(words.map((w,k)=>[w,k]));\nlet engine;\nfunction loadModel(){\n  const instance=new WebAssembly.Instance(new WebAssembly.Module(kernel));\n  const {memory,qdot_i8x16_scaled:dot}=instance.exports;\n  const buf=new Uint8Array(memory.buffer);\n  const stride=Math.ceil(words.length/16)*16;\n  for(let c=0;c<weights.length;c++){\n    const row=weights[c];\n    if(row.length!==2*words.length)throw Error('Bad model row');\n    for(let j=0;j<words.length;j++)buf[(c+1)*stride+j]=parseInt(row.slice(2*j,2*j+2),16);\n  }\n  return function predict(question){\n    buf.fill(0,0,stride);\n    for(const term of question.toLowerCase().match(/[a-z0-9]+/g)||[]){\n      const k=features.get(term);\n      if(k!==undefined)buf[k]=1;\n    }\n    return weights.map((_,c)=>dot(0,(c+1)*stride,stride/16,1,1));\n  };\n}\nonmessage=({data})=>{\n  try{\n    if(!engine)engine=loadModel();\n    postMessage({id:data.id,scores:engine(data.question)});\n  }catch{postMessage({id:data.id,error:true});}\n};\n"
+note Learn a quantized linear text classifier at build time from six labeled
+note examples per topic. The browser gets the vocabulary and parameters only.
+note 64 topics plus the query times 768 bytes fit in Verdant's single memory page.
+global gd_vocab uchar 24576
+global gd_lens ulong 768
+global gd_size ulong 1
+global gd_cnt uchar 49152
+global gd_seen uchar 768
+global gd_freq ulong 768
+text gd_comma ","
+text gd_quote "\""
+note Printable table with offset 32. Values are 0, 20, 33, 45, 57, 70, 90.
+text gd_lut " 4AMYfz"
+
+text gdq0 "hello hi hey welcome|newcomer first visit lost overwhelmed|guide tour around explore|start begin beginner introduction|overview plain english basics|start orientation site|"
+text gdq1 "omega language|explain omega compiler|omega programming language|pure seeded omega meaning|basics compiler language om2|omega purpose different special omega omega|"
+text gdq2 "droids under hood|droid agent agents autonomous|science council three specialists|droids workers bots robots|droids helix small specialist|autonomous droid tasks jobs omega|"
+text gdq3 "try demo interactive lab|example demo runnable program|run hello|program example kernel|play without installing|action try hands omega|"
+text gdq4 "install installation setup omc|download mac linux install|homebrew brew apple macbook omc|machine setup install windows|package installing compiler|install omc laptop omega|"
+text gdq5 "file quickstart|hello source code|program main compile|tutorial coding first|build binary commands compile|code example file quickstart omega|"
+text gdq6 "verify verification proof evidence|receipts results proven trusted|check claims tested proof|lean theorem proofs formal math|reproduce audit receipt verify|works supported evidence omega|"
+text gdq7 "performance benchmark benchmarks speed|fast tflops throughput latency|silicon works|numbers results speeds measurements|measured record verified gpu|execute silicon performance tests omega|"
+text gdq8 "aienos operating system|aienos docs documentation|aienos mean explain|os software stack|aienux kernel system|aienos layers architecture omega|"
+text gdq9 "droids talk communicate|omegese messages protocol|strand strands helix|omsc01 capsule proof capsules|wire droid exchange format|omegese language strands formats omega|"
+text gdq10 "hardware machines devices|gpu cpu gb10 nvidia spark|machine silicon chips processors|raspberry pi apple hardware|physical computers servers|dgx spark gpu infrastructure omega|"
+text gdq11 "aien chatbot|aien ask chat|model inference local browser|browser gpu offline 35b chatbot|privacy sent leave question private prompts stored data|questions answers computer device running inference model|"
+text gdq12 "verdant engine studio|graphics rendering 3d tiles|simd tensors vector math|verdant wasm webassembly|verdant shaders visual backend|verdant engine graphics pbr omega|"
+text gdq13 "principia model ai|train training llm small models|seven router principia frozen strands|principia architecture neural language|weights q36 finetune tokens|principia research moe omega|"
+text gdq14 "now currently working|new latest progress status updates|working right now|recent active tasks changes|roadmap plans current|doing building lately progress working|"
+text gdq15 "hive missions watch|live coding agents sessions|workers feed agent activity|watch live|subagents hierarchy hive|public conversations streams|"
+text gdq16 "research science preprints|papers studies publications|scientific research papers|read findings science|articles published results|academic preprint research omega|"
+text gdq17 "failed tests failures experiments|limits limitations missing unfinished|open broken|experiment negative controls falsified|experiments pass fail status|yet remains unverified|"
+text gdq18 "open source repos repositories|interplane git forge github|clone download source repository|contribute contributing patch pr|interplane projects repo|source license git omega|"
+text gdq19 "own ownership hardware|sovereignty sovereign intelligence si|mission philosophy purpose values|cloud independent freedom control|owned compute personal control|vision motivation own ai|"
+text gdq20 "reference syntax language rules|types words functions|compiler errors diagnostics error|om2 syntax variables|operators statements types|documentation reference errors omega|"
+text gdq21 "built created founder|drake stapleton engineer|team person author biography|creator inventor created|story history drake founder|developer engineer|"
+text gdq22 "contact reach email|talk drake support|send message feedback|report issue bug|contact help human|social links reach|"
+text gdq23 "library archive books|liberty browse papers|owl collection library|literature archive publications|physics math papers|subjects library collection|"
+text gdq24 "water flow simulation|water fluid demo|animation basin visuals|interactive graphics showcase|water basins scene|water flow|"
+text gdq25 "learn coding ai agents|learn build agents|delegate agent tasks|collaborate coding assistant|ai development|beginners learning programming|"
+text gdq26 "bootstrap seed 408 bytes|self hosted|tiny seed grow|bootstrapping scratch|seed trust chain|408 byte bootstrap omega|"
+fn gd_equal s view uchar * k ulong to bool
+for i ulong len s bound 32
+if ne get gd_vocab add mul k 32 i get s i
+ret false
+end
+end
+ret true
+end
+
+fn gd_word s view uchar * to ulong
+n = get gd_size 0
+for k ulong n bound 768
+if eq get gd_lens k len s
+if gd_equal s k
+ret k
+end
+end
+end
+if or ge n 768 gt len s 32
+exit 73
+end
+put gd_lens n len s
+for i ulong len s bound 32
+put gd_vocab add mul n 32 i get s i
+end
+put gd_size 0 add n 1
+ret n
+end
+
+fn gd_observe cls ulong s view uchar * sample uchar to void
+k = gd_word s
+if eq get gd_seen k sample
+ret
+end
+put gd_seen k sample
+pos = add mul cls 768 k
+c = get gd_cnt pos
+if eq c 0
+put gd_freq k add get gd_freq k 1
+end
+put gd_cnt pos add c 1
+end
+
+fn gd_fit cls ulong s view uchar * to void
+if ge cls 64
+exit 73
+end
+for i ulong 768 bound 768
+put gd_seen i 0
+end
+lo = ulong 0
+sample = uchar 1
+for j ulong len s bound 2048
+c = get s j
+if or eq c 32 eq c 124
+if le j lo
+exit 73
+end
+gd_observe cls part s lo sub j lo sample
+lo = add j 1
+if eq c 124
+sample = add sample 1
+end
+else
+if not or and ge c 97 le c 122 and ge c 48 le c 57
+exit 73
+end
+end
+end
+if or ne sample 7 ne lo len s
+exit 73
+end
+end
+
+note Relative log odds above the unseen-word baseline with add-one smoothing.
+note Quantize 16 * log2(7 * (hits+1) / (7-hits)). Discount shared features.
+fn gd_weight cls ulong k ulong to ulong
+hits = get gd_cnt add mul cls 768 k
+if eq hits 0
+ret 0
+end
+ret div mul 2 sub ulong get gd_lut ulong hits 32 add 1 get gd_freq k
+end
+
+fn gd_emit count ulong to void
+gd_kernel
+for i ulong get w_len 0 bound 16384
+if ne i 0
+sr_raw gd_comma
+end
+sr_num ulong get w_buf i
+end
+sr_raw gdsep1
+for k ulong get gd_size 0 bound 768
+if ne k 0
+sr_raw gd_comma
+end
+sr_raw gd_quote
+for i ulong get gd_lens k bound 32
+sr_byte get gd_vocab add mul k 32 i
+end
+sr_raw gd_quote
+end
+sr_raw gdsep2
+for j ulong count bound 64
+if ne j 0
+sr_raw gd_comma
+end
+sr_raw gd_quote
+for k ulong get gd_size 0 bound 768
+v = gd_weight j k
+sr_raw part gdhex div v 16 1
+sr_raw part gdhex rem v 16 1
+end
+sr_raw gd_quote
+end
+end
+fn gd_train to void
+gd_fit 0 gdq0
+gd_fit 1 gdq1
+gd_fit 2 gdq2
+gd_fit 3 gdq3
+gd_fit 4 gdq4
+gd_fit 5 gdq5
+gd_fit 6 gdq6
+gd_fit 7 gdq7
+gd_fit 8 gdq8
+gd_fit 9 gdq9
+gd_fit 10 gdq10
+gd_fit 11 gdq11
+gd_fit 12 gdq12
+gd_fit 13 gdq13
+gd_fit 14 gdq14
+gd_fit 15 gdq15
+gd_fit 16 gdq16
+gd_fit 17 gdq17
+gd_fit 18 gdq18
+gd_fit 19 gdq19
+gd_fit 20 gdq20
+gd_fit 21 gdq21
+gd_fit 22 gdq22
+gd_fit 23 gdq23
+gd_fit 24 gdq24
+gd_fit 25 gdq25
+gd_fit 26 gdq26
+st_open gdpath
+sr_raw gdhead
+gd_emit 27
+sr_raw gdtail
+sr_close
+end

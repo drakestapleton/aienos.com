@@ -67,6 +67,12 @@ end
 if sr_equal path sitokens
 ret true
 end
+if sr_equal path orburl
+ret true
+end
+if or sr_equal path gdpath sr_equal path guiurl
+ret true
+end
 if or sr_equal path sidoor sr_equal path hzpath
 ret true
 end
@@ -156,6 +162,9 @@ si_line sijs
 si_line sitokens
 si_line sidoor
 si_line hzpath
+si_line orburl
+si_line gdpath
+si_line guiurl
 si_line stfacts
 si_line stagents
 si_line ST0004

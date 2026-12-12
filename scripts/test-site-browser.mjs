@@ -245,6 +245,26 @@ async function doorPass(cdp) {
     await pause(200);
     door.drawer = await p.evaluate(`(() => { const d=document.getElementById('aien-drawer'); return { open: !!d?.open, input: !!document.getElementById('aien-d-input') }; })()`);
     if (!door.drawer.open || !door.drawer.input) fail('aien-drawer', `homepage Ask Aien drawer did not open (${JSON.stringify(door.drawer)})`);
+    // Exercise real inference with all transport disabled after the static worker loads.
+    // The offline fallback offers manual navigation, never an inferred source.
+    await p.evaluate("window.AienGuide.ask('hello')");
+    await p.s('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+    try {
+      const ask = async question => p.evaluate(`(async () => {
+        document.getElementById('aien-d-input').value = ${JSON.stringify(question)};
+        document.getElementById('aien-d-form').requestSubmit();
+        for (let i = 0; i < 140 && document.getElementById('aien-d-send').disabled; ++i)
+          await new Promise(resolve => setTimeout(resolve, 50));
+        return document.querySelector('#aien-d-answer a.ag-source')?.getAttribute('href') || '';
+      })()`);
+      if (await ask('How do I install omc on my Mac?') !== '/docs/install/#aien-guide') fail('guide', 'offline installation question');
+      if (await ask('What next?') !== '/docs/quickstart/#aien-guide') fail('guide', 'offline follow-up');
+      if (await ask('How does the science council work?') !== '/droids/#aien-guide') fail('guide', 'offline Droid question');
+      if (await ask('Where can I buy ice cream?')) fail('guide', 'expected abstention outside the site');
+      if (p.st.requests.some(url => url.includes('/aien/api/'))) fail('guide', 'unexpected server inference or telemetry');
+    } finally {
+      await p.s('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    }
     await p.key('Escape');
     await pause(150);
     const closed = await p.evaluate(`!document.getElementById('aien-drawer')?.open`);

@@ -2,6 +2,10 @@ om/site/runtime.om
 om/site/json.om
 om/site/forge.om
 om/site/learn.om
+om/site/guide-simd.om
+om/site/guide-model.om
+om/site/guide.om
+om/site/orbit.om
 om/site/horizon.om
 om/site/chrome.om
 om/site/css.om

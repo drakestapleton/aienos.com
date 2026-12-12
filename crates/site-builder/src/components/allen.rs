@@ -2,13 +2,12 @@
 //!
 //! Structure and browser script are generated deterministically by seeded Omega
 //! (`om/allen-page/allen.om`, `om/allen-page/contract.om`, `om/allen-page/allen-js.om`)
-//! via `sh om/allen-page/check.sh`. The backend gateway (`om/chat-gateway/aien_chat.om`)
-//! is a pure seeded-OM-2 static ELF that streams from pure-Omega GB10 serving when online
-//! and answers instantaneously from the grounded site guide when offline.
+//! via `sh om/allen-page/check.sh`. The guide scores questions locally in the Verdant worker.
+//! The opt-in workbench receives the separate same-origin arena stream.
 use maud::{html, Markup, PreEscaped};
 
 pub const TITLE: &str = "Ask Aien | AienOS";
-pub const DESCRIPTION: &str = "Chat with Aien in a clean pure seeded-Omega interface: plain-English answers about AienOS, Omega, Interplane, install steps, and honest pre-alpha boundaries.";
+pub const DESCRIPTION: &str = "Ask Aien about Omega, Droids, installation or research. A small model in your browser selects an explanation and a link to the published work.";
 pub const URL: &str = "https://www.aienos.com/aien/";
 pub const SOURCE: &str = "https://interplane.io/drakestapleton/aienos.com/blob/main/om/allen-page/allen.om";
 
@@ -18,7 +17,7 @@ pub const SKELETON: &str = include_str!("../../../../om/allen-page/main.html");
 /// The llms.txt section for /aien/.
 pub const LLMS: &str = r#"## Talk to Aien
 
-- [Ask Aien](https://www.aienos.com/aien/): Clean chat interface powered by a pure seeded-Omega (`om2`) gateway (`om/chat-gateway/aien_chat.om`). Streams from pure-Omega GB10 serving when the GPU is online and answers immediately from the grounded on-box site guide when offline. Zero logins, zero prompt logging, zero IP logging.
+- [Ask Aien](https://www.aienos.com/aien/): A small topic model runs locally in the browser and selects explanations with sources. Opening the workbench connects the separate particle display.
 - [Direct human contact](https://www.aienos.com/contact/): When AienOS or Omega does not have what you need yet, reach Drake on X (`https://x.com/drakestapleton`) or email `drake@aienos.com`.
 
 "#;
@@ -79,10 +78,14 @@ mod tests {
     }
 
     #[test]
-    fn the_page_only_calls_same_origin_aien_api_routes() {
+    fn questions_stay_local_and_only_the_optional_arena_fetches() {
         let script = include_str!("../../../../public/js/allen.js");
-        assert_eq!(script.matches("const CHAT = '/aien/api/chat';").count(), 1);
-        assert_eq!(script.matches("const PRESENCE = '/aien/api/presence';").count(), 1);
+        assert!(!script.contains("/aien/api/chat") && !script.contains("/aien/api/presence"));
+        assert!(script.contains("await guide.ask(text)"));
+        assert!(script.contains("get('view') === 'workbench'"));
+        assert_eq!(script.matches("fetch(").count(), 1);
+        assert!(script.contains("fetch(ARENA + qs,"));
+        assert_eq!(script.matches("const ARENA = '/aien/api/session';").count(), 1);
         assert!(!script.contains("'/allen/api/"), "browser calls /aien/api/ only");
         for banned in ["XMLHttpRequest", "WebSocket", "EventSource", "sendBeacon", "importScripts", "fetch('", "fetch(`", "fetch(\""] {
             assert!(!script.contains(banned), "allen.js must not use {banned}");
@@ -96,7 +99,8 @@ mod tests {
         }
         assert!(SKELETON.contains("https://x.com/drakestapleton"), "skeleton links Drake on X");
         assert!(SKELETON.contains("mailto:drake@aienos.com"), "skeleton links Drake email");
-        assert!(SKELETON.contains("Zero prompts or IP addresses are logged."));
+        assert!(SKELETON.contains("Questions stay in this browser."));
+        assert!(SKELETON.contains("data-pane=\"guide\""));
         assert!(!SKELETON.contains("aien-sky"), "legacy cosmos canvas removed");
         assert!(!SKELETON.contains("allen-volunteer"), "legacy volunteer box removed");
     }

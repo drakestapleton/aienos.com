@@ -64,7 +64,7 @@ text sclean2 ".aien-brand-mark{border-radius:12px}.aien-header .aien-nav-more-bu
 text scstylnk "<link rel=\"stylesheet\" href=\"/assets/site-tokens.css\"><link rel=\"stylesheet\" href=\"/assets/site.css\"><link rel=\"stylesheet\" href=\"/assets/style.css\"><link rel=\"stylesheet\" href=\"/assets/turing-look.css\"><link rel=\"stylesheet\" href=\"/assets/support.css\"><link rel=\"stylesheet\" href=\"/assets/site-nav.css\"><link rel=\"stylesheet\" href=\"/assets/home-restored.css\">"
 text scnative "<script defer src=\"/js/allen-audio.js\"></script><script defer src=\"/js/allen-scene.js\"></script>"
 text scclient "<script defer src=\"/js/site.js\"></script><script defer src=\"/js/turing-look.js\"></script>"
-text scfrontc "<script defer src=\"/js/site.js?v=floor-paint-1\"></script><script defer src=\"/js/turing-look.js\"></script>"
+text scfrontc "<script defer src=\"/js/site.js?v=floor-paint-1\"></script><script defer src=\"/js/turing-look.js\"></script><script defer src=\"/js/orbit.js\"></script>"
 text scbody "</head><body class=\"site\" data-site-area=\""
 text scendat "\">"
 text scskip "<a class=\"skip-link\" href=\"#main-content\">Skip to content</a>"
@@ -286,10 +286,9 @@ sr_raw scfrontc
 else
 sr_raw scclient
 end
+sr_raw gdlink
 sc_extrahead route
-if eq get scstate 1 0
 sr_raw hzlink
-end
 sr_raw scbody
 sr_esc area
 sr_raw scendat
@@ -345,6 +344,7 @@ sr_raw scrope
 sr_raw scfoot0
 sr_raw scind0
 sr_raw scfoot1
+sr_raw gdshell
 end
 sr_raw scdone
 end
