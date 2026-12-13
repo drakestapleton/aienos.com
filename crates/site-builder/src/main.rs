@@ -149,7 +149,7 @@ fn build_pure_rust_site(dist: &Path, facts_path: &Path) {
 
     // Blog index page
     let blog_index = render_page_layout(
-        "Blog | AienOS",
+        "Blog | AienOS: Pure Omega, Bare-Silicon AI & Sovereign Compute",
         "Research notes on building Aien V2: what shipped, what the evidence says, and what remains an open question.",
         "https://www.aienos.com/blog/",
         "website",

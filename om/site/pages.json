@@ -2,7 +2,7 @@
   {
     "path": "/",
     "title": "Omega: The Language of Intelligence | AienOS",
-    "description": "Omega is an AlphaZero-style deterministic self-play habitat for AI agents on bare silicon: verifiable-reward RSI loops, trustless distributed verification, permissionless scoreboards, and sealed zero-OS silicon appliances with zero tracking.",
+    "description": "AienOS and the Omega programming language for Sovereign Intelligence: bare-silicon local-first AI, zero-CUDA GPU, Lean 4 verification, and zero tracking.",
     "area": "SI",
     "mode": "render",
     "source": "",
@@ -105,8 +105,8 @@
   },
   {
     "path": "/omega/",
-    "title": "Omega: The Language of Intelligence",
-    "description": "Omega is the language of intelligence: a deterministic self-play habitat for AI agents on bare silicon. Its layer map, dated measurements on DGX Spark GB10, receipts, current limits and acceptance checks.",
+    "title": "Omega Programming Language: Self-Hosted Compiler & Silicon | AienOS",
+    "description": "Omega programming language for AienOS: self-hosted compiler, bare-silicon zero-CUDA Blackwell GB10 GPU, Lean 4 formal verification, receipts, and limits.",
     "area": "Omega",
     "mode": "render",
     "source": "",
@@ -469,7 +469,7 @@
   },
   {
     "path": "/blog/",
-    "title": "Blog",
+    "title": "Blog | AienOS: Pure Omega, Bare-Silicon AI & Sovereign Compute",
     "description": "Essays, industry analysis, and research notes on Sovereign Intelligence, owned compute, pure Omega, and building AienOS in public.",
     "area": "Learn",
     "mode": "render",

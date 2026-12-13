@@ -20,8 +20,8 @@ use serde::Deserialize;
 
 use super::boxlink::{foot_labelled, Target};
 
-pub const TITLE: &str = "Omega: The Language of Intelligence | AienOS";
-pub const DESCRIPTION: &str = "Omega is the language of intelligence: one shared tongue for humans, agents, proofs, and silicon. Its layer map, dated measurements on DGX Spark GB10, receipts, current limits and acceptance checks.";
+pub const TITLE: &str = "Omega Programming Language: Self-Hosted Compiler & Silicon | AienOS";
+pub const DESCRIPTION: &str = "Omega programming language for AienOS: self-hosted compiler, bare-silicon zero-CUDA Blackwell GB10 GPU, Lean 4 formal verification, receipts, and limits.";
 pub const URL: &str = "https://www.aienos.com/omega/";
 
 /// The data file, compiled in and published as /omega.json.
