@@ -70,8 +70,8 @@ text srartaut "\"><meta property=\"article:author\" content=\"https://www.drakes
 
 
 fn ss_route_assets row ulong to void
-if st_match row 0 stroot
-floor_styles
+if or st_match row 0 stroot st_match row 0 ffbench
+ret
 end
 if st_match row 4 sthtml
 ret

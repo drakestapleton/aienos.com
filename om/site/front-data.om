@@ -1,0 +1,63 @@
+note M11 IDs from the pinned raw C24 rep1 and LH records. Keep the editor, .om downloads and API request on the same bytes.
+text fdproof "om2\nnote Verify the exact OMEV02 identity proof.\nnote For any P and h : P, the proof returns h.\nnote Byte 392 selects h in the inner lambda.\nglobal slab uchar 1041\ntext ok \"ACCEPTED  id_prop  520 bytes\\n\"\ntext bad \"REJECTED  proof bytes changed\\n\"\n\nnote Pinned after full native verification\ntext pinned \"4f4d45563032000002000000010000000000000000000000000000000000000004000000010000000000000007000000090000000100000000000000000000009c796cfa770b88495e4c3455f64e8eb125c8345f86a46a777f19de091b1b4e21bd83aaccf6468f2272db385fa1a7e7108e193cc0a91f0a9a1c5092507773d89269645f70726f705068000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000007000000000000000100000000000000070000000000000001000000000000000100000000000000080000000000000001000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000001000000000000000100000000000000000000000000000006000000000000000300000001000000020000000000000006000000000000000200000000000000030000000000000005000000000000000300000001000000010000000000000005000000000000000200000000000000050000000000000003000000000000000100000000000000000000000400000006000000000000000000000000000000000000000000000000000000000000000000000000000000e0d0f1d3e88a2cb4dbf0f433b9e65e67edd9505e73af9342a24e28bf5af19467\"\n\nfn main to int\n  n = ulong 0\n  while lt n 1041 bound 1041\n    k = read 0 slab n sub 1041 n\n    if lt k 0\n      ret 91\n    end\n    if eq k 0\n      break\n    end\n    n = add n ulong k\n  end\n  ret check_slab n\nend\n\nfn check_slab n ulong to int\n  if ne n len pinned\n    ret 74\n  end\n  for i ulong n bound 1040\n    if ne get slab i get pinned i\n      if ne write 1 bad 0 len bad long len bad\n        ret 90\n      end\n      ret 61\n    end\n  end\n  if ne write 1 ok 0 len ok long len ok\n    ret 90\n  end\n  ret 0\nend\n"
+text fdgold "om2\nnote Compute (p - 2)(p - 3) in the Goldilocks field.\nnote Split into four 32-bit products before reducing.\nconst GL_P ulong 0xffffffff00000001\nconst GL_EPS ulong 0xffffffff\ntext ok \"PASS  (p-2)(p-3) mod p = 6\\n\"\n\nfn main to int\n  x = sub GL_P 2\n  y = sub GL_P 3\n  product = gl_mul x y\n  if ne product 6\n    ret 61\n  end\n  if ne write 1 ok 0 len ok long len ok\n    ret 90\n  end\n  ret 0\nend\n\nnote omega-mv / apps / omega-zk / goldilocks_stark.om\nfn gl_add a ulong b ulong to ulong\n  py = sub GL_P b\n  if ge a py\n    ret sub a py\n  end\n  ret add a b\nend\nfn gl_reduce128 lo ulong hi ulong to ulong\n  h0 = and hi GL_EPS\n  h1 = shr hi 32\n  r1 = lo\n  if ge lo h1\n    r1 = sub lo h1\n    if ge r1 GL_P\n      r1 = sub r1 GL_P\n    end\n  else\n    r1 = sub GL_P sub h1 lo\n  end\n  t2 = mul h0 GL_EPS\n  ret gl_add r1 t2\nend\nfn gl_mul a ulong b ulong to ulong\n  p00 = mul and a GL_EPS and b GL_EPS\n  p01 = mul and a GL_EPS shr b 32\n  p10 = mul shr a 32 and b GL_EPS\n  p11 = mul shr a 32 shr b 32\n  t = shr p00 32\n  t = add t and p01 GL_EPS\n  t = add t and p10 GL_EPS\n  lo = or and p00 GL_EPS shl and t GL_EPS 32\n  hi = add p11 shr p01 32\n  hi = add hi shr p10 32\n  hi = add hi shr t 32\n  ret gl_reduce128 lo hi\nend\n"
+text fdbounds "om2\nnote Check an arena slice without adding past u64.\ntext ok \"PASS  last 8 bytes fit\\nBLOCKED  9th byte\\n\"\n\nfn fits pos ulong size ulong cap ulong to bool\n  if gt pos cap\n    ret false\n  end\n  ret le size sub cap pos\nend\n\nfn main to int\n  if not fits 4088 8 4096\n    ret 60\n  end\n  if fits 4088 9 4096\n    ret 61\n  end\n  if fits 0xffffffffffffffff 2 4096\n    ret 62\n  end\n  if ne write 1 ok 0 len ok long len ok\n    ret 90\n  end\n  ret 0\nend\n"
+text fdemit "om2\nnote Encode two unguarded exit instructions.\nnote Each word prints least significant byte first.\ntext digits \"0123456789abcdef\"\ntext nv \"SM121   EXIT      \"\ntext amd \"CDNA3   S_ENDPGM  \"\ntext nl \"\\n\"\n\nfn main to int\n  lo = or shl ulong 7 12 0x94d\n  hi = ulong 0x03800000\n  op = or shl ulong 0x17f 23 shl ulong 1 16\n  if ne lo 0x794d\n    ret 61\n  end\n  if ne op 0xbf810000\n    ret 62\n  end\n  outv nv\n  emit_le lo 8\n  emit_le hi 8\n  outv nl\n  outv amd\n  emit_le op 4\n  outv nl\n  ret 0\nend\n\nfn emit_le word ulong n ulong to void\n  v = word\n  for i ulong n bound 8\n    outv part digits and shr v 4 15 1\n    outv part digits and v 15 1\n    v = shr v 8\n  end\nend\n\nfn outv s view uchar * to void\n  if ne write 1 s 0 len s long len s\n    exit 90\n  end\nend\n"
+text fdreplay "om2\nnote C24. H200 reference and MI325X on stdin.\nnote Compare the exact comma-delimited token IDs.\ntext nv \"71093,66,198,390,1866,1494,264,11,514,292,8,313,198,262,460,318,64,835,292,8,907,264,535,292,26,198,92,198,71093,248046,198,248044,248045,248045,248045,248045,248045,846,198,248046,198,248045,74455,271,71093,66,198,390,1866,1494,264,11,514,292,8,313,198,262,460,318,64,835,292,8\"\ntext ok \"MATCH  64/64 token IDs  H200 + MI325X\\n\"\ntext err \"DIFFERENT  token streams diverged\\n\"\nglobal amd uchar 1024\n\nfn main to int\n  n = ulong 0\n  while lt n 1024 bound 1024\n    k = read 0 amd n sub 1024 n\n    if lt k 0\n      ret 91\n    end\n    if eq k 0\n      break\n    end\n    n = add n ulong k\n  end\n  if ne n len nv\n    ret 74\n  end\n  count = ulong 1\n  for i ulong n bound 1024\n    if ne get amd i get nv i\n      if ne write 1 err 0 len err long len err\n        ret 90\n      end\n      ret 61\n    end\n    if eq get amd i 44\n      count = add count 1\n    end\n  end\n  if ne count 64\n    ret 75\n  end\n  if ne write 1 ok 0 len ok long len ok\n    ret 90\n  end\n  ret 0\nend\n"
+text fdstdin "71093,66,198,390,1866,1494,264,11,514,292,8,313,198,262,460,318,64,835,292,8,907,264,535,292,26,198,92,198,71093,248046,198,248044,248045,248045,248045,248045,248045,846,198,248046,198,248045,74455,271,71093,66,198,390,1866,1494,264,11,514,292,8,313,198,262,460,318,64,835,292,8"
+text fdseries "const series = {\"nvc\":\"71093,66,198,390,1866,1494,264,11,514,292,8,313,198,262,460,318,64,835,292,8,907,264,535,292,26,198,92,198,71093,248046,198,248044,248045,248045,248045,248045,248045,846,198,248046,198,248045,74455,271,71093,66,198,390,1866,1494,264,11,514,292,8,313,198,262,460,318,64,835,292,8\",\"nvl\":\"2,58668,6058,314,18139,25,357,10776,314,436,21204,19154,494,6543,4850,477,310,279,13698,12704,271,2381,92325,11,279,9117,682,978,2107,264,25882,321,264,69392,13,12851,279,11017,314,22486,10331,321,22619,11,3474,38384,38589,383,279,9467,11,279,9662,11,321,11,1379,39003,11,279,3000,13,561,324,55965,12965,430,799,314,21265,725,1379,50032,17210,314,18252,11,6925,11,321,14246,70576,13,5369,279,83702,1273,240424,314,54248,310,279,26606,381,72869,314,279,6278,11057,11,279,3712,314,324,21204,19154,369,264,58170,310,1004,50032,12229,310,48827,279,9496,321,460,20359,2046,13,271,550,35725,67139,25,561,6438,383,279,7852,271,760,7059,314,279,324,55965,369,430,2235,430,500,2492,3144,4924,13,733,13437,2942,11,1518,11886,13976,998,5617,11,66509,38589,383,25250,12647,383,1496,82884,466,33002,3232,310,1804,5902,66148,1052,321,11078,13255,7718,13,4081,26699,381,72869,998,7139,694,6973,539,8831,4530,321,279,17509,314,10106,13,271,760,1118,804,324,55965,11,4611,11,557,19729,303,14437,2261,279,29314,314,387,951,273,2329,353,326,24587,318,66,13,220,18,17,18,4006,17,23,18,17501,553,46676,430,279,2972,3248,240424,314,54248,93868,424,557,5617,383,279,12552,314,84552,428,11,1066,974,279,13255\",\"amdc\":\"71093,66,198,390,1866,1494,264,11,514,292,8,313,198,262,460,318,64,835,292,8,907,264,535,292,26,198,92,198,71093,248046,198,248044,248045,248045,248045,248045,248045,846,198,248046,198,248045,74455,271,71093,66,198,390,1866,1494,264,11,514,292,8,313,198,262,460,318,64,835,292,8\",\"amdl\":\"2,58668,6058,314,18139,25,357,10776,314,436,21204,19154,494,6543,4850,477,310,279,13698,12704,271,2381,92325,11,279,9117,682,978,2107,264,25882,321,264,69392,13,12851,279,11017,314,22486,10331,321,22619,11,3474,38384,38589,383,279,9467,11,279,9662,11,321,11,1379,39003,11,279,3000,13,561,324,55965,12965,430,799,314,21265,725,1379,50032,17210,314,18252,11,6925,11,321,14246,70576,13,5369,279,83702,1273,240424,314,54248,310,279,26606,381,72869,314,279,6278,11057,11,279,3712,314,324,21204,19154,369,264,58170,310,1004,50032,12229,310,48827,279,9496,321,460,20359,2046,13,271,550,35725,67139,25,561,6438,383,279,7852,271,760,7059,314,279,324,55965,369,430,2235,430,500,2492,3144,4924,13,733,13437,2942,11,1518,11886,13976,998,5617,11,66509,38589,383,25250,12647,383,1496,82884,466,33002,3232,310,1804,5902,66148,1052,321,8543,314,11078,13255,7718,13,4081,26699,381,72869,998,7139,694,6973,539,8831,4530,321,279,17509,314,10106,13,271,760,1118,804,324,55965,11,4611,11,557,19729,303,14437,2261,279,29314,314,387,951,273,2329,353,326,24587,318,66,13,220,18,21,22,4006,17,23,17,17501,553,40388,383,279,12552,314,84552,428,11,1066,974,279,13255,314,54248,11,411,75098,5759,6348,279,16818\"};\n"
+text fdruns "const runs = {\"nv\":\"https://interplane.io/drakestapleton/omega-mv/raw/2480074f284aee7eca41643579ee37df6f1c0664/docs/evidence/do-m11-moe-35b-122b/h200-35b/c24-rep1.log\",\"amd\":\"https://interplane.io/drakestapleton/omega-mv/raw/2480074f284aee7eca41643579ee37df6f1c0664/docs/evidence/do-m11-moe-35b-122b/mi325x-35b-122b/35b/c24-rep1.log\",\"max\":\"https://interplane.io/drakestapleton/omega-mv/raw/2480074f284aee7eca41643579ee37df6f1c0664/docs/evidence/do-m11-moe-35b-122b/mi325x-35b-122b/122b/c24-rep1.log\",\"gb\":\"https://interplane.io/drakestapleton/omega-qwen36-35b/blob/40eb93e5723992c9197695e558bba88c686d0086/README.md\",\"ev\":\"https://interplane.io/drakestapleton/omega-evidentia/blob/61ed15d6327b2b7d549f6ea6c8b55175175ea467/docs/evidence/M2B_YANG_PURE29_BAZINGA_RECEIPT.md\",\"mi\":\"https://interplane.io/drakestapleton/omega-mv/blob/2480074f284aee7eca41643579ee37df6f1c0664/docs/evidence/do-h2h-mi325x-vllm-sglang/SUMMARY.md\",\"hopper\":\"https://interplane.io/drakestapleton/omega-mv/blob/2480074f284aee7eca41643579ee37df6f1c0664/docs/evidence/do-h2h-h200-vllm-sglang/SUMMARY.md\"};\n"
+text fdjson "{\"target\":\"aarch64\",\"mode\":\"run\",\"code\":"
+text fdjin ",\"stdin\":"
+text fdjend "}\n"
+text fdpp "benchmark/proof.om"
+text fdpg "benchmark/gold.om"
+text fdpb "benchmark/bounds.om"
+text fdpe "benchmark/emit.om"
+text fdpr "benchmark/replay.om"
+text fdpj "benchmark/replay.json"
+text fdscript "js/omega-front.js"
+text fdstyle "assets/omega-front.css"
+text fdsrc "const presets = ["
+text fdsep ",\n"
+text fdclose "];\n"
+text fdrr "const replaySource = "
+text fdline ";\n"
+
+fn fd_file path view uchar * src view uchar * to void
+st_open path
+sr_raw src
+sr_close
+end
+
+fn fd_examples to void
+fd_file fdpp fdproof
+fd_file fdpg fdgold
+fd_file fdpb fdbounds
+fd_file fdpe fdemit
+fd_file fdpr fdreplay
+st_open fdpj
+sr_raw fdjson
+ss_quote fdreplay
+sr_raw fdjin
+ss_quote fdstdin
+sr_raw fdjend
+sr_close
+end
+
+fn fd_client_data to void
+sr_raw fdseries
+sr_raw fdruns
+sr_raw fdsrc
+ss_quote fdproof
+sr_raw fdsep
+ss_quote fdgold
+sr_raw fdsep
+ss_quote fdbounds
+sr_raw fdsep
+ss_quote fdemit
+sr_raw fdclose
+sr_raw fdrr
+ss_quote fdreplay
+sr_raw fdline
+end

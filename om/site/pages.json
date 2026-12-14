@@ -1,8 +1,8 @@
 [
   {
     "path": "/",
-    "title": "Omega: The Language of Intelligence | AienOS",
-    "description": "AienOS and the Omega programming language for Sovereign Intelligence: bare-silicon local-first AI, zero-CUDA GPU, Lean 4 verification, and zero tracking.",
+    "title": "Omega | GPU inference on NVIDIA and AMD",
+    "description": "Run Qwen 35B on NVIDIA H200 or AMD MI325X and 122B on one MI325X. Inspect the static launchers, compare token IDs and change one bit in a proof.",
     "area": "SI",
     "mode": "render",
     "source": "",
@@ -11,6 +11,19 @@
     "image": "/og.png",
     "doi": "",
     "english": "/"
+  },
+  {
+    "path": "/benchmark/",
+    "title": "GPU benchmarks | Omega",
+    "description": "Compare Omega, vLLM and SGLang by GPU, inspect the raw runs and replay the recorded 35B token check on the compiler sandbox.",
+    "area": "SI",
+    "mode": "render",
+    "source": "",
+    "kind": "Page",
+    "published": "2026-12-14",
+    "image": "/og.png",
+    "doi": "",
+    "english": "/benchmark/"
   },
   {
     "path": "/classic/",

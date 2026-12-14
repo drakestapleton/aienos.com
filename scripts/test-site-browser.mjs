@@ -20,22 +20,20 @@ const BASE = new URL(args.base).origin;
 const CHROME = args.chrome || 'google-chrome';
 const LOADER = 'https://static.ads-twitter.com/uwt.js';
 // Served by the live backend behind the edge, never by the static build; the
-// pages must survive their absence without an exception. /now/ is the live factory
-// floor (Drake 2026-11-08): the hub proxies all of /now/ to aien-floor.service
-// (nginx snippets/aienos-now.conf, `location ^~ /now/`), so the floor stylesheets the
-// homepage loads (/now/tokens.css, components.css, ...) exist only behind the edge.
+// pages must survive their absence without an exception. The GB10 sensor
+// is an atomic edge file, with a separate expiry test for missing readings.
 const LIVE_ONLY = ['/aien/api/', '/hive/board/', '/now/'];
-const liveOnly = u => { const x = new URL(u); return x.origin === BASE && LIVE_ONLY.some(p => x.pathname.startsWith(p)); };
+const liveOnly = u => { const x = new URL(u); return x.origin === BASE && (x.pathname === '/live-soak.json' || LIVE_ONLY.some(p => x.pathname.startsWith(p))); };
 // A site navigation bar, as opposed to in-page jump lists or chat controls.
 const TOPNAV = '.navbar, .aien-nav, nav[aria-label="Primary navigation"], body > header nav';
-const PAGES = ['/', '/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/', '/aien/', '/engineer/', '/hive/', '/contact/', '/privacy/', '/404.html'];
+const PAGES = ['/', '/benchmark/', '/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/', '/aien/', '/engineer/', '/hive/', '/contact/', '/privacy/', '/404.html'];
 const DESTINATIONS = ['/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/'];
 const WIDTHS = [[1365, 900], [390, 844]];
 // Lighthouse's simulated slow-4G mobile profile, applied as DevTools throttling:
 // 150 ms RTT x 3.75 = 562.5 ms request latency, 1474.56 kbit/s down = 188743.68 B/s,
 // 675 kbit/s up = 86400 B/s, CPU slowed 4x. Budgets are the web-vitals "good" limits.
 const PERF = { latency: 562.5, down: 188743.68, up: 86400, cpu: 4, lcp: 2500, cls: 0.1 };
-const PERF_PAGES = ['/', '/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/'];
+const PERF_PAGES = ['/', '/benchmark/', '/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/'];
 const pause = ms => new Promise(r => setTimeout(r, ms));
 const failures = [];
 const report = { base: BASE, pages: [], door: {}, consent: {}, perf: [] };
@@ -229,6 +227,70 @@ async function pagePass(cdp) {
   });
 }
 
+// Browser oracle only. A static build has no Pi. Test the real request bytes
+// and a refused transport without executing a visitor program in a test run.
+async function productPass(cdp) {
+  await withContext(cdp, async ctx => {
+    const p = await page(cdp, ctx, { width: 390, height: 844 });
+    await p.s('Page.addScriptToEvaluateOnNewDocument', { source: `
+      window.requestsToPi=[];
+      const get=window.fetch.bind(window);
+      window.fetch=(url,init)=>{
+        if(url!=='/omega/compile/api')return get(url,init);
+        window.requestsToPi.push(JSON.parse(init.body));
+        return Promise.reject(Error('No Pi in static test'));
+      };
+    ` });
+    await p.go('/');
+    const read = selector => p.evaluate('document.querySelector('+JSON.stringify(selector)+').textContent');
+    if (await p.evaluate('requestsToPi.length')) fail('front door','automatic compiler submission');
+    for (const key of ['nv','amd','gb','cpu']) {
+      await p.click('[data-term="'+key+'"]');
+      const expected = {nv:'launch_nv_moe',amd:'launch_amd_moe',gb:'q36-serve',cpu:'replay.json'};
+      if (!(await read('#t-cmd')).includes(expected[key])) fail('terminal',key);
+      if (key !== 'cpu' && !(await p.evaluate('document.getElementById("t-run").hash') === '#gpu-'+key))
+        fail('hardware link',key);
+    }
+    await p.click('[data-replay]');
+    if (await read('#step-num') !== '64 / 64' || !(await read('#replay-state')).includes('Recorded IDs only'))
+      fail('replay','expected recorded data and a visible offline warning');
+    await p.click('[data-stream="l"]');
+    if (await read('#step-num') !== '176 / 256' || await read('#id-nv') !== '11078' || await read('#id-amd') !== '8543')
+      fail('replay','first mismatch is missing');
+    await p.click('[data-format="w4"]');
+    if (!(await read('#charts')).includes('67.47') || !(await read('#b-note')).includes('Different precisions'))
+      fail('benchmarks','cross-precision warning missing');
+    for (const key of ['nv','amd','gb']) {
+      await p.click('[data-compare="'+key+'"]');
+      if (!(await read('#charts')).includes({nv:'102.642',amd:'39.523',gb:'51.19'}[key]))
+        fail('benchmarks',key);
+    }
+    for (const key of [0,1,2,3]) {
+      await p.click('[data-layer="'+key+'"]');
+      if (!(await read('#layer-commit')).includes(['omega-mv','omega-evidentia','omega-mv','omega-loom'][key]))
+        fail('architecture',String(key));
+    }
+    await p.click('#execute');
+    await p.click('#flip');
+    const sample = await p.evaluate(`(() => {
+      const [comparison,original,mutation] = requestsToPi;
+      const altered = [...original.stdin].map((x,i)=>x===mutation.stdin[i]?-1:i).filter(i=>i>=0);
+      return {calls:requestsToPi.length, same:original.code===mutation.code, size:original.stdin.length,
+        altered, from:original.stdin.slice(784,786), to:mutation.stdin.slice(784,786)};
+    })()`);
+    if (sample.calls!==3 || !sample.same || sample.size!==1040 || sample.altered.join()!=='785' ||
+        sample.from!=='01' || sample.to!=='00' || await read('#lab-status') !== 'No run confirmed')
+      fail('tamper',JSON.stringify(sample));
+    await p.go('/benchmark/#gpu-amd');
+    if (!(await read('#c-gpu')).includes('run-m11-amd.sh')) fail('launch','direct AMD link opened the wrong harness');
+    await p.click('[data-run="gb"]');
+    if (!(await read('#c-gpu')).includes('stock-spark-verify.sh')) fail('launch','Spark harness missing');
+    if (p.st.errors.length || p.st.offsite.length) fail('front door',JSON.stringify([p.st.errors,p.st.offsite]));
+    report.frontDoor=sample;
+    await p.close();
+  });
+}
+
 async function doorPass(cdp) {
   const door = report.door;
   await withContext(cdp, async ctx => {
@@ -350,7 +412,7 @@ async function restoredInteractions(cdp) {
     const p = await page(cdp, ctx, {width:1365,height:1000});
     await p.s('Page.addScriptToEvaluateOnNewDocument', {source:"localStorage.setItem('aien-allen-intro-seen','1')"});
     // The Turing game and terminal moved, unchanged, from / to /record/ (Drake, 2026-11-09);
-    // the homepage is the live factory floor.
+    // the homepage opens directly on the product.
     await p.go('/record/');
     const state = await p.evaluate("({round:document.getElementById('tg-round').textContent,closed:!!document.getElementById('tg-zero').closest('details:not([open])')})");
     if (state.closed) throw new Error('The restored Turing game is hidden inside a closed panel');
@@ -371,6 +433,7 @@ async function perfPass(cdp) {
     const m = await p.evaluate(`({ lcp: window.__chk.lcp, lcpEl: window.__chk.lcpEl, cls: window.__chk.cls })`);
     const row = { path, lcp_ms: Math.round(m.lcp), lcp_element: m.lcpEl, cls: Number(m.cls.toFixed(4)), bytes: p.st.bytes };
     report.perf.push(row);
+    if ((path === '/' || path === '/benchmark/') && row.bytes >= 100000) fail('product transfer '+path, String(row.bytes));
     if (!(m.lcp > 0)) fail(`perf ${path}`, 'no LCP entry');
     if (m.lcp > PERF.lcp) fail(`perf ${path}`, `LCP ${row.lcp_ms} ms > ${PERF.lcp} ms (${m.lcpEl})`);
     if (m.cls > PERF.cls) fail(`perf ${path}`, `CLS ${row.cls} > ${PERF.cls}`);
@@ -384,6 +447,7 @@ try {
   cdp = new Cdp(chrome.ws); await cdp.open();
   report.browser = (await cdp.send('Browser.getVersion')).product;
   await pagePass(cdp);
+  await productPass(cdp);
   await restoredHomePass(cdp);
   await engineerPass(cdp);
   await doorPass(cdp);

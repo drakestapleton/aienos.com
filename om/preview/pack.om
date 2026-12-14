@@ -1,0 +1,218 @@
+om2
+note Build the standalone preview from a verified site tree. It never runs as a web server.
+note No args emits the script bytes for hashing. A SHA-256 digest in base64 emits one HTML file.
+text pindex "index.html"
+text pbench "benchmark/index.html"
+text pcss "assets/omega-front.css"
+text pjs "js/omega-front.js"
+text mbody "<body class=\"omega\">"
+text mjump "<div class=\"jump\">"
+text march "<section id=\"architecture\""
+text mchallenge "</div><section id=\"challenge\""
+text mmain "</main>"
+text mfoot "</footer>"
+text mhead "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none';base-uri 'none';object-src 'none';style-src 'unsafe-inline';script-src 'sha256-"
+text mtitle "'\"><title>Omega | Interactive offline preview</title><style>"
+text mclose "</style></head>"
+text mbegin "<script>"
+text mend "</script></body></html>\n"
+text mloc "location.protocol === 'file:'"
+text mtrue "true"
+text mabs "href=\"/"
+text mext "href=\"https://www.aienos.com/"
+text mhome "href=\"/\""
+text mroot "href=\"#main-content\""
+text mnav "href=\"/#"
+text mhash "href=\"#"
+text mbench "href=\"/benchmark/\""
+text mbm "href=\"#benchmarks\""
+text mgo "href=\"/benchmark/#challenge\""
+text mjumpgo "href=\"#challenge\""
+text msec "02 / REPRODUCTION"
+text mos "01B / REPRODUCTION"
+text mlab "03 / LIVE SANDBOX"
+text moff "03 / SANDBOX REPLAY"
+text mpilab "Run a small Omega program on the Pi 5."
+text mpipre "Replay captured Pi 5 outputs offline."
+text mon "Try live"
+text mprev "Sandbox"
+text mnavbtn "Run the 60s check"
+text mplay "Replay the check"
+text mguide " aria-controls=\"aien-drawer\""
+text mempty ""
+text mrec "window.OmegaFixtures={\"proof\":{\"run_rc\":0,\"stdout\":\"ACCEPTED  id_prop  520 bytes\\n\",\"stderr\":\"\",\"elf_bytes\":2040,\"disasm\":[{\"addr\":\"0x004000b0\",\"mnemonic\":\"b\",\"operands\":\"0x4007dc\"},{\"addr\":\"0x00400504\",\"mnemonic\":\"mov\",\"operands\":\"x0, #0x0\"},{\"addr\":\"0x00400508\",\"mnemonic\":\"mov\",\"operands\":\"x1, #0x0\"},{\"addr\":\"0x0040050c\",\"mnemonic\":\"cmp\",\"operands\":\"x0, #0x411\"},{\"addr\":\"0x00400510\",\"mnemonic\":\"b.hs\",\"operands\":\"0x4005c4\"},{\"addr\":\"0x00400514\",\"mnemonic\":\"cmp\",\"operands\":\"x1, #0x411\"},{\"addr\":\"0x00400518\",\"mnemonic\":\"b.hs\",\"operands\":\"0x400600\"}]},\"flipped\":{\"run_rc\":61,\"stdout\":\"REJECTED  proof bytes changed\\n\",\"stderr\":\"\",\"elf_bytes\":2040,\"disasm\":[{\"addr\":\"0x004000b0\",\"mnemonic\":\"b\",\"operands\":\"0x4007dc\"},{\"addr\":\"0x00400504\",\"mnemonic\":\"mov\",\"operands\":\"x0, #0x0\"},{\"addr\":\"0x00400508\",\"mnemonic\":\"mov\",\"operands\":\"x1, #0x0\"},{\"addr\":\"0x0040050c\",\"mnemonic\":\"cmp\",\"operands\":\"x0, #0x411\"},{\"addr\":\"0x00400510\",\"mnemonic\":\"b.hs\",\"operands\":\"0x4005c4\"},{\"addr\":\"0x00400514\",\"mnemonic\":\"cmp\",\"operands\":\"x1, #0x411\"},{\"addr\":\"0x00400518\",\"mnemonic\":\"b.hs\",\"operands\":\"0x400600\"}]},\"gold\":{\"run_rc\":0,\"stdout\":\"PASS  (p-2)(p-3) mod p = 6\\n\",\"stderr\":\"\",\"elf_bytes\":1064,\"disasm\":[{\"addr\":\"0x004000b0\",\"mnemonic\":\"b\",\"operands\":\"0x400410\"},{\"addr\":\"0x004000d0\",\"mnemonic\":\"mov\",\"operands\":\"x1, #0xffffffffffff0001\"},{\"addr\":\"0x004000d4\",\"mnemonic\":\"movk\",\"operands\":\"x1, #0x0, lsl #16\"},{\"addr\":\"0x004000d8\",\"mnemonic\":\"sub\",\"operands\":\"x0, x1, #0x2\"},{\"addr\":\"0x004000dc\",\"mnemonic\":\"mov\",\"operands\":\"x2, #0xffffffffffff0001\"},{\"addr\":\"0x004000e0\",\"mnemonic\":\"movk\",\"operands\":\"x2, #0x0, lsl #16\"},{\"addr\":\"0x004000e4\",\"mnemonic\":\"sub\",\"operands\":\"x1, x2, #0x3\"}]},\"bounds\":{\"run_rc\":0,\"stdout\":\"PASS  last 8 bytes fit\\nBLOCKED  9th byte\\n\",\"stderr\":\"\",\"elf_bytes\":612,\"disasm\":[{\"addr\":\"0x004000b0\",\"mnemonic\":\"b\",\"operands\":\"0x40024c\"},{\"addr\":\"0x004000e0\",\"mnemonic\":\"cmp\",\"operands\":\"x0, x2\"},{\"addr\":\"0x004000e4\",\"mnemonic\":\"b.ls\",\"operands\":\"0x4000f0\"},{\"addr\":\"0x004000e8\",\"mnemonic\":\"mov\",\"operands\":\"x0, #0x0\"},{\"addr\":\"0x004000ec\",\"mnemonic\":\"ret\",\"operands\":\"\"},{\"addr\":\"0x004000f0\",\"mnemonic\":\"sub\",\"operands\":\"x3, x2, x0\"},{\"addr\":\"0x004000f4\",\"mnemonic\":\"cmp\",\"operands\":\"x1, x3\"}]},\"emit\":{\"run_rc\":0,\"stdout\":\"SM121   EXIT      4d790000000000000000800300000000\\nCDNA3   S_ENDPGM  000081bf\\n\",\"stderr\":\"\",\"elf_bytes\":1372,\"disasm\":[{\"addr\":\"0x004000b0\",\"mnemonic\":\"b\",\"operands\":\"0x400544\"},{\"addr\":\"0x004000f0\",\"mnemonic\":\"mov\",\"operands\":\"x1, #0x7\"},{\"addr\":\"0x004000f4\",\"mnemonic\":\"lsl\",\"operands\":\"x2, x1, #12\"},{\"addr\":\"0x004000f8\",\"mnemonic\":\"mov\",\"operands\":\"x3, #0x94d\"},{\"addr\":\"0x004000fc\",\"mnemonic\":\"orr\",\"operands\":\"x0, x2, x3\"},{\"addr\":\"0x00400100\",\"mnemonic\":\"mov\",\"operands\":\"x1, #0x3800000\"},{\"addr\":\"0x00400104\",\"mnemonic\":\"mov\",\"operands\":\"x3, #0x17f\"}]}};\n"
+global pvdata uchar 131072
+global pvarg uchar 48
+global pvlim ulong 1
+fn pvout t view uchar * to void
+  if ne write 1 t 0 len t long len t
+    exit 90
+  end
+end
+fn pvsend a ulong b ulong to void
+  if lt b a
+    exit 12
+  end
+  pos = a
+  while lt pos b bound 131072
+    w = write 1 pvdata pos sub b pos
+    if le w 0
+      exit 90
+    end
+    pos = add pos ulong w
+  end
+end
+fn pvload path view uchar * to ulong
+  fd = fopen path 0 len path 0 0
+  if lt fd 0
+    exit 10
+  end
+  pos = ulong 0
+  while lt pos 131072 bound 131072
+    k = read int fd pvdata pos sub 131072 pos
+    if lt k 0
+      exit 10
+    end
+    if eq k 0
+      if ne fclose int fd 0
+        exit 10
+      end
+      ret pos
+    end
+    pos = add pos ulong k
+  end
+  exit 11
+end
+fn pvat p ulong n ulong pat view uchar * to bool
+  if gt add p len pat n
+    ret false
+  end
+  for i ulong len pat bound 256
+    if ne get pvdata add p i get pat i
+      ret false
+    end
+  end
+  ret true
+end
+fn pvfind p ulong n ulong pat view uchar * to ulong
+  i = p
+  while lt i n bound 131072
+    if pvat i n pat
+      ret i
+    end
+    i = add i 1
+  end
+  exit 12
+end
+fn pvswap p ulong a ulong pvfrom view uchar * dest view uchar * to ulong
+  if pvat p get pvlim 0 pvfrom
+    pvsend a p
+    pvout dest
+    ret add p len pvfrom
+  end
+  ret 0
+end
+fn pvlocal a ulong n ulong to void
+  put pvlim 0 n
+  p = a
+  start = p
+  while lt p n bound 131072
+    c = get pvdata p
+    v = ulong 0
+    if eq c 104
+      v = pvswap p start mhome mroot
+      if eq v 0
+        v = pvswap p start mnav mhash
+      end
+      if eq v 0
+        v = pvswap p start mgo mjumpgo
+      end
+      if eq v 0
+        v = pvswap p start mbench mbm
+      end
+      if eq v 0
+        v = pvswap p start mabs mext
+      end
+    end
+    if eq c 48
+      v = pvswap p start msec mos
+      if eq v 0
+        v = pvswap p start mlab moff
+      end
+    end
+    if eq c 82
+      v = pvswap p start mpilab mpipre
+      if eq v 0
+        v = pvswap p start mnavbtn mplay
+      end
+    end
+    if eq c 84
+      v = pvswap p start mon mprev
+    end
+    if eq c 32
+      v = pvswap p start mguide mempty
+    end
+    if eq v 0
+      p = add p 1
+    else
+      start = v
+      p = v
+    end
+  end
+  pvsend start n
+end
+fn pvscript to void
+  n = pvload pjs
+  pvout mrec
+  p = ulong 0
+  for i ulong 2
+    q = pvfind p n mloc
+    pvsend p q
+    pvout mtrue
+    p = add q len mloc
+  end
+  pvsend p n
+end
+fn main to int
+  if eq argcnt 1
+    pvscript
+    ret 0
+  end
+  if ne argcnt 2
+    ret 2
+  end
+  if ne argread 1 pvarg 0 48 44
+    ret 2
+  end
+  if ne get pvarg 43 61
+    ret 2
+  end
+  for i ulong 43
+    c = get pvarg i
+    if not or and ge c 65 le c 90 and ge c 97 le c 122
+      if not or and ge c 48 le c 57 or eq c 43 eq c 47
+        ret 2
+      end
+    end
+  end
+  pvout mhead
+  if ne write 1 pvarg 0 44 44
+    ret 90
+  end
+  pvout mtitle
+  pvsend 0 pvload pcss
+  pvout mclose
+  n = pvload pindex
+  a = pvfind 0 n mbody
+  pvlocal a pvfind a n mjump
+  n = pvload pbench
+  a = pvfind 0 n mchallenge
+  pvlocal a pvfind a n mmain
+  n = pvload pindex
+  a = pvfind 0 n march
+  pvlocal a add pvfind a n mfoot len mfoot
+  pvout mbegin
+  pvscript
+  pvout mend
+  ret 0
+end

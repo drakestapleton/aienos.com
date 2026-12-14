@@ -3,11 +3,11 @@
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/License-Apache--2.0%20WITH%20LLVM--exception-blue.svg)](LICENSE)
 Source: this repository, `aienos.com`, moving to [Interplane](https://interplane.io/), my own forge, where the source can be read; there is no one-command download yet. Report issues by email to drake@aienos.com, not GitHub issues.
 
-The source of the AienOS website. A Rust program builds the pages, SiteHub on my own hardware serves them, and the nginx edge adds Markdown negotiation and the opt-in live Hive feed. Deploys never use GitHub Pages.
+The source of the AienOS website. Seeded Omega builds the pages, the Rust oracle verifies them, SiteHub on my own hardware serves them, and the nginx edge adds Markdown negotiation and the opt-in live Hive feed. Deploys never use GitHub Pages.
 
 Part of [Sovereign Intelligence](https://interplane.io/drakestapleton/sovereign-intelligence), the whole system: releases are assembled there, install starts there, and the signed Spark test runs there. AienOS is only the operating-system layer. [aienix](https://interplane.io/drakestapleton/aienix) is retired. Other repositories keep their own parts.
 
-Live: [https://www.aienos.com](https://www.aienos.com), rebuilt hourly from the repository's own facts.
+Live: [https://www.aienos.com](https://www.aienos.com), published through SiteHub after release review and acceptance.
 
 ---
 
@@ -21,19 +21,31 @@ My published preprints and their existing Zenodo DOIs are listed in [CITATION.md
 
 ## What the site covers
 
-The homepage opens with the live factory floor and an **Enter the factory** link to `/now/`. Aien is the next section, then a short "Go deeper" list of the six sections plus `/record/`, the install and Alpha strip, and ways to follow the work. Since 2026-11-09 (Drake's order) everything else the homepage held, unchanged, lives on `/record/` ("The record"): the notice, loop, story, machines, speeds, receipts, research, Turing game, interactive terminal and status. `/classic/` retains the existing readable page. Other pages: `/start/` (the newcomer route through what AienOS is, what exists today, how to check the evidence, how to reproduce or contribute, and where the author and Interplane fit), `/progress/`, `/blog/`, `/research/status/`, `/machine/`, `/discovery/` and the hubs `/experiments/`, `/evidence/` and `/philosophy/`. The build also writes `status.json`, `research-status.json` and `llms.txt`; `status.json` and `llms.txt` come from the same code as the record's status section, and `research-status.json` is `crates/site-builder/data/research_status.json`. The record's status section says "Public release" is PLANNED, with no supported release or installer yet.
+The [product page](https://www.aienos.com/) opens with the model and GPU pairs that have run. The controls connect the terminal, measurements, hardware instructions and proof example. The [benchmark page](https://www.aienos.com/benchmark/) has an independent URL. The live floor stays at `/now/`, the engineering record at `/record/`, the reading home at `/classic/` and the optional assistant at `/aien/`.
 
-### Homepage factory preview
+### Product page and benchmark
 
-`om/site/floor.om` emits the preview and its scoped brand styles inline, adding no stylesheet request before the first paint. The preview uses a captured public floor shell in an iframe `srcdoc`, the existing same-origin `/now/` assets, and the same `/now/stream` event stream. Its base URL precedes resource links. No private factory markup, service changes or relaxed frame policy are needed. The stream and assets remain owned by the factory service; changes to that public DOM contract require checking this preview too.
+The deployed generator is `om/site/`. Edit `floor.om` for the body, `front-shell.om` for navigation, `front-style.om` for layout, `front-client.om` for controls and `front-data.om` for the four examples, recorded token streams and links. `pulse.om` emits the same sensor client as the personal site. It labels samples older than 15 minutes as snapshots, rejects clock regressions and emits an `aien-onchange` browser event on a transition away from healthy data. A static build without the hub sensor displays an unavailable state.
 
-The headline, link and same-size opening overview are static HTML. The full public shell stays inert in a data attribute. The existing deferred site client activates the iframe after two animation-frame callbacks, giving the parent a paint opportunity before the floor engine begins parsing or loading. The homepage versions its existing site.js URL so a returning visitor cannot pair this inert markup with an older cached client; other routes retain their existing URL. Visitors without JavaScript see a static description of the work stages. The complete existing project content remains readable if the stream is unavailable. Theme, motion and sound controls belong to the existing floor engine; advertising and Aien memory consent stay separate and unchanged.
+The Pi route `POST /omega/compile/api` runs an example only after the visitor requests it. The short comparison compiles a program to compare **recorded** 35B token IDs. The longer stream first differs at token 176. The editable proof example compares 520 bytes against an accepted certificate. Its negative control flips the low bit of byte 392 and exits 61. The full native verifier separately refused that variant with exit 74. The two checks have different scopes.
 
-The floor is the main attraction (Drake, 2026-11-09): it runs the full width of the window, below the site header and one slim head row (eyebrow and heading inline, the entry button at the right), down to the bottom of the first screen. On phones the eyebrow is visually hidden (still read by screen readers) so the heading and the 44px button keep one row. The live iframe must cover at least 80% of the first screen at 1440x900, 1280x800, 1024x768 and 390x844. `--home-floor-nav` in `floor.om` holds the header height at each width; change it with the header.
+- [Sparse GPU runs](https://interplane.io/drakestapleton/omega-mv/blob/2480074f284aee7eca41643579ee37df6f1c0664/docs/evidence/do-m11-moe-35b-122b/SUMMARY.md) supply the raw 35B and 122B logs. At omega-mv `2480074f284aee7eca41643579ee37df6f1c0664`, `seed/helix/braid4-verify.sh` grows the Linux ARM64 compiler. The source pack contains those inputs and the M11 build files. `gpu/m11/pack-m11.sh` builds x86-64 launchers and AMD kernel objects. The download includes the upstream scripts, license and notice. The two launchers have different sizes.
+- The [Spark server report](https://interplane.io/drakestapleton/omega-qwen36-35b/blob/40eb93e5723992c9197695e558bba88c686d0086/README.md) covers an earlier 938 KB server. The current 958,364-byte server uses that source revision and omega-mv `c30af19e98561037e8cb1445035fef948951699a`. The W4 setting changes weight precision. The newer dense 27B comparisons live in `docs/evidence/do-h2h-h200-vllm-sglang/` and `docs/evidence/do-h2h-mi325x-vllm-sglang/` at the pinned M11 source revision.
+- The certificate and verifier come from [omega-evidentia](https://interplane.io/drakestapleton/omega-evidentia/commit/61ed15d6327b2b7d549f6ea6c8b55175175ea467). `public/benchmark/SHA256SUMS` covers the binary fixtures and archives. No model weights are in those archives. Use an empty directory on an isolated machine for the launch scripts. The AMD run removes temporary weight directories.
+- Run the source verifier, both output verifiers and the old-sitemap crawl. Run `node scripts/test-site-browser.mjs --base http://127.0.0.1:8080` against the preview server. It exercises both product routes, selects devices and layers, verifies the first token mismatch, checks the posted mutation and refuses a false success on connection loss. It retains the original navigation, no-tracking and performance checks. The initial transfer limit on each product route is 100,000 bytes. The historical `test-home-floor` fixtures describe the previous iframe design.
 
-After the normal build and output gates, run `python3 scripts/test-home-floor.py dist` and `node scripts/test-home-floor-client.cjs dist/js/site.js`. It checks public mode, the shared stream base, section order (floor, Aien, Go deeper, follow), a single page heading, the static fallback and refusal controls, and that the machines, speeds and loop live on `/record/`. It also serves `dist` locally and has headless Chrome (`CHROME`, default `google-chrome`) measure the activated iframe at those four sizes, failing under 80%, a phone document of 4000px or more, any sideways scroll, homepage links under 44px tall or phone body text under 16px; it replays the old boxed layout as a negative control that must fail. Given the previous `dist` as a second argument, it fails if any old homepage text or anchor is on neither `/` nor `/record/`. Chrome checks must also verify real streaming, narrow screens, blocked-stream behavior and no outside requests.
+### Offline preview
 
-The embedded shell (`text ffdoc` in `floor.om`) is the public `/now/` document of the installed floor plus the preview changes in `scripts/floor-shell.py`. The floor's markup and its `/now/*.js` ship together, so a stale shell throws in the live preview (2026-11-09: `renderStats` wrote to the removed `#sPower`). Before every site release and after every floor install, run `python3 scripts/floor-shell.py check dist https://www.aienos.com/now/`. When it reports `FLOOR-SHELL STALE`, regenerate the shell with `python3 scripts/floor-shell.py emit <public /now/ URL of the floor being released>`, rebuild, and release the site together with that floor.
+After verifying the generated tree, run this on Linux ARM64 from the repository root. The separate preview embeds the page, challenge, styles and recorded Pi outputs. It has a hash-bound script policy and no network access. Edited source needs the live compiler. Production uses external first-party files.
+
+```sh
+set -eu
+om/site/omc < om/preview/pack.om > build/pack
+chmod 700 build/pack
+(cd dist && ../build/pack > ../build/preview.js)
+digest=$(openssl dgst -sha256 -binary build/preview.js | openssl base64 -A)
+(cd dist && ../build/pack "$digest" > ../build/Omega.html)
+```
 
 ### Human-authorized Aienet signup prototype
 
@@ -109,7 +121,7 @@ build/verify dist data/quotes.json public/data/engineer.json
 cargo run --release --manifest-path crates/site-builder/Cargo.toml -- verify dist
 ```
 
-`build/site` writes the site to `dist/`; `build/verify` and `verify dist` check it. There is no dev server or preview command. `.github/workflows/pages.yml` records the same steps as the reference build recipe (it uses the committed progress dataset); deploys go to SiteHub on my own hardware, never GitHub Pages.
+`build/site` writes the site to `dist/`; `build/verify` and `verify dist` check it. For a local preview use `python3 scripts/serve-like-hub.py --dir dist --port 8080`. `.github/workflows/pages.yml` records the same steps as the reference build recipe (it uses the committed progress dataset); deploys go to SiteHub on my own hardware, never GitHub Pages.
 
 ## Agent surface
 

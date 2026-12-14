@@ -49,7 +49,6 @@ note Why: the hub gzips HTML but sends CSS plain, so seven linked sheets (127 KB
 note The palette stays a file: raw colours live only in token files (brand rule). The files are still emitted; hand-written pages under public/ link them.
 note support.css matches only /support/ (and the door, sctokens), so it is linked there alone, in its old cascade place between turing-look.css and site-nav.css.
 text sctoklnk "<link rel=\"stylesheet\" href=\"/assets/site-tokens.css\">"
-text schomlnk "<link rel=\"stylesheet\" href=\"/assets/home-tokens.css\">"
 text scsuplnk "<link rel=\"stylesheet\" href=\"/assets/support.css\">"
 text scstyo "<style>"
 text scstyc "</style>"
@@ -65,7 +64,6 @@ text sclean2 ".aien-brand-mark{border-radius:12px}.aien-header .aien-nav-more-bu
 text scstylnk "<link rel=\"stylesheet\" href=\"/assets/site-tokens.css\"><link rel=\"stylesheet\" href=\"/assets/site.css\"><link rel=\"stylesheet\" href=\"/assets/style.css\"><link rel=\"stylesheet\" href=\"/assets/turing-look.css\"><link rel=\"stylesheet\" href=\"/assets/support.css\"><link rel=\"stylesheet\" href=\"/assets/site-nav.css\"><link rel=\"stylesheet\" href=\"/assets/home-restored.css\">"
 text scnative "<script defer src=\"/js/allen-audio.js\"></script><script defer src=\"/js/allen-scene.js\"></script>"
 text scclient "<script defer src=\"/js/site.js\"></script><script defer src=\"/js/turing-look.js\"></script>"
-text scfrontc "<script defer src=\"/js/site.js?v=floor-paint-1\"></script><script defer src=\"/js/turing-look.js\"></script><script defer src=\"/js/orbit.js\"></script>"
 text scbody "</head><body class=\"site\" data-site-area=\""
 text scendat "\">"
 text scskip "<a class=\"skip-link\" href=\"#main-content\">Skip to content</a>"
@@ -222,15 +220,6 @@ if or sr_equal route scnowp sr_equal route scownp
 sr_raw scstylnk
 ret
 end
-if sr_equal route scroot
-sr_raw schomlnk
-sr_raw scstyo
-sr_raw sclean
-sa_nav
-sr_raw sclean2
-sr_raw scstyc
-ret
-end
 if or sc_prefix route scdocp sr_equal route scdrdp
 sr_raw sctoklnk
 sr_raw scstyo
@@ -253,10 +242,27 @@ sa_nav
 css_restored
 sr_raw scstyc
 end
+fn hz_read route view uchar * to void
+if sr_equal route sclass
+sr_raw hzweave
+end
+if sr_equal route scuomega
+sr_raw hzomega
+end
+if sr_equal route scumach
+sr_raw hzrings
+end
+if sr_equal route scudisc
+sr_raw hzatom
+end
+if sr_equal route sculearn
+sr_raw hzaurora
+end
+end
 fn sc_route route view uchar * area view uchar * to void
 put scstate 0 0
 put scstate 1 0
-if sr_equal route scroot
+if or sr_equal route scroot sr_equal route ffbench
 put scstate 0 1
 end
 if sr_equal route scallen
@@ -276,17 +282,20 @@ if sr_equal area sclearn
 put scarea 0 5
 end
 sc_meta route
+hz_read route
+if eq get scstate 0 1
+sc_extrahead route
+sr_raw ffhead
+sr_raw scskip
+sr_raw ffnav
+ret
+end
 if eq get scstate 1 1
 sr_raw sctokens
 else
 sc_styles route
 end
-if sr_equal route scroot
-sr_raw hzfast
-sr_raw scfrontc
-else
 sr_raw scclient
-end
 sr_raw gdlink
 sc_extrahead route
 sr_raw hzlink
@@ -340,6 +349,12 @@ sr_raw scnexte
 end
 fn sc_end to void
 sr_raw scclose
+if eq get scstate 0 1
+sr_raw fffoot
+sr_raw gdshell
+sr_raw scdone
+ret
+end
 if ne get scstate 1 1
 sr_raw scrope
 sr_raw scfoot0

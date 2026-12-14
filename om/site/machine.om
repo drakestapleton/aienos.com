@@ -1382,8 +1382,6 @@ fn sm_home front bool to void
 sr_raw smroot0
 if front
 floor_home
-floor_deeper
-floor_follow
 sr_raw smroot1
 ret
 end
@@ -1410,6 +1408,10 @@ sr_raw smroot1
 end
 
 fn sm_page route view uchar * to bool
+if sr_equal route ffbench
+floor_benchmark
+ret true
+end
 if sr_equal route smclasc
 sm_home false
 ret true

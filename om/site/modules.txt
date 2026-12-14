@@ -7,10 +7,15 @@ om/site/guide-model.om
 om/site/guide.om
 om/site/orbit.om
 om/site/horizon.om
+om/site/front-shell.om
 om/site/chrome.om
 om/site/css.om
 om/site/client.om
 om/site/door.om
+om/site/pulse.om
+om/site/front-data.om
+om/site/front-style.om
+om/site/front-client.om
 om/site/floor.om
 om/site/legacy-assets.om
 om/site/ledger.om
