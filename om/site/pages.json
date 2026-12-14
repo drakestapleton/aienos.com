@@ -1,8 +1,8 @@
 [
   {
     "path": "/",
-    "title": "Omega | GPU inference on NVIDIA and AMD",
-    "description": "Run Qwen 35B on NVIDIA H200 or AMD MI325X and 122B on one MI325X. Inspect the static launchers, compare token IDs and change one bit in a proof.",
+    "title": "Omega: The Language of Intelligence | AienOS",
+    "description": "AienOS and the Omega programming language for Sovereign Intelligence: bare-silicon local-first AI, zero-CUDA GPU, Lean 4 verification, and zero tracking.",
     "area": "SI",
     "mode": "render",
     "source": "",
@@ -169,22 +169,9 @@
     "english": "/dash/"
   },
   {
-    "path": "/hive/",
-    "title": "Hive",
-    "description": "Watch Drake build with coding agents: live missions, nested subagents, exact models and public conversations, with source freshness and failures visible.",
-    "area": "Machine",
-    "mode": "artifact",
-    "source": "om/hive-page/main.html",
-    "kind": "Live",
-    "published": "2026-10-25",
-    "image": "/og-now.png",
-    "doi": "",
-    "english": "/hive/"
-  },
-  {
     "path": "/learn/",
     "title": "Build with AI",
-    "description": "A welcoming, practical guide to coding with AI: structure a task, delegate bounded work, inspect changes, verify behavior and learn from mistakes in the live Hive.",
+    "description": "A welcoming, practical guide to coding with AI: structure a task, delegate bounded work, inspect changes, verify behavior and learn from mistakes.",
     "area": "Learn",
     "mode": "render",
     "source": "",

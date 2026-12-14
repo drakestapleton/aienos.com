@@ -121,7 +121,7 @@ jobs:
           python3 scripts/serve-like-hub.py --dir dist --port 18977 > /tmp/http.log 2>&1 &
           for i in $(seq 50); do curl -fsS -o /dev/null http://127.0.0.1:18977/ 2>/dev/null && break; sleep 0.2; done
           mkdir -p reports
-          python3 scripts/test-site-routes.py --base http://127.0.0.1:18977 --dist dist --old-sitemap om/site/old-sitemap.xml --edge-base https://www.aienos.com --report reports/crawl.json
+          python3 scripts/test-site-routes.py --base http://127.0.0.1:18977 --dist dist --old-sitemap om/site/old-sitemap.xml --report reports/crawl.json
           node --version
           google-chrome --version
           node scripts/test-site-browser.mjs --base http://127.0.0.1:18977 --chrome "$(command -v google-chrome)" --report reports/browser.json

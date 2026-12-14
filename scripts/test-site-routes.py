@@ -16,9 +16,12 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 CANONICAL = "https://www.aienos.com"
-# Routes the hub edge serves outside dist/: the Hive board. www.aienos.com/forge/ is no longer one of
+# Routes the hub edge serves outside dist/. www.aienos.com/forge/ is no longer one of
 # them: since 2026-11-10 it only redirects to interplane.io, so a page linking /forge/ is a broken link.
-EDGE = {"/hive/board/", "/hive/live.json", "/live-soak.json"}
+EDGE = {"/live-soak.json"}
+# Keep the captured sitemap intact. Only Hive changed from required to retired.
+RETIRED = ("/hive/", "/hive", "/hive/index.html", "/hive.md", "/hive/index.md",
+           "/hive/board/", "/hive/live.json")
 
 
 class Document(HTMLParser):
@@ -39,8 +42,7 @@ class Document(HTMLParser):
             self.canonical = a.get("href")
         if tag == "meta" and a.get("http-equiv", "").lower() == "refresh":
             content = a.get("content", "")
-            # A delay alone reloads the same page (the live /hive/board/ does
-            # this every 15 s); it redirects nowhere.
+            # A delay alone reloads the same page.
             if re.fullmatch(r"\s*\d+(?:\.\d+)?\s*;?\s*", content):
                 return
             match = re.fullmatch(r"\s*\d+(?:\.\d+)?\s*;\s*url\s*=\s*(.*?)\s*", content, re.I)
@@ -110,8 +112,26 @@ def main():
             raise ValueError(f"{path}: missing fragment #{fragment}")
         return {k: v for k, v in row.items() if k != "document"}
 
+    retired = {}
+    for path in RETIRED:
+        try:
+            with urllib.request.urlopen(base + path, timeout=10) as response:
+                raise ValueError(f"retired path returned HTTP {response.status}")
+        except urllib.error.HTTPError as exc:
+            if exc.code in (404, 410) and exc.url == base + path:
+                retired[path] = {"path": path, "status": exc.code}
+            else:
+                report["failures"].append({"source": "retired", "url": path, "error": str(exc)})
+        except (ValueError, OSError) as exc:
+            report["failures"].append({"source": "retired", "url": path, "error": str(exc)})
+    report["retired"] = list(retired.values())
+
     for url in old:
         p = urllib.parse.urlsplit(url)
+        if p.path == "/hive/":
+            if p.path in retired:
+                report["old_urls"].append(retired[p.path])
+            continue
         try:
             report["old_urls"].append(fetch(p.path, p.fragment))
         except (ValueError, OSError, UnicodeError) as exc:
@@ -135,8 +155,11 @@ def main():
             dest = urllib.parse.urlsplit(urllib.parse.urljoin(CANONICAL + route, href))
             if dest.scheme not in {"http", "https"} or not same_site(dest.geturl()):
                 continue
-            # APIs are runtime services, not static document links or resources.
-            if dest.path.startswith("/allen/api/"):
+            if dest.path in RETIRED or dest.path.startswith("/hive/"):
+                report["failures"].append({"source": route, "url": href, "error": "retired Hive link"})
+                continue
+            # APIs and edge-only sensors without --edge-base are runtime services, not static document links.
+            if dest.path.startswith("/allen/api/") or (dest.path in EDGE and not args.edge_base):
                 continue
             path = dest.path + ("?" + dest.query if dest.query else "")
             key = (path, dest.fragment)

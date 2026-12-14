@@ -5,7 +5,6 @@ text sfkey "generated_at"
 text sfprog "/progress/"
 text sfnow "/now/"
 text sfdash "/dash/"
-text sfhive "/hive/"
 
 fn sf_safe value view uchar * to void
 if lt len value 20
@@ -52,7 +51,7 @@ if or or st_match row 0 stroot st_match row 0 stclass st_match row 0 sfprog
 sf_facts
 ret
 end
-if or or st_match row 0 sfnow st_match row 0 sfdash st_match row 0 sfhive
+if or st_match row 0 sfnow st_match row 0 sfdash
 sp_ledger_stamp
 ret
 end

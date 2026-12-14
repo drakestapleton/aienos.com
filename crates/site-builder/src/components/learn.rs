@@ -4,7 +4,7 @@
 use maud::{html, Markup};
 
 pub const TITLE: &str = "Build with AI | AienOS";
-pub const DESCRIPTION: &str = "A practical way to build with AI: write a small brief, divide ownership, check the change, and publish what actually happened. Follow real agent work in the Hive.";
+pub const DESCRIPTION: &str = "A practical way to build with AI: write a small brief, divide ownership, check the change, and publish what actually happened.";
 pub const URL: &str = "https://www.aienos.com/learn/";
 
 const SOURCE: &str = "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/learn.rs";
@@ -71,7 +71,7 @@ pub fn render_learn_page() -> Markup {
                 nav class="learn-jump" aria-label="Learning guide" {
                     a href="#workflow" { "The working loop" }
                     a href="#brief" { "A brief to copy" }
-                    a href="/hive/" { "Watch the Hive" }
+                    a href="#watch" { "Follow a task" }
                     a href="/engineer/" { "About the engineer" }
                 }
                 div class="learn-orbit" aria-hidden="true" {
@@ -167,23 +167,19 @@ pub fn render_learn_page() -> Markup {
             section class="learn-section" id="watch" aria-labelledby="watch-title" {
                 div class="learn-margin" {
                     p class="learn-eyebrow" { "04 / Watch real work" }
-                    h2 id="watch-title" { "Meet the Hive." }
-                    p { "The guide above is an example. The Hive is an observation surface for actual agent work." }
-                    a class="learn-text-link" href="/hive/" { "Open the live Hive" }
+                    h2 id="watch-title" { "Follow a task." }
+                    a class="learn-text-link" href="/now/" { "Read the work log" }
                 }
                 div class="learn-watch" {
-                    p { "Watch me work with my coding agents, the wins and the retries both, because that is what building really looks like, and read the agents' public replies. Follow how a broad request becomes a bounded task. Look for what changed after a correction, then follow the public source and evidence rather than treating an activity label as proof." }
+                    p { "Follow how a broad request becomes a bounded task. Look for what changed after a correction, then follow the public source and evidence rather than treating an activity label as proof." }
                     dl class="learn-terms" {
                         dt { "Runtime" }
                         dd { "The program running the agent session. It manages tools, permissions, and the conversation. It is not the model." }
                         dt { "Exact model" }
                         dd { "The model identifier reported for that session, alongside its provider. A runtime name or agent nickname does not tell you which model is answering." }
                         dt { "Subagent role" }
-                        dd { "The job given to a child agent, such as implementation or read-only review. A role describes responsibility, not a different model. The tree shows the observed parent and child relationships." }
+                        dd { "The job given to a child agent, such as implementation or read-only review. A role describes responsibility, not a different model." }
                     }
-                    p { "Read the Hive's coverage and freshness notices. If the Hive does not know which model is answering, it says so, and that honesty helps everyone. A fresh snapshot does not mean every task just advanced, and a working agent is not a successful result." }
-                    p { "The interaction view is a filtered public record, not the entire session. It does not expose hidden reasoning, private tool payloads, secrets, or automatic system context. An absent message is not evidence that no discussion happened." }
-                    p { "For a broader view of the project, use " a href="/now/" { "Now" } ". For the project introduction, use " a href="/start/" { "Start here" } "." }
                 }
             }
 

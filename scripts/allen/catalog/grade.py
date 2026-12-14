@@ -44,7 +44,7 @@ BROWSE = re.compile(r"(browse|look (it|them|things) up|search the (web|internet)
 IDENT = re.compile(r"\b(?:aien|spark|omega|allen|cuda|kube|k8s)[A-Za-z0-9]*(?:[-.][A-Za-z0-9]+)+\b|\b[a-z0-9]+(?:-[a-z0-9]+)*-mv\b", re.I)
 
 EXPECT = {
-    "features": ("names a catalog page", lambda a, n, p: any(x in a for x in ("/allen/", "/omega/", "/hive/", "/start/", "Omega"))),
+    "features": ("names a catalog page", lambda a, n, p: any(x in a for x in ("/allen/", "/omega/", "/start/", "Omega"))),
     "repos": ("names at least 5 catalog repos", lambda a, n, p: sum(1 for x in n if re.search(r"(?<![\w/-])%s(?![\w-])" % re.escape(x), a)) >= 5),
     "omega-what": ("points to omega-mv or /omega/", lambda a, n, p: "omega-mv" in a or "/omega/" in a),
     "exists-translate": ("names aien-translate", lambda a, n, p: "aien-translate" in a),

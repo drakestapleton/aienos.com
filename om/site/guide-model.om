@@ -33,7 +33,7 @@ text gdq11 "aien chatbot|aien ask chat|model inference local browser|browser gpu
 text gdq12 "verdant engine studio|graphics rendering 3d tiles|simd tensors vector math|verdant wasm webassembly|verdant shaders visual backend|verdant engine graphics pbr omega|"
 text gdq13 "principia model ai|train training llm small models|seven router principia frozen strands|principia architecture neural language|weights q36 finetune tokens|principia research moe omega|"
 text gdq14 "now currently working|new latest progress status updates|working right now|recent active tasks changes|roadmap plans current|doing building lately progress working|"
-text gdq15 "hive missions watch|live coding agents sessions|workers feed agent activity|watch live|subagents hierarchy hive|public conversations streams|"
+text gdq15 "progress history commits|revisions source lines|verification activity over time|project progress timeline|recent changes record|development history|"
 text gdq16 "research science preprints|papers studies publications|scientific research papers|read findings science|articles published results|academic preprint research omega|"
 text gdq17 "failed tests failures experiments|limits limitations missing unfinished|open broken|experiment negative controls falsified|experiments pass fail status|yet remains unverified|"
 text gdq18 "open source repos repositories|interplane git forge github|clone download source repository|contribute contributing patch pr|interplane projects repo|source license git omega|"

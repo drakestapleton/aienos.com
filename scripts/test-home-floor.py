@@ -77,12 +77,12 @@ def check(source):
     assert 'github' not in source.lower(), 'the homepage names no GitHub host'
     follow = source[source.index('id="follow"'):]
     follow = Document(follow[:follow.index('</section>')])
-    assert [a.get('href') for t, a in follow.tags if t == 'a'][:9] == FOLLOW, 'follow block holds the nine cards in order'
+    assert [a.get('href') for t, a in follow.tags if t == 'a'][:len(FOLLOW)] == FOLLOW, 'directory links in order'
     assert not any('source-link' in a.get('class', '') for t, a in doc.tags), 'no separate source box'
     return doc
 
 
-FOLLOW = ['/alpha/', '/learn/', '/hive/', '/now/', '/progress/', 'https://x.com/drakestapleton', 'mailto:drake@aienos.com', '/contact/', 'https://interplane.io/explore']
+FOLLOW = ['/droids/', '/docs/', '/repos/', '/si-2/', '/record/', '/engineer/', '/aien/', '/now/', '/privacy/', 'https://interplane.io/']
 # Drake 2026-11-09, pass two: the old Follow prose and link labels retired from
 # the homepage; the cards above link the same places and /classic/ keeps them.
 PASS2_RETIRED = ['Follow me on X', 'Follow the work.',
@@ -274,4 +274,4 @@ if len(sys.argv) > 2:
     old_classic = Document((baseline / 'classic/index.html').read_text())
     assert classic.text == old_classic.text and classic.ids == old_classic.ids, 'classic content or anchors changed'
 print(f'HOME-FLOOR PASS: public engine and stream, section order, fallback, one heading, floor at least {MIN_SHARE:.0%} of the screen at '
-      + ', '.join(f'{w}x{h}' for w, h in SIZES) + ', phone under 4000px, one-line phone heading, follow at most 420px on desktop, nine follow cards, no GitHub, no sideways scroll, 44px targets, 16px text, record holds the moved content, negative controls')
+      + ', '.join(f'{w}x{h}' for w, h in SIZES) + ', phone under 4000px, one-line phone heading, follow at most 420px on desktop, directory links, no GitHub, no sideways scroll, 44px targets, 16px text, record holds the moved content, negative controls')

@@ -65,7 +65,6 @@ pub const TOUR: &[(&str, &[(&str, &str, &str)])] = &[
     ("What is happening now", &[
         ("/now/", "Now", "the live ledger of what every agent is doing"),
         ("/now.json", "now.json", "the same ledger as data"),
-        ("/hive/", "Hive", "Drake building with agents, live"),
         ("/progress/", "Project progress", "source lines, revisions and verification activity over time"),
     ]),
     ("Working with me", &[

@@ -12,7 +12,6 @@ text skgt ">"
 text skhead "<head"
 text skchar "<meta charset"
 text skrs "src=\"/js/aien-run.js\""
-text skhive "src=\"/js/hive.js\""
 text skallen "src=\"/js/allen.js\""
 text skscene "src=\"/js/allen-scene.js\""
 text skyts "src=\"https://www.youtube.com/embed/"
@@ -109,9 +108,6 @@ sr_raw skrunp
 ret
 end
 sr_raw skp0
-if sk_loads s n skhive
-sr_raw skwasm
-end
 sr_raw skp1
 if sk_loads s n skyts
 sr_raw skyt

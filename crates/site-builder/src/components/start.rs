@@ -31,9 +31,7 @@ pub fn render_start_page() -> Markup {
                     p class="narr-standfirst" {
                         "Here to learn to build with AI? "
                         a href="/learn/" { "Start with a practical working method" }
-                        ", then visit "
-                        a href="/hive/" { "Hive" }
-                        " to watch me work with my coding agents, the wins and the retries both, because that is what building really looks like."
+                        "."
                     }
                 }
 

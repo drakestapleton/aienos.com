@@ -216,8 +216,7 @@ pub fn render_contact() -> Markup {
                 }
                 p class="contact-note" {
                     "Want to see what I'm doing right now? "
-                    a href="/hive/" { "Watch me and my agents work in Hive" }
-                    ", or read "
+                    "Read "
                     a href="/now/" { "the live ledger" }
                     "."
                 }

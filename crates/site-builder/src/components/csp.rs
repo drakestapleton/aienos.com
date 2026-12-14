@@ -32,7 +32,7 @@ use std::fs;
 use std::path::Path;
 use std::sync::LazyLock;
 
-const WASM_SCRIPTS: &[&str] = &["/js/hive.js"];
+const WASM_SCRIPTS: &[&str] = &[];
 const BLOB_WORKER_SCRIPTS: &[&str] = &[];
 const YOUTUBE_EMBED: &str = "src=\"https://www.youtube.com/embed/";
 const META_OPEN: &str = "<meta http-equiv=\"Content-Security-Policy\" content=\"";
@@ -304,15 +304,12 @@ mod tests {
 
     #[test]
     fn additions_follow_what_the_page_loads() {
-        let hive = enrich(PAGE.replace("</head>", "<script defer src=\"/js/hive.js\"></script></head>"));
-        assert!(policy_for(&hive).contains("script-src 'self' 'wasm-unsafe-eval';"));
-        assert!(!policy_for(&hive).contains("worker-src"));
         let aien = enrich(PAGE.replace("</head>", "<script defer src=\"/js/allen.js\"></script></head>"));
         assert!(!policy_for(&aien).contains("'wasm-unsafe-eval'"));
         assert!(!policy_for(&aien).contains("worker-src"));
         let tube = enrich(PAGE.replace("</body>", "<iframe src=\"https://www.youtube.com/embed/x\"></iframe></body>"));
         assert!(policy_for(&tube).ends_with("; frame-src https://www.youtube.com"));
-        for page in [&hive, &aien, &tube] {
+        for page in [&aien, &tube] {
             check_page(page).unwrap();
             let script_src = policy_for(page);
             let script_src = script_src.split(';').find(|d| d.trim_start().starts_with("script-src")).unwrap();

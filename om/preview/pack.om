@@ -1,15 +1,10 @@
 om2
 note Build the standalone preview from a verified site tree. It never runs as a web server.
 note No args emits the script bytes for hashing. A SHA-256 digest in base64 emits one HTML file.
-text pindex "index.html"
 text pbench "benchmark/index.html"
 text pcss "assets/omega-front.css"
 text pjs "js/omega-front.js"
 text mbody "<body class=\"omega\">"
-text mjump "<div class=\"jump\">"
-text march "<section id=\"architecture\""
-text mchallenge "</div><section id=\"challenge\""
-text mmain "</main>"
 text mfoot "</footer>"
 text mhead "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none';base-uri 'none';object-src 'none';style-src 'unsafe-inline';script-src 'sha256-"
 text mtitle "'\"><title>Omega | Interactive offline preview</title><style>"
@@ -22,7 +17,7 @@ text mabs "href=\"/"
 text mext "href=\"https://www.aienos.com/"
 text mhome "href=\"/\""
 text mroot "href=\"#main-content\""
-text mnav "href=\"/#"
+text mnav "href=\"/benchmark/#"
 text mhash "href=\"#"
 text mbench "href=\"/benchmark/\""
 text mbm "href=\"#benchmarks\""
@@ -202,14 +197,8 @@ fn main to int
   pvout mtitle
   pvsend 0 pvload pcss
   pvout mclose
-  n = pvload pindex
-  a = pvfind 0 n mbody
-  pvlocal a pvfind a n mjump
   n = pvload pbench
-  a = pvfind 0 n mchallenge
-  pvlocal a pvfind a n mmain
-  n = pvload pindex
-  a = pvfind 0 n march
+  a = pvfind 0 n mbody
   pvlocal a add pvfind a n mfoot len mfoot
   pvout mbegin
   pvscript

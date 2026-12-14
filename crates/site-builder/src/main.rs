@@ -224,19 +224,6 @@ fn build_pure_rust_site(dist: &Path, facts_path: &Path) {
     fs::create_dir_all(dist.join("dash")).expect("Failed to create dash dir");
     fs::write(dist.join("dash/index.html"), dash_page.into_string()).expect("Failed to write dash/index.html");
     println!("  [PAGE] Emitted /dash/ ({} quota accounts)", dash.quota.accounts.len());
-    let hive_page = render_page_layout(
-        components::hive::TITLE,
-        components::hive::DESCRIPTION,
-        components::hive::URL,
-        "website",
-        html! {
-            link rel="stylesheet" href="/assets/hive.css";
-            script defer src="/js/hive.js" {}
-        },
-        components::hive::render_hive_page(),
-    );
-    fs::create_dir_all(dist.join("hive")).expect("Create Hive directory");
-    fs::write(dist.join("hive/index.html"), hive_page.into_string()).expect("Write Hive page");
     let allen_page = render_page_layout(
         components::allen::TITLE,
         components::allen::DESCRIPTION,
@@ -967,7 +954,6 @@ const GENERATED_PAGES: &[(&str, usize)] = &[
     ("research/status/index.html", 40),
     ("now/index.html", 0),
     ("dash/index.html", 0),
-    ("hive/index.html", 0),
     ("aien/index.html", 0),
     ("v1/index.html", 0),
     ("lab/index.html", 0),

@@ -23,11 +23,11 @@ const LOADER = 'https://static.ads-twitter.com/uwt.js';
 // Served by the live backend behind the edge, never by the static build; the
 // pages must survive their absence without an exception. The GB10 sensor
 // is an atomic edge file, with a separate expiry test for missing readings.
-const LIVE_ONLY = ['/aien/api/', '/hive/board/', '/now/'];
+const LIVE_ONLY = ['/aien/api/', '/now/'];
 const liveOnly = u => { const x = new URL(u); return x.origin === BASE && (x.pathname === '/live-soak.json' || LIVE_ONLY.some(p => x.pathname.startsWith(p))); };
 // A site navigation bar, as opposed to in-page jump lists or chat controls.
 const TOPNAV = '.navbar, .aien-nav, nav[aria-label="Primary navigation"], body > header nav';
-const PAGES = ['/', '/benchmark/', '/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/', '/aien/', '/engineer/', '/hive/', '/contact/', '/privacy/', '/404.html'];
+const PAGES = ['/', '/benchmark/', '/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/', '/aien/', '/engineer/', '/lab/', '/library/', '/contact/', '/privacy/', '/404.html'];
 const DESTINATIONS = ['/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/'];
 const WIDTHS = [[1365, 900], [390, 844]];
 // Lighthouse's simulated slow-4G mobile profile, applied as DevTools throttling:
@@ -209,6 +209,61 @@ async function pagePass(cdp) {
     if (dom.imgNoAlt.length) fail(where, `img without alt ${dom.imgNoAlt.join(' ')}`);
     if (unnamed.length) fail(where, `unnamed controls ${unnamed.slice(0, 5).join(' ')}`);
     if (dom.misnamed.length) fail(where, `aria-label without its visible text ${dom.misnamed.slice(0, 3).join(' ')}`);
+    if (path === '/') {
+      const home = await p.evaluate(`(() => { ${VISIBLE}
+        const cw = document.documentElement.clientWidth;
+        const rect = sel => { const e = document.querySelector(sel); if (!e || !shown(e)) return null; const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width }; };
+        const more = rect('.aien-nav-more-button');
+        const droids = rect('.aien-nav-primary a.aien-nav-strand');
+        const ask = rect('.aien-nav-reach a.aien-nav-ask');
+        const hero = ['.om-hero-in', '.om-pill-top', '.om-hero h1', '.om-cta-row', '.om-inst'].map(sel => {
+          const r = rect(sel);
+          return r ? (r.left + r.right - cw) / 2 : null;
+        });
+        const pill = document.querySelector('.om-pill-top')?.textContent || '';
+        const h1 = document.querySelector('.om-hero h1')?.textContent || '';
+        const ctas = [...document.querySelectorAll('.om-cta-row a')].map(a => a.textContent.trim());
+        const tabs = [...document.querySelectorAll('.om-seg label')].map(l => l.textContent.trim());
+        return { more, droids, ask, hero, pill, h1, ctas, tabs };
+      })()`);
+      if (!home.pill.includes('Pure Seeded Omega') || !home.h1.toLowerCase().includes('language of intelligence'))
+        fail(where, 'homepage hero copy mismatch ' + JSON.stringify({ pill: home.pill, h1: home.h1 }));
+      if (home.ctas.length !== 3 || !home.ctas[0].includes('Meet Omega Droids') || home.ctas[1] !== 'Ask Aien' || home.ctas[2] !== 'Try in browser')
+        fail(where, 'homepage CTA buttons mismatch ' + JSON.stringify(home.ctas));
+      if (home.tabs.length !== 4) fail(where, 'homepage install tabs mismatch ' + JSON.stringify(home.tabs));
+      if (home.hero.some(x => x === null || Math.abs(x) > 2))
+        fail(where, 'homepage hero centering offsets ' + JSON.stringify(home.hero));
+      if (width >= 720) {
+        if (!home.more || !home.droids || !home.ask ||
+            !(home.more.right <= home.droids.left + 1 && home.droids.right <= home.ask.left + 1) ||
+            Math.abs(home.more.top - home.droids.top) > 10 || Math.abs(home.droids.top - home.ask.top) > 10)
+          fail(where, 'nav order More -> Droids -> Ask Aien failed ' + JSON.stringify({ more: home.more, droids: home.droids, ask: home.ask }));
+      } else if (!home.more || home.droids || home.ask) {
+        fail(where, 'mobile nav collapse failed ' + JSON.stringify({ more: home.more, droids: home.droids, ask: home.ask }));
+      }
+    }
+    if (path === '/lab/') {
+      const offset = await p.evaluate(`['.lab-hero', '.lab-kicker', '.lab-hero h1', '.lab-lead', '.lab-cta', '.lab-overview .lab-omega', '.lab-fact'].map(selector => {
+        const box = document.querySelector(selector)?.getBoundingClientRect();
+        return box?.width ? (box.left + box.right - document.documentElement.clientWidth) / 2 : null;
+      })`);
+      if (offset.some(x => x === null || Math.abs(x) > 1)) fail(where, 'Lab centering offsets ' + JSON.stringify(offset));
+    }
+    if (path === '/library/') {
+      const library = await p.evaluate(`(() => {
+        const crest = document.querySelector('.owl-crest')?.getBoundingClientRect();
+        const parts = ['.owl-crest', '.owl-kicker', '.owl-hero h1', '.owl-lead', '.owl-stats'];
+        return { size: crest?.width, misplaced: parts.filter(selector => {
+          const el = document.querySelector(selector);
+          const rect = el?.getBoundingClientRect();
+          return !rect?.width || Math.abs(rect.left + rect.right - document.documentElement.clientWidth) > 2 ||
+            (el.matches('h1,p') && getComputedStyle(el).textAlign !== 'center');
+        }) };
+      })()`);
+      if (library.misplaced.length) fail(where, 'Library alignment ' + library.misplaced.join(', '));
+      const expected = Math.max(124, Math.min(width * 0.15, 148));
+      if (Math.abs(library.size - expected) > 1) fail(where, 'Library crest width ' + library.size);
+    }
     if (dom.evidence) {
       if (!dom.evidence.links) fail(where, 'no evidence links in main');
       if (dom.evidence.hidden.length) fail(where, `hidden evidence links ${dom.evidence.hidden.slice(0, 3).join(' ')}`);
@@ -283,7 +338,7 @@ async function productPass(cdp) {
         return Promise.reject(Error('No Pi in static test'));
       };
     ` });
-    await p.go('/');
+    await p.go('/benchmark/');
     const read = selector => p.evaluate('document.querySelector('+JSON.stringify(selector)+').textContent');
     if (await p.evaluate('requestsToPi.length')) fail('front door','automatic compiler submission');
     if(await read('#soak-status')!=='Snapshot') fail('sensor','initial stale reading');
@@ -340,6 +395,8 @@ async function productPass(cdp) {
     if(!(await read('#lab-status')).includes('ACCEPTED · rc=0'))fail('proof','expected accepted recording');
     await p.click('#flip');
     if(!(await read('#lab-status')).includes('REJECTED · tamper detected · rc=61'))fail('proof','expected rejected recording');
+    await p.s('Page.navigate', { url: 'about:blank' });
+    await pause(100);
     await p.go('/benchmark/#gpu-amd');
     if (!(await read('#c-gpu')).includes('run-m11-amd.sh')) fail('launch','direct AMD link opened the wrong harness');
     await p.click('[data-run="gb"]');

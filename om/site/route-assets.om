@@ -1,6 +1,5 @@
 note Shared chrome owns palette/consent/site scripts; each renderer owns only its content assets.
 note /aienet/ ships with its hello form paused (sn_aienet in site.om), so aienet.js is not loaded.
-text srhive "/hive/"
 text sralpha "/v1/"
 text srsi2 "/si-2/"
 text srvrd "/verdant/"
@@ -21,7 +20,6 @@ text srcuda "/cudaplusplus/"
 text srlearn "/learn/"
 text srnow "/now/"
 text srdash "/dash/"
-text srhasset "<link rel=\"stylesheet\" href=\"/assets/hive.css\"><script defer src=\"/js/hive.js\"></script>"
 text sraasset "<link rel=\"stylesheet\" href=\"/assets/alpha.css\"><script defer src=\"/js/alpha.js\"></script>"
 text srnative "<link rel=\"stylesheet\" href=\"/assets/allen.css\"><script defer src=\"/js/allen.js\"></script>"
 text sromcss "<link rel=\"stylesheet\" href=\"/assets/omega.css\">"
@@ -56,6 +54,14 @@ text srwlas "<link rel=\"stylesheet\" href=\"/assets/wave-lab.css\"><script defe
 text srwfas "<link rel=\"stylesheet\" href=\"/assets/water-flow.css\"><script defer src=\"/js/water-flow.js\"></script>"
 text srofas "<link rel=\"stylesheet\" href=\"/assets/frontier.css\"><script defer src=\"/js/frontier.js\"></script>"
 text srlibcs "<link rel=\"stylesheet\" href=\"/assets/library.css\"><script defer src=\"/js/owl-search.js\"></script>"
+note Catalog sync replaces library.css. Keep the site's centered crest and reading colors here.
+note The Library uses a stacked introduction, without the side illustration of other heroes.
+text srowl0 "#owl-library{--owl-void:var(--bg-base);--owl-abyss:var(--bg-surface);--owl-wing:var(--bg-card);--owl-wing-hi:var(--bg-card-hover);--owl-border:var(--border-strong);--owl-text:var(--text-primary);--owl-muted:var(--text-secondary);--owl-cyan:var(--accent-hover);--owl-gold:var(--accent-blue);--owl-gold-soft:var(--accent-hover);background:none;border:0;padding:0 0 2.5rem}"
+text srowl1 "#owl-library .owl-hero{width:100%;min-height:0;margin:0;padding:clamp(24px,4vw,56px) 0;border:0;box-shadow:none;background:none;text-align:center}#owl-library .owl-hero::before{position:absolute;inset:0;width:100%;height:100%;opacity:.28;filter:saturate(.45);mask-image:radial-gradient(ellipse closest-side,transparent 24%,black 72%,transparent)}"
+text srowl2 "#owl-library .owl-crest{width:clamp(124px,15vw,148px);height:auto;aspect-ratio:1;margin:0 auto 1rem}#owl-library .owl-hero>:is(h1,p,.owl-stats){margin-inline:auto;text-align:center;max-width:760px}#owl-library .owl-hero h1{font-size:clamp(2.15rem,4.6vw,4.15rem);line-height:1.08;letter-spacing:-.04em;color:var(--text-primary)}"
+text srowl3 "#owl-library .owl-kicker{color:var(--accent-hover);letter-spacing:.16em;text-wrap:balance}#owl-library .owl-lead{max-width:68ch;text-wrap:balance}#owl-library .owl-hero .owl-stats{max-width:900px}#owl-library .owl-stat strong{font-size:clamp(1rem,1.55vw,1.35rem);color:var(--text-primary);font-variant-numeric:tabular-nums}#owl-library .owl-stat span{display:block;line-height:1.45;margin-top:.4rem;text-wrap:balance}"
+text srowl4 "#owl-library :is(.owl-num,.owl-path-num,.owl-badge-open,.owl-pill[aria-pressed=true],.owl-view-btn[aria-pressed=true],.owl-lab-tab[aria-selected=true],.owl-preset-btn[aria-pressed=true],.owl-qbtn[aria-pressed=true]){background:color-mix(in srgb,var(--accent-blue) 12%,var(--bg-surface))}#owl-library .owl-pledge strong{color:var(--text-primary)}#owl-library .owl-btn-gold{border-color:var(--accent-blue)}#owl-library .owl-start-here{background:var(--bg-card)}"
+text srowl5 "@media(max-width:520px){#owl-library .owl-view-group{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#owl-library .owl-view-label{grid-column:1/-1}#owl-library .owl-view-btn{padding-inline:.35rem;min-height:44px;text-wrap:balance}#owl-library .owl-stat{padding-inline:.4rem}#owl-library .owl-stat strong{font-size:clamp(.875rem,4.2vw,1rem)}}"
 text srsbcss "<link rel=\"stylesheet\" href=\"/assets/still-building.css\">"
 text srdefimg "/og.png"
 text srimgver "?v=20261210"
@@ -70,7 +76,11 @@ text srartaut "\"><meta property=\"article:author\" content=\"https://www.drakes
 
 
 fn ss_route_assets row ulong to void
-if or st_match row 0 stroot st_match row 0 ffbench
+if st_match row 0 stroot
+floor_styles
+ret
+end
+if st_match row 0 ffbench
 ret
 end
 if st_match row 4 sthtml
@@ -78,10 +88,6 @@ ret
 end
 if st_match row 0 srallen
 sr_raw srnative
-ret
-end
-if st_match row 0 srhive
-sr_raw srhasset
 ret
 end
 if st_match row 0 sralpha
@@ -150,6 +156,14 @@ ret
 end
 if st_match row 0 srlib
 sr_raw srlibcs
+sr_raw scstyo
+sr_raw srowl0
+sr_raw srowl1
+sr_raw srowl2
+sr_raw srowl3
+sr_raw srowl4
+sr_raw srowl5
+sr_raw scstyc
 ret
 end
 if st_match row 0 srprnc
