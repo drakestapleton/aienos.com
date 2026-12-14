@@ -10,7 +10,8 @@
 // Serve dist with scripts/serve-like-hub.py so HTML travels gzip-compressed as on the hub;
 // the throttled perf pass measures transfer sizes.
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -227,6 +228,29 @@ async function pagePass(cdp) {
   });
 }
 
+// The offline edition is a recording. Changing source or recorded results
+// requires fresh Pi captures with the same certificate bytes.
+function recordedFixtures() {
+  const read = file => readFileSync(new URL('../'+file,import.meta.url),'utf8');
+  const hash = value => createHash('sha256').update(value).digest('hex');
+  const data = read('om/site/front-data.om');
+  const pins = {
+    proof:'ebf1d4ae0abb4aad0a76b80d4869836304ec559c9589b0181a7b28b4ba7d5d1f',
+    gold:'0e99fa04eeeec61bcd2a01b512439eaf61844368b6d097e32c73b71aeb14b1ba',
+    bounds:'fb3a028de9936341808780b45e2f2115af31234173bf30002ce012f1ac5fd199',
+    emit:'3d844515fe3180d2c2a279dd76bec8c66fd7d41d34c1f9ebdab108322344a72d'
+  };
+  for(const [name,digest] of Object.entries(pins)){
+    const code = JSON.parse(data.split('\n').find(x=>x.startsWith('text fd'+name+' ')).split(' ').slice(2).join(' '));
+    if(hash(code)!==digest)fail('preview',name+' differs from recorded input');
+  }
+  const src=JSON.parse(read('om/preview/pack.om').match(/^text mrec (.+)$/m)[1]);
+  const records=JSON.parse(src.slice(src.indexOf('{'),src.lastIndexOf('}')+1));
+  if(hash(JSON.stringify(records))!=='9f2cc671df6c32146a776f354430e80805f2cf17ca81c91da5ac8d7f26e7dfd5')
+    fail('preview','unexpected recording, recapture the five cases');
+  return records;
+}
+
 // Browser oracle only. A static build has no Pi. Test the real request bytes
 // and a refused transport without executing a visitor program in a test run.
 async function productPass(cdp) {
@@ -234,16 +258,46 @@ async function productPass(cdp) {
     const p = await page(cdp, ctx, { width: 390, height: 844 });
     await p.s('Page.addScriptToEvaluateOnNewDocument', { source: `
       window.requestsToPi=[];
+      window.testRecords=${JSON.stringify(recordedFixtures())};
+      window.fixtureMode=false;
+      const start=Date.now();
+      const at=lag=>new Date(start-lag).toISOString();
+      window.sample={last_tick_utc:at(960000),status:'RUNNING',mode:'NOMINAL',temp_c:51.2,ticks:2,
+        xid_delta:0,nvidia_mods:0,alerts_emitted:0,elapsed_hours:1,target_hours:72,progress_pct:1,
+        down_nodes:'0/6',merkle_root:'a'.repeat(64)};
+      window.changeSample=(lag,fields)=>new Promise(done=>{
+        sample={...sample,last_tick_utc:at(lag),...fields};
+        dispatchEvent(new Event('online'));
+        setTimeout(done,30);
+      });
       const get=window.fetch.bind(window);
       window.fetch=(url,init)=>{
+        if(url==='/live-soak.json')return Promise.resolve(Response.json(sample));
         if(url!=='/omega/compile/api')return get(url,init);
-        window.requestsToPi.push(JSON.parse(init.body));
+        const req=JSON.parse(init.body);
+        window.requestsToPi.push(req);
+        if(fixtureMode){
+          const key=req.stdin===requestsToPi[1].stdin?'proof':'flipped';
+          return Promise.resolve(Response.json({stage:'run',compile_rc:0,...testRecords[key]}));
+        }
         return Promise.reject(Error('No Pi in static test'));
       };
     ` });
     await p.go('/');
     const read = selector => p.evaluate('document.querySelector('+JSON.stringify(selector)+').textContent');
     if (await p.evaluate('requestsToPi.length')) fail('front door','automatic compiler submission');
+    if(await read('#soak-status')!=='Snapshot') fail('sensor','initial stale reading');
+    for (const [age,fields,label] of [
+      [6000,{},'Live'], [10000,{},'Snapshot'], [5000,{},'Live'],
+      [4000,{temp_c:null},'Snapshot'], [3000,{temp_c:51.2,xid_delta:1},'Check status'],
+      [2000,{xid_delta:0},'Live'], [-60000,{},'Snapshot']
+    ]){
+      await p.evaluate('changeSample('+age+','+JSON.stringify(fields)+')');
+      if(await read('#soak-status')!==label)fail('sensor','expected '+label+' after '+age+'ms fixture');
+    }
+    if(await read('[data-verdict=NOT_RUN]')!=='Not run' ||
+       !(await read('.tablebox')).includes('40.02') || !(await read('.tablebox')).includes('71.03'))
+      fail('benchmark','check H200 122B status and AMD interval rates');
     for (const key of ['nv','amd','gb','cpu']) {
       await p.click('[data-term="'+key+'"]');
       const expected = {nv:'launch_nv_moe',amd:'launch_amd_moe',gb:'q36-serve',cpu:'replay.json'};
@@ -281,10 +335,19 @@ async function productPass(cdp) {
     if (sample.calls!==3 || !sample.same || sample.size!==1040 || sample.altered.join()!=='785' ||
         sample.from!=='01' || sample.to!=='00' || await read('#lab-status') !== 'No run confirmed')
       fail('tamper',JSON.stringify(sample));
+    await p.evaluate('window.fixtureMode=true');
+    await p.click('#flip');
+    if(!(await read('#lab-status')).includes('ACCEPTED · rc=0'))fail('proof','expected accepted recording');
+    await p.click('#flip');
+    if(!(await read('#lab-status')).includes('REJECTED · tamper detected · rc=61'))fail('proof','expected rejected recording');
     await p.go('/benchmark/#gpu-amd');
     if (!(await read('#c-gpu')).includes('run-m11-amd.sh')) fail('launch','direct AMD link opened the wrong harness');
     await p.click('[data-run="gb"]');
     if (!(await read('#c-gpu')).includes('stock-spark-verify.sh')) fail('launch','Spark harness missing');
+    for(const fmt of ['fp8','w4','fp8']){
+      await p.click('[data-format="'+fmt+'"]');
+      if(!(await read('#c-gpu')).includes('--mode '+fmt))fail('launch','wrong precision '+fmt);
+    }
     if (p.st.errors.length || p.st.offsite.length) fail('front door',JSON.stringify([p.st.errors,p.st.offsite]));
     report.frontDoor=sample;
     await p.close();

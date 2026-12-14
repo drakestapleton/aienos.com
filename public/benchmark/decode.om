@@ -1,0 +1,195 @@
+om2
+note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note Post-run verifier. No model or GPU access. Units are integer microseconds.
+note Prefix the STEP and PLAN ids rows with n64, a64, n256 or a256 on its own line.
+note The Spark adapter supplies g followed by generated tokens and integer decode ms.
+global input uchar 32769
+global token ulong 256
+global pos ulong 1
+global digits uchar 32
+text step "OMEGA_STEP "
+text label "step="
+text tok " tok="
+text dur " us="
+text ids "OMEGA_PLAN ids=["
+text dot "."
+text zero "0"
+text nl "\n"
+text nout "tokens="
+text ntime " intervals="
+text nsum " decode_us="
+text nrate " tok_s="
+
+fn peek to uchar
+  ret get input get pos 0
+end
+
+fn take c uchar to void
+  if or ge get pos 0 32768 ne peek c
+    exit 61
+  end
+  put pos 0 add get pos 0 1
+end
+
+fn need t view uchar * to void
+  for j ulong len t bound 32
+    take get t j
+  end
+end
+
+fn number to ulong
+  x = ulong 0
+  for i ulong 11 bound 11
+    c = peek
+    if or lt c 48 gt c 57
+      if eq i 0
+        exit 61
+      end
+      ret x
+    end
+    x = add mul x 10 sub ulong c 48
+    take c
+  end
+  exit 61
+end
+
+fn say t view uchar * to void
+  if ne write 1 t 0 len t long len t
+    exit 74
+  end
+end
+
+fn decimal x ulong to void
+  i = ulong 32
+  while gt i 0 bound 32
+    i = sub i 1
+    put digits i uchar add 48 rem x 10
+    x = div x 10
+    if eq x 0
+      break
+    end
+  end
+  if ne write 1 digits i sub 32 i long sub 32 i
+    exit 74
+  end
+end
+
+fn speed n ulong us ulong to void
+  note Nearest hundredth of a token per second, half up. n at most 256.
+  v = div add mul n 100000000 div us 2 us
+  decimal div v 100
+  say dot
+  if lt rem v 100 10
+    say zero
+  end
+  decimal rem v 100
+  say nl
+end
+
+fn main to int
+  size = ulong 0
+  while lt size 32768 bound 32768
+    nr = read 0 input size sub 32768 size
+    if lt nr 0
+      ret 74
+    end
+    if eq nr 0
+      break
+    end
+    size = add size ulong nr
+  end
+  if ge size 32768
+    ret 61
+  end
+  kind = peek
+  take kind
+  count = number
+  if eq kind 103
+    take 32
+    ms = number
+    take 10
+    if or ne get pos 0 size or eq count 0 gt count 256
+      ret 61
+    end
+    if or eq ms 0 gt ms 3600000
+      ret 61
+    end
+    speed count mul ms 1000
+    ret 0
+  end
+  take 10
+  if and ne kind 110 ne kind 97
+    ret 61
+  end
+  if and ne count 64 ne count 256
+    ret 61
+  end
+  first = ulong 0
+  if eq kind 97
+    note AMD logs each prompt dispatch. The final prompt dispatch emits token one.
+    first = ulong 23
+    if eq count 256
+      first = ulong 29
+    end
+  end
+  total = ulong 0
+  samples = ulong 0
+  for i ulong add first count bound 285
+    need step
+    if eq kind 110
+      need label
+    end
+    if ne number i
+      ret 61
+    end
+    need tok
+    id = number
+    if gt id 248319
+      ret 61
+    end
+    if ge i first
+      put token sub i first id
+    end
+    need dur
+    us = number
+    take 10
+    note NVIDIA reports time to *next* token and a zero sentinel on the last row.
+    note AMD reports time to *current* token. Omit everything through token one.
+    if and eq kind 110 eq add i 1 count
+      if ne us 0
+        ret 61
+      end
+    else
+      if or eq us 0 gt us 120000000
+        ret 61
+      end
+      if or eq kind 110 gt i first
+        samples = add samples 1
+        total = add total us
+      end
+    end
+  end
+  need ids
+  for i ulong count bound 256
+    if ne i 0
+      take 44
+    end
+    if ne number get token i
+      ret 61
+    end
+  end
+  take 93
+  take 10
+  if or ne get pos 0 size ne samples sub count 1
+    ret 61
+  end
+  say nout
+  decimal count
+  say ntime
+  decimal samples
+  say nsum
+  decimal total
+  say nrate
+  speed samples total
+  ret 0
+end

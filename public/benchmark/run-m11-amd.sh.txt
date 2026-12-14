@@ -1,0 +1,126 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# gpu/m11/run-m11-amd.sh: Remote MI325X 256GB M11 qualification (Arm 1: 35B-A3B, Arm 2: 122B-A10B).
+# AienOS benchmark edition, 2026-12-14. Adapted for checked telemetry,
+# isolated downloads and native measurement. See decode.om for units.
+export LC_ALL=C
+umask 077
+set -eu
+# Take one snapshot. grep returns 1 on a readable log with no matches.
+gpu_events() {
+  kernel_log=$(dmesg 2>/dev/null) || { echo 'INCONCLUSIVE: kernel log inaccessible' >&2; return 74; }
+  test -n "$kernel_log" || { echo 'INCONCLUSIVE: kernel log empty' >&2; return 74; }
+  printf '%s\n' "$kernel_log" | grep -iE "$1" || test "$?" = 1
+}
+GPU_PATTERN='amdgpu.*(RAS|ECC|uncorrectable|ring.*timeout|GPU reset|GPU fault|page fault)'
+
+HERE=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+(cd "$HERE" && sha256sum -c --quiet SHA256SUMS)
+OUT=$(mktemp -d "$HERE/results.XXXXXX")
+echo "Results directory: $OUT"
+
+C24_PROMPT="248045,846,198,7734,264,351,709,421,4523,279,7875,314,1330,52883,13,248046,198,248045,74455,198,248068,271,248069,271"
+LH_PROMPT="248045,846,198,7734,264,11346,8627,883,279,3712,314,324,21204,19154,11,494,13437,2942,310,3242,13,248046,198,248045,74455,198,248068,271,248069,271"
+
+HSACO_LIST=""
+for k in addnorm_h argmax_final argmax_part attn256_gate_h attn256_merge_h \
+         attn256_part_h attn256_prep_h bf16gemv_e3 embed_h_step fp8gemv_b128f_e3 \
+         gdnconv4_h_step gdnparams_h gdnqknorm_h gdnrmsgate_h gdnstate_h_step \
+         moe_down_accum_9 moe_gate_up_silu_9 moe_router_top8_256 rmsnorm_h step_advance; do
+  HSACO_LIST="$HSACO_LIST $HERE/hsaco/$k.hsaco"
+done
+
+pack_results() {
+  tar -czf "$OUT.tar.gz" -C "$OUT" .
+}
+trap pack_results EXIT
+EVENTS0=$(gpu_events "$GPU_PATTERN")
+RAS0=$(printf '%s\n' "$EVENTS0" | sed '/^$/d' | wc -l)
+echo "RAS_BEFORE=$RAS0" | tee "$OUT/summary.log"
+
+echo "=== 0. Telemetry & KFD node discovery ===" | tee -a "$OUT/summary.log"
+amd-smi static > "$OUT/amd-smi.txt" 2>&1 || rocm-smi > "$OUT/amd-smi.txt" 2>&1 || true
+"$HERE/bin/launch_amd_moe" discover > "$OUT/discover.log" 2>&1
+cat "$OUT/discover.log"
+PIN_NODE=$(grep -oE 'node=[0-9]+' "$OUT/discover.log" | head -n 1 | cut -d= -f2)
+test -n "$PIN_NODE"
+echo "PIN_NODE=$PIN_NODE" | tee -a "$OUT/summary.log"
+
+run_model_arm() {
+  TAG="$1"
+  REPO="$2"
+  REV="$3"
+  WDIR=$(mktemp -d "/tmp/omega-$TAG.XXXXXX")
+  echo "Weights directory: $WDIR"
+  AOUT="$OUT/$TAG"
+  mkdir -p "$WDIR" "$AOUT"
+  BASE_URL="https://huggingface.co/$REPO/resolve/$REV"
+  echo "=== ARM $TAG: $REPO @ $REV ===" | tee -a "$OUT/summary.log"
+  for f in config.json tokenizer.json model.safetensors.index.json; do
+    curl -fsSL "$BASE_URL/$f" -o "$WDIR/$f"
+  done
+  python3 -c '
+import json, re, sys
+idx = json.load(open(sys.argv[1]))
+files = sorted({v for k, v in idx["weight_map"].items()
+                if (k == "lm_head.weight" or k.startswith("model.language_model.")) and ".mtp." not in k})
+for fn in files:
+    if not re.fullmatch(r"[0-9A-Za-z_.-]+[.]safetensors", fn): raise ValueError("shard filename")
+    print(fn)
+if not files: raise ValueError("empty shard list")
+' "$WDIR/model.safetensors.index.json" > "$AOUT/shards.txt"
+  SCNT=$(wc -l < "$AOUT/shards.txt")
+  echo "TEXT_SHARDS_$TAG=$SCNT" | tee -a "$OUT/summary.log"
+  xargs -P 8 -I {} sh -c "curl -fsSL '$BASE_URL/{}' -o '$WDIR/{}'" < "$AOUT/shards.txt"
+  SHARDS=$(awk -v d="$WDIR" '{printf "%s/%s ", d, $0}' "$AOUT/shards.txt")
+
+  "$HERE/bin/emit_plan_moe" "$WDIR" "$AOUT/c24.plan" 128 64 "$C24_PROMPT" > "$AOUT/emit-c24.log"
+  cat "$AOUT/emit-c24.log"
+  "$HERE/bin/emit_plan_moe" "$WDIR" "$AOUT/lh.plan" 384 256 "$LH_PROMPT" > "$AOUT/emit-lh.log"
+  cat "$AOUT/emit-lh.log"
+
+  env -i OMEGA_KFD_NODE="$PIN_NODE" "$HERE/bin/launch_amd_moe" plan3 "$AOUT/c24.plan" $HSACO_LIST $SHARDS 120000000000 > "$AOUT/c24-rep1.log" 2>&1
+  env -i OMEGA_KFD_NODE="$PIN_NODE" "$HERE/bin/launch_amd_moe" plan3 "$AOUT/c24.plan" $HSACO_LIST $SHARDS 120000000000 > "$AOUT/c24-rep2.log" 2>&1
+  IDS1=$(grep '^OMEGA_PLAN ids=' "$AOUT/c24-rep1.log" | tail -n 1)
+  IDS2=$(grep '^OMEGA_PLAN ids=' "$AOUT/c24-rep2.log" | tail -n 1)
+  echo "${TAG}_C24_REP1=$IDS1" | tee -a "$OUT/summary.log"
+  echo "${TAG}_C24_REP2=$IDS2" | tee -a "$OUT/summary.log"
+  test -n "$IDS1"
+  test "$IDS1" = "$IDS2"
+  echo "M11_AMD_${TAG}_REPEAT_EXACT=PASS" | tee -a "$OUT/summary.log"
+
+  env -i OMEGA_KFD_NODE="$PIN_NODE" "$HERE/bin/launch_amd_moe" plan3 "$AOUT/lh.plan" $HSACO_LIST $SHARDS 120000000000 > "$AOUT/lh.log" 2>&1
+  IDSLH=$(grep '^OMEGA_PLAN ids=' "$AOUT/lh.log" | tail -n 1)
+  echo "${TAG}_LH_IDS=$IDSLH" | tee -a "$OUT/summary.log"
+
+  for run in c24-rep1 c24-rep2 lh; do
+    case "$run" in lh) sizing=a256 ;; *) sizing=a64 ;; esac
+    printf '%s\n' "$sizing" > "$AOUT/$run.timing"
+    grep -E '^OMEGA_(STEP|PLAN ids)' "$AOUT/$run.log" >> "$AOUT/$run.timing"
+    measured=$("$HERE/bin/decode" < "$AOUT/$run.timing")
+    test -n "$measured"
+    echo "DECODE_${TAG}_$run $measured" | tee -a "$OUT/summary.log"
+  done
+
+  cp "$AOUT/c24.plan" "$AOUT/bad.plan"
+  printf '\377' | dd of="$AOUT/bad.plan" bs=1 seek=0 count=1 conv=notrunc status=none
+  set +e
+  env -i OMEGA_KFD_NODE="$PIN_NODE" "$HERE/bin/launch_amd_moe" plan3 "$AOUT/bad.plan" $HSACO_LIST $SHARDS 120000000000 > "$AOUT/neg-bad-plan.log" 2>&1
+  RC_BAD=$?
+  set -e
+  echo "${TAG}_BAD_PLAN_RC=$RC_BAD" | tee -a "$OUT/summary.log"
+  test "$RC_BAD" -eq 64
+  rm -f "$AOUT/bad.plan" "$AOUT/c24.plan" "$AOUT/lh.plan"
+  rm -rf "$WDIR"
+}
+
+run_model_arm "35b" "Qwen/Qwen3.6-35B-A3B-FP8" "c653bba46dfa06e9658dcc0b0dc87fe4685f14a2"
+run_model_arm "122b" "Qwen/Qwen3.5-122B-A10B-FP8" "a099dee70ccfcd8d5dda56aaa0b60cb8ecadabc9"
+
+EVENTS1=$(gpu_events "$GPU_PATTERN")
+RAS1=$(printf '%s\n' "$EVENTS1" | sed '/^$/d' | wc -l)
+test "$EVENTS0" = "$EVENTS1" || { echo 'FAIL: GPU event log changed' >&2; exit 61; }
+AMD_RAS_DELTA=$((RAS1 - RAS0))
+echo "RAS_AFTER=$RAS1 AMD_RAS_DELTA=$AMD_RAS_DELTA" | tee -a "$OUT/summary.log"
+test "$AMD_RAS_DELTA" -eq 0
+echo "M11_AMD_MI325X_35B_122B=PASS" | tee -a "$OUT/summary.log"

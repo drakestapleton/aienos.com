@@ -29,10 +29,27 @@ The deployed generator is `om/site/`. Edit `floor.om` for the body, `front-shell
 
 The Pi route `POST /omega/compile/api` runs an example only after the visitor requests it. The short comparison compiles a program to compare **recorded** 35B token IDs. The longer stream first differs at token 176. The editable proof example compares 520 bytes against an accepted certificate. Its negative control flips the low bit of byte 392 and exits 61. The full native verifier separately refused that variant with exit 74. The two checks have different scopes.
 
-- [Sparse GPU runs](https://interplane.io/drakestapleton/omega-mv/blob/2480074f284aee7eca41643579ee37df6f1c0664/docs/evidence/do-m11-moe-35b-122b/SUMMARY.md) supply the raw 35B and 122B logs. At omega-mv `2480074f284aee7eca41643579ee37df6f1c0664`, `seed/helix/braid4-verify.sh` grows the Linux ARM64 compiler. The source pack contains those inputs and the M11 build files. `gpu/m11/pack-m11.sh` builds x86-64 launchers and AMD kernel objects. The download includes the upstream scripts, license and notice. The two launchers have different sizes.
-- The [Spark server report](https://interplane.io/drakestapleton/omega-qwen36-35b/blob/40eb93e5723992c9197695e558bba88c686d0086/README.md) covers an earlier 938 KB server. The current 958,364-byte server uses that source revision and omega-mv `c30af19e98561037e8cb1445035fef948951699a`. The W4 setting changes weight precision. The newer dense 27B comparisons live in `docs/evidence/do-h2h-h200-vllm-sglang/` and `docs/evidence/do-h2h-mi325x-vllm-sglang/` at the pinned M11 source revision.
+- [Sparse GPU runs](https://interplane.io/drakestapleton/omega-mv/blob/2480074f284aee7eca41643579ee37df6f1c0664/docs/evidence/do-m11-moe-35b-122b/SUMMARY.md) supply the raw 35B and 122B logs. At omega-mv `2480074f284aee7eca41643579ee37df6f1c0664`, `seed/helix/braid4-verify.sh` grows the Linux ARM64 compiler. The source pack contains those inputs and the M11 build files. `gpu/m11/pack-m11.sh` builds x86-64 launchers and AMD kernel objects. The two launchers have different sizes. I kept both binaries and the 20 AMD kernel objects unchanged. The download includes the adapted host scripts, license, notice and the seeded timing program. Compare the scripts in the archive against the plain files in `public/benchmark/` before publishing.
+- The [Spark server report](https://interplane.io/drakestapleton/omega-qwen36-35b/blob/40eb93e5723992c9197695e558bba88c686d0086/README.md) covers an earlier 938 KB server. The 958,200-byte benchmark edition uses the host verifier from that revision and the server from omega-mv `c30af19e98561037e8cb1445035fef948951699a`. The included `serve.om` defaults to the current directory, binds to loopback, adds four loop bounds and prints the selected precision. See `BUILD.txt` inside `gb10.tgz` for exact compilers and changes. The new package has no fresh GPU timings. The W4 setting changes weight precision. The newer dense 27B comparisons live in `docs/evidence/do-h2h-h200-vllm-sglang/` and `docs/evidence/do-h2h-mi325x-vllm-sglang/` at the pinned M11 source revision.
 - The certificate and verifier come from [omega-evidentia](https://interplane.io/drakestapleton/omega-evidentia/commit/61ed15d6327b2b7d549f6ea6c8b55175175ea467). `public/benchmark/SHA256SUMS` covers the binary fixtures and archives. No model weights are in those archives. Use an empty directory on an isolated machine for the launch scripts. The AMD run removes temporary weight directories.
 - Run the source verifier, both output verifiers and the old-sitemap crawl. Run `node scripts/test-site-browser.mjs --base http://127.0.0.1:8080` against the preview server. It exercises both product routes, selects devices and layers, verifies the first token mismatch, checks the posted mutation and refuses a false success on connection loss. It retains the original navigation, no-tracking and performance checks. The initial transfer limit on each product route is 100,000 bytes. The historical `test-home-floor` fixtures describe the previous iframe design.
+
+### Reproduce the timing calculation
+
+The 35B and 122B figures use the first short run. The raw AMD summary includes prompt processing, so I recomputed the two AMD rates. `public/benchmark/decode.om` checks the step numbers and all 64 output IDs. It uses the 63 intervals between token one and token 64, in microseconds. NVIDIA logs time to the next ID. AMD logs time from the previous ID. The commands below run inside the unpacked M11 archive on x86-64 Linux. Set `LOG` to the path of the raw file linked from the table. Set `RUN` to `n64` for H200 and `a64` for MI325X. For the 30-token prompt and 256 outputs use `n256` or `a256`.
+
+```sh
+{ printf '%s\n' "$RUN"; grep -E '^OMEGA_(STEP|PLAN ids)' "$LOG"; } | ./bin/decode
+```
+
+| GPU | Model | Step indices used | Sum of 63 intervals | Tokens per second |
+| --- | --- | --- | ---: | ---: |
+| NVIDIA H200 | Qwen3.6 35B | 0 through 62 | 1,022,340 µs | 61.62 |
+| AMD MI325X | Qwen3.6 35B | 24 through 86 | 886,892 µs | 71.03 |
+| AMD MI325X | Qwen3.5 122B | 24 through 86 | 1,574,230 µs | 40.02 |
+| NVIDIA H200 | Qwen3.5 122B | NOT_RUN | Unmeasured | Unmeasured |
+
+These are elapsed GPU dispatch intervals. The models, kernels and drivers can differ. Keep the original run logs intact. On an ARM64 Linux verification host, run `node scripts/test-benchmark-runners.mjs` with qemu-x86_64 installed. This independent test uses local fixtures for hardware, kernel logs, transfer and HTTP. It runs the native timing programs and checks the source, package digests, return codes and failure cases. The browser gate also pins the four program inputs and five recorded results. Refresh both after capturing fresh outputs on the Pi.
 
 ### Offline preview
 
