@@ -285,6 +285,8 @@ sc_meta route
 hz_read route
 if eq get scstate 0 1
 sc_extrahead route
+sr_raw ffopen
+fd_css
 sr_raw ffhead
 sr_raw scskip
 sr_raw ffnav
