@@ -249,6 +249,19 @@ async function pagePass(cdp) {
     if (path === '/network/') {
       if (!await p.evaluate(`document.querySelector('.nt-actions a[href="/call-to-humanity/"]')?.textContent.includes('See the call to humanity')`))
         fail(where, 'missing Call to Humanity link');
+      for (const [choice, visible, hidden] of [['closed','remote','local'],['open','local','remote']]) {
+        await p.click('label[for="nt-' + choice + '"]');
+        if (!await p.evaluate(`document.getElementById('nt-${visible}').getClientRects().length && !document.getElementById('nt-${hidden}').getClientRects().length`))
+          fail(where, 'incorrect 2050 scene for '+choice);
+      }
+      if (width === 390 && !await p.evaluate(`(() => {
+        const switcher = document.querySelector('.nt-fork').getBoundingClientRect();
+        const action = document.querySelector('.nt-intro .nt-primary').getBoundingClientRect();
+        return switcher.top >= 0 && switcher.bottom < action.top && action.bottom <= innerHeight;
+      })()`)) fail(where, 'mobile scene selector and primary link should fit the opening viewport');
+      const scenes = await p.evaluate(`[...document.querySelectorAll('.nt-intro picture img')].map(el=>el.currentSrc)`);
+      if (scenes.length !== 2 || scenes[0] === scenes[1] || !scenes[1].includes('network-complex'))
+        fail(where, 'two different future landscapes required');
       const selected = () => p.evaluate(`[...document.querySelectorAll('.nt-result')].filter(e => e.getClientRects().length).map(e => e.innerText).join(' ')`);
       const short = await selected();
       await p.click('label[for="nt-long"]');
@@ -493,6 +506,8 @@ async function networkPass(cdp) {
     const p = await page(cdp, ctx, {width:3840,height:2160});
     await p.s('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     await p.go('/network/');
+    await p.evaluate("document.querySelector('#nt-stage').scrollIntoView({block:'center'})");
+    await pause(180);
     const frame = () => p.evaluate(`document.querySelector('#nt-stage canvas').toDataURL()`).then(data => createHash('sha256').update(data).digest('hex'));
     const still = await frame();
     await pause(250);
