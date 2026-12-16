@@ -929,6 +929,7 @@ fn verify_site(dist: &Path) {
 /// must carry. /now/ has no floor because the ledger may be absent.
 const GENERATED_PAGES: &[(&str, usize)] = &[
     ("index.html", 0),
+    ("network/index.html", 0),
     ("classic/index.html", 30),
     ("discoveries/index.html", 0),
     ("aien/index.html", 0),

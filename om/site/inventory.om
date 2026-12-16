@@ -67,7 +67,7 @@ end
 if sr_equal path sitokens
 ret true
 end
-if sr_equal path orburl
+if or sr_equal path orburl sr_equal path nturl
 ret true
 end
 if or sr_equal path gdpath sr_equal path guiurl
@@ -163,6 +163,7 @@ si_line sitokens
 si_line sidoor
 si_line hzpath
 si_line orburl
+si_line nturl
 si_line gdpath
 si_line guiurl
 si_line stfacts

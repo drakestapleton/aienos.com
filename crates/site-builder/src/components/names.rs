@@ -83,6 +83,10 @@ pub fn copy_text(raw: &str) -> String {
         out.push('\n');
         i = end;
         let opening = !tag.starts_with("</") && !tag.ends_with("/>") && !name.is_empty();
+        // The network acronym has a distinct expansion. Keep checking ordinary Aien copy.
+        if tag == r#"<abbr title="Artificial Intelligence Engineering Network">"# && raw[end..].starts_with("AIEN</abbr>") {
+            i += "AIEN".len();
+        }
         if opening && (SKIP_TAGS.contains(&name.as_str()) || tag.contains(" data-verbatim")) {
             // Skip to the matching close tag of the same name.
             let (open, close) = (format!("<{name}"), format!("</{name}"));
@@ -278,6 +282,9 @@ mod tests {
     fn visible_wrong_spelling_fails() {
         assert_eq!(check("<p>Welcome to Aienos.</p>").len(), 1);
         assert_eq!(check("<p>AIEN proposes structure.</p>").len(), 1);
+        assert!(check(r#"<abbr title="Artificial Intelligence Engineering Network">AIEN</abbr>"#).is_empty());
+        assert_eq!(check(r#"<abbr title="Assistant">AIEN</abbr>"#).len(), 1);
+        assert_eq!(check(r#"<abbr title="Artificial Intelligence Engineering Network">AIEN</abbr> Ask AIEN"#).len(), 1);
         assert_eq!(check("<h2>Say hello to Allen?</h2>").len(), 1);
         assert_eq!(check("<p>Read it on Github</p>").len(), 1);
         assert_eq!(check("<p>The Aienux kernel</p>").len(), 1);

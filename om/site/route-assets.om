@@ -102,6 +102,10 @@ if st_match row 0 srvrd
 si2_css
 ret
 end
+if st_match row 0 netpath
+net_css
+ret
+end
 if st_match row 0 srdrd
 drd_css
 ret

@@ -292,6 +292,9 @@ end
 if vrd_page route
 ret
 end
+if net_page route
+ret
+end
 if drd_page route
 ret
 end
@@ -390,6 +393,7 @@ fn st_assets to void
 css_repairs
 hz_write
 hz_emit
+nt_emit
 gd_train
 gd_write
 st_open stdoor

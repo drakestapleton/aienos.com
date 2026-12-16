@@ -27,7 +27,7 @@ const LIVE_ONLY = ['/aien/api/', '/now/'];
 const liveOnly = u => { const x = new URL(u); return x.origin === BASE && (x.pathname === '/live-soak.json' || LIVE_ONLY.some(p => x.pathname.startsWith(p))); };
 // A site navigation bar, as opposed to in-page jump lists or chat controls.
 const TOPNAV = '.navbar, .aien-nav, nav[aria-label="Primary navigation"], body > header nav';
-const PAGES = ['/', '/benchmark/', '/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/', '/aien/', '/engineer/', '/lab/', '/library/', '/contact/', '/privacy/', '/404.html'];
+const PAGES = ['/', '/network/', '/benchmark/', '/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/', '/aien/', '/engineer/', '/lab/', '/library/', '/contact/', '/privacy/', '/404.html'];
 const DESTINATIONS = ['/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/'];
 const WIDTHS = [[1365, 900], [390, 844]];
 // Lighthouse's simulated slow-4G mobile profile, applied as DevTools throttling:
@@ -241,6 +241,23 @@ async function pagePass(cdp) {
       } else if (!home.more || home.droids || home.ask) {
         fail(where, 'mobile nav collapse failed ' + JSON.stringify({ more: home.more, droids: home.droids, ask: home.ask }));
       }
+    }
+    if (path === '/' || path === '/benchmark/') {
+      if (!await p.evaluate('!!document.querySelector(\'.aien-nav-panel a[href="/network/"]\')'))
+        fail(where, 'missing GPU network menu link');
+    }
+    if (path === '/network/') {
+      if (!await p.evaluate(`document.querySelector('.nt-actions a[href="/call-to-humanity/"]')?.textContent.includes('See the call to humanity')`))
+        fail(where, 'missing Call to Humanity link');
+      const selected = () => p.evaluate(`[...document.querySelectorAll('.nt-result')].filter(e => e.getClientRects().length).map(e => e.innerText).join(' ')`);
+      const short = await selected();
+      await p.click('label[for="nt-long"]');
+      const long = await selected();
+      await p.click('label[for="nt-short"]');
+      if (!short.includes('All 64 token IDs matched') || short.includes('11078') ||
+          !['token 176', '11078', '8543'].every(id => long.includes(id)) || long.includes('All 64') ||
+          await selected() !== short)
+        fail(where, 'GPU prompt comparison must show one recorded result at a time');
     }
     if (path === '/lab/') {
       const offset = await p.evaluate(`['.lab-hero', '.lab-kicker', '.lab-hero h1', '.lab-lead', '.lab-cta', '.lab-overview .lab-omega', '.lab-fact'].map(selector => {
@@ -471,6 +488,32 @@ async function consentPass(cdp) {
   });
 }
 
+async function networkPass(cdp) {
+  await withContext(cdp, async ctx => {
+    const p = await page(cdp, ctx, {width:3840,height:2160});
+    await p.s('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+    await p.go('/network/');
+    const frame = () => p.evaluate(`document.querySelector('#nt-stage canvas').toDataURL()`).then(data => createHash('sha256').update(data).digest('hex'));
+    const still = await frame();
+    await pause(250);
+    if (still !== await frame() || !await p.evaluate("document.querySelector('#nt-play').textContent === 'Play'"))
+      fail('network', 'motion started with reduced motion enabled');
+    await p.click('#nt-play');
+    if (still === await frame()) fail('network','play did not advance the scene');
+    await p.click('#nt-play');
+    await p.click('#nt-full');
+    const expanded = await p.evaluate(`(() => {
+      const c = document.querySelector('#nt-theatre[open] canvas');
+      return c && [c.width,c.height];
+    })()`);
+    if (String(expanded) !== '3840,2160') fail('network','UHD canvas size '+expanded);
+    await p.key('Escape');
+    if (!await p.evaluate("!document.querySelector('#nt-theatre').open && document.activeElement.id==='nt-full'"))
+      fail('network','keyboard close did not restore focus');
+    await p.close();
+  });
+}
+
 async function restoredHomePass(cdp) {
   for (const scripts of [true, false]) await withContext(cdp, async ctx => {
     const p = await page(cdp, ctx, {width:390,height:844});
@@ -567,6 +610,7 @@ try {
   cdp = new Cdp(chrome.ws); await cdp.open();
   report.browser = (await cdp.send('Browser.getVersion')).product;
   await pagePass(cdp);
+  await networkPass(cdp);
   await productPass(cdp);
   await restoredHomePass(cdp);
   await engineerPass(cdp);

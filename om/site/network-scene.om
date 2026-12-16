@@ -1,0 +1,55 @@
+note Build the 4-cube from sign vectors. Each edge changes exactly one coordinate.
+note Browser adapter projects the vertices into the same 3D perspective camera as the orbits.
+text nturl "js/aien-network.js"
+text ntskin "#gpu-net .nt-screen{position:relative;aspect-ratio:520/460;width:100%;min-height:0}\n#gpu-net .nt-screen canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}\n#gpu-net .nt-screen canvas:active{cursor:grabbing}\n#gpu-net [hidden]{display:none!important}\n#gpu-net .nt-tools{display:flex;align-items:center;justify-content:center;gap:8px}\n#gpu-net .nt-tools button{cursor:pointer;font:500 13px var(--font-sans);color:var(--text-primary);background:var(--bg-surface);border:1px solid var(--border-strong);border-radius:8px;min-height:44px;padding:0 16px}\n#gpu-net .nt-tools button:hover{border-color:var(--accent-blue);background:var(--bg-card)}\n#gpu-net .nt-tools button:last-child{color:var(--accent-blue)}\n#gpu-net :focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}\n#gpu-net #nt-theatre{inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:none;background:var(--bg-base);overflow:hidden}\n#nt-theatre::backdrop{background:var(--bg-base)}\nhtml:has(#nt-theatre[open]){overflow:hidden}\n#gpu-net #nt-theatre figure{display:grid;grid-template-rows:minmax(0,1fr) auto auto;align-items:center;justify-items:center;max-width:none;width:100%;height:100%;padding-bottom:max(16px,env(safe-area-inset-bottom))}\n#gpu-net #nt-theatre .nt-screen{aspect-ratio:auto;align-self:stretch}\n#gpu-net #nt-theatre canvas{touch-action:none}\n#gpu-net #nt-theatre figcaption{padding-inline:12px}\n#gpu-net .nt-intro:has(#nt-theatre[open]):after{content:\"\";display:block;aspect-ratio:520/550}\n#gpu-net .nt-intro{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}\n@media(max-width:780px){#gpu-net .nt-intro{grid-template-columns:minmax(0,1fr)}#gpu-net figure{width:100%;max-width:480px}#gpu-net .nt-tools button{padding-inline:11px}}\n#gpu-net #nt-theatre .nt-screen{position:absolute;inset:0}\n#gpu-net #nt-theatre figcaption{position:absolute;top:max(14px,env(safe-area-inset-top));width:100%;pointer-events:none}\n#gpu-net #nt-theatre .nt-tools{position:absolute;bottom:max(16px,env(safe-area-inset-bottom))}\n</style><script defer src=\"/js/aien-network.js\"></script>"
+text ntpre "(()=>{\n'use strict';\nconst vertices=["
+text ntnext "];\nconst edges=["
+text ntend "];\n"
+text ntjs1 "const stage=document.getElementById('nt-stage');\nif(!stage)return;\nconst canvas=stage.querySelector('canvas'), box=canvas.parentNode, fallback=stage.querySelector('svg');\nconst ctx=canvas.getContext('2d');\nif(!ctx||!window.ResizeObserver||!window.IntersectionObserver)return;\nconst theatre=document.getElementById('nt-theatre');\nconst play=document.getElementById('nt-play'), full=document.getElementById('nt-full');\nconst reduced=matchMedia('(prefers-reduced-motion: reduce)');\nconst root=getComputedStyle(stage), token=name=>root.getPropertyValue('--'+name).trim();\nconst blue=token('accent-blue'), ice=token('accent-hover'), mint=token('accent-green');\nconst ink=token('text-primary'), night=token('bg-base');\nconst tau=2*Math.PI, cos=Math.cos, sin=Math.sin;\nconst ports=[['NVIDIA',-1,-1],['AMD',1,-1],['Intel',-1,1],['Arm',1,1]];\nlet t=0,yaw=0,pitch=0,drag=null,paused=reduced.matches,visible=true,raf=0,last=0;\nlet width=0,height=0,scale=1,wide=false;\nconst stars=Array.from({length:400},(_,i)=>[sin(i*53.2)*cos(i*2.6),sin(i*23.8),.5+.5*cos(i*4.7)]);\nconst rotate=(a,b,r)=>[a*cos(r)-b*sin(r),a*sin(r)+b*cos(r)];\nfunction view(x,y,z){\n [x,z]=rotate(x,z,yaw+.21*t+.42);\n [y,z]=rotate(y,z,pitch+.34+.16*sin(.38*t));\n const k=860/(860-z);\n return [x*k,y*k,z];\n}\nfunction vertex([x,y,z,w]){\n [x,w]=rotate(x,w,.46*t+.48);\n [y,z]=rotate(y,z,.27*t+.13);\n const k=220/(4-w);\n return view(x*k,y*k,z*k);\n}\nfunction dot(x,y,r,c,a=1){\n ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill();\n}\nfunction light(x,y,r,c,a){\n const g=ctx.createRadialGradient(x,y,0,x,y,r);\n g.addColorStop(0,c);g.addColorStop(1,'transparent');\n ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);\n}\nfunction line(a,b,color,alpha,weight){\n ctx.globalAlpha=alpha;ctx.lineWidth=weight;ctx.strokeStyle=color;\n ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();\n}\n"
+text ntjs2 "function draw(){\n if(!width||!height)return;\n ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,width,height);\n ctx.setTransform(scale,0,0,scale,width/2,height/2);\n const ox=width/(2*scale),oy=height/(2*scale);\n for(const [x,y,z] of stars)dot(x*ox+4*cos(t*.13+z*18),y*oy,.22+.68*z,ice,.12+.48*z);\n light(0,0,206,blue,.12);\n const pts=vertices.map(vertex);\n // Depth-faded surface and orbits in the same perspective camera as the hypercube.\n for(let j=0;j<16;j++){\n   const lat=(j-7.5)*.18,r=166*cos(lat);\n   for(let i=0;i<64;i++){\n     const a=tau*i/64;\n     const [x,y,z]=view(r*cos(a),166*sin(lat),r*sin(a));\n     dot(x,y,z>0?.88:.57,ice,z>0?.43:.19);\n   }\n }\n for(let j=0;j<3;j++){\n   let prev;\n   for(let i=0;i<=96;i++){\n     const a=i*tau/96;\n     const [y,z]=rotate(0,184*sin(a),.25+j*1.05);\n     const p=view(184*cos(a),y,z);\n     if(prev)line(prev,p,j===1?mint:blue,p[2]>0?.56:.16,.68);\n     prev=p;\n   }\n   const a=t*(.37+j*.17)+j*2;\n   const [y,z]=rotate(0,184*sin(a),.25+j*1.05);\n   const p=view(184*cos(a),y,z);\n   light(p[0],p[1],10,ice,.65);dot(p[0],p[1],1.9,ink);\n }\n const segs=edges.map(([i,j])=>[pts[i],pts[j],i^j]).sort((a,b)=>a[0][2]+a[1][2]-b[0][2]-b[1][2]);\n ctx.lineCap='round';\n for(const [a,b,axis] of segs){\n   const c=axis===8?mint:blue,depth=(a[2]+b[2])/300;\n   line(a,b,c,.1,5);line(a,b,c,.62+.32*depth,1.25+.65*depth);\n }\n for(const [x,y,z] of pts){\n   light(x,y,9,ice,.45);dot(x,y,2.3+z/180,ink,.85);\n }\n for(let i=0;i<4;i++){\n   const [label,sx,sy]=ports[i], c=sy<0?ice:mint;\n   const x=sx*Math.min(ox-53,wide?365:197),y=sy*Math.min(oy-55,wide?151:126);\n   const end=pts[[0,5,10,15][i]];\n   function route(f){\n     const u=1-f;\n     return [u*u*x+2*u*f*x*.56+f*f*end[0],u*u*y+2*u*f*end[1]+f*f*end[1]];\n   }\n   ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x*.56,end[1],end[0],end[1]);\n   ctx.strokeStyle=c;ctx.globalAlpha=.68;ctx.lineWidth=1;ctx.stroke();\n   for(let n=0;n<12;n++){\n     const f=(t*.31+i*.25+.13)%1-n*.007;\n     if(f<0)break;\n     const [px,py]=route(f);\n     if(!n)light(px,py,10,c,.72);\n     dot(px,py,2.4-n*.14,ink,1-n/12);\n   }\n   light(x,y,26,c,.4);dot(x,y,14,night);dot(x,y,6,c);\n   ctx.beginPath();ctx.arc(x,y,14,0,tau);ctx.strokeStyle=c;ctx.stroke();\n   ctx.font='600 '+(wide?16:21)+'px '+token('font-sans');\n   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=ink;\n   ctx.strokeStyle=night;ctx.lineWidth=5;ctx.strokeText(label,x,y+sy*35);ctx.fillText(label,x,y+sy*35);\n }\n ctx.globalAlpha=1;\n}\n"
+text ntjs3 "function resize(){\n const r=box.getBoundingClientRect();\n if(!r.width||!r.height)return;\n const d=Math.min(Math.max(1,devicePixelRatio),3840/Math.max(r.width,r.height),2160/Math.min(r.width,r.height));\n width=canvas.width=Math.round(r.width*d);height=canvas.height=Math.round(r.height*d);\n wide=theatre.open&&width/height>1.42;\n scale=Math.min(width/520,height/(theatre.open?590:460));\n draw();\n}\nfunction tick(now){\n raf=0;\n if(last)t+=Math.min(.065,(now-last)/1000);\n last=now;draw();resume();\n}\nfunction resume(){\n if(visible&&!paused&&!document.hidden&&!drag&&!raf)raf=requestAnimationFrame(tick);\n}\nfunction sync(){\n cancelAnimationFrame(raf);raf=last=0;\n play.textContent=paused?'Play':'Pause';\n resume();\n}\nfunction reset(){yaw=pitch=t=0;draw()}\nplay.onclick=()=>{paused=!paused;sync()};\ndocument.getElementById('nt-turn').onclick=reset;\nfunction move(dx,dy){yaw+=dx;pitch+=dy;draw()}\ncanvas.onpointerdown=e=>{\n if(!e.isPrimary||e.button!==0)return;\n canvas.setPointerCapture(e.pointerId);\n drag=[e.clientX,e.clientY];sync();\n};\ncanvas.onpointermove=e=>{\n if(!drag||!e.isPrimary)return;\n move((e.clientX-drag[0])*.009,(e.clientY-drag[1])*.009);\n drag=[e.clientX,e.clientY];\n};\ncanvas.onlostpointercapture=()=>{drag=null;sync()};\nstage.onkeydown=e=>{\n const step={ArrowLeft:[-.14,0],ArrowRight:[.14,0],ArrowUp:[0,-.14],ArrowDown:[0,.14]}[e.key];\n if(step){e.preventDefault();move(...step)}\n};\nconst caption=stage.querySelector('figcaption'),brief=caption.textContent;\nfull.onclick=()=>{\n if(theatre.open){theatre.close();return}\n theatre.append(stage);theatre.showModal();\n full.textContent='Close';caption.textContent='4D hypercube · Drag or use the arrow keys to rotate';\n resize();full.focus({preventScroll:true});\n};\ntheatre.onclose=()=>{\n theatre.before(stage);full.textContent='Expand';caption.textContent=brief;\n resize();full.focus({preventScroll:true});\n};\nreduced.addEventListener('change',()=>{paused=reduced.matches;sync();draw()});\ndocument.addEventListener('visibilitychange',sync);\nnew IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(box);\nnew ResizeObserver(resize).observe(box);\nresize();\nfallback.style.display='none';\ncanvas.hidden=false;stage.querySelector('.nt-tools').hidden=false;\nsync();\n})();\n"
+
+fn nt_bit i ulong axis ulong to ulong
+ret rem div i shl ulong 1 uint axis 2
+end
+
+fn nt_graph to void
+sr_raw ntpre
+for i ulong 16
+sr_byte 91
+for axis ulong 4
+if eq nt_bit i axis 0
+sr_byte 45
+end
+sr_byte 49
+if ne axis 3
+sr_byte 44
+end
+end
+sr_byte 93
+sr_byte 44
+end
+sr_raw ntnext
+for i ulong 16
+for axis ulong 4
+if eq nt_bit i axis 0
+sr_byte 91
+sr_num i
+sr_byte 44
+sr_num add i shl ulong 1 uint axis
+sr_byte 93
+sr_byte 44
+end
+end
+end
+sr_raw ntend
+end
+
+fn nt_emit to void
+st_open nturl
+nt_graph
+sr_raw ntjs1
+sr_raw ntjs2
+sr_raw ntjs3
+sr_close
+end

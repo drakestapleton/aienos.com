@@ -13,6 +13,19 @@
     "english": "/"
   },
   {
+    "path": "/network/",
+    "title": "Artificial Intelligence Engineering Network | AienOS",
+    "description": "A proposal for one GPU market. See how Omega and Interplane could make work interchangeable across chips, and where NVIDIA and AMD results diverge.",
+    "area": "SI",
+    "mode": "render",
+    "source": "",
+    "kind": "Page",
+    "published": "2026-12-16",
+    "image": "/og.png",
+    "doi": "",
+    "english": "/network/"
+  },
+  {
     "path": "/benchmark/",
     "title": "GPU benchmarks | Omega",
     "description": "Compare Omega, vLLM and SGLang by GPU, inspect the raw runs and replay the recorded 35B token check on the compiler sandbox.",

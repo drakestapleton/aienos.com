@@ -29,6 +29,8 @@ om/site/markdown.om
 om/site/links.om
 om/site/freshness.om
 om/site/registry.om
+om/site/network-scene.om
+om/site/network.om
 om/site/route-assets.om
 om/site/seo-graph.om
 om/site/agora-pages.om
