@@ -328,6 +328,9 @@ end
 if brf_page route
 ret
 end
+if bgd_page route
+ret
+end
 if wl_page route
 ret
 end

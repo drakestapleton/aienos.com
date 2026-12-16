@@ -47,6 +47,7 @@ om/site/blog-si2.om
 om/site/blog-strands.om
 om/site/blog-droids.om
 om/site/blog-refinery.om
+om/site/blog-good.om
 om/site/wave-lab.om
 om/site/water-flow.om
 om/site/frontier.om
