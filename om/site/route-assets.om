@@ -34,6 +34,7 @@ text sragnet "/aienet/"
 text srlab "/lab/"
 text srwlab "/wave-lab/"
 text srwflw "/water-flow/"
+text srtsnc "/tsnc/"
 text srofrt "/frontier/"
 text srlib "/library/"
 text srprnc "/principia/"
@@ -53,6 +54,7 @@ text sragcss "<link rel=\"stylesheet\" href=\"/assets/agora.css\">"
 text srlbas "<link rel=\"stylesheet\" href=\"/assets/lab.css\"><script defer src=\"/js/lab.js\"></script>"
 text srwlas "<link rel=\"stylesheet\" href=\"/assets/wave-lab.css\"><script defer src=\"/js/wave-lab.js\"></script>"
 text srwfas "<link rel=\"stylesheet\" href=\"/assets/water-flow.css\"><script defer src=\"/js/water-flow.js\"></script>"
+text srtsas "<link rel=\"stylesheet\" href=\"/assets/tsnc-studio.css\"><script defer src=\"/js/tsnc-studio.js\"></script>"
 text srofas "<link rel=\"stylesheet\" href=\"/assets/frontier.css\"><script defer src=\"/js/frontier.js\"></script>"
 text srlibcs "<link rel=\"stylesheet\" href=\"/assets/library.css\"><script defer src=\"/js/owl-search.js\"></script>"
 note Catalog sync replaces library.css. Keep the site's centered crest and reading colors here.
@@ -154,6 +156,10 @@ ret
 end
 if st_match row 0 srwflw
 sr_raw srwfas
+ret
+end
+if st_match row 0 srtsnc
+sr_raw srtsas
 ret
 end
 if st_match row 0 srofrt

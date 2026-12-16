@@ -50,6 +50,7 @@ om/site/blog-refinery.om
 om/site/blog-good.om
 om/site/wave-lab.om
 om/site/water-flow.om
+om/site/tsnc-studio.om
 om/site/frontier.om
 om/site/library.om
 om/site/principia.om

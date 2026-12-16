@@ -14,6 +14,7 @@ text skchar "<meta charset"
 text skrs "src=\"/js/aien-run.js\""
 text skallen "src=\"/js/allen.js\""
 text skscene "src=\"/js/allen-scene.js\""
+text sktsnc "src=\"/js/tsnc-studio.js\""
 text skyts "src=\"https://www.youtube.com/embed/"
 text skrunp "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action 'none'; base-uri 'none'"
 text skp0 "default-src 'self'; script-src 'self'"
@@ -108,6 +109,9 @@ sr_raw skrunp
 ret
 end
 sr_raw skp0
+if sk_loads s n sktsnc
+sr_raw skwasm
+end
 sr_raw skp1
 if sk_loads s n skyts
 sr_raw skyt

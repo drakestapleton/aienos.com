@@ -949,6 +949,19 @@
     "english": "/water-flow/"
   },
   {
+    "path": "/tsnc/",
+    "title": "TSNC v2 WebGPU Studio",
+    "description": "Interactive pure-Omega TSNC v2 neural texture compression WebGPU PBR studio with native BC1/BC7 hardware textures, automatic rgba8unorm fallback, and a 3,095-byte WebAssembly 1.0 decoder.",
+    "area": "Omega",
+    "mode": "render",
+    "source": "",
+    "kind": "Page",
+    "published": "2026-12-16",
+    "image": "/og.png",
+    "doi": "",
+    "english": "/tsnc/"
+  },
+  {
     "path": "/frontier/",
     "title": "Omega Frontier: Five Graphics Challenges in One Scene",
     "description": "Interactive zero-WebAssembly WebGL2 showcase uniting refractive glass caustics, subsurface human skin and cornea optics, logarithmic 1 um to 10 km detail, coupled fluid and silk cloth, and 0.23 nm Q32.32 orbital precision.",

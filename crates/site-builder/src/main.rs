@@ -976,6 +976,7 @@ const GENERATED_PAGES: &[(&str, usize)] = &[
     ("blog/never-good-enough/index.html", 0),
     ("wave-lab/index.html", 0),
     ("water-flow/index.html", 0),
+    ("tsnc/index.html", 0),
     ("frontier/index.html", 0),
     ("library/index.html", 0),
     ("principia/index.html", 0),
