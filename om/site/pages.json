@@ -1,8 +1,8 @@
 [
   {
     "path": "/",
-    "title": "Omega: The Language of Intelligence | AienOS",
-    "description": "AienOS and the Omega programming language for Sovereign Intelligence: bare-silicon local-first AI, zero-CUDA GPU, Lean 4 verification, and zero tracking.",
+    "title": "Omega, the language of Open Intelligence. | AienOS",
+    "description": "Explore Open Intelligence with Omega and AienOS. Learn how private pools connect computers and how Omega compiles code for different processors.",
     "area": "SI",
     "mode": "render",
     "source": "",
@@ -131,8 +131,8 @@
   },
   {
     "path": "/omega/",
-    "title": "Omega Programming Language: Self-Hosted Compiler & Silicon | AienOS",
-    "description": "Omega programming language for AienOS: self-hosted compiler, bare-silicon zero-CUDA Blackwell GB10 GPU, Lean 4 formal verification, receipts, and limits.",
+    "title": "Omega compiler for Open Intelligence | AienOS",
+    "description": "Follow an Omega program from its 408-byte seed to CPU and GPU instructions. Inspect the tile compiler, verification results and hardware limits.",
     "area": "Omega",
     "mode": "render",
     "source": "",

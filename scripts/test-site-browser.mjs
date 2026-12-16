@@ -226,7 +226,7 @@ async function pagePass(cdp) {
         const tabs = [...document.querySelectorAll('.om-seg label')].map(l => l.textContent.trim());
         return { more, droids, ask, hero, pill, h1, ctas, tabs };
       })()`);
-      if (!home.pill.includes('Pure Seeded Omega') || !home.h1.toLowerCase().includes('language of intelligence'))
+      if (!home.pill.includes('Pure Seeded Omega') || home.h1.trim() !== 'Omega, the language of Open Intelligence.')
         fail(where, 'homepage hero copy mismatch ' + JSON.stringify({ pill: home.pill, h1: home.h1 }));
       if (home.ctas.length !== 3 || !home.ctas[0].includes('Meet Omega Droids') || home.ctas[1] !== 'Ask Aien' || home.ctas[2] !== 'Try in browser')
         fail(where, 'homepage CTA buttons mismatch ' + JSON.stringify(home.ctas));

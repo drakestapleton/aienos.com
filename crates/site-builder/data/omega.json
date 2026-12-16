@@ -7,7 +7,7 @@
     "ledger": "L386",
     "issue": "issue:593"
   },
-  "claim": "Omega is the language of intelligence: one shared tongue for humans, agents, proofs, and silicon.",
+  "claim": "Omega, the language of Open Intelligence.",
   "claim_rest": [
     "Omega is a self-hosted programming language and compiler built from a 408-byte seed with zero C runtime and zero libc. The same compiler emits native Apple Silicon Mach-O, Linux ELF, WebAssembly, and Blackwell GB10 SM121 GPU machine code, powering AienOS services and autonomous Omega Droids.",
     "Omega does not yet cover every GPU layer above the kernel driver across all platforms. Start with the 7-chapter Documentation or inspect Omega Droids; the ledger below keeps every bootstrap commit, hardware layer, and open check visible."

@@ -364,7 +364,7 @@ pub fn render_omega_page() -> Markup {
             header class="om-hero" {
                 div class="container" {
                     p class="om-kicker" { "Omega" }
-                    h1 class="om-title" { (d.claim) }
+                    h1 class="om-title" { "Omega, the language of " em { "Open Intelligence." } }
                     @for p in &d.claim_rest {
                         p class="om-lead" { (p) }
                     }
@@ -651,7 +651,7 @@ mod tests {
     fn data_parses_and_validates() {
         let d = parse(RAW).unwrap();
         validate(&d).unwrap();
-        assert_eq!(d.claim, "Omega is the language of intelligence: one shared tongue for humans, agents, proofs, and silicon.");
+        assert_eq!(d.claim, "Omega, the language of Open Intelligence.");
         assert_eq!(d.layers.len(), 13);
         assert_eq!(d.bar.len(), 6);
     }
@@ -660,7 +660,7 @@ mod tests {
     fn page_says_what_omega_is_first() {
         let s = render_omega_page().into_string();
         let h1 = s.find("<h1").unwrap();
-        assert!(s[h1..].starts_with("<h1 class=\"om-title\">Omega is the language of intelligence: one shared tongue for humans, agents, proofs, and silicon.</h1>"), "{}", &s[h1..h1 + 140]);
+        assert!(s[h1..].starts_with("<h1 class=\"om-title\">Omega, the language of <em>Open Intelligence.</em></h1>"), "{}", &s[h1..h1 + 140]);
         assert!(s.contains("Omega does not yet cover every GPU layer above the kernel driver"));
         assert_eq!(s.matches("<h1").count(), 1);
     }

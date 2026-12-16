@@ -142,6 +142,9 @@ text smt91 "bar"
 text smt92 "performance"
 text smt93 "layers"
 text smt94 "<header class=\"page-intro\"><p class=\"eyebrow\">Omega</p><h1>"
+text smohead "Omega, the language of Open Intelligence."
+text smolead "Omega, the language of <em>Open Intelligence.</em>"
+text smotile "<p><a href=\"https://interplane.io/drakestapleton/open-intelligence\">Create a private pool</a> or inspect the <a href=\"https://interplane.io/drakestapleton/omega-mv/blob/00731162ec009e86b18c997a176f13ac80d06f95/gpu/tile/README.md\">Omega tile compiler</a> and its checks.</p>"
 text smt95 "claim"
 text smt96 "</h1>"
 text smt97 "claim_rest"
@@ -993,8 +996,12 @@ sm_status_valid sm_need it smt50 false
 it = sj_next it
 end
 sr_raw smt94
-sm_field rt smt95
+if not sj_eq sm_need rt smt95 smohead
+exit 65
+end
+sr_raw smolead
 sr_raw smt96
+sr_raw smotile
 sm_value sm_need rt smt97
 sr_raw smt98
 sm_value sm_need rt smt99
