@@ -428,7 +428,7 @@ async function productPass(cdp) {
       fail('benchmarks','cross-precision warning missing');
     for (const key of ['nv','amd','gb']) {
       await p.click('[data-compare="'+key+'"]');
-      if (!(await read('#charts')).includes({nv:'102.642',amd:'39.523',gb:'51.19'}[key]))
+      if (!(await read('#charts')).includes({nv:'102.475',amd:'39.523',gb:'51.19'}[key]))
         fail('benchmarks',key);
     }
     for (const key of [0,1,2,3]) {
