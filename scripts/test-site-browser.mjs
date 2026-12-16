@@ -224,13 +224,18 @@ async function pagePass(cdp) {
         const h1 = document.querySelector('.om-hero h1')?.textContent || '';
         const ctas = [...document.querySelectorAll('.om-cta-row a')].map(a => a.textContent.trim());
         const tabs = [...document.querySelectorAll('.om-seg label')].map(l => l.textContent.trim());
-        return { more, droids, ask, hero, pill, h1, ctas, tabs };
+        const archive = document.querySelector('.om-p1 a[download]')?.href;
+        const command = document.getElementById('ai-c1')?.textContent;
+        return { more, droids, ask, hero, pill, h1, ctas, tabs, archive, command };
       })()`);
       if (!home.pill.includes('Pure Seeded Omega') || home.h1.trim() !== 'Omega, the language of Open Intelligence.')
         fail(where, 'homepage hero copy mismatch ' + JSON.stringify({ pill: home.pill, h1: home.h1 }));
       if (home.ctas.length !== 3 || !home.ctas[0].includes('Meet Omega Droids') || home.ctas[1] !== 'Ask Aien' || home.ctas[2] !== 'Try in browser')
         fail(where, 'homepage CTA buttons mismatch ' + JSON.stringify(home.ctas));
       if (home.tabs.length !== 4) fail(where, 'homepage install tabs mismatch ' + JSON.stringify(home.tabs));
+      if (!/^https:\/\/interplane\.io\/omega\/downloads\/omega-compiler-[0-9a-f]+-macos-arm64\.tar\.gz$/.test(home.archive)
+          || home.command !== 'curl -fLO ' + home.archive)
+        fail(where, 'The Mac command and direct archive link must match');
       if (home.hero.some(x => x === null || Math.abs(x) > 2))
         fail(where, 'homepage hero centering offsets ' + JSON.stringify(home.hero));
       if (width >= 720) {
