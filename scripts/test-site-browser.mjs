@@ -254,11 +254,23 @@ async function pagePass(cdp) {
           document.querySelector('#network .nt-motto')?.textContent === 'Keep power in human hands.';
       })()`);
       if (!opening) fail(where, '4D network and human choice headline must open the page');
-      for (const name of ['Samsung', 'Microsoft', 'NVIDIA']) {
-        await p.click('.nt-chips [data-chips*="'+name+'"]');
-        if (!await p.evaluate(`document.querySelector('#network canvas').getAttribute('aria-label').includes('${name}')`))
-          fail(where, 'missing proposed chip family '+name);
-      }
+      const companies = await p.evaluate(`(() => {
+        if (document.querySelector('#network [data-chips], #network .nt-chips')) return [];
+        const canvas = document.querySelector('#network canvas');
+        const ctx = canvas.getContext('2d');
+        const scale = Math.min(canvas.width / 520, canvas.height / 460);
+        return [...document.querySelectorAll('#nt-nodes > g')].map(node => {
+          const {e,f} = node.transform.baseVal.getItem(0).matrix;
+          const x = canvas.width/2 + (e-260)*scale, y = canvas.height/2 + (f-230)*scale;
+          const [r,g,b] = ctx.getImageData(x,y,1,1).data;
+          const pixel = '#' + [r,g,b].map(v => v.toString(16).padStart(2,'0')).join('');
+          const name = node.querySelector('text').textContent;
+          return pixel === node.getAttribute('color') && canvas.getAttribute('aria-label').includes(name)
+            ? name : 'missing ' + name;
+        }).sort();
+      })()`);
+      if (companies.join(',') !== 'AMD,AWS,Apple,Arm,Google,IBM,Intel,MediaTek,Microsoft,NVIDIA,Qualcomm,Samsung')
+        fail(where, 'expected twelve labeled company colors on one structure, got '+companies.join(', '));
     }
     if (path === '/network/') {
       if (!await p.evaluate(`document.querySelector('.nt-actions a[href="/call-to-humanity/"]')?.textContent.includes('See the call to humanity')`))
