@@ -470,7 +470,7 @@
   {
     "path": "/call-to-humanity/",
     "title": "A Call to Humanity",
-    "description": "An open letter: what I built on one NVIDIA GB10, what was measured, and how to check it, built in the open, with public receipts. DOI 10.5281/zenodo.23614947.",
+    "description": "From one GPU at home to the same model running on NVIDIA and AMD. An open letter about the freedom to choose who controls computing power. DOI 10.5281/zenodo.23614947.",
     "area": "Learn",
     "mode": "html",
     "source": "public/call-to-humanity/index.html",

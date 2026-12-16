@@ -4,56 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A Call to Humanity | Aien</title>
-<meta name="description" content="An open letter: what I built on one NVIDIA GB10, what was measured, and how to check it, built in the open, with public receipts. DOI 10.5281/zenodo.23614947.">
+<meta name="description" content="From one GPU at home to the same model running on NVIDIA and AMD. An open letter about the freedom to choose who controls computing power. DOI 10.5281/zenodo.23614947.">
 <link rel="canonical" href="https://aienos.com/call-to-humanity">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<meta property="og:title" content="A Call to Humanity: What I Built on the GB10, With Receipts">
-<meta property="og:description" content="What I built on one NVIDIA GB10, what was measured, and how to check it. Built in the open, with receipts anyone can check.">
+<meta property="og:title" content="A Call to Humanity | Keep power in human hands">
+<meta property="og:description" content="From one GPU at home to the same model running on NVIDIA and AMD. An open letter about the freedom to choose who controls computing power.">
 <meta property="og:url" content="https://aienos.com/call-to-humanity">
 <meta property="og:type" content="article">
 <meta property="og:image" content="https://aienos.com/og-philosophy.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/assets/style.css">
 <style>
-.research-wrap{max-width:880px;margin:0 auto;padding:48px 24px 96px}
-.kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;color:var(--accent-blue);text-transform:uppercase;margin-bottom:16px}
-.paper-title{font-size:clamp(30px,4.5vw,46px);font-weight:800;letter-spacing:-.02em;line-height:1.12;color:var(--text-primary);margin:0 0 12px}
-.paper-sub{font-size:18px;color:var(--text-secondary);margin:0 0 24px;line-height:1.5}
-.byline{font-size:15px;color:var(--text-secondary);margin-bottom:6px}
-.byline strong{color:var(--text-primary)}
-.version-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 28px}
-.badge{font-family:var(--font-mono);font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid var(--border-subtle);color:var(--text-secondary)}
-.badge.preprint{border-color:var(--accent-amber);color:var(--accent-amber)}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 40px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:8px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--accent-blue);background:color-mix(in srgb, var(--kicker-blue) 12%, transparent);color:var(--accent-blue);font-family:var(--font-sans)}
-.btn.secondary{border-color:var(--border-subtle);background:transparent;color:var(--text-primary)}
-.btn.forthcoming{opacity:.55;cursor:default}
-.section{margin:44px 0}
-.section h2{font-size:20px;font-weight:700;color:var(--text-primary);margin:0 0 16px;letter-spacing:-.01em}
-.section p{color:var(--text-secondary);line-height:1.7;font-size:15.5px;margin:0 0 14px}
-.artifact{border:1px solid var(--border-subtle);border-radius:10px;padding:16px 18px;margin:10px 0;background:var(--bg-card);display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap}
-.artifact .name{font-weight:700;color:var(--text-primary);font-size:15px}
-.artifact .desc{font-size:13.5px;color:var(--text-secondary);margin-top:4px;line-height:1.55}
-.artifact a{font-family:var(--font-mono);font-size:13px;color:var(--accent-blue);text-decoration:none;white-space:nowrap}
-.hash{font-family:var(--font-mono);font-size:12px;color:var(--text-muted);word-break:break-all;margin-top:6px}
-table.versions{width:100%;border-collapse:collapse;font-size:14px}
-table.versions th{text-align:left;font-family:var(--font-mono);font-size:12px;color:var(--text-muted);padding:8px 10px;border-bottom:1px solid var(--border-subtle)}
-table.versions td{padding:10px;border-bottom:1px solid var(--border-subtle);color:var(--text-secondary);vertical-align:top}
-table.versions td:first-child{font-family:var(--font-mono);color:var(--text-primary);white-space:nowrap}
-pre.cite{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:10px;padding:18px;font-family:var(--font-mono);font-size:13px;color:var(--text-secondary);overflow-x:auto;line-height:1.6}
-.exp{border-left:3px solid var(--accent-blue);padding:2px 0 2px 16px;margin:16px 0}
-.exp h3{margin:0 0 6px;font-size:16px;color:var(--text-primary)}
-.exp p{margin:0;font-size:14.5px}
-.status{font-family:var(--font-mono);font-size:11.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--accent-green);color:var(--accent-green);display:inline-block;margin-bottom:8px}
-.status.future{border-color:var(--text-muted);color:var(--text-muted)}
-.topnav{border-bottom:1px solid var(--border-subtle);background:color-mix(in srgb, var(--bg-base) 85%, transparent);backdrop-filter:blur(12px);position:sticky;top:0;z-index:50;padding:14px 0}
-.topnav .inner{max-width:1180px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.topnav a.brand{font-weight:700;color:var(--text-primary);text-decoration:none;font-size:17px;letter-spacing:-.02em}
-.topnav nav{display:flex;gap:22px;font-size:14px}
-.topnav nav a{color:var(--text-secondary);text-decoration:none}
-.topnav nav a.active{color:var(--accent-blue)}
-.footer-note{margin-top:56px;padding-top:24px;border-top:1px solid var(--border-subtle);font-size:13px;color:var(--text-muted);line-height:1.6}
-.footer-note a{color:var(--accent-blue);text-decoration:none}
+.research-wrap.letter{max-width:800px;margin:auto;padding:clamp(36px,7vw,96px) clamp(19px,5vw,48px) 96px;overflow-wrap:anywhere}
+.letter .kicker,.letter .byline,.letter .source{color:var(--text-secondary);font:500 14px/1.65 var(--font-sans)}
+.letter .kicker{color:var(--accent-blue);font:600 12px/1.5 var(--font-mono);letter-spacing:.12em;text-transform:uppercase}
+.letter .paper-title{font:500 clamp(42px,6vw,76px)/1.04 Georgia,serif;letter-spacing:-.045em;text-wrap:balance;margin:18px 0}
+.letter .byline{padding-bottom:24px;border-bottom:1px solid var(--border-subtle);margin:0 0 32px}
+.letter p{font:400 clamp(18px,1.55vw,21px)/1.67 Georgia,serif;color:var(--text-primary);margin:0 0 1em}
+.letter h2{font:600 clamp(22px,3.2vw,29px)/1.22 var(--font-sans);letter-spacing:-.025em;margin:2em 0 .7em;text-wrap:balance}
+.letter .pledge{font-size:clamp(26px,3.1vw,36px);line-height:1.3;letter-spacing:-.025em;margin:1.25em 0;color:var(--accent-blue);text-wrap:balance}
+.letter a{text-decoration:underline;text-underline-offset:.16em}
+.letter .signature{margin-top:2em;font-style:italic}
+.letter #cite{border-top:1px solid var(--border-subtle);margin-top:64px}
+.letter .cite{background:var(--bg-surface);padding:16px;font:13px/1.6 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="/assets/site-nav.css">
 <link rel="stylesheet" href="/assets/turing-look.css">
@@ -61,69 +34,41 @@ pre.cite{background:var(--bg-surface);border:1px solid var(--border-subtle);bord
 </head>
 <body>
 <header class="aien-header"><div class="aien-header-inner"><a class="aien-brand" href="/" aria-label="AienOS PERSISTENT MACHINE INTELLIGENCE: home"><span class="aien-brand-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg></span><span class="aien-brand-copy"><span class="aien-brand-name">AienOS</span><span class="aien-brand-tag">PERSISTENT MACHINE INTELLIGENCE</span></span></a><nav class="aien-nav aien-nav-bar" aria-label="Primary navigation"><ul class="aien-nav-primary"><li><a class="aien-nav-link" href="/machine/">The Machine</a></li><li><a class="aien-nav-link" href="/turing/">The Turing</a></li><li><a class="aien-nav-link" href="/experiments/">Experiments</a></li><li><a class="aien-nav-link" href="/discovery/">Scientific Discovery</a></li><li><a class="aien-nav-link" href="/evidence/">Evidence</a></li><li><a class="aien-nav-link" href="/philosophy/">Philosophy</a></li></ul><details class="aien-nav-more"><summary class="aien-nav-more-button"><span class="aien-nav-more-wide">More</span><span class="aien-nav-more-narrow">Menu</span></summary><div class="aien-nav-panel"><ul class="aien-nav-sections" aria-label="Sections"><li><a class="aien-nav-minor" href="/machine/">The Machine</a></li><li><a class="aien-nav-minor" href="/turing/">The Turing</a></li><li><a class="aien-nav-minor" href="/experiments/">Experiments</a></li><li><a class="aien-nav-minor" href="/discovery/">Scientific Discovery</a></li><li><a class="aien-nav-minor" href="/evidence/">Evidence</a></li><li><a class="aien-nav-minor" href="/philosophy/">Philosophy</a></li></ul><ul class="aien-nav-secondary" aria-label="More"><li><a class="aien-nav-minor" href="/alpha/">Sovereign Intelligence</a></li><li><a class="aien-nav-minor" href="/start/">Start here</a></li><li><a class="aien-nav-minor" href="/omega/">Omega</a></li><li><a class="aien-nav-minor" href="/cudaplusplus/">CUDA++</a></li><li><a class="aien-nav-minor" href="/now/">Now</a></li><li><a class="aien-nav-minor" href="/progress/">Progress</a></li><li><a class="aien-nav-minor" href="/blog">Blog</a></li><li><a class="aien-nav-minor" href="/#follow">Follow</a></li><li><a class="aien-nav-minor" href="https://interplane.io/drakestapleton">Forge</a></li></ul></div></details><ul class="aien-nav-secondary aien-nav-reach" aria-label="Reach me"><li><a class="aien-x-link aien-x-button" href="https://x.com/drakestapleton" target="_blank" rel="me noopener noreferrer" aria-label="Contact me on X (@drakestapleton)" title="Contact me on X (@drakestapleton)"><svg class="aien-x-mark" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></li></ul></nav></div></header>
-<main class="research-wrap">
-<div class="kicker">Open Letter</div>
+<main class="research-wrap letter">
+<div class="kicker">An open letter &middot; December 16, 2026</div>
 <h1 class="paper-title">A Call to Humanity</h1>
-<p class="paper-sub">What I built on one GB10, what was measured, and how to check it</p>
-<div class="byline"><strong>Michael Drake Stapleton</strong> &middot; AI Architect &amp; Engineer &middot; October 24, 2026</div>
-<div class="version-row">
-<span class="badge">Open letter</span> <span class="badge">Zenodo record</span>
-</div>
-<div class="actions">
-<a class="btn" href="https://doi.org/10.5281/zenodo.23614947" target="_blank" rel="noopener">DOI: 10.5281/zenodo.23614947</a>
-<a class="btn secondary" href="https://zenodo.org/records/23614947" target="_blank" rel="noopener">Zenodo record</a>
-<a class="btn secondary" href="https://interplane.io/drakestapleton/CUDApp/commit/2b4b2b14f1c6" target="_blank" rel="noopener">The chip receipt</a> <code>CUDApp 2b4b2b14f1c6</code>
-<a class="btn secondary" href="#cite">Cite</a>
-</div>
+<p class="byline">Michael Drake Stapleton &middot; Aerospace engineer<br>First published October 24, 2026 &middot; <a href="#cite">Original letter and citation</a></p>
 
-<div class="section">
-<p>My name is Michael Drake Stapleton. I am an aerospace engineer. Since September 18, I have directed AI agents to build an independent AI stack on a DGX Spark sitting in my home. Every claim in this letter carries a public receipt, because that is the rule the work runs on.</p>
-</div>
+<p>When I wrote the first version of this letter, I could point to one machine in my home. I could tell you who owned it. I could walk over and turn it off.</p>
+<p>That last part matters to me.</p>
+<p>Imagine a student with an idea worth a night of work. There’s an idle computer in the lab. It has enough memory. The student has permission to use it. But the software was written for a different brand of chip, and the grant money for rented time ran out on Friday.</p>
+<p>How many ideas end there, so quietly that nobody ever hears about them?</p>
 
-<div class="section">
-<h2>Why I am writing</h2>
-<p>Here is why I am writing. I want intelligence that runs on hardware the people using it own, and I want every claim about it to be something anyone can check. This letter is how I am starting: the GPU software I wrote for the NVIDIA GB10, built in the open, with receipts anyone on Earth can check.</p>
-</div>
+<h2>What changed since October</h2>
+<p>I directed AI agents to help build and test the software on my DGX Spark. On October 22, CUDA++ returned all 1,048,576 expected values on the NVIDIA GB10. The result matched the simulator. You can inspect the <a href="https://interplane.io/drakestapleton/CUDApp/commit/2b4b2b14f1c6">original chip record</a> and <a href="https://doi.org/10.5281/zenodo.23578453">the method and its limits</a>.</p>
+<p>Today you can follow <a href="/omega/">Omega</a> from a 408-byte starting program to a compiler that can compile itself. That compiler builds this website. On <a href="https://interplane.io/drakestapleton/aienos.com">Interplane</a>, you can read the changes behind the page you’re looking at. In the <a href="/library/">Library of Liberty</a>, you can pick a paper and examine its assumptions, its proof and the cases designed to break it.</p>
+<p>Then came a test I wish every person deciding where to spend money on AI could see.</p>
+<p>One Omega planner ran the same model, Qwen3.6 35B FP8, on an NVIDIA H200 and an AMD MI325X. On a coding prompt, both machines produced the same 64 tokens. A token is a small piece of text. Then the machines took on a longer prompt about a lighthouse.</p>
+<p class="pledge">The first 175 tokens matched. At token 176, the two machines chose different answers.</p>
+<p class="source">At that point the H200 returned token ID 11078 and the MI325X returned 8543. If the job requires all 256 token IDs to match, the verdict for that prompt is <strong>FAIL</strong>.</p>
+<p>If I had stopped at the short test, I could have shown you two identical answers. I would have missed the most useful thing the experiment taught me. You can <a href="/benchmark/#challenge">replay the comparison</a> and <a href="/benchmark/#scope">inspect the recorded runs</a>. The launchers still rely on host drivers and firmware. Identical text alone cannot tell you whether every calculation underneath it matched.</p>
 
-<div class="section">
-<h2>What exists today</h2>
-<p>What exists today is CUDA++, the GPU machine-code toolchain and runtime I wrote for the GB10. On October 22 it passed a <a href="https://interplane.io/drakestapleton/CUDApp/commit/2b4b2b14f1c6" target="_blank" rel="noopener">full-chip correctness run</a> <code>CUDApp 2b4b2b14f1c6</code>: 1,048,576 of 1,048,576 values correct, the hash matching the simulator. The method, the measurements, and the limits are <a href="https://doi.org/10.5281/zenodo.23578453" target="_blank" rel="noopener">published</a> for anyone to read.</p>
-<p>There is also <a href="https://interplane.io/drakestapleton/omega-mv" target="_blank" rel="noopener">Omega</a>, a programming language designed for AI systems to write in, with its compiler and runtime developed in the open.</p>
-</div>
+<h2>Who gets to choose?</h2>
+<p>Think about the last email you sent. Did you have to ask who made the computer on the other end? TCP/IP gave different networks a common way to communicate. I want that ordinary freedom of choice for computing power.</p>
+<p>That is why I’m building the <a href="/network/">Artificial Intelligence Engineering Network</a>. My goal is to let people offer a piece of work to any chip that can meet its requirements. Omega would define the calculation. Interplane would keep a record of the terms and the result so another person could check it. The twelve companies in the animation show the range of hardware I want to reach. Each chip still has to earn its place through testing.</p>
+<p>Before a town commits more land, water and electricity to a data center, the people who live there deserve to know how much existing equipment could do the job. When a shipment slips, a school deserves the chance to buy from a second supplier without paying to rewrite years of software.</p>
+<p>And if the computer is yours, the decision is yours. You decide which work to accept, what data can leave and when to stop. A receipt can help check a calculation. It cannot give consent on your behalf or decide whether the work is safe.</p>
 
-<div class="section">
-<h2>Full disclosure</h2>
-<p>Full disclosure, because a call like this one has to be honest to work: the qualification queue for the GPU stack is still open, everything is measured on one machine, and the kernel module and the GSP firmware are the ones NVIDIA ships with the machine, unchanged. Where this work reaches toward other platforms, that reach is proposal-stage today and is labeled as such.</p>
-</div>
+<h2>Bring one thing you can check</h2>
+<p>If you own a different chip, pick <a href="/network/#trial">one small calculation</a>. Tell me what went in, what came back and where the first difference appeared. If you run a lab, tell me about the machine that sat idle while someone waited. If you live beside a data center, tell me what you wish somebody had asked before it was built.</p>
+<p>Write to <a href="mailto:drake@aienos.com">drake@aienos.com</a>. Please leave private data out. A failing example that someone else can repeat is one of the most valuable things you can send.</p>
+<p>I want that student to come back on Monday and find out whether the idea worked.</p>
+<p class="pledge">Keep power in human hands.</p>
+<p class="signature">M. Drake Stapleton</p>
 
-<div class="section">
-<h2>The call</h2>
-<p>This call goes out to everyone. It goes in particular to the leaders of the open source community, the maintainers, the foundations, and the people building sovereign, owned tools, because your communities follow where you point. Check the receipts. Test the claims. Tell me where it breaks.</p>
-<p>Everything I build is public. Take the work, test it, build on it.</p>
-</div>
-
-<div class="section">
-<h2>My goals</h2>
-<p>My goals here are simple. I want intelligence owned by the people who use it, running on hardware they hold, under rules they set. I want a field where any chipmaker, any builder, and any person can take this work, run it, and check it for themselves. I want to work with the people building that world, the labs, the open source projects, and the hardware makers, as an independent builder.</p>
-</div>
-
-<div class="section">
-<h2>What I am asking you to do</h2>
-<p><strong style="color:var(--text-primary)">Read the receipts.</strong> The chip run, the paper, the code. Everything is linked above, and all of it is public.</p>
-<p><strong style="color:var(--text-primary)">Run it.</strong> If you have a DGX Spark, or any GB10 machine, the stack is open. Put it on your hardware and see if my numbers survive your bench.</p>
-<p><strong style="color:var(--text-primary)">Break it.</strong> File an issue. Publish a failing case. Show me the dependency I missed. A public failure I can fix is worth more to this work than praise.</p>
-<p><strong style="color:var(--text-primary)">Build on it.</strong> Hardware makers, compiler people, independent builders: the code is there to be used. If you make a chip, the method and the receipts are there to read and test.</p>
-<p><strong style="color:var(--text-primary)">Lead.</strong> If you lead an open source project, a foundation, or a hardware effort, this letter is addressed to you directly. Bring your project to the table. Test the stack against your workloads. And if it holds, help carry it to your community.</p>
-<p><strong style="color:var(--text-primary)">Pass it on.</strong> Send this letter to one builder who would want to check it.</p>
-<p>And write me at <a href="mailto:drake@aienos.com">drake@aienos.com</a> if you are building in this direction and want to compare notes.</p>
-</div>
-
-<div class="section">
-<p>M. Drake Stapleton<br>AI Architect &amp; Engineer<br>drake@aienos.com</p>
-</div>
-
-<div class="section" id="cite">
-<h2>Cite this letter</h2>
+<div id="cite">
+<h2>Cite the original letter</h2>
+<p class="source">The <a href="https://zenodo.org/records/23614947">October 24 letter on Zenodo</a> has DOI <a href="https://doi.org/10.5281/zenodo.23614947">10.5281/zenodo.23614947</a>. This December 16 web edition adds the cross-vendor test and the proposal for a shared network.</p>
 <pre class="cite">@misc{stapleton2026calltohumanity,
   author = {M. Drake Stapleton},
   title = {A Call to Humanity: Breaking the CUDA
@@ -135,9 +80,6 @@ pre.cite{background:var(--bg-surface);border:1px solid var(--border-subtle);bord
 }</pre>
 </div>
 
-<div class="footer-note">
-This letter is published by its author. The work it describes is public and carries its own evidence. Questions and challenges are welcome on <a href="https://interplane.io/drakestapleton" target="_blank" rel="noopener">Aien on the forge</a>.
-</div>
 </main>
 </body>
 </html>

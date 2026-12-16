@@ -3243,9 +3243,9 @@ Published: yesterday.
     #[test]
     fn call_to_humanity_has_no_comparison_allowances() {
         assert!(FIXED_SENTENCES.iter().all(|row| !row.pages.contains(&"call-to-humanity/index.html")));
-        let summary = "An open letter: what I built on one NVIDIA GB10, what was measured, and how to check it, built in the open, with public receipts.";
-        let working = "This letter is how I am starting: the GPU software I wrote for the NVIDIA GB10, built in the open, with receipts anyone on Earth can check.";
-        let gb10 = "What exists today is CUDA++, the GPU machine-code toolchain and runtime I wrote for the GB10.";
+        let summary = "From one GPU at home to the same model running on NVIDIA and AMD. An open letter about the freedom to choose who controls computing power.";
+        let working = "The first 175 tokens matched. At token 176, the two machines chose different answers.";
+        let gb10 = "On October 22, CUDA++ returned all 1,048,576 expected values on the NVIDIA GB10.";
         let seo = include_str!("../seo.rs");
         let seo_line = seo.lines()
             .find(|line| line.contains("path: \"/call-to-humanity/\""))
