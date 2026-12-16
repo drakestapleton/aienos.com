@@ -246,6 +246,20 @@ async function pagePass(cdp) {
       if (!await p.evaluate('!!document.querySelector(\'.aien-nav-panel a[href="/network/"]\')'))
         fail(where, 'missing GPU network menu link');
     }
+    if (path === '/' || path === '/network/') {
+      const opening = await p.evaluate(`(() => {
+        const stage = document.querySelector('#network canvas');
+        const r = stage?.getBoundingClientRect();
+        return !!r && scrollY === 0 && r.top >= 0 && r.bottom <= innerHeight && r.width > 200 &&
+          document.querySelector('#network .nt-motto')?.textContent === 'Keep power in human hands.';
+      })()`);
+      if (!opening) fail(where, '4D network and human choice headline must open the page');
+      for (const name of ['Samsung', 'Microsoft', 'NVIDIA']) {
+        await p.click('.nt-chips [data-chips*="'+name+'"]');
+        if (!await p.evaluate(`document.querySelector('#network canvas').getAttribute('aria-label').includes('${name}')`))
+          fail(where, 'missing proposed chip family '+name);
+      }
+    }
     if (path === '/network/') {
       if (!await p.evaluate(`document.querySelector('.nt-actions a[href="/call-to-humanity/"]')?.textContent.includes('See the call to humanity')`))
         fail(where, 'missing Call to Humanity link');
@@ -254,6 +268,7 @@ async function pagePass(cdp) {
         if (!await p.evaluate(`document.getElementById('nt-${visible}').getClientRects().length && !document.getElementById('nt-${hidden}').getClientRects().length`))
           fail(where, 'incorrect 2050 scene for '+choice);
       }
+      await p.evaluate("document.querySelector('#futures').scrollIntoView({behavior:'instant'})");
       if (width === 390 && !await p.evaluate(`(() => {
         const switcher = document.querySelector('.nt-fork').getBoundingClientRect();
         const action = document.querySelector('.nt-intro .nt-primary').getBoundingClientRect();

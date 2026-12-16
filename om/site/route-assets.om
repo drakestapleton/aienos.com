@@ -78,6 +78,7 @@ text srartaut "\"><meta property=\"article:author\" content=\"https://www.drakes
 fn ss_route_assets row ulong to void
 if st_match row 0 stroot
 floor_styles
+nt_home_css
 ret
 end
 if st_match row 0 ffbench
