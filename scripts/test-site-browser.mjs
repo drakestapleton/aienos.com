@@ -27,7 +27,7 @@ const LIVE_ONLY = ['/aien/api/', '/now/'];
 const liveOnly = u => { const x = new URL(u); return x.origin === BASE && (x.pathname === '/live-soak.json' || LIVE_ONLY.some(p => x.pathname.startsWith(p))); };
 // A site navigation bar, as opposed to in-page jump lists or chat controls.
 const TOPNAV = '.navbar, .aien-nav, nav[aria-label="Primary navigation"], body > header nav';
-const PAGES = ['/', '/network/', '/benchmark/', '/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/', '/aien/', '/engineer/', '/lab/', '/library/', '/contact/', '/privacy/', '/404.html'];
+const PAGES = ['/', '/network/', '/droids/', '/docs/droids/', '/blog/introducing-omega-droids/', '/benchmark/', '/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/', '/aien/', '/engineer/', '/lab/', '/library/', '/contact/', '/privacy/', '/404.html'];
 const DESTINATIONS = ['/classic/', '/omega/', '/machine/', '/discoveries/', '/learn/'];
 const WIDTHS = [[1365, 900], [390, 844]];
 // Lighthouse's simulated slow-4G mobile profile, applied as DevTools throttling:
@@ -239,7 +239,29 @@ async function pagePass(cdp) {
     if (dom.imgNoAlt.length) fail(where, `img without alt ${dom.imgNoAlt.join(' ')}`);
     if (unnamed.length) fail(where, `unnamed controls ${unnamed.slice(0, 5).join(' ')}`);
     if (dom.misnamed.length) fail(where, `aria-label without its visible text ${dom.misnamed.slice(0, 3).join(' ')}`);
+    if (['/', '/network/', '/omega/', '/lab/', '/droids/'].includes(path)) {
+      const restored = await p.evaluate(`(() => {
+        const link = document.querySelector('.aien-header a.aien-brand[href="/"]');
+        const mark = link?.querySelector('.aien-brand-mark svg');
+        const label = link?.querySelector('.aien-brand-name');
+        const box = mark?.getBoundingClientRect();
+        return !!box && box.width >= 16 && box.width <= 24 && box.top >= 0 &&
+          box.bottom <= innerHeight && !!mark.querySelector('path') && !!mark.querySelector('circle') &&
+          label?.innerText === 'AienOS' && label.getBoundingClientRect().width > 0 &&
+          link.getBoundingClientRect().height >= 44;
+      })()`);
+      if (!restored) fail(where, 'header needs the small AienOS symbol and home link');
+    }
     if (path === '/') {
+      const networkName = await p.evaluate(`(() => {
+        const name = document.querySelector('#network .nt-brand abbr');
+        const full = document.querySelector('#network .nt-over');
+        const r = name?.getBoundingClientRect();
+        return name?.textContent === 'AIEN' && name.title === 'Artificial Intelligence Engineering Network' &&
+          full?.textContent === name.title && scrollY === 0 && r.top >= 0 && r.bottom <= innerHeight &&
+          r.width > 0 && r.left >= 0 && r.right <= innerWidth;
+      })()`);
+      if (!networkName) fail(where, 'AIEN must appear with its full name in the opening viewport');
       const home = await p.evaluate(`(() => { ${VISIBLE}
         const cw = document.documentElement.clientWidth;
         const rect = sel => { const e = document.querySelector(sel); if (!e || !shown(e)) return null; const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width }; };
@@ -367,6 +389,38 @@ async function pagePass(cdp) {
       })`);
       if (offset.some(x => x === null || Math.abs(x) > 1)) fail(where, 'Lab centering offsets ' + JSON.stringify(offset));
     }
+    if (path === '/droids/') {
+      const story = await p.evaluate(`(() => {
+        const q = s => document.querySelector(s);
+        const orchard = q('.drd-grove img'), campus = q('.drd-town img');
+        const picture = orchard?.getBoundingClientRect();
+        const facts = q('.drd-evidence')?.textContent || '';
+        const sources = [...document.querySelectorAll('.drd-evidence a')].map(a => a.hostname);
+        const controls = [...document.querySelectorAll('.drd-path a')];
+        return {
+          orchard: orchard?.naturalWidth && picture.top < innerHeight && orchard.currentSrc.includes('hive-orchard'),
+          campus: campus?.src.includes('campus-at-dusk') && q('.drd-photo figcaption')?.textContent.includes('fictional'),
+          lead: controls.length === 2 && controls.every(a => q(a.hash) && a.getBoundingClientRect().bottom <= innerHeight),
+          evidence: q('.drd-question')?.textContent.endsWith('?') &&
+            [...document.querySelectorAll('.drd-fact, .drd-question')].every(e => e.scrollWidth <= e.clientWidth + 1) &&
+            ['2030 projection','11.8%','2023 estimate','66 billion','2 a.m.'].every(x => facts.includes(x))
+            && ['www.energy.gov','indico.bnl.gov','rga.lis.virginia.gov'].every(h => sources.includes(h))
+            && [...document.querySelectorAll('.drd-evidence a')].map(a => a.hash).join() === '#page=10,#page=23,#page=12',
+          social: q('meta[property="og:image"]')?.content.includes('/assets/hive-orchard-share.jpg'),
+          legacy: !!q('.drd-fly, .drd-bot, img[src*="omega-droids-"], img[src*="droids/droid.svg"]'),
+          guide: !!q('#inside-the-hive #omega-guide') && !!q('#science-council') && !!q('#verify-vs-not-run'),
+          formatWidth: q('[aria-labelledby="fmt-cap"]').scrollWidth - q('[aria-labelledby="fmt-cap"]').clientWidth,
+        };
+      })()`);
+      if (!story.orchard || !story.campus || !story.social || story.legacy || !story.lead || !story.evidence || !story.guide || story.formatWidth > 1)
+        fail(where, 'Droid story or local impacts ' + JSON.stringify(story));
+      await p.click('.drd-path a[href="#why-droids"]');
+      if (!await p.evaluate("location.hash==='#why-droids' && document.querySelector('#why-droids-title').getBoundingClientRect().top < innerHeight"))
+        fail(where, 'data center link did not reach the neighborhood');
+      await p.click('.drd-ask summary');
+      if (!await p.evaluate("document.querySelectorAll('.drd-ask[open] li').length===3"))
+        fail(where, 'public meeting questions must open');
+    }
     if (path === '/library/') {
       const library = await p.evaluate(`(() => {
         const crest = document.querySelector('.owl-crest')?.getBoundingClientRect();
@@ -392,7 +446,7 @@ async function pagePass(cdp) {
     if (p.st.offsite.length) fail(where, `off-site requests before consent ${p.st.offsite.slice(0, 3).join(' ')}`);
     if (p.st.bad.length) fail(where, `HTTP errors ${p.st.bad.slice(0, 3).join(' ')}`);
     if (p.st.errors.length) fail(where, `errors ${p.st.errors.slice(0, 3).join(' | ')}`);
-    if (['/', '/network/', '/omega/', '/lab/'].includes(path)) {
+    if (['/', '/network/', '/omega/', '/lab/', '/droids/'].includes(path)) {
       await p.evaluate("document.querySelector('#omega-guide').scrollIntoView({block:'center',behavior:'instant'})");
       for (let i = 0; i < 40 && !await p.evaluate("!!document.querySelector('#omega-guide.lv-ready')"); i++)
         await pause(50);
