@@ -1,0 +1,1235 @@
+note Living Omega. Exact route membership keeps unrelated surfaces and their controls unchanged.
+note Leave the separate Sovereign Intelligence quickstart unchanged while its download is closed.
+note Each tour is authored with its own camera family, accessible text and anchor.
+text lvfig "<figure class=\"lv\" id=\"omega-guide\" aria-labelledby=\"lv-name\"><div class=\"lv-mount\"><div class=\"lv-view\"><div class=\"lv-space\"><svg class=\"lv-still\" viewBox=\"-220 -160 440 320\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\"><g stroke-width=\".8\">"
+text lvglass "</g></svg><canvas class=\"lv-art\" tabindex=\"0\" role=\"group\" aria-roledescription=\"interactive diagram\" aria-label=\"Four-dimensional illustration. Drag or press arrow keys to rotate, brackets for the fourth dimension and Space to pause or play.\" hidden></canvas></div><div class=\"lv-tools\"><button type=\"button\" class=\"lv-toggle\" aria-label=\"Pause motion\" title=\"Pause motion\"><svg width=\"16\" height=\"16\" aria-hidden=\"true\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M4 2h3v12H4zM10 2h3v12h-3z\"/></svg></button><button type=\"button\" class=\"lv-expand\" aria-haspopup=\"dialog\"><svg width=\"15\" height=\"15\" aria-hidden=\"true\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M2 6V2h4m4 0h4v4m0 4v4h-4M6 14H2v-4\"/></svg>Inspect</button></div></div></div><figcaption class=\"lv-notes\"><div class=\"lv-track\"><strong id=\"lv-name\" class=\"lv-name\">"
+text lvgs "</strong><div class=\"lv-index\" aria-label=\"Guide steps\" role=\"group\"><button type=\"button\" aria-label=\"Step 01\" data-part=\"0\" aria-pressed=\"true\">01</button><button type=\"button\" aria-label=\"Step 02\" data-part=\"1\" aria-pressed=\"false\">02</button><button type=\"button\" aria-label=\"Step 03\" data-part=\"2\" aria-pressed=\"false\">03</button></div></div><span class=\"lv-sr lv-announce\" role=\"status\" aria-live=\"polite\"></span><ol class=\"lv-story\"><li>"
+text lvsep "</li><li>"
+text lvclose "</li></ol></figcaption></figure><dialog class=\"lv-dialog\" aria-labelledby=\"lv-title\"><div class=\"lv-head\"><strong id=\"lv-title\">"
+text lvtail "</strong><button type=\"button\" class=\"lv-dismiss\" autofocus>Close <span aria-hidden=\"true\">×</span></button></div><div class=\"lv-fit\"></div><div class=\"lv-slider\"><label>Fourth dimension<input type=\"range\" min=\"-180\" max=\"180\" value=\"0\" step=\"1\" class=\"lv-four\"></label><label>Zoom<input type=\"range\" min=\"60\" max=\"180\" value=\"100\" class=\"lv-zoom\"></label><button type=\"button\" class=\"lv-reset\">Reset view</button></div><p class=\"lv-help\">Drag to rotate or use the arrow keys. Use Fourth dimension to change the projection, or Zoom to look closer.</p></dialog>"
+text lvrel "<link rel=\"stylesheet\" href=\"/assets/omega-living-tokens.css\">"
+text lvext "<script defer src=\"/js/omega-living.js\"></script>"
+text lvlate "<script defer src=\"/js/omega-guide-start.js\"></script>"
+text lvso "<style data-omega-living>"
+text lvse "</style>"
+text lvxid " data-living=\""
+text lvxad "\" data-motif=\""
+text lvxmo "\" data-view=\""
+text lvxend "\""
+text lvhead "</head>"
+text lvbody "<body"
+text lvmain "<main"
+text lvht "</h1>"
+text lvhed "</header>"
+text lvdoc "<div class=\"doc-meta\""
+text lvleft "<div class=\"lv-bound\"><div class=\"lv-copy\">"
+text lvright "</div>"
+text lvdown "</div>"
+text lvstyle "assets/omega-living-tokens.css"
+text lvfile "js/omega-living.js"
+text lvloader "js/omega-guide-start.js"
+text lvfront "js/omega-front-nav.js"
+text lvnavend "navigation();\n})();\n"
+text lvterm "<div class=\"terminal\""
+text lvlabop "<div class=\"lab-overview\">"
+text lvntcp "<section id=\"contract\">"
+text lvsvg1 "<path transform=\"rotate(0)\" d=\"M-152 101H-54C-225 -89 -78 -130 0 -130S225 -89 54 101H152\"/><path transform=\"rotate(3)\" d=\"M-152 101H-54C-225 -89 -78 -130 0 -130S225 -89 54 101H152\"/><path transform=\"rotate(6)\" d=\"M-152 101H-54C-225 -89 -78 -130 0 -130S225 -89 54 101H152\"/><path transform=\"rotate(9)\" d=\"M-152 101H-54C-225 -89 -78 -130 0 -130S225 -89 54 101H152\"/><path transform=\"rotate(12)\" d=\"M-152 101H-54C-225 -89 -78 -130 0 -130S225 -89 54 101H152\"/><path transform=\"rotate(15)\" d=\"M-152 101H-54C-225 -89 -78 -130 0 -130S225 -89 54 101H152\"/><path transform=\"rotate(18)\" d=\"M-152 101H-54C-225 -89 -78 -130 0 -130S225 -89 54 101H152\"/><path transform=\"rotate(21)\" d=\"M-152 101H-54C-225 -89 -78 -130 0 -130S225 -89 54 101H152\"/>"
+text lvsvg2 "<path transform=\"rotate(0)\" d=\"M-176 -8Q-114 -163 0 0T176 -8M-176 8Q-114 163 0 0T176 8\"/><path transform=\"rotate(3)\" d=\"M-176 -8Q-114 -163 0 0T176 -8M-176 8Q-114 163 0 0T176 8\"/><path transform=\"rotate(6)\" d=\"M-176 -8Q-114 -163 0 0T176 -8M-176 8Q-114 163 0 0T176 8\"/><path transform=\"rotate(9)\" d=\"M-176 -8Q-114 -163 0 0T176 -8M-176 8Q-114 163 0 0T176 8\"/><path transform=\"rotate(12)\" d=\"M-176 -8Q-114 -163 0 0T176 -8M-176 8Q-114 163 0 0T176 8\"/><path transform=\"rotate(15)\" d=\"M-176 -8Q-114 -163 0 0T176 -8M-176 8Q-114 163 0 0T176 8\"/><path transform=\"rotate(18)\" d=\"M-176 -8Q-114 -163 0 0T176 -8M-176 8Q-114 163 0 0T176 8\"/><path transform=\"rotate(21)\" d=\"M-176 -8Q-114 -163 0 0T176 -8M-176 8Q-114 163 0 0T176 8\"/>"
+text lvsvg3 "<path transform=\"rotate(0)\" d=\"M0 -130L112 -65V65L0 130L-112 65V-65ZM0 -75L65 -37V37L0 75L-65 37V-37Z\"/><path transform=\"rotate(3)\" d=\"M0 -130L112 -65V65L0 130L-112 65V-65ZM0 -75L65 -37V37L0 75L-65 37V-37Z\"/><path transform=\"rotate(6)\" d=\"M0 -130L112 -65V65L0 130L-112 65V-65ZM0 -75L65 -37V37L0 75L-65 37V-37Z\"/><path transform=\"rotate(9)\" d=\"M0 -130L112 -65V65L0 130L-112 65V-65ZM0 -75L65 -37V37L0 75L-65 37V-37Z\"/><path transform=\"rotate(12)\" d=\"M0 -130L112 -65V65L0 130L-112 65V-65ZM0 -75L65 -37V37L0 75L-65 37V-37Z\"/><path transform=\"rotate(15)\" d=\"M0 -130L112 -65V65L0 130L-112 65V-65ZM0 -75L65 -37V37L0 75L-65 37V-37Z\"/><path transform=\"rotate(18)\" d=\"M0 -130L112 -65V65L0 130L-112 65V-65ZM0 -75L65 -37V37L0 75L-65 37V-37Z\"/><path transform=\"rotate(21)\" d=\"M0 -130L112 -65V65L0 130L-112 65V-65ZM0 -75L65 -37V37L0 75L-65 37V-37Z\"/>"
+text lvsvg4 "<path transform=\"rotate(0)\" d=\"M-122 -59L-7 -130L114 -59V58L-7 130L-122 58ZM-122 -59L0 7L114 -59M0 7V130\"/><path transform=\"rotate(3)\" d=\"M-122 -59L-7 -130L114 -59V58L-7 130L-122 58ZM-122 -59L0 7L114 -59M0 7V130\"/><path transform=\"rotate(6)\" d=\"M-122 -59L-7 -130L114 -59V58L-7 130L-122 58ZM-122 -59L0 7L114 -59M0 7V130\"/><path transform=\"rotate(9)\" d=\"M-122 -59L-7 -130L114 -59V58L-7 130L-122 58ZM-122 -59L0 7L114 -59M0 7V130\"/><path transform=\"rotate(12)\" d=\"M-122 -59L-7 -130L114 -59V58L-7 130L-122 58ZM-122 -59L0 7L114 -59M0 7V130\"/><path transform=\"rotate(15)\" d=\"M-122 -59L-7 -130L114 -59V58L-7 130L-122 58ZM-122 -59L0 7L114 -59M0 7V130\"/><path transform=\"rotate(18)\" d=\"M-122 -59L-7 -130L114 -59V58L-7 130L-122 58ZM-122 -59L0 7L114 -59M0 7V130\"/><path transform=\"rotate(21)\" d=\"M-122 -59L-7 -130L114 -59V58L-7 130L-122 58ZM-122 -59L0 7L114 -59M0 7V130\"/>"
+text lvsvg5 "<path transform=\"rotate(0)\" d=\"M-192 -80Q-95 -94 0 0T192 80M-192 80Q-95 94 0 0T192 -80\"/><path transform=\"rotate(3)\" d=\"M-192 -80Q-95 -94 0 0T192 80M-192 80Q-95 94 0 0T192 -80\"/><path transform=\"rotate(6)\" d=\"M-192 -80Q-95 -94 0 0T192 80M-192 80Q-95 94 0 0T192 -80\"/><path transform=\"rotate(9)\" d=\"M-192 -80Q-95 -94 0 0T192 80M-192 80Q-95 94 0 0T192 -80\"/><path transform=\"rotate(12)\" d=\"M-192 -80Q-95 -94 0 0T192 80M-192 80Q-95 94 0 0T192 -80\"/><path transform=\"rotate(15)\" d=\"M-192 -80Q-95 -94 0 0T192 80M-192 80Q-95 94 0 0T192 -80\"/><path transform=\"rotate(18)\" d=\"M-192 -80Q-95 -94 0 0T192 80M-192 80Q-95 94 0 0T192 -80\"/><path transform=\"rotate(21)\" d=\"M-192 -80Q-95 -94 0 0T192 80M-192 80Q-95 94 0 0T192 -80\"/>"
+text lvsvg6 "<path transform=\"rotate(0)\" d=\"M-138 0C-125 -243 180 -59 0 0S123 239 138 0S-173 54 0 0S-138 221 -138 0\"/><path transform=\"rotate(3)\" d=\"M-138 0C-125 -243 180 -59 0 0S123 239 138 0S-173 54 0 0S-138 221 -138 0\"/><path transform=\"rotate(6)\" d=\"M-138 0C-125 -243 180 -59 0 0S123 239 138 0S-173 54 0 0S-138 221 -138 0\"/><path transform=\"rotate(9)\" d=\"M-138 0C-125 -243 180 -59 0 0S123 239 138 0S-173 54 0 0S-138 221 -138 0\"/><path transform=\"rotate(12)\" d=\"M-138 0C-125 -243 180 -59 0 0S123 239 138 0S-173 54 0 0S-138 221 -138 0\"/><path transform=\"rotate(15)\" d=\"M-138 0C-125 -243 180 -59 0 0S123 239 138 0S-173 54 0 0S-138 221 -138 0\"/><path transform=\"rotate(18)\" d=\"M-138 0C-125 -243 180 -59 0 0S123 239 138 0S-173 54 0 0S-138 221 -138 0\"/><path transform=\"rotate(21)\" d=\"M-138 0C-125 -243 180 -59 0 0S123 239 138 0S-173 54 0 0S-138 221 -138 0\"/>"
+text lvbg4 "<p class=\"eyebrow\">"
+text lvun4 "<ul class=\"stack\">"
+text lvbg6 "<p class=\"drd-eyeb\">"
+text lvun6 "<div class=\"drd-pldg\""
+text lvbg7 "<p class=\"si2-eyeb\">"
+text lvun7 "</header>"
+text lvbg12 "<p class=\"tsnc-eyeb\">"
+text lvun12 "</header>"
+text lvbg14 "<p class=\"prn-eyeb\">"
+text lvun14 "<figure class=\"prn-art\""
+text lvbg35 "<p class=\"si2-eyeb\">"
+text lvun35 "<div class=\"si2-pldg\""
+
+note /
+text lvurl1 "/"
+text lvh1 "The life of a program"
+text lva1 "A person or a droid writes a program in Omega. The pulses represent instructions in that program."
+text lvb1 "Omega turns the program into instructions for a chosen processor. Each branch represents a different target."
+text lvc1 "Run the program and compare its output with what you expected. A record of the run lets someone else check it."
+
+note /network/
+text lvurl2 "/network/"
+text lvh2 "A shared machine"
+text lva2 "A person chooses which part of a machine to share with a private pool."
+text lvb2 "The paths show possible routes for work across unlike processors. The network map is an illustration."
+text lvc2 "You decide how much to share and when to stop. That choice is what separates the two futures."
+
+note /benchmark/
+text lvurl3 "/benchmark/"
+text lvh3 "Two paths through a model"
+text lva3 "The gold and teal paths illustrate two processors running the same model from the same starting text."
+text lvb3 "Each processor produces a sequence of token IDs. Line them up and look for the first difference."
+text lvc3 "A match only tells you about that sample. Replay the recorded IDs below to find the first mismatch in the longer run."
+
+note /omega/
+text lvurl4 "/omega/"
+text lvh4 "From source to silicon"
+text lva4 "A short text file gives Omega a job. The compiler reads its operations and checks their inputs."
+text lvb4 "The compiler writes machine instructions for the selected target. Change the target and the instructions change."
+text lvc4 "Run the result and check the output. The compiler source is itself an Omega program."
+
+note /omega/reference/
+text lvurl5 "/omega/reference/"
+text lvh5 "Inside one instruction"
+text lva5 "Read the operation first. Its name tells the compiler how many inputs follow."
+text lvb5 "Follow the inputs from left to right. An input can be another operation with inputs of its own."
+text lvc5 "Try the matching example in the reference and compare its output with the expected file."
+
+note /droids/
+text lvurl6 "/droids/"
+text lvh6 "How a hive learns"
+text lva6 "Each cell in this illustration stands for a strand. Pick one skill the hive needs for a new task."
+text lvb6 "A bee carries pollen between flowers. A droid pollinates a strand by bringing it a skill from another strand."
+text lvc6 "Run the same task before and after the transfer to see whether that skill helped."
+
+note /verdant/
+text lvurl7 "/verdant/"
+text lvh7 "Inside the renderer"
+text lva7 "A texture edit changes the work the studio sends to its backend."
+text lvb7 "Verdant splits that work across threads. The branches stand for tasks that can run together."
+text lvc7 "The outputs meet in one view. Check the recorded runs below to see what the backend did on the test machine."
+
+note /lab/
+text lvurl8 "/lab/"
+text lvh8 "A kernel in motion"
+text lva8 "A kernel describes one operation that can run across a collection of inputs."
+text lvb8 "Follow the pulse across the field. Each point stands for one invocation with its own input."
+text lvc8 "Run the example. Compare the output with the expected values and inspect the instructions below."
+
+note /wave-lab/
+text lvurl9 "/wave-lab/"
+text lvh9 "Where waves meet"
+text lva9 "Follow two waves from different starting points. Each crest advances as time passes."
+text lvb9 "Crests that arrive together add. A crest and an equal trough can cancel."
+text lvc9 "Change the spacing in the lab and look for the bright bands to move."
+
+note /water-flow/
+text lvurl10 "/water-flow/"
+text lvh10 "Follow a ripple"
+text lva10 "A patch of water starts higher than its neighbors. Gravity sets it moving."
+text lvb10 "Each cell exchanges water with its neighbors. A change in one cell reaches the next."
+text lvc10 "Try an obstacle in the simulation and watch the wake downstream."
+
+note /frontier/
+text lvurl11 "/frontier/"
+text lvh11 "A path through light"
+text lva11 "A ray enters a surface and changes direction as the material changes."
+text lvb11 "Curved surfaces bring some paths together and spread others apart."
+text lvc11 "Look for the bright curves where light collects. Compare the graphics studies below."
+
+note /tsnc/
+text lvurl12 "/tsnc/"
+text lvh12 "From weights to a surface"
+text lva12 "A texture records how a surface looks at each position."
+text lvb12 "A small model can learn a compact representation of that texture. A decoder turns it back into material values."
+text lvc12 "Turn the light in the studio. Highlights reveal changes in surface detail."
+
+note /library/
+text lvurl13 "/library/"
+text lvh13 "Follow a claim"
+text lva13 "Start with a question. Each lit branch represents a line of work in the library."
+text lvb13 "Open a paper and separate the claim from the assumptions it needs."
+text lvc13 "Follow the source and receipt. Check what someone else can reproduce."
+
+note /principia/
+text lvurl14 "/principia/"
+text lvh14 "A specialty travels"
+text lva14 "A strand holds a specialist skill. The model at the center can stay fixed."
+text lvb14 "Different paths show how a task can draw on a particular specialty."
+text lvc14 "Compare the model with and without the strand using a fixed input. Check the scope of the receipt below."
+
+note /research/omega-language/
+text lvurl15 "/research/omega-language/"
+text lvh15 "Building a compiler"
+text lva15 "A small starting program reads instructions for the next stage of the compiler."
+text lvb15 "The stages build up to a compiler that can read its own source."
+text lvc15 "Compare the resulting bytes across builds. The paper explains the assumptions behind that check."
+
+note /docs/
+text lvurl16 "/docs/"
+text lvh16 "A map of Omega"
+text lva16 "Start with the language. Each instruction names an operation and gives it inputs."
+text lvb16 "Choose the hardware that will execute it. Follow the output from source to an executable."
+text lvc16 "Read the verification guide to check the result and recognize what a test leaves open."
+
+note /docs/install/
+text lvurl17 "/docs/install/"
+text lvh17 "A local toolchain"
+text lva17 "Choose the archive for the processor and operating system on your computer."
+text lvb17 "Compare the downloaded bytes with the published digest before installing."
+text lvc17 "Use the quickstart to compile a small example and check its output."
+
+note /docs/quickstart/
+text lvurl18 "/docs/quickstart/"
+text lvh18 "Your first program"
+text lva18 "Write a function named main. This is where execution begins."
+text lvb18 "Give the source file to the compiler. It writes a new file containing the instructions for the computer."
+text lvc18 "Run that file. Compare what it prints and the exit status with the example."
+
+note /docs/language/
+text lvurl19 "/docs/language/"
+text lvh19 "Reading an expression"
+text lva19 "Start with the outer operation and find the inputs it expects."
+text lvb19 "Trace each input. Another operation can produce the value that the outer one needs."
+text lvc19 "Follow the result back to the caller. The examples below show the order in code."
+
+note /docs/silicon/
+text lvurl20 "/docs/silicon/"
+text lvh20 "Which instructions run"
+text lva20 "An Omega program describes a computation. A target identifies the machine that will run it."
+text lvb20 "The compiler selects instructions for that processor. Different targets follow different paths."
+text lvc20 "Check the executable on its intended hardware. Read the hardware record for the tested conditions."
+
+note /docs/droids/
+text lvurl21 "/docs/droids/"
+text lvh21 "Pollination in a hive"
+text lva21 "Droids take their cue from bees. A hive brings specialists together."
+text lvb21 "A droid can bring a skill to a receiving strand. Test that combination in isolation."
+text lvc21 "Compare it with the original strand. Record the inputs and both outcomes before accepting a change."
+
+note /docs/verification/
+text lvurl22 "/docs/verification/"
+text lvh22 "A result you can check"
+text lva22 "Keep the program and the exact inputs that produced a result."
+text lvb22 "Run it again. Change one important input and make sure the check notices."
+text lvc22 "A receipt records what happened. A proof also needs explicit assumptions and a verified argument."
+
+note /cudaplusplus/
+text lvurl23 "/cudaplusplus/"
+text lvh23 "Following a GPU operation"
+text lva23 "A program describes work that can be divided across many inputs."
+text lvb23 "A backend translates operations for a particular graphics processor."
+text lvc23 "Inspect the dated examples to see how this part of the project developed."
+
+note /blog/
+text lvurl24 "/blog/"
+text lvh24 "Working notes"
+text lva24 "Pick an idea, from a small compiler to a model with specialist skills."
+text lvb24 "Follow the decisions that shaped the program and the machine it ran on."
+text lvc24 "Read the original evidence alongside the account of what changed."
+
+note /blog/408-bytes-to-bare-silicon/
+text lvurl25 "/blog/408-bytes-to-bare-silicon/"
+text lvh25 "A compiler grows"
+text lva25 "Start with the small handwritten seed described in this article."
+text lvb25 "Each stage reads the source for the next one. The final compiler can read its own source."
+text lvc25 "Use the build record to trace the bytes back to the starting point."
+
+note /blog/zero-cuda-gb10-lessons/
+text lvurl26 "/blog/zero-cuda-gb10-lessons/"
+text lvh26 "Inside the launch"
+text lva26 "A kernel needs instructions, input data and a way to start on the device."
+text lvb26 "Trace the launch from the host computer to a GPU."
+text lvc26 "Read the hardware receipt to see where the program actually ran."
+
+note /blog/strands-and-zero-tracking-ai/
+text lvurl27 "/blog/strands-and-zero-tracking-ai/"
+text lvh27 "A portable specialty"
+text lva27 "One model can serve as a base for different specialist strands."
+text lvb27 "Select a strand to bring a particular skill into the run."
+text lvc27 "Compare the output with the base model and check what data stays on the device."
+
+note /blog/introducing-omega-droids/
+text lvurl28 "/blog/introducing-omega-droids/"
+text lvh28 "Why bees"
+text lva28 "A bee contributes one part of the work of a hive. I used that idea to model droids."
+text lvb28 "A droid can pollinate a strand by bringing a skill from a different strand."
+text lvc28 "Check the result on the same task before and after the change."
+
+note /blog/formula-refinery/
+text lvurl29 "/blog/formula-refinery/"
+text lvh29 "From a formula to a check"
+text lva29 "A proposed formula starts as a candidate."
+text lvb29 "A program can test it on examples and search for an input where it fails."
+text lvc29 "Follow the record to see which claims also have formal verification."
+
+note /blog/never-good-enough/
+text lvurl30 "/blog/never-good-enough/"
+text lvh30 "Reading a speed result"
+text lva30 "Begin with the exact model, input and machine used for a run."
+text lvb30 "Separate time spent waiting for the first token from the rate that follows."
+text lvc30 "Compare like settings and look at the output alongside the speed."
+
+note /blog/sovereign-intelligence-2-0-verified-vs-unbuilt/
+text lvurl31 "/blog/sovereign-intelligence-2-0-verified-vs-unbuilt/"
+text lvh31 "What has run"
+text lva31 "Choose a claim about the system."
+text lvb31 "Follow its path back to the source and the recorded command."
+text lvc31 "Compare the outcome with the stated goal and look for work still in progress."
+
+note /newsletter/
+text lvurl32 "/newsletter/"
+text lvh32 "From the hive"
+text lva32 "An experiment starts with a question and a proposed change."
+text lvb32 "Different droids can explore and check parts of the same question."
+text lvc32 "Follow the dispatch back to the source and read the result."
+
+note /connect/
+text lvurl33 "/connect/"
+text lvh33 "Trace a research note"
+text lva33 "Start with a result that interests you."
+text lvb33 "Follow the links between the research, the program and the machine."
+text lvc33 "Use the source to check the result or send a question."
+
+note /repos/
+text lvurl34 "/repos/"
+text lvh34 "Inside the forge"
+text lva34 "Find the source behind an Omega project."
+text lvb34 "Follow a change from a local branch to a patch that someone else can read."
+text lvc34 "Inspect the tests and the published history on Interplane."
+
+note /si-2/
+text lvurl35 "/si-2/"
+text lvh35 "A chain of checks"
+text lva35 "Begin with one change and a testable expectation."
+text lvb35 "Compare a candidate with a known starting point under the same conditions."
+text lvc35 "Check the receipt for evidence of a gain and for any new failures."
+
+note /research/cuda-paper/
+text lvurl37 "/research/cuda-paper/"
+text lvh37 "A route to the GPU"
+text lva37 "Start at the program a person writes."
+text lvb37 "Trace the layers that carry work and data to a GPU."
+text lvc37 "Read the paper to see which layers the experiment replaced."
+
+note /machine/
+text lvurl38 "/machine/"
+text lvh38 "The work behind a result"
+text lva38 "A machine starts with the inputs an experiment needs."
+text lvb38 "Follow the flow of instructions and data between processors and memory."
+text lvc38 "Check the output against the evidence recorded for this particular machine."
+
+note /evidence/
+text lvurl39 "/evidence/"
+text lvh39 "Reading a receipt"
+text lva39 "Find the exact claim and its inputs."
+text lvb39 "Trace the command to a run and the output that it produced."
+text lvc39 "A negative control changes something important so the check should fail."
+
+note /post-llm-case/
+text lvurl40 "/post-llm-case/"
+text lvh40 "Making a suggestion testable"
+text lva40 "A model suggests an approach to a problem."
+text lvb40 "A program makes that approach explicit enough to run."
+text lvc40 "A check can now reject an incorrect result."
+
+note /agents/knowledge/
+text lvurl41 "/agents/knowledge/"
+text lvh41 "Share a result"
+text lva41 "Choose a concrete question someone can ask about the project."
+text lvb41 "Bring the relevant program and evidence together."
+text lvc41 "Pass the result on with the limits of what was tested."
+
+note /security/
+text lvurl42 "/security/"
+text lvh42 "Where trust begins"
+text lva42 "Start with the identity behind an artifact."
+text lvb42 "Follow the bytes from a source change through the build."
+text lvc42 "Check the signature and the scope of the release before trusting the result."
+
+note /press/
+text lvurl43 "/press/"
+text lvh43 "A result in context"
+text lva43 "Choose the project behind a headline."
+text lvb43 "Follow a result back to the program and the device that produced it."
+text lvc43 "Open the dated evidence for the exact scope of the claim."
+
+note /agents/
+text lvurl44 "/agents/"
+text lvh44 "From a question to a patch"
+text lva44 "Choose a project and let your agent read the instructions for that repository."
+text lvb44 "Run the smallest example that shows what you want to change. Save what it does."
+text lvc44 "Test the change against that example and send your patch from your workstation."
+
+note /spark/
+text lvurl45 "/spark/"
+text lvh45 "Inside the GB10"
+text lva45 "A program prepares a sequence of instructions for the chip."
+text lvb45 "A completion flag tells the host when the GPU has finished its work."
+text lvc45 "The host reads the output and compares the bytes with what the program expected."
+
+note /experiments/
+text lvurl46 "/experiments/"
+text lvh46 "A test in three parts"
+text lva46 "Choose a claim with a result you can measure."
+text lvb46 "Repeat the test with a deliberate change that should break it."
+text lvc46 "Compare both outcomes and check the records of each run."
+
+note /progress/
+text lvurl47 "/progress/"
+text lvh47 "Reading the history"
+text lva47 "Each point represents a revision in the history of a project."
+text lvb47 "Separate source changes from generated files and build output."
+text lvc47 "A larger codebase says little about correctness. Follow a revision to the tests that exercise it."
+
+note /v1/
+text lvurl48 "/v1/"
+text lvh48 "The original system"
+text lva48 "Start with the small seed that reads the next stage of the compiler."
+text lvb48 "Follow the stages as the language gains enough operations to compile itself."
+text lvc48 "Compare the original release with the compiler you can download today."
+
+note /start/
+text lvurl49 "/start/"
+text lvh49 "Where to begin"
+text lva49 "Pick a small task on your own computer."
+text lvb49 "An Omega program describes the task. A droid can help test one part of it."
+text lvc49 "Run it again with another input and see what changes."
+
+note /blog/aien-v3-research-plan/
+text lvurl50 "/blog/aien-v3-research-plan/"
+text lvh50 "From a plan to a test"
+text lva50 "Pick the question a proposed change is meant to answer."
+text lvb50 "Hold the examples steady as you change one part of the system."
+text lvc50 "Compare the observations with the plan. Which questions remain open?"
+
+note /blog/rented-intelligence-or-owned-compute/
+text lvurl51 "/blog/rented-intelligence-or-owned-compute/"
+text lvh51 "Who runs the work?"
+text lva51 "Follow one request from a person to a processor."
+text lvb51 "One path leads to a remote service. The other leads to a computer you control."
+text lvc51 "Compare who can see the inputs, choose the software and stop the job."
+
+note /research/
+text lvurl52 "/research/"
+text lvh52 "Reading an experiment"
+text lva52 "Choose a question from the research notes."
+text lvb52 "Follow the method from its assumptions to a particular result."
+text lvc52 "Use the linked artifacts to see what another person could reproduce."
+
+note /learn/
+text lvurl53 "/learn/"
+text lvh53 "An experiment you can run"
+text lva53 "Choose a small example with a result you can predict."
+text lvb53 "Ask a droid how changing one input might affect the program."
+text lvc53 "Run it both ways and compare the output with the prediction."
+
+note /glossary/
+text lvurl54 "/glossary/"
+text lvh54 "Three terms that fit together"
+text lva54 "A strand carries a specific skill."
+text lvb54 "A droid puts a skill to work on a task."
+text lvc54 "Droids form a hive and pollinate strands by sharing skills and testing the results."
+
+fn lv_route route view uchar * to ulong
+if sr_equal route lvurl1
+ret 1
+end
+if sr_equal route lvurl2
+ret 2
+end
+if sr_equal route lvurl3
+ret 3
+end
+if sr_equal route lvurl4
+ret 4
+end
+if sr_equal route lvurl5
+ret 5
+end
+if sr_equal route lvurl6
+ret 6
+end
+if sr_equal route lvurl7
+ret 7
+end
+if sr_equal route lvurl8
+ret 8
+end
+if sr_equal route lvurl9
+ret 9
+end
+if sr_equal route lvurl10
+ret 10
+end
+if sr_equal route lvurl11
+ret 11
+end
+if sr_equal route lvurl12
+ret 12
+end
+if sr_equal route lvurl13
+ret 13
+end
+if sr_equal route lvurl14
+ret 14
+end
+if sr_equal route lvurl15
+ret 15
+end
+if sr_equal route lvurl16
+ret 16
+end
+if sr_equal route lvurl17
+ret 17
+end
+if sr_equal route lvurl18
+ret 18
+end
+if sr_equal route lvurl19
+ret 19
+end
+if sr_equal route lvurl20
+ret 20
+end
+if sr_equal route lvurl21
+ret 21
+end
+if sr_equal route lvurl22
+ret 22
+end
+if sr_equal route lvurl23
+ret 23
+end
+if sr_equal route lvurl24
+ret 24
+end
+if sr_equal route lvurl25
+ret 25
+end
+if sr_equal route lvurl26
+ret 26
+end
+if sr_equal route lvurl27
+ret 27
+end
+if sr_equal route lvurl28
+ret 28
+end
+if sr_equal route lvurl29
+ret 29
+end
+if sr_equal route lvurl30
+ret 30
+end
+if sr_equal route lvurl31
+ret 31
+end
+if sr_equal route lvurl32
+ret 32
+end
+if sr_equal route lvurl33
+ret 33
+end
+if sr_equal route lvurl34
+ret 34
+end
+if sr_equal route lvurl35
+ret 35
+end
+if sr_equal route lvurl37
+ret 37
+end
+if sr_equal route lvurl38
+ret 38
+end
+if sr_equal route lvurl39
+ret 39
+end
+if sr_equal route lvurl40
+ret 40
+end
+if sr_equal route lvurl41
+ret 41
+end
+if sr_equal route lvurl42
+ret 42
+end
+if sr_equal route lvurl43
+ret 43
+end
+if sr_equal route lvurl44
+ret 44
+end
+if sr_equal route lvurl45
+ret 45
+end
+if sr_equal route lvurl46
+ret 46
+end
+if sr_equal route lvurl47
+ret 47
+end
+if sr_equal route lvurl48
+ret 48
+end
+if sr_equal route lvurl49
+ret 49
+end
+if sr_equal route lvurl50
+ret 50
+end
+if sr_equal route lvurl51
+ret 51
+end
+if sr_equal route lvurl52
+ret 52
+end
+if sr_equal route lvurl53
+ret 53
+end
+if sr_equal route lvurl54
+ret 54
+end
+ret 0
+end
+text lvread "read"
+text lvcover "cover"
+text lvspread "spread"
+text lvlab "lab"
+
+fn lv_code idx ulong motif ulong lvlay view uchar * to void
+sr_raw lvxid
+sr_num idx
+sr_raw lvxad
+sr_num motif
+sr_raw lvxmo
+sr_raw lvlay
+sr_raw lvxend
+end
+
+fn lv_attr idx ulong to void
+if eq idx 1
+lv_code idx 1 lvspread
+ret
+end
+if eq idx 2
+lv_code idx 3 lvspread
+ret
+end
+if eq idx 3
+lv_code idx 2 lvcover
+ret
+end
+if eq idx 4
+lv_code idx 1 lvcover
+ret
+end
+if eq idx 5
+lv_code idx 4 lvread
+ret
+end
+if eq idx 6
+lv_code idx 3 lvcover
+ret
+end
+if eq idx 7
+lv_code idx 5 lvcover
+ret
+end
+if eq idx 8
+lv_code idx 4 lvspread
+ret
+end
+if eq idx 9
+lv_code idx 6 lvlab
+ret
+end
+if eq idx 10
+lv_code idx 5 lvlab
+ret
+end
+if eq idx 11
+lv_code idx 6 lvlab
+ret
+end
+if eq idx 12
+lv_code idx 4 lvcover
+ret
+end
+if eq idx 13
+lv_code idx 2 lvspread
+ret
+end
+if eq idx 14
+lv_code idx 5 lvcover
+ret
+end
+if eq idx 15
+lv_code idx 1 lvread
+ret
+end
+if eq idx 16
+lv_code idx 1 lvread
+ret
+end
+if eq idx 17
+lv_code idx 4 lvread
+ret
+end
+if eq idx 18
+lv_code idx 1 lvread
+ret
+end
+if eq idx 19
+lv_code idx 6 lvread
+ret
+end
+if eq idx 20
+lv_code idx 2 lvread
+ret
+end
+if eq idx 21
+lv_code idx 3 lvread
+ret
+end
+if eq idx 22
+lv_code idx 4 lvread
+ret
+end
+if eq idx 23
+lv_code idx 2 lvread
+ret
+end
+if eq idx 24
+lv_code idx 5 lvread
+ret
+end
+if eq idx 25
+lv_code idx 1 lvread
+ret
+end
+if eq idx 26
+lv_code idx 2 lvread
+ret
+end
+if eq idx 27
+lv_code idx 5 lvread
+ret
+end
+if eq idx 28
+lv_code idx 3 lvread
+ret
+end
+if eq idx 29
+lv_code idx 6 lvread
+ret
+end
+if eq idx 30
+lv_code idx 2 lvread
+ret
+end
+if eq idx 31
+lv_code idx 1 lvread
+ret
+end
+if eq idx 32
+lv_code idx 3 lvread
+ret
+end
+if eq idx 33
+lv_code idx 5 lvread
+ret
+end
+if eq idx 34
+lv_code idx 3 lvread
+ret
+end
+if eq idx 35
+lv_code idx 4 lvcover
+ret
+end
+if eq idx 37
+lv_code idx 2 lvread
+ret
+end
+if eq idx 38
+lv_code idx 6 lvread
+ret
+end
+if eq idx 39
+lv_code idx 4 lvread
+ret
+end
+if eq idx 40
+lv_code idx 5 lvread
+ret
+end
+if eq idx 41
+lv_code idx 3 lvread
+ret
+end
+if eq idx 42
+lv_code idx 4 lvread
+ret
+end
+if eq idx 43
+lv_code idx 6 lvread
+ret
+end
+if eq idx 44
+lv_code idx 3 lvread
+ret
+end
+if eq idx 45
+lv_code idx 2 lvread
+ret
+end
+if eq idx 46
+lv_code idx 6 lvread
+ret
+end
+if eq idx 47
+lv_code idx 5 lvread
+ret
+end
+if eq idx 48
+lv_code idx 1 lvread
+ret
+end
+if eq idx 49
+lv_code idx 3 lvread
+ret
+end
+if eq idx 50
+lv_code idx 4 lvread
+ret
+end
+if eq idx 51
+lv_code idx 2 lvread
+ret
+end
+if eq idx 52
+lv_code idx 6 lvread
+ret
+end
+if eq idx 53
+lv_code idx 1 lvread
+ret
+end
+if eq idx 54
+lv_code idx 5 lvread
+ret
+end
+trap 10
+end
+
+fn lv_open still view uchar * title view uchar * first view uchar * to void
+sr_raw lvfig
+sr_raw still
+sr_raw lvglass
+sr_esc title
+sr_raw lvgs
+sr_esc first
+end
+
+fn lv_finish title view uchar * middle view uchar * final view uchar * to void
+sr_raw lvsep
+sr_esc middle
+sr_raw lvsep
+sr_esc final
+sr_raw lvclose
+sr_esc title
+sr_raw lvtail
+end
+
+fn lv_tour idx ulong to void
+if eq idx 1
+lv_open lvsvg1 lvh1 lva1
+lv_finish lvh1 lvb1 lvc1
+ret
+end
+if eq idx 2
+lv_open lvsvg3 lvh2 lva2
+lv_finish lvh2 lvb2 lvc2
+ret
+end
+if eq idx 3
+lv_open lvsvg2 lvh3 lva3
+lv_finish lvh3 lvb3 lvc3
+ret
+end
+if eq idx 4
+lv_open lvsvg1 lvh4 lva4
+lv_finish lvh4 lvb4 lvc4
+ret
+end
+if eq idx 5
+lv_open lvsvg4 lvh5 lva5
+lv_finish lvh5 lvb5 lvc5
+ret
+end
+if eq idx 6
+lv_open lvsvg3 lvh6 lva6
+lv_finish lvh6 lvb6 lvc6
+ret
+end
+if eq idx 7
+lv_open lvsvg5 lvh7 lva7
+lv_finish lvh7 lvb7 lvc7
+ret
+end
+if eq idx 8
+lv_open lvsvg4 lvh8 lva8
+lv_finish lvh8 lvb8 lvc8
+ret
+end
+if eq idx 9
+lv_open lvsvg6 lvh9 lva9
+lv_finish lvh9 lvb9 lvc9
+ret
+end
+if eq idx 10
+lv_open lvsvg5 lvh10 lva10
+lv_finish lvh10 lvb10 lvc10
+ret
+end
+if eq idx 11
+lv_open lvsvg6 lvh11 lva11
+lv_finish lvh11 lvb11 lvc11
+ret
+end
+if eq idx 12
+lv_open lvsvg4 lvh12 lva12
+lv_finish lvh12 lvb12 lvc12
+ret
+end
+if eq idx 13
+lv_open lvsvg2 lvh13 lva13
+lv_finish lvh13 lvb13 lvc13
+ret
+end
+if eq idx 14
+lv_open lvsvg5 lvh14 lva14
+lv_finish lvh14 lvb14 lvc14
+ret
+end
+if eq idx 15
+lv_open lvsvg1 lvh15 lva15
+lv_finish lvh15 lvb15 lvc15
+ret
+end
+if eq idx 16
+lv_open lvsvg1 lvh16 lva16
+lv_finish lvh16 lvb16 lvc16
+ret
+end
+if eq idx 17
+lv_open lvsvg4 lvh17 lva17
+lv_finish lvh17 lvb17 lvc17
+ret
+end
+if eq idx 18
+lv_open lvsvg1 lvh18 lva18
+lv_finish lvh18 lvb18 lvc18
+ret
+end
+if eq idx 19
+lv_open lvsvg6 lvh19 lva19
+lv_finish lvh19 lvb19 lvc19
+ret
+end
+if eq idx 20
+lv_open lvsvg2 lvh20 lva20
+lv_finish lvh20 lvb20 lvc20
+ret
+end
+if eq idx 21
+lv_open lvsvg3 lvh21 lva21
+lv_finish lvh21 lvb21 lvc21
+ret
+end
+if eq idx 22
+lv_open lvsvg4 lvh22 lva22
+lv_finish lvh22 lvb22 lvc22
+ret
+end
+if eq idx 23
+lv_open lvsvg2 lvh23 lva23
+lv_finish lvh23 lvb23 lvc23
+ret
+end
+if eq idx 24
+lv_open lvsvg5 lvh24 lva24
+lv_finish lvh24 lvb24 lvc24
+ret
+end
+if eq idx 25
+lv_open lvsvg1 lvh25 lva25
+lv_finish lvh25 lvb25 lvc25
+ret
+end
+if eq idx 26
+lv_open lvsvg2 lvh26 lva26
+lv_finish lvh26 lvb26 lvc26
+ret
+end
+if eq idx 27
+lv_open lvsvg5 lvh27 lva27
+lv_finish lvh27 lvb27 lvc27
+ret
+end
+if eq idx 28
+lv_open lvsvg3 lvh28 lva28
+lv_finish lvh28 lvb28 lvc28
+ret
+end
+if eq idx 29
+lv_open lvsvg6 lvh29 lva29
+lv_finish lvh29 lvb29 lvc29
+ret
+end
+if eq idx 30
+lv_open lvsvg2 lvh30 lva30
+lv_finish lvh30 lvb30 lvc30
+ret
+end
+if eq idx 31
+lv_open lvsvg1 lvh31 lva31
+lv_finish lvh31 lvb31 lvc31
+ret
+end
+if eq idx 32
+lv_open lvsvg3 lvh32 lva32
+lv_finish lvh32 lvb32 lvc32
+ret
+end
+if eq idx 33
+lv_open lvsvg5 lvh33 lva33
+lv_finish lvh33 lvb33 lvc33
+ret
+end
+if eq idx 34
+lv_open lvsvg3 lvh34 lva34
+lv_finish lvh34 lvb34 lvc34
+ret
+end
+if eq idx 35
+lv_open lvsvg4 lvh35 lva35
+lv_finish lvh35 lvb35 lvc35
+ret
+end
+if eq idx 37
+lv_open lvsvg2 lvh37 lva37
+lv_finish lvh37 lvb37 lvc37
+ret
+end
+if eq idx 38
+lv_open lvsvg6 lvh38 lva38
+lv_finish lvh38 lvb38 lvc38
+ret
+end
+if eq idx 39
+lv_open lvsvg4 lvh39 lva39
+lv_finish lvh39 lvb39 lvc39
+ret
+end
+if eq idx 40
+lv_open lvsvg5 lvh40 lva40
+lv_finish lvh40 lvb40 lvc40
+ret
+end
+if eq idx 41
+lv_open lvsvg3 lvh41 lva41
+lv_finish lvh41 lvb41 lvc41
+ret
+end
+if eq idx 42
+lv_open lvsvg4 lvh42 lva42
+lv_finish lvh42 lvb42 lvc42
+ret
+end
+if eq idx 43
+lv_open lvsvg6 lvh43 lva43
+lv_finish lvh43 lvb43 lvc43
+ret
+end
+if eq idx 44
+lv_open lvsvg3 lvh44 lva44
+lv_finish lvh44 lvb44 lvc44
+ret
+end
+if eq idx 45
+lv_open lvsvg2 lvh45 lva45
+lv_finish lvh45 lvb45 lvc45
+ret
+end
+if eq idx 46
+lv_open lvsvg6 lvh46 lva46
+lv_finish lvh46 lvb46 lvc46
+ret
+end
+if eq idx 47
+lv_open lvsvg5 lvh47 lva47
+lv_finish lvh47 lvb47 lvc47
+ret
+end
+if eq idx 48
+lv_open lvsvg1 lvh48 lva48
+lv_finish lvh48 lvb48 lvc48
+ret
+end
+if eq idx 49
+lv_open lvsvg3 lvh49 lva49
+lv_finish lvh49 lvb49 lvc49
+ret
+end
+if eq idx 50
+lv_open lvsvg4 lvh50 lva50
+lv_finish lvh50 lvb50 lvc50
+ret
+end
+if eq idx 51
+lv_open lvsvg2 lvh51 lva51
+lv_finish lvh51 lvb51 lvc51
+ret
+end
+if eq idx 52
+lv_open lvsvg6 lvh52 lva52
+lv_finish lvh52 lvb52 lvc52
+ret
+end
+if eq idx 53
+lv_open lvsvg1 lvh53 lva53
+lv_finish lvh53 lvb53 lvc53
+ret
+end
+if eq idx 54
+lv_open lvsvg5 lvh54 lva54
+lv_finish lvh54 lvb54 lvc54
+ret
+end
+trap 10
+end
+
+note Keep the original lead in source order. A missing boundary fails the build.
+fn lv_split idx ulong start ulong key view uchar * finish view uchar * to void
+left = sh_find key start
+right = sh_find finish left
+if ge right get shlen 0
+trap 10
+end
+sh_range start left
+sr_raw lvleft
+sh_range left right
+sr_raw lvright
+lv_tour idx
+sr_raw lvdown
+sh_range right get shlen 0
+end
+
+fn lv_place idx ulong start ulong to ulong
+if eq idx 2
+ret sh_find lvntcp start
+end
+if eq idx 8
+ret sh_find lvlabop start
+end
+if or eq idx 5 eq idx 47
+ret sh_end start
+end
+if eq idx 3
+ret sh_find lvterm start
+end
+if and ge idx 16 le idx 22
+ret sh_find lvdoc start
+end
+if or le idx 2 and ge idx 8 le idx 13
+ret sh_after lvhed start
+end
+ret sh_after lvht start
+end
+
+fn lv_insert idx ulong start ulong to void
+if eq idx 4
+lv_split idx start lvbg4 lvun4
+ret
+end
+if eq idx 6
+lv_split idx start lvbg6 lvun6
+ret
+end
+if eq idx 7
+lv_split idx start lvbg7 lvun7
+ret
+end
+if eq idx 12
+lv_split idx start lvbg12 lvun12
+ret
+end
+if eq idx 14
+lv_split idx start lvbg14 lvun14
+ret
+end
+if eq idx 35
+lv_split idx start lvbg35 lvun35
+ret
+end
+cutpos = lv_place idx start
+if ge cutpos get shlen 0
+trap 10
+end
+sh_range start cutpos
+lv_tour idx
+sh_range cutpos get shlen 0
+end
+
+fn lv_meta idx ulong to void
+if or or le idx 4 eq idx 38 eq idx 53
+sr_raw lvso
+lv_theme
+sr_raw lvse
+else
+sr_raw lvrel
+end
+if le idx 2
+sr_raw lvlate
+else
+sr_raw lvext
+end
+end
+
+note After the authored page, before the text projections, navigation rewrite and CSP pass.
+fn lv_page row ulong to void
+route = new uchar 4096 0
+rn = st_field row 0 route
+idx = lv_route part route 0 rn
+if eq idx 0
+ret
+end
+suffix = new uchar 1024 0
+full = new uchar 8192 0
+sn = st_html_path row suffix
+pn = st_path part suffix 0 sn full
+sh_load part full 0 pn
+st_open part suffix 0 sn
+h = sh_find lvhead 0
+z = sub sh_end sh_find lvbody h 1
+mainpos = sh_find lvmain z
+sh_range 0 h
+lv_meta idx
+sh_range h z
+lv_attr idx
+sh_range z mainpos
+lv_insert idx mainpos
+sr_close
+end
+
+fn lv_emit to void
+st_open lvstyle
+lv_theme
+sr_close
+st_open lvfile
+lv_script
+sr_close
+st_open lvloader
+lv_lazy
+sr_close
+st_open lvfront
+sr_raw sjsite0
+sr_raw lvnavend
+sr_raw sjsite3
+sr_close
+end

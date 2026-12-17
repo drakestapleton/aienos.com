@@ -211,7 +211,38 @@ end
 ret add p len closepat
 end
 
+note The text editions retain the guide title, steps, example commands and both futures.
+note Omit only the matching controls and the empty stage, which need a browser.
+text shlvfig "<div class=\"lv-mount\">"
+text shlvnot "<figcaption class=\"lv-notes\">"
+text shlvidx "<div class=\"lv-index\""
+text shlvdlg "<dialog class=\"lv-dialog\""
+text shlvdge "</dialog>"
+text shlvbtn "<button type=\"button\" data-copy-target=\"lv-command\""
+text shlvbte "</button>"
+text shnxh "<p class=\"nx-help\""
+text shnxend "</p>"
+text shnxbtn "<label for=\"nt-split\">"
+text shnxcl "</label>"
 fn sh_skip pos ulong to ulong
+if sh_at shlvfig pos
+ret sh_after shlvnot pos
+end
+if sh_at shlvidx pos
+ret sh_after shdivc pos
+end
+if sh_at shlvdlg pos
+ret sh_after shlvdge pos
+end
+if sh_at shlvbtn pos
+ret sh_after shlvbte pos
+end
+if sh_at shnxh pos
+ret sh_after shnxend pos
+end
+if sh_at shnxbtn pos
+ret sh_after shnxcl pos
+end
 if sh_at shcomm pos
 ret sh_after shcomc pos
 end

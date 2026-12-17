@@ -400,6 +400,7 @@ css_repairs
 hz_write
 hz_emit
 nt_emit
+lv_emit
 gd_train
 gd_write
 st_open stdoor
@@ -510,6 +511,7 @@ sa_emit
 st_assets
 for j ulong get stcount 0
 st_page j
+lv_page j
 end
 sk_runner
 ss_surfaces

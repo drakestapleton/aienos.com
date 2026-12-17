@@ -185,6 +185,36 @@ async function withContext(cdp, fn) {
   try { return await fn(browserContextId); } finally { await cdp.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {}); }
 }
 
+// The comparison fills the opening viewport. A vertical swipe through it must
+// still scroll the page without moving the divider, even off the center line.
+async function compareByTouch(p, where, width, height) {
+  const value = () => p.evaluate("document.getElementById('nx-split').valueAsNumber");
+  const swipe = async (x, y, dx, dy) => {
+    for (let i = 0; i <= 12; i++) {
+      await p.s('Input.dispatchTouchEvent', {
+        type: i ? 'touchMove' : 'touchStart',
+        touchPoints: [{ x: x + dx * i / 12, y: y + dy * i / 12 }]
+      });
+      await pause(23);
+    }
+    await p.s('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+    await pause(160);
+  };
+  await p.s('Emulation.setTouchEmulationEnabled', {enabled: true});
+  try {
+    const y = await p.evaluate("document.querySelector('.nx-knob').getBoundingClientRect().top + 20");
+    await swipe(width / 2, y, width / 4, 0);
+    if (Math.abs(await value() - 75) > 2) fail(where, 'sideways drag did not reveal the centralized view');
+    await p.click('label[for="nt-split"]');
+    await p.evaluate("scrollTo({top:0,behavior:'instant'})");
+    await swipe(width * .27, height * .59, 0, -height * .29);
+    if (await value() !== 50 || await p.evaluate('scrollY') < 80)
+      fail(where, 'vertical swipe must scroll without moving the slider');
+  } finally {
+    await p.s('Emulation.setTouchEmulationEnabled', {enabled: false});
+  }
+}
+
 async function pagePass(cdp) {
   for (const [width, height] of WIDTHS) for (const path of PAGES) await withContext(cdp, async ctx => {
     const where = `${path} @${width}`;
@@ -252,13 +282,28 @@ async function pagePass(cdp) {
         fail(where, 'missing GPU network menu link');
     }
     if (path === '/' || path === '/network/') {
+      if (path === '/network/') {
+        const split = await p.evaluate(`(() => {
+          const slider = document.querySelector('#nx-split');
+          const bar = document.querySelector('#futures .nx-rail')?.getBoundingClientRect();
+          const labels = ['nt-closed','nt-open'].map(s=>document.querySelector('label[for="'+s+'"]')?.getBoundingClientRect());
+          return !!slider && slider.type==='range' && !slider.hidden && slider.value==='50' && scrollY===0 &&
+            labels.every(r=>r && r.top>=0 && r.bottom<=innerHeight && r.width>=44 && r.height>=44) &&
+            bar && Math.abs(bar.left+bar.width/2-document.documentElement.clientWidth/2)<2 &&
+            document.querySelector('#futures h1').textContent.includes('Choose a future');
+        })()`);
+        if (!split) fail(where,'Network must open on two visible futures divided at the center');
+        if (width === 390) await compareByTouch(p, where, width, height);
+        await p.evaluate("document.querySelector('#network canvas').scrollIntoView({block:'center',behavior:'instant'})");
+        await pause(160);
+      }
       const opening = await p.evaluate(`(() => {
         const stage = document.querySelector('#network canvas');
         const r = stage?.getBoundingClientRect();
-        return !!r && scrollY === 0 && r.top >= 0 && r.bottom <= innerHeight && r.width > 200 &&
+        return !!r && ${path === '/' ? 'scrollY === 0' : 'true'} && r.top >= 0 && r.bottom <= innerHeight && r.width > 200 &&
           document.querySelector('#network .nt-motto')?.textContent === 'Keep power in human hands.';
       })()`);
-      if (!opening) fail(where, '4D network and human choice headline must open the page');
+      if (!opening) fail(where, '4D network and human choice headline must fit the viewport');
       const companies = await p.evaluate(`(() => {
         if (document.querySelector('#network [data-chips], #network .nt-chips')) return [];
         const canvas = document.querySelector('#network canvas');
@@ -280,11 +325,22 @@ async function pagePass(cdp) {
     if (path === '/network/') {
       if (!await p.evaluate(`document.querySelector('.nt-actions a[href="/call-to-humanity/"]')?.textContent.includes('See the call to humanity')`))
         fail(where, 'missing Call to Humanity link');
-      for (const [choice, visible, hidden] of [['closed','remote','local'],['open','local','remote']]) {
+      for (const [choice, value] of [['closed',100],['open',0],['split',50]]) {
         await p.click('label[for="nt-' + choice + '"]');
-        if (!await p.evaluate(`document.getElementById('nt-${visible}').getClientRects().length && !document.getElementById('nt-${hidden}').getClientRects().length`))
-          fail(where, 'incorrect 2050 scene for '+choice);
+        const state = await p.evaluate(`(() => {
+          const slider=document.querySelector('#nx-split');
+          const mask=document.querySelector('#futures .central');
+          return [slider.valueAsNumber, slider.getAttribute('aria-valuetext'),
+            getComputedStyle(mask).clipPath, document.getElementById('nt-${choice}').checked];
+        })()`);
+        if(state[0]!==value || state[1]!==value+'% centralized, '+(100-value)+'% decentralized' ||
+           !state[3] || state[2]==='none') fail(where,'incorrect comparison at '+choice+': '+JSON.stringify(state));
       }
+      await p.evaluate("document.querySelector('#nx-split').focus({preventScroll:true})");
+      for (const type of ['rawKeyDown','keyUp'])
+        await p.s('Input.dispatchKeyEvent',{type,key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39});
+      if(await p.evaluate("document.querySelector('#nx-split').valueAsNumber")!==51) fail(where,'keyboard must move the divider');
+      await p.click('label[for="nt-split"]');
       await p.evaluate("document.querySelector('#futures').scrollIntoView({behavior:'instant'})");
       if (width === 390 && !await p.evaluate(`(() => {
         const switcher = document.querySelector('.nt-fork').getBoundingClientRect();
@@ -336,6 +392,33 @@ async function pagePass(cdp) {
     if (p.st.offsite.length) fail(where, `off-site requests before consent ${p.st.offsite.slice(0, 3).join(' ')}`);
     if (p.st.bad.length) fail(where, `HTTP errors ${p.st.bad.slice(0, 3).join(' ')}`);
     if (p.st.errors.length) fail(where, `errors ${p.st.errors.slice(0, 3).join(' | ')}`);
+    if (['/', '/network/', '/omega/', '/lab/'].includes(path)) {
+      await p.evaluate("document.querySelector('#omega-guide').scrollIntoView({block:'center',behavior:'instant'})");
+      for (let i = 0; i < 40 && !await p.evaluate("!!document.querySelector('#omega-guide.lv-ready')"); i++)
+        await pause(50);
+      await p.click('.lv [data-part="2"]');
+      if (!await p.evaluate("document.querySelector('.lv-story').dataset.step==='2' && document.querySelector('.lv-story li:last-child').getClientRects().length>0"))
+        fail(where, 'last guide step did not appear');
+      await p.click('.lv-expand');
+      if (!await p.evaluate("!!document.querySelector('.lv-dialog[open] canvas.lv-art') && document.querySelector('.lv-dismiss')===document.activeElement"))
+        fail(where, 'the inspector must contain the scene and focus its close button');
+      if (width === 390) {
+        await p.s('Emulation.setDeviceMetricsOverride', {width: height, height: width, deviceScaleFactor: 1, mobile: true});
+        await pause(180);
+        const wide = await p.evaluate(`(() => {
+          const frame = document.querySelector('.lv-dialog .lv-art').getBoundingClientRect();
+          const slider = document.querySelector('.lv-dialog .lv-slider').getBoundingClientRect();
+          return frame.height > innerHeight / 2 && frame.right <= slider.left && slider.bottom <= innerHeight;
+        })()`);
+        if (!wide) fail(where, 'landscape inspector should keep the controls beside the scene');
+        await p.s('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: true});
+        await pause(180);
+      }
+      await p.click('.lv-dismiss');
+      await pause(80);
+      if (!await p.evaluate("document.querySelector('.lv-expand')===document.activeElement && !!document.querySelector('figure.lv .lv-art')"))
+        fail(where, 'closing the inspector must return the scene and focus');
+    }
     if (path === '/' && !dom.nav) fail(where, 'readable homepage navigation is missing');
     if (DESTINATIONS.includes(path)) {
       if (!dom.nav) fail(where, 'restored Turing navigation is missing');

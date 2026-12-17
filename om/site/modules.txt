@@ -16,6 +16,7 @@ om/site/pulse.om
 om/site/front-data.om
 om/site/front-style.om
 om/site/front-client.om
+om/site/network-compare.om
 om/site/network-scene.om
 om/site/network.om
 om/site/floor.om
@@ -60,4 +61,7 @@ om/site/inventory.om
 om/site/seo.om
 om/site/csp.om
 om/site/repos.om
+om/site/living-scene.om
+om/site/living-theme.om
+om/site/living.om
 om/site/site.om
