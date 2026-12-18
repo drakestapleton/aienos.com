@@ -15,7 +15,7 @@
         {
             "guid": "omega",
             "name": "Omega",
-            "description": "A systems language whose compiler, omc, is written in Omega and rebuilt from a 408-byte seed on AArch64 Linux. Migration of the remaining C to Omega is unfinished; the project is research grade and not qualified.",
+            "description": "A pure seeded-Omega systems language and compute platform whose compiler, omc, is written in Omega, cold-bootstrapped from a 408-byte seed, and verified natively across AArch64 Linux, Apple Silicon macOS, and x86-64 Linux. Legacy first-party C and Rust prototypes in omega-mv have been retired to seeded Omega.",
             "webpageUrl": {
                 "url": "https://www.aienos.com/omega/"
             },

@@ -24,7 +24,7 @@
     },
     {
       "name": "omega-mv",
-      "description": "Omega: a systems language written in seeded .om. Its compiler omc is written in .om and rebuilt from a 408-byte seed (AArch64 Linux). Programs get content-addressed semantic ids. Migration from C is unfinished; research-grade, not qualified.",
+      "description": "Omega: a pure seeded .om systems language and compute platform. Its compiler omc is written in .om, cold-bootstrapped from a 408-byte seed, and verified natively on AArch64 Linux, Apple Silicon macOS, and x86-64 Linux. Programs get content-addressed semantic ids, and legacy first-party C and Rust prototypes have been retired.",
       "url": "https://interplane.io/drakestapleton/omega-mv",
       "default_branch": "main",
       "fork": false,
