@@ -1,8 +1,8 @@
 [
   {
     "path": "/",
-    "title": "Omega, the language of Open Intelligence. | AienOS",
-    "description": "Explore Open Intelligence with Omega and AienOS. Learn how private pools connect computers and how Omega compiles code for different processors.",
+    "title": "AienOS | Operating system and local AI built with Omega",
+    "description": "Explore AienOS, the Omega programming language and local AI. See how to connect your computers in a private pool and inspect CPU and GPU code.",
     "area": "SI",
     "mode": "render",
     "source": "",
@@ -1003,7 +1003,7 @@
   {
     "path": "/connect/",
     "title": "Connect & AI Research Dispatch",
-    "description": "Zero-JS, zero-tracker AI Research and Omega Dispatch newsletter signup, optional GitHub handle connection, and Omega feature requests.",
+    "description": "Connect with the AienOS project, share your GitHub handle or request a feature for the Omega programming language.",
     "area": "Learn",
     "mode": "render",
     "source": "",
@@ -1016,7 +1016,7 @@
   {
     "path": "/newsletter/",
     "title": "AI Research & Omega Dispatch Newsletter",
-    "description": "Zero-JS, zero-tracker AI Research and Omega Dispatch newsletter signup, optional GitHub handle connection, and Omega feature requests.",
+    "description": "Subscribe to AI Research and Omega Dispatch for updates on AienOS, compiler development and research from Drake Stapleton.",
     "area": "Learn",
     "mode": "render",
     "source": "",
