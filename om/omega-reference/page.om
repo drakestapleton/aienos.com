@@ -36,11 +36,13 @@ text t_up2 "../../"
 text t_up1 "../"
 text t_gh "https://interplane.io/drakestapleton/omega-harness/blob/"
 text t_skl "/skills/"
-note The guide names omega-mv on GitHub; the page links the forge and says the download is not open yet.
+note The guide names omega-mv on GitHub; the page links the forge and rewrites the label and clone command.
 text t_ghmv "https://github.com/aien-dev/omega-mv"
 text t_fgmv "https://interplane.io/drakestapleton/omega-mv"
+text t_ghnm "aien-dev/omega-mv"
+text t_fgnm "drakestapleton/omega-mv"
 text t_ghcl "git clone https://github.com/aien-dev/omega-mv && cd omega-mv"
-text t_rdcl "# omega-mv is moving to Interplane, my own forge; downloads are not open yet."
+text t_rdcl "git clone https://interplane.io/drakestapleton/omega-mv.git && cd omega-mv"
 text t_pre "<pre>\n"
 text t_epre "</pre>"
 text t_p "<p>"
@@ -443,6 +445,14 @@ end
 escfb a b
 end
 
+fn itxt a ulong b ulong to void
+if and eq sub b a len t_ghnm sw a b t_ghnm
+outs t_fgnm
+ret
+end
+inl a b
+end
+
 note ilink: [text](url) at p; a lone [ is printed as it is
 fn ilink p ulong b ulong to ulong
 m = add p 1
@@ -454,7 +464,7 @@ if eq get fb e 41
 outs t_ahref
 iurl add m 2 e
 outs t_aend
-inl add p 1 m
+itxt add p 1 m
 outs t_ea
 ret add e 1
 end
