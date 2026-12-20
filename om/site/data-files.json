@@ -35,7 +35,7 @@
     "path": "/now/feed.xml",
     "purpose": "Atom feed of settled ledger lines (done or dropped) with their evidence, newest first.",
     "schema": "Atom 1.0",
-    "cadence": "with each reviewed release",
+    "cadence": "archived snapshot (last updated 2026-11-06; live feed paused)",
     "media_type": "application/atom+xml",
     "url": "https://www.aienos.com/now/feed.xml"
   },
@@ -49,7 +49,7 @@
   },
   {
     "path": "/omega.json",
-    "purpose": "What Omega is: its parts, every CUDA piece with the Omega work beside it and that work's status, the live no-CUDA receipt, what is not true yet, and the bar C1 to C6, each with its GitHub link.",
+    "purpose": "What Omega is: its parts, every CUDA piece with the Omega work beside it and that work's status, the live no-CUDA receipt, what is not true yet, and the bar C1 to C6, each with its source link on Interplane.",
     "schema": "{ source, claim, claim_rest[], true_today, not_true_yet, parts[], below, layers: [{ cuda, job, omega, status, note, links, box }], receipt, not_yet[], bar: [{ id, title, done_when, status, now, receipt, links }], beyond[] }; links are short forms (o: omega file, o/: omega folder, p: physics) expanded as on /omega/",
     "cadence": "when a bar row or map row changes",
     "media_type": "application/json",
@@ -107,7 +107,7 @@
     "path": "/data/accounts.tsv",
     "purpose": "Model quota left on every account the agents run on, as the Spark read it. Accounts are numbered; no email or account id is published.",
     "schema": "checked, utc; then limit, provider, account, plan, window, label, percent used, resets utc, ok|exhausted.",
-    "cadence": "with the ledger, at most every 30 minutes on its own",
+    "cadence": "archived snapshot (last updated 2026-11-06; live feed paused)",
     "media_type": "text/tab-separated-values",
     "url": "https://www.aienos.com/data/accounts.tsv",
     "optional": true
@@ -116,7 +116,7 @@
     "path": "/data/routing.tsv",
     "purpose": "Which model each omp role, subagent and advisor seat uses on the Spark.",
     "schema": "role|agent|seat, name, model selector.",
-    "cadence": "when the configuration changes",
+    "cadence": "archived snapshot (last updated 2026-11-06; legacy model list)",
     "media_type": "text/tab-separated-values",
     "url": "https://www.aienos.com/data/routing.tsv",
     "optional": true
@@ -155,7 +155,7 @@
   },
   {
     "path": "/agents/RULES.md",
-    "purpose": "The working rules every Aien agent follows, public edition: read first by any agent working on an aien-dev repository, before that repository's own AGENTS.md.",
+    "purpose": "The working rules every Aien agent follows, public edition: read first by any agent working on an Aien repository, before that repository's own AGENTS.md.",
     "schema": "Markdown: H1, blockquote scope, numbered H2 sections, Where to go next.",
     "cadence": "when the rules change",
     "media_type": "text/markdown",
@@ -163,7 +163,7 @@
   },
   {
     "path": "/data/agent-repos.json",
-    "purpose": "Every public, unarchived aien-dev repository with its description, default branch and the agent brief it carries (AGENTS.md or CLAUDE.md).",
+    "purpose": "Every public, unarchived Aien repository with its description, default branch and the agent brief it carries (AGENTS.md or CLAUDE.md).",
     "schema": "{ generated_at, org, repos: [{ name, description, url, default_branch, fork, pushed_at, brief }] }; brief is null when the repository has none",
     "cadence": "with each reviewed release",
     "media_type": "application/json",

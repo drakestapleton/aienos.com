@@ -99,7 +99,7 @@ pub fn render_start_page() -> Markup {
                         "The site is built by the Rust builder in this repository. "
                         a href="/AGENTS.md" { "AGENTS.md" }
                         " carries the installation, configuration and usage commands. The source, issues and public record are at "
-                        a href="https://interplane.io/drakestapleton/aienos.com" { "aien-dev/aienos.com" }
+                        a href="https://interplane.io/drakestapleton/aienos.com" { "drakestapleton/aienos.com" }
                         "."
                     }
                     p {

@@ -12,7 +12,7 @@ pub fn render_research() -> Markup {
             "Computing Machinery and Understanding",
             rs::paper_note(),
             "Formal paper",
-            "/research/computing-machinery-and-understanding",
+            "/research/computing-machinery-and-understanding/",
             "Read the paper",
             "public/research/computing-machinery-and-understanding",
         ),
@@ -20,7 +20,7 @@ pub fn render_research() -> Markup {
             "Computing Machinery and Understanding: Emergence",
             "The companion paper: how understanding emerges in a system, and what the measure says about it.",
             "Companion paper",
-            "/research/computing-machinery-and-understanding-emergence",
+            "/research/computing-machinery-and-understanding-emergence/",
             "Read the companion",
             "public/research/computing-machinery-and-understanding-emergence",
         ),
@@ -28,7 +28,7 @@ pub fn render_research() -> Markup {
             "The Stapleton Doctrine",
             "The philosophy behind the architecture, stated as a position paper: build on physics, own the foundation, prove every claim.",
             "Position paper",
-            "/research/the-stapleton-doctrine",
+            "/research/the-stapleton-doctrine/",
             "Read the doctrine",
             "public/research/the-stapleton-doctrine",
         ),
@@ -79,7 +79,7 @@ pub fn render_research() -> Markup {
                                 a href="/turing/" style="background: var(--accent-green); color: var(--bg-base); border-radius: 4px; padding: 8px 16px; font-family: var(--font-mono); font-size: 13px; font-weight: 700;" {
                                     "Explore the Turing"
                                 }
-                                a href="/research/computing-machinery-and-understanding" style="background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: 4px; padding: 8px 16px; font-family: var(--font-mono); font-size: 13px; font-weight: 600;" {
+                                a href="/research/computing-machinery-and-understanding/" style="background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: 4px; padding: 8px 16px; font-family: var(--font-mono); font-size: 13px; font-weight: 600;" {
                                     "Read the formal paper"
                                 }
                             }

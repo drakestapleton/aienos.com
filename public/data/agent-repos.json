@@ -1,6 +1,6 @@
 {
   "generated_at": "2026-10-27T12:06:57Z",
-  "org": "aien-dev",
+  "org": "drakestapleton",
   "repos": [
     {
       "name": "aienos.com",
@@ -64,7 +64,7 @@
     },
     {
       "name": "tree-sitter-omega",
-      "description": "tree-sitter grammar for Omega (.om): parser, highlight queries, and parse coverage measured against every .om in aien-dev/omega-mv",
+      "description": "tree-sitter grammar for Omega (.om): parser, highlight queries, and parse coverage measured against every .om in drakestapleton/omega-mv",
       "url": "",
       "default_branch": "main",
       "fork": false,
@@ -83,18 +83,8 @@
       "brief": "AGENTS.md"
     },
     {
-      "name": ".github",
-      "description": "AienOS organization profile, contribution guidance and GitHub community templates. Source, lessons and verification evidence are linked explicitly.",
-      "url": "https://interplane.io/drakestapleton/.github",
-      "default_branch": "main",
-      "fork": false,
-      "pushed_at": "2026-10-27T11:57:37Z",
-      "archived": false,
-      "brief": "AGENTS.md"
-    },
-    {
       "name": "omega-gpu-driver",
-      "description": "GB10 GPU driver in seeded Omega (child of aien-dev/omega-mv). W0 bind-read-release probe; QEMU-exercised, not hardware-qualified.",
+      "description": "GB10 GPU driver in seeded Omega (child of drakestapleton/omega-mv). W0 bind-read-release probe; QEMU-exercised, not hardware-qualified.",
       "url": "https://interplane.io/drakestapleton/omega-gpu-driver",
       "default_branch": "main",
       "fork": false,
@@ -174,7 +164,7 @@
     },
     {
       "name": "ggml-omega",
-      "description": "ggml/llama.cpp backend running ops through seeded-Omega kernels (child of aien-dev/omega-bridge)",
+      "description": "ggml/llama.cpp backend running ops through seeded-Omega kernels (child of drakestapleton/omega-bridge)",
       "url": "",
       "default_branch": "main",
       "fork": false,
@@ -254,7 +244,7 @@
     },
     {
       "name": "synapse-mcp",
-      "description": "MCP stdio server exposing synapse-map/claims/pulse/board to agents (connected to aien-dev/synapse)",
+      "description": "MCP stdio server exposing synapse-map/claims/pulse/board to agents (connected to drakestapleton/synapse)",
       "url": "",
       "default_branch": "wip",
       "fork": false,
@@ -264,7 +254,7 @@
     },
     {
       "name": "synapse-pulse",
-      "description": "Reconciles the synapse-claims ledger against GitHub and live agent sessions (connected to aien-dev/synapse)",
+      "description": "Reconciles the synapse-claims ledger against GitHub and live agent sessions (connected to drakestapleton/synapse)",
       "url": "",
       "default_branch": "wip",
       "fork": false,
@@ -274,7 +264,7 @@
     },
     {
       "name": "synapse-map",
-      "description": "Org repo graph for AI agents: where/tree/new/check (connected to aien-dev/synapse)",
+      "description": "Org repo graph for AI agents: where/tree/new/check (connected to drakestapleton/synapse)",
       "url": "",
       "default_branch": "wip",
       "fork": false,
@@ -284,7 +274,7 @@
     },
     {
       "name": "synapse-claims",
-      "description": "Append-only, hash-chained, Ed25519-signed lease ledger for AI agents (connected to aien-dev/synapse)",
+      "description": "Append-only, hash-chained, Ed25519-signed lease ledger for AI agents (connected to drakestapleton/synapse)",
       "url": "",
       "default_branch": "wip",
       "fork": false,
@@ -304,7 +294,7 @@
     },
     {
       "name": "synapse-board",
-      "description": "Generated human board from the synapse-claims ledger (connected to aien-dev/synapse)",
+      "description": "Generated human board from the synapse-claims ledger (connected to drakestapleton/synapse)",
       "url": "",
       "default_branch": "wip",
       "fork": false,
@@ -374,7 +364,7 @@
     },
     {
       "name": "homebrew-omega",
-      "description": "Homebrew tap: brew install aien-dev/omega/omc builds the Omega compiler from a 408-byte seed (Linux arm64).",
+      "description": "Homebrew tap: brew install drakestapleton/omega/omc builds the Omega compiler from a 408-byte seed (Linux arm64).",
       "url": "",
       "default_branch": "main",
       "fork": false,
@@ -474,7 +464,7 @@
     },
     {
       "name": "aienix",
-      "description": "Retired. It is not the core tree or the entry point. Sovereign Intelligence (aien-dev/sovereign-intelligence) is the whole system: releases are assembled there, install starts there, and the signed Spark test runs there. AienOS is only the operating-system layer. Other repositories keep their own parts.",
+      "description": "Retired. It is not the core tree or the entry point. Sovereign Intelligence (drakestapleton/sovereign-intelligence) is the whole system: releases are assembled there, install starts there, and the signed Spark test runs there. AienOS is only the operating-system layer. Other repositories keep their own parts.",
       "url": "https://interplane.io/drakestapleton/aienix",
       "default_branch": "main",
       "fork": false,
@@ -544,7 +534,7 @@
     },
     {
       "name": "AienOS-nv",
-      "description": "AienOS: my sovereign operating system for AI on hardware I own. Part of Sovereign Intelligence (aien-dev/sovereign-intelligence).",
+      "description": "AienOS: my sovereign operating system for AI on hardware I own. Part of Sovereign Intelligence (drakestapleton/sovereign-intelligence).",
       "url": "",
       "default_branch": "main",
       "fork": false,
@@ -654,7 +644,7 @@
     },
     {
       "name": "MojoLlama",
-      "description": "ARCHIVED 2026-10-15: depended on Mojo/MAX, dropped by AIEN 2026-10-15. Eval runners: aien-dev/aien-yardsticks yardsticks/mojollama-eval-runners (PR #10). MojoLlama is a high-throughput inference engine for CPU, built on Modular MAX. GGUF native, MoE-optimized, with support for 50+ architectures: from Llama to Gemma 4 to hybrid SSM models. GPU accel",
+      "description": "ARCHIVED 2026-10-15: depended on Mojo/MAX, dropped by AIEN 2026-10-15. Eval runners: drakestapleton/aien-yardsticks yardsticks/mojollama-eval-runners (PR #10). MojoLlama is a high-throughput inference engine for CPU, built on Modular MAX. GGUF native, MoE-optimized, with support for 50+ architectures: from Llama to Gemma 4 to hybrid SSM models. GPU accel",
       "url": "",
       "default_branch": "main",
       "fork": false,
@@ -784,7 +774,7 @@
     },
     {
       "name": "edk2-non-osi",
-      "description": "AIEN fork for the Raspberry Pi 5 firmware chain (see aien-dev/rpi5-uefi). EDK II non-OSI licensed content",
+      "description": "AIEN fork for the Raspberry Pi 5 firmware chain (see drakestapleton/rpi5-uefi). EDK II non-OSI licensed content",
       "url": "",
       "default_branch": "master",
       "fork": true,
@@ -814,7 +804,7 @@
     },
     {
       "name": "arm-trusted-firmware",
-      "description": "AIEN fork for the Raspberry Pi 5 firmware chain (see aien-dev/rpi5-uefi). Read-only mirror of Trusted Firmware-A",
+      "description": "AIEN fork for the Raspberry Pi 5 firmware chain (see drakestapleton/rpi5-uefi). Read-only mirror of Trusted Firmware-A",
       "url": "",
       "default_branch": "master",
       "fork": true,
@@ -824,7 +814,7 @@
     },
     {
       "name": "edk2",
-      "description": "AIEN fork for the Raspberry Pi 5 firmware chain (see aien-dev/rpi5-uefi). EDK II",
+      "description": "AIEN fork for the Raspberry Pi 5 firmware chain (see drakestapleton/rpi5-uefi). EDK II",
       "url": "",
       "default_branch": "master",
       "fork": true,
@@ -854,7 +844,7 @@
     },
     {
       "name": "physics0",
-      "description": "RETIRED 2026-10-03 (empty): Physics-0 learner work lives in aien-dev/omega under src/physics0",
+      "description": "RETIRED 2026-10-03 (empty): Physics-0 learner work lives in drakestapleton/omega under src/physics0",
       "url": "",
       "default_branch": "main",
       "fork": false,
@@ -864,7 +854,7 @@
     },
     {
       "name": "edk2-platforms",
-      "description": "AIEN fork for the Raspberry Pi 5 firmware chain (see aien-dev/rpi5-uefi). edk2-platforms fork for RPi 5 dev  -----  Binary releases here -> worproject/rpi5-uefi releases",
+      "description": "AIEN fork for the Raspberry Pi 5 firmware chain (see drakestapleton/rpi5-uefi). edk2-platforms fork for RPi 5 dev  -----  Binary releases here -> worproject/rpi5-uefi releases",
       "url": "",
       "default_branch": "rpi5-dev",
       "fork": true,

@@ -798,6 +798,7 @@ end
 
 text dcards "<div class=\"rs-cards\">"
 text dcard "<article class=\"rs-card panel\" id=\"rs-"
+text dcardni "<article class=\"rs-card panel\" data-row=\""
 text drow "\" data-row=\""
 text dstat "\" data-status=\""
 text dtitle "<h3 class=\"rs-card-title\" data-role=\"result-label\">"
@@ -805,10 +806,14 @@ text dhead "<p class=\"rs-card-headline\" data-role=\"result-label\">"
 text dcallout "<p class=\"rs-card-callout\">"
 text dmore "<details><summary>Scope, limits and receipt</summary>"
 text dmend "</details>"
-fn sd_turing_card row ulong to void
+fn sd_turing_card row ulong wid bool to void
+if wid
 sr_raw dcard
 sd_slug sd_get row dkid
 sr_raw drow
+else
+sr_raw dcardni
+end
 sd_value row dkid
 sr_raw dstat
 sd_value row dkstatus
@@ -845,7 +850,7 @@ fn sd_cards root ulong to void
 sr_raw dcards
 item = sj_first sd_arr root dkturing
 while ne item 0 bound 4194304
-sd_turing_card item
+sd_turing_card item true
 item = sj_next item
 end
 sr_raw ddivend
@@ -1244,7 +1249,7 @@ sr_raw dartend
 end
 
 text drcptin "<section id=\"receipts\" class=\"section\"><header><p class=\"eyebrow\">Proof, not promises</p><h2>Every claim carries a receipt</h2><p>This project does not ask to be believed. Each card names its environment, its gate, its date, and its verdict, and states plainly what the receipt proves and what it does not prove. That includes the failures, especially the failures.</p><p class=\"muted\">Dated evidence, not a live dashboard: these preserved receipt cards describe the runs and branch states recorded in the site inventory of 2026-10-19. Words such as today and newest inside a card refer to that dated record, not the current machine. The Qwen models in these cards were retired on 2026-11-06, and none of them is served now. Research results below retain the canonical record's own date.</p></header>"
-text dtyenv "<p>Environment: Omega verification suite, turing-yield CI on main. Receipt source: <a href=\"https://interplane.io/drakestapleton/omega-mv/patches\">aien-dev/omega · PR #88</a>.</p>"
+text dtyenv "<p>Environment: Omega verification suite, turing-yield CI on main. Receipt source: <a href=\"https://interplane.io/drakestapleton/omega-mv/patches\">drakestapleton/omega-mv · patches</a>.</p>"
 fn sd_receipts to void
 sr_raw drcptin
 root = sj_load dcopy
@@ -1257,12 +1262,12 @@ end
 sr_raw ddivend
 root = sd_load
 sr_raw dtyenv
-sd_turing_card sd_named sd_arr root dkturing dty2
+sd_turing_card sd_named sd_arr root dkturing dty2 false
 sr_raw dsecend
 end
 
 text dresrch "<section id=\"research\" class=\"section\"><header><p class=\"eyebrow\">Published research</p><h2>Do not take my word for it. Check the receipts.</h2><p>Most AI asks you to trust a demo and a promise. This project publishes its science in the open instead: the Turing, a unit of net held-out explanatory compression (one operational component of machine understanding), plus the papers behind it and the data anyone can recheck. It starts with the Turing.</p></header><article class=\"hub-card panel\"><p class=\"eyebrow\">The Turing (T)</p><h3>A unit of net held-out explanatory compression</h3><p>One Turing is one bit of net held-out description-length improvement: a short explanation that predicts things it has never seen earns Turings. Guessing earns nothing. Memorizing earns nothing, because the test data is new.</p>"
-text drlinks "<p class=\"cluster\"><a class=\"button\" href=\"/turing/\">Explore the Turing</a><a href=\"/research/computing-machinery-and-understanding\">Read the formal paper</a><a href=\"/research/status/\">See the full research ladder.</a></p>"
+text drlinks "<p class=\"cluster\"><a class=\"button\" href=\"/turing/\">Explore the Turing</a><a href=\"/research/computing-machinery-and-understanding/\">Read the formal paper</a><a href=\"/research/status/\">See the full research ladder.</a></p>"
 text dgame "<div id=\"turing-game\" class=\"panel\"><h3>Try it: earn your first Turings</h3><p id=\"tg-round\">Round 0 / 12</p><p>A hidden rule is generating this stream of bits. Watch it, find the pattern, and call the next bit before it lands.</p><div id=\"tg-stream\" aria-live=\"polite\"></div><div class=\"cluster\"><button type=\"button\" id=\"tg-zero\">0</button><button type=\"button\" id=\"tg-one\">1</button></div><p>Score: <span id=\"tg-score\">0 T</span></p><button type=\"button\" id=\"tg-reset\">New stream</button><p id=\"tg-msg\" aria-live=\"polite\">Each call you get right earns 1 T, each miss costs 1 T. A coin flip averages zero.</p><noscript><p>The interactive stream needs JavaScript. <a href=\"/turing/\">Read the Turing explanation</a> or <a href=\"/research/computing-machinery-and-understanding/\">inspect the paper and protocols</a> without it.</p></noscript></div>"
 text drend "<p>Everything, including protocols, sealed experiment profiles, and source files: <a href=\"/research/\">the full research index</a> · <a href=\"https://interplane.io/explore\">the public code and receipts on GitHub</a>.</p></section>"
 fn sd_research_home to void

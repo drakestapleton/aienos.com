@@ -1,6 +1,6 @@
 # AIEN agent rules (public edition)
 
-> These are the working rules every AIEN agent follows, published for any agent that works on an `aien-dev` repository. This file and the repository's own `AGENTS.md` (or `CLAUDE.md` when that is its instruction file) are the only binding agent rules; section 8 lists what the other documents are. Read this file first, then the repository's file. Where the two differ, the repository's file wins for that repository.
+> These are the working rules every AIEN agent follows, published for any agent that works on an Aien repository. This file and the repository's own `AGENTS.md` (or `CLAUDE.md` when that is its instruction file) are the only binding agent rules; section 8 lists what the other documents are. Read this file first, then the repository's file. Where the two differ, the repository's file wins for that repository.
 >
 > My own agents read the same rules plus a few that only make sense on the project's machine (local services, hardware reservations, how to report to the operator). Those are left out here because an outside agent cannot follow them.
 
@@ -21,7 +21,7 @@ The development method is Human-Directed Agentic Engineering (HDAE). I define th
 - GitHub is canonical. The default branch, its merged history, its evidence directory, its issues and its pull requests are the project's state. A local checkout may be stale; compare it with GitHub before you treat it as evidence. An open pull request is proposed work, not current behavior.
 - Implementation and evidence beat planning claims. When code and a plan disagree, record the discrepancy; never write as if the plan were already built.
 - Read the directory's `.crumb` before working in it. It states the directory's role and its invariants (see the Crumb Protocol). `.crumb.local` and the crumb store are single-machine scratch state. They help agents on one machine avoid stepping on each other, but no other machine, container or clone is guaranteed to see them. Coordination between agents happens only through Linear claims and draft pull requests. Never treat a crumb lock or whisper as a claim.
-- In cross-repository work, the authority for status and sequencing is `aien-dev/aien-architecture-mv` (`PLAN_AUTHORITY.md`, `CURRENT_EXECUTION_PLAN.md`, `doctrine/ARCHITECTURE.md`, `doctrine/ROADMAP.md` and accepted ADRs).
+- In cross-repository work, the authority for status and sequencing is `drakestapleton/aien-architecture-mv` (`PLAN_AUTHORITY.md`, `CURRENT_EXECUTION_PLAN.md`, `doctrine/ARCHITECTURE.md`, `doctrine/ROADMAP.md` and accepted ADRs).
 
 ## 3. How work is done
 
@@ -38,7 +38,7 @@ The development method is Human-Directed Agentic Engineering (HDAE). I define th
   ad-hoc script and never by a model's fluency. Quote the query with the result where the work lives,
   and carry the unit. If the tools are not mounted, the session is not math-capable: say so and stop
   rather than estimating. Setup, the two verification calls and the failure handling are in the
-  `wolfram-math` skill of `aien-dev/omega-harness`.
+  `wolfram-math` skill of `drakestapleton/omega-harness`.
 - Be accountable for time. Each turn should deliver evidence, reduce uncertainty, build a change or move a concrete obstacle.
 
 ## 4. Gates and verification
@@ -78,8 +78,8 @@ The development method is Human-Directed Agentic Engineering (HDAE). I define th
 ## 8. Which documents bind
 
 - Binding: this file, and the repository's own `AGENTS.md` (or `CLAUDE.md`). The repository's file wins for its repository. Nothing else binds an agent.
-- Status and sequencing: `aien-dev/aien-architecture-mv` (`PLAN_AUTHORITY.md` and the files it names) is the authority for what is planned, in what order, and what milestone status is. It is not a source of agent behavior rules.
-- Statements of values: `CONSTITUTION.md`, `COVENANT.md`, `GOVERNANCE.md` and `AGENT_CODE_OF_CONDUCT.md` (in `aien-dev/.github` and the copies in other repositories), the Stapleton Doctrine, the Crumb Doctrine and the other research papers. They bind no agent. A rule from them binds only when it is written in this file or in a repository's `AGENTS.md`.
+- Status and sequencing: `drakestapleton/aien-architecture-mv` (`PLAN_AUTHORITY.md` and the files it names) is the authority for what is planned, in what order, and what milestone status is. It is not a source of agent behavior rules.
+- Statements of values: `CONSTITUTION.md`, `COVENANT.md`, `GOVERNANCE.md` and `AGENT_CODE_OF_CONDUCT.md` (in the retired `.github` repository and the copies in other repositories), the Stapleton Doctrine, the Crumb Doctrine and the other research papers. They bind no agent. A rule from them binds only when it is written in this file or in a repository's `AGENTS.md`.
 - `.crumb` files describe a directory's role and invariants (section 2). They are facts about the code to read before working, not a separate source of rules. When a `.crumb` disagrees with the repository's `AGENTS.md`, follow `AGENTS.md` and report the stale `.crumb`.
 - Legal terms: `LICENSE`, `NOTICE` and the licensing sections of `CONTRIBUTING.md` are legal terms for contributions. This file does not change them.
 - Agent memory, including Cortex entries, is a lead to re-check, never evidence on its own. GitHub is canonical (section 2).

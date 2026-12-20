@@ -86,7 +86,7 @@
       "status": "IN PROGRESS",
       "note": "ledger L332",
       "ledger": "L332",
-      "links": [["simulator gates receipt", "ax@:ce74e10c13ff3bd0fa22855efd93c65a0633f4ac/evidence/own-gpu-driver/rung1/gates-20261021T2300Z.txt"], ["L332 on /now/", "/now/#L332"]],
+      "links": [["simulator gates receipt", "ax@:ce74e10c13ff3bd0fa22855efd93c65a0633f4ac/evidence/own-gpu-driver/rung1/gates-20261021T2300Z.txt"], ["L332 on /now/", "/now/"]],
       "box": "ax@:89360c060102e4242187cda6156d696452e38181/docs/GPU_DRIVER.md"
     },
     {
@@ -140,7 +140,7 @@
       "text": "Being written in docs/PAIN_POINTS.md and a README section of CUDA++: each supported workflow, its current limits and the command that demonstrates it.",
       "status": "IN PROGRESS",
       "ledger": "L400",
-      "links": [["L400 on /now/", "/now/#L400"]],
+      "links": [["L400 on /now/", "/now/"]],
       "box": "s:crates/site-builder/data/cudaplusplus.json"
     }
   ],
@@ -151,7 +151,7 @@
       "text": "A planned user-space compatibility entry point on the CUDA++ runtime (L401). One command activates it and one rolls it back. The swap tool is in the CUDApp repository at swap/cudapp. Not built yet: NOT_RUN.",
       "status": "IN PROGRESS",
       "ledger": "L401",
-      "links": [["L401 on /now/", "/now/#L401"]],
+      "links": [["L401 on /now/", "/now/"]],
       "box": "s:crates/site-builder/data/cudaplusplus.json"
     },
     {
@@ -159,7 +159,7 @@
       "text": "Packaging, activation and rollback for Aien's own GB10 driver. L401 builds the packaging; L332 builds the driver, whose simulator gates pass and which has not run on the chip yet.",
       "status": "IN PROGRESS",
       "ledger": "L401",
-      "links": [["L401 on /now/", "/now/#L401"], ["L332 on /now/", "/now/#L332"], ["driver simulator gates receipt", "ax@:ce74e10c13ff3bd0fa22855efd93c65a0633f4ac/evidence/own-gpu-driver/rung1/gates-20261021T2300Z.txt"]],
+      "links": [["L401 on /now/", "/now/"], ["L332 on /now/", "/now/"], ["driver simulator gates receipt", "ax@:ce74e10c13ff3bd0fa22855efd93c65a0633f4ac/evidence/own-gpu-driver/rung1/gates-20261021T2300Z.txt"]],
       "box": "ax@:89360c060102e4242187cda6156d696452e38181/docs/GPU_DRIVER.md"
     }
   ]

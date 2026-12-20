@@ -180,7 +180,7 @@
       ],
       [
         "L332 on the ledger",
-        "/now/#L332"
+        "/now/"
       ]
     ],
     "box": "p:nvrm/nvrm.c"
@@ -351,7 +351,7 @@
       "links": [
         [
           "L332 on the ledger",
-          "/now/#L332"
+          "/now/"
         ]
       ],
       "box": "o:docs/OMEGA.md#1-the-parts"
@@ -431,7 +431,7 @@
         ],
         [
           "L332 on the ledger",
-          "/now/#L332"
+          "/now/"
         ]
       ],
       "box": "o:evidence/WHAT-OMEGA-IS-20261021/live-serve-no-cuda.txt"
