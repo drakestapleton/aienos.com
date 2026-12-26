@@ -1,5 +1,5 @@
 om2
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note om/water/water_om3d_gen.om
 note Pure Seeded OM-2 Hydraulic OM3D v2 Geometry & FIPS 180-4 SHA-256 Compiler (Zero WASM, Zero C).
 note Vertex stride = 16 bytes: px,py,pz (i16 Q8), nx,ny,nz (i8 Q7), groupId (u8), r,g,b (u8), emissive (u8), metal (u8), rough (u8).

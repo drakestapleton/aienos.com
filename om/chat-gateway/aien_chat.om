@@ -1,5 +1,5 @@
 om2
-note SPDX-License-Identifier: Apache-2.0
+note SPDX-License-Identifier: MIT
 note om/chat-gateway/aien_chat.om:
 note 100% Pure Seeded-Omega Public Chat Gateway for www.aienos.com/aien/
 note Zero Python, zero C, zero libc, zero CUDA, zero disk writes, zero logging.

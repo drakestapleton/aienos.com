@@ -1,5 +1,5 @@
 om2
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note om/frontier/frontier_gen.om
 note Pure Seeded OM-2 Frontier Graphics Compiler & WebAssembly v128 + i64 Binary Emitter.
 note Zero C, zero GCC, zero libc, zero Emscripten, zero LLVM.

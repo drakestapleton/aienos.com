@@ -29,7 +29,7 @@ pub const X_URL: &str = "https://x.com/drakestapleton";
 pub const AUTHOR: &str = "M. Drake Stapleton";
 pub const AUTHOR_URL: &str = "https://www.aienos.com/engineer/";
 pub const AUTHOR_FORGE: &str = "https://interplane.io/drakestapleton";
-pub const LICENSE_NAME: &str = "Apache-2.0 WITH LLVM-exception";
+pub const LICENSE_NAME: &str = "MIT";
 pub const LICENSE_URL: &str = "https://www.aienos.com/licensing/";
 /// Bump whenever scripts/og-cards.py redraws the cards: X and other link
 /// unfurlers cache a card image by its URL, so a new query string makes them
@@ -166,7 +166,7 @@ pub const PAGES: &[PageInfo] = &[
     PageInfo { path: "/docs/language/", name: "Omega Language Guide | Omega Documentation", what: "Core Pure-Omega syntax, strict static types, memory ownership, the 4-strand seed bootstrap, and common compiler errors.", section: Section::Start, kind: Kind::Page, image: "/og.png", published: "2026-12-11", doi: None },
     PageInfo { path: "/docs/silicon/", name: "Hardware & Silicon | Omega Documentation", what: "Supported CPU targets, Zero-CUDA NVIDIA GB10 SM121 GPU synthesis, Raspberry Pi 5 TLS 1.3 edge, and explicit bare-metal aienux boundaries.", section: Section::Start, kind: Kind::Page, image: "/og.png", published: "2026-12-11", doi: None },
     PageInfo { path: "/docs/droids/", name: "Droids, Studio & Strands | Omega Documentation", what: "Autonomous non-English Omega Droids, Omega Studio local training, Interplane Strand Exchange, Ask Aien, and machine endpoints.", section: Section::Start, kind: Kind::Page, image: "/og.png", published: "2026-12-11", doi: None },
-    PageInfo { path: "/docs/verification/", name: "Verification, Proofs & Privacy | Omega Documentation", what: "Verify SHA-256 receipts offline, inspect Lean 4 zero-sorry proof gates, check zero-tracking privacy in DevTools, and review Apache-2.0 WITH LLVM-exception licensing.", section: Section::Start, kind: Kind::Page, image: "/og.png", published: "2026-12-11", doi: None },
+    PageInfo { path: "/docs/verification/", name: "Verification, Proofs & Privacy | Omega Documentation", what: "Verify SHA-256 receipts offline, inspect Lean 4 zero-sorry proof gates, check zero-tracking privacy in DevTools, and review MIT licensing.", section: Section::Start, kind: Kind::Page, image: "/og.png", published: "2026-12-11", doi: None },
     // About the engineer: drakestapleton.com, merged here on 2026-10-26 (components::engineer, public/data/engineer.json).
     PageInfo { path: "/engineer/", name: "About the engineer", what: "The personal project record of Drake Stapleton, Freedom Fighter, AI Architect & Operator: model training, research, Atlas, and what my generation can build with AI.", section: Section::Engineer, kind: Kind::Collection, image: "/og.png", published: "2026-10-26", doi: None },
     PageInfo { path: "/engineer/path/", name: "AI Architect Career Path", what: "Follow Drake Stapleton, an engineer who builds by directing AI agents and holds them to proof, from R&D labs through manufacturing engineering to AI architecture.", section: Section::Engineer, kind: Kind::Page, image: "/og.png", published: "2026-10-26", doi: None },
@@ -191,7 +191,7 @@ pub const PAGES: &[PageInfo] = &[
     PageInfo { path: "/engineer/works/atlas-symphony/", name: "Atlas Symphony", what: "Atlas Symphony is the named process for exclusive lanes, a gatekeeper, cost-aware model routing, and an operator who still owns the final GO.", section: Section::Engineer, kind: Kind::Article, image: "/og.png", published: "2026-10-26", doi: None },
     PageInfo { path: "/engineer/works/beltbrain/", name: "BeltBrain", what: "BeltBrain is a local-first decision engine for planning, inventory intelligence, and execution on a durable system of record.", section: Section::Engineer, kind: Kind::Article, image: "/og.png", published: "2026-10-26", doi: None },
     PageInfo { path: "/engineer/works/chatgpt-vs-aien/", name: "What Aien does", what: "Aien runs work on my own machine, checks the results, and keeps receipts of what happened.", section: Section::Engineer, kind: Kind::Article, image: "/og.png", published: "2026-10-26", doi: None },
-    PageInfo { path: "/engineer/works/cudaplusplus/", name: "CUDA++", what: "CUDA++ is the GPU half of Omega, under Apache-2.0 with the LLVM exception, plus the motor, on the NVIDIA GB10. This is how I built it.", section: Section::Engineer, kind: Kind::Article, image: "/og.png", published: "2026-10-26", doi: None },
+    PageInfo { path: "/engineer/works/cudaplusplus/", name: "CUDA++", what: "CUDA++ is the GPU half of Omega, under MIT, plus the motor, on the NVIDIA GB10. This is how I built it.", section: Section::Engineer, kind: Kind::Article, image: "/og.png", published: "2026-10-26", doi: None },
     PageInfo { path: "/engineer/works/defiantmob/", name: "DefiantMob", what: "DefiantMob is production operator software for member operations, ledgers, training-desk automation, and payout tracking.", section: Section::Engineer, kind: Kind::Article, image: "/og.png", published: "2026-10-26", doi: None },
     PageInfo { path: "/engineer/works/dhg-hive/", name: "DHG Hive", what: "DHG Hive is the community platform and toolbox where the hive operating pattern took shape and later settled inside Atlas.", section: Section::Engineer, kind: Kind::Article, image: "/og.png", published: "2026-10-26", doi: None },
     PageInfo { path: "/engineer/works/endless-symphony/", name: "The Endless Symphony", what: "The Endless Symphony is my system for building software with AI agents. AI does the building, every claim earns its place with a check, the test is written before the fix, and everything is verified twice. The models change. The Symphony remains.", section: Section::Engineer, kind: Kind::Article, image: "/og.png", published: "2026-10-26", doi: None },
@@ -201,7 +201,7 @@ pub const PAGES: &[PageInfo] = &[
     PageInfo { path: "/engineer/works/the-continuation-test/", name: "The Continuation Test", what: "A proposal for the evaluation of machine intelligence. Can a machine take up its position on the spectrum and keep moving? Includes the first measured run.", section: Section::Engineer, kind: Kind::Article, image: "/og.png", published: "2026-10-26", doi: None },
     PageInfo { path: "/engineer/works/chatgpt-vs-aien/infographic/", name: "How Aien works", what: "An infographic of Aien: goals, plans, capability-controlled execution, measurement, verification, receipts, and durable memory.", section: Section::Engineer, kind: Kind::Page, image: "/og.png", published: "2026-10-26", doi: None },
     PageInfo { path: "/glossary/", name: "Glossary", what: "The terms AienOS uses in its own sense, each linked to the page where it does real work.", section: Section::Optional, kind: Kind::Page, image: "/og.png", published: "2026-10-23", doi: None },
-    PageInfo { path: "/licensing/", name: "Licensing", what: "One uniform open-source license for first-party Sovereign Intelligence, AienOS, Omega, and Interplane code: Apache-2.0 WITH LLVM-exception. Anyone may use the code and project names freely, including commercially, without claiming exclusive ownership over the names.", section: Section::Optional, kind: Kind::Page, image: "/og.png", published: "2026-10-01", doi: None },
+    PageInfo { path: "/licensing/", name: "Licensing", what: "Find the Omega, AienOS, Interplane and related software you can use under MIT. Check the exact release, read the license and see which notices to keep.", section: Section::Optional, kind: Kind::Page, image: "/og.png", published: "2026-10-01", doi: None },
 ];
 
 /// One machine-readable file: path, purpose, schema hint, how often it changes, media type.
@@ -857,7 +857,7 @@ fn xml(s: &str) -> String {
 
 fn atom_head(title: &str, subtitle: &str, self_path: &str, updated: &str) -> String {
     format!(
-        "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<feed xmlns=\"http://www.w3.org/2005/Atom\">\n  <title>{}</title>\n  <subtitle>{}</subtitle>\n  <link href=\"{HOST}{self_path}\" rel=\"self\" type=\"application/atom+xml\"/>\n  <link href=\"{HOST}/\" rel=\"alternate\" type=\"text/html\"/>\n  <id>{HOST}{self_path}</id>\n  <updated>{updated}</updated>\n  <author><name>{}</name><uri>{AUTHOR_URL}</uri></author>\n  <rights>{LICENSE_NAME}</rights>\n  <icon>{HOST}/logo.png</icon>\n  <logo>{HOST}/og.png</logo>\n",
+        "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<feed xmlns=\"http://www.w3.org/2005/Atom\">\n  <title>{}</title>\n  <subtitle>{}</subtitle>\n  <link href=\"{HOST}{self_path}\" rel=\"self\" type=\"application/atom+xml\"/>\n  <link href=\"{HOST}/\" rel=\"alternate\" type=\"text/html\"/>\n  <id>{HOST}{self_path}</id>\n  <updated>{updated}</updated>\n  <author><name>{}</name><uri>{AUTHOR_URL}</uri></author>\n  <rights>Apache-2.0 WITH LLVM-exception</rights>\n  <icon>{HOST}/logo.png</icon>\n  <logo>{HOST}/og.png</logo>\n",
         xml(title), xml(subtitle), xml(AUTHOR)
     )
 }

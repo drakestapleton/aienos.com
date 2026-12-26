@@ -257,7 +257,7 @@ def card(file, kicker, claim, sub, address):
         bx = 72
         fb = font(MONO, 17)
         for label, col in (
-            ("Apache-2.0 WITH LLVM-exception", STRAND_D),
+            ("MIT", STRAND_D),
             ("Zero tracking", ACCENT),
             ("Receipts over claims", STRAND_C),
         ):

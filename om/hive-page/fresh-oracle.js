@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // Read-only verification oracle; no code/IR/wasm generation.
 'use strict';
 const fs = require('node:fs');

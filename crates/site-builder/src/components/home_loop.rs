@@ -173,7 +173,7 @@ pub fn render_home_loop() -> Markup {
                 div class="home-column" {
                     div class="home-badges" {
                         span class="badge badge-amber" { "Sovereign Intelligence 1.0" }
-                        span class="badge badge-blue" { "Open source · Apache-2.0 WITH LLVM-exception" }
+                        span class="badge badge-blue" { "Open source · MIT" }
                     }
 
                     p id="alpha-ships" class="home-lead-rest" {

@@ -23,13 +23,13 @@
                 "url": "https://interplane.io/drakestapleton/omega-mv",
                 "wellKnown": "https://interplane.io/drakestapleton/omega-mv/blob/main/.well-known/funding-manifest-urls"
             },
-            "licenses": ["spdx:Apache-2.0"],
+            "licenses": ["spdx:MIT"],
             "tags": ["programming-language", "compiler", "systems-programming", "bootstrapping"]
         },
         {
             "guid": "cudaplusplus",
             "name": "CUDA++",
-            "description": "My own GPU machine-code toolchain, runtime and driver client for the NVIDIA DGX Spark (GB10, sm_121), built without the CUDA toolkit. Other NVIDIA GPUs are not supported yet. Licensed Apache-2.0 with the LLVM exception.",
+            "description": "My own GPU machine-code toolchain, runtime and driver client for the NVIDIA DGX Spark (GB10, sm_121), built without the CUDA toolkit. Other NVIDIA GPUs are not supported yet. Licensed MIT.",
             "webpageUrl": {
                 "url": "https://www.aienos.com/cudaplusplus/"
             },
@@ -37,7 +37,7 @@
                 "url": "https://interplane.io/drakestapleton/CUDApp",
                 "wellKnown": "https://interplane.io/drakestapleton/CUDApp/blob/main/.well-known/funding-manifest-urls"
             },
-            "licenses": ["spdx:Apache-2.0"],
+            "licenses": ["spdx:MIT"],
             "tags": ["gpu", "compiler", "nvidia", "developer-tools"]
         }
     ],

@@ -587,7 +587,7 @@
   {
     "path": "/licensing/",
     "title": "Licensing",
-    "description": "One uniform open-source license for first-party Sovereign Intelligence, AienOS, Omega, and Interplane code: Apache-2.0 WITH LLVM-exception. Anyone may use the code and project names freely, including commercially, without claiming exclusive ownership over the names.",
+    "description": "Find the Omega, AienOS, Interplane and related software you can use under MIT. Check the exact release, read the license and see which notices to keep.",
     "area": "SI",
     "mode": "html",
     "source": "public/licensing/index.html",
@@ -1107,7 +1107,7 @@
   {
     "path": "/docs/verification/",
     "title": "Verification, Proofs & Privacy | Omega Documentation",
-    "description": "Verify SHA-256 receipts offline, inspect Lean 4 zero-sorry proof gates, check zero-tracking privacy in DevTools, and review Apache-2.0 WITH LLVM-exception licensing.",
+    "description": "Verify SHA-256 receipts offline, inspect Lean 4 zero-sorry proof gates, check zero-tracking privacy in DevTools, and review MIT licensing.",
     "area": "Discoveries",
     "mode": "render",
     "source": "",

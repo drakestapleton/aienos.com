@@ -7,8 +7,8 @@ unchanged copies bound by ../native.sha256, so their notes live here):
   rights in it are not ours to grant.
 - sky_data.c, sky_data.h, sky_data.txt: the data in them keeps its own terms
   (ESA Gaia CC BY-NC 3.0 IGO, OpenNGC CC BY-SA 4.0, Yale Bright Star
-  Catalogue, LIGO/Virgo GW150914); the code around the data is Apache-2.0.
-- Every other file: Apache-2.0 (text: ../LICENSE).
+  Catalogue, LIGO/Virgo GW150914); the first-party code around the data is MIT.
+- Other first-party code: MIT (text: ../LICENSE).
 
 The full statement, once, is the "black-hole intro" section of NOTICE at the
 repository root.

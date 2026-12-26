@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: MIT
 // Verification-only replay of the existing renderer oracle cases; no production use.
 import fs from 'node:fs';
 import path from 'node:path';

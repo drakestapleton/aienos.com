@@ -12,7 +12,7 @@ experience. Do not promote a source match to physical deployment evidence.
 
 Code licence: stated once, in this repository's NOTICE ("The black-hole intro"
 section), with its exceptions (native/flow.c and flow.h, the code in
-scene.wasm, the data below). om/allen-scene/LICENSE is the Apache License 2.0
+scene.wasm, the data below). om/allen-scene/LICENSE is the MIT License
 text that applies to the rest. Source offer for the AGPL scene.wasm: this
 directory is its complete corresponding source, published at
 https://interplane.io/drakestapleton/aienos.com/tree/main/om/allen-scene and

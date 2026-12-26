@@ -1,26 +1,30 @@
 AienOS website (aienos.com)
 Copyright 2024-2026 Drake Stapleton and AIEN Contributors
 
-Licensed under the Apache License, Version 2.0 with LLVM Exceptions.
+Drake Stapleton licenses the first-party software and its accompanying
+documentation in this revision under the MIT License in LICENSE.
+
+This grant covers only rights held by Drake Stapleton. Earlier releases,
+other contributors' rights and separately licensed components retain their
+own terms. Keep their applicable notices. Trademarks, papers, standalone
+proofs, datasets, model weights, recordings and images remain separate.
 
 "AienOS", "Aien", "aienux", "Interplane", "Interplane Strand Exchange",
 "Omega Helix", "Omegese", "HopBot", and "Omega Studio" (TM) are trademarks
 or brand designations of M. Drake Stapleton.
-Section 6 of the Apache License, Version 2.0 does not grant trademark rights.
+The MIT License grants no trademark rights.
 
 The audio clips under public/aien/voice/ (*.mp3) are not covered by the
-Apache License. They are ElevenLabs Output generated on a paid ElevenLabs
+MIT License. They are ElevenLabs Output generated on a paid ElevenLabs
 Creator plan; their terms are recorded per clip in public/aien/voice/catalog.json
 and in README.md ("Aien's voice clips"). They must not be used to train,
 fine-tune or improve any AI model, or be included in a training dataset.
-The clip script text in catalog.json is under the Apache License above.
+The clip scripts in catalog.json retain their Apache-2.0 terms.
 
 The black-hole intro (the Allen scene engine: om/allen-scene/, its native/ C
 copies from aienux da55660, and public/allen/scene.om (a copy) and
-public/js/allen-scene.js (emitted from it)) is licensed under the plain Apache License,
-Version 2.0 (Drake, 2026-11-14): the Apache License 2.0 text at the top of
-LICENSE, without the LLVM Exceptions section that follows it. That text is
-byte-identical to the Omega repository's LICENSE. Exceptions:
+public/js/allen-scene.js (emitted from it)) is available under the MIT
+License for first-party software, with the exceptions below.
 - om/allen-scene/native/flow.c and flow.h are a fixed-point port of the
   stable-fluids code Jos Stam published with "Real-Time Fluid Dynamics for
   Games" (GDC 2003); we found no licence grant with that code. They are not
@@ -38,8 +42,10 @@ byte-identical to the Omega repository's LICENSE. Exceptions:
   CC BY-NC 3.0 IGO, OpenNGC under CC BY-SA 4.0, LIGO/Virgo GW150914 sky map)
   keeps its own terms; the Gaia part may not be used commercially and the
   OpenNGC part is ShareAlike. See om/allen-scene/provenance.txt.
-The intro's startup sound (om/allen-audio/, public/audio/allen-chirp.wav and
-public/js/allen-audio.js, ported from the same chirp.c) is part of the intro
-and under the same plain Apache-2.0. The pages that mount the scene stay
-under this repository's Apache-2.0 WITH LLVM-exception above.
+The source code for the intro sound (om/allen-audio/ and public/js/allen-audio.js)
+and the pages that mount the scene are available under MIT. The recording
+public/audio/allen-chirp.wav retains its existing Apache-2.0 terms.
 Per-file notes for native/ are in om/allen-scene/native/LICENSE-NOTES.txt.
+
+Applicable Apache license texts for separately marked material are in
+LICENSES/. They do not change the MIT grant for first-party software.

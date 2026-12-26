@@ -4,34 +4,77 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Licensing · AienOS</title>
-<meta name="description" content="One uniform open-source license for first-party Sovereign Intelligence, AienOS, Omega, and Interplane code: Apache-2.0 WITH LLVM-exception. Anyone may use the code and project names freely, including commercially, without claiming exclusive ownership over the names.">
+<meta name="description" content="Find the Omega, AienOS, Interplane and related software you can use under MIT. Check the exact release, read the license and see which notices to keep.">
 <link rel="canonical" href="https://www.aienos.com/licensing/">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/assets/site-nav.css">
+<link rel="stylesheet" href="/assets/site-tokens.css">
 <style>
-  :root {
-    --bg-base: var(--turing-night); --bg-surface: var(--turing-surface); --bg-card: var(--turing-card);
-    --border-subtle: var(--hairline); --accent-green: var(--turing-green); --accent-blue: var(--kicker-blue);
-    --text-primary: var(--turing-ink); --text-secondary: var(--turing-slate); --text-muted: var(--turing-muted);
-    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  #main-content:has(#license-guide) { width: min(68rem, 100% - 4rem); padding: 0; margin: auto; }
+  #license-guide {
+    --paper: var(--bg-base); --rule: var(--border-strong); --title: var(--turing-ink);
+    --copy: var(--turing-blue-77); --blue: var(--kicker-blue); --key: var(--kicker-blue);
+    --label: var(--turing-night); --tint: var(--bg-card); --art: var(--turing-blue-34);
+    max-width: 68rem; margin: auto; padding: 0 0 4rem; color: var(--title);
+    background: var(--paper); font: 1rem/1.6 var(--font-sans); text-align: left;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg-base); color: var(--text-primary); font-family: var(--font-sans); line-height: 1.6; }
-  .container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
-  main { padding: 64px 0 80px 0; }
-  .badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--accent-green); border: 1px solid var(--border-subtle); background: var(--bg-surface); border-radius: 999px; padding: 5px 12px; margin-bottom: 16px; }
-  h1 { font-size: 38px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 16px; }
-  h2 { font-size: 22px; font-weight: 700; margin: 40px 0 12px 0; }
-  p { color: var(--text-secondary); margin-bottom: 14px; font-size: 16px; }
-  a { color: var(--accent-green); }
-  .card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 24px 28px; margin: 20px 0; }
-  .row { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 14px 0; border-top: 1px solid var(--border-subtle); }
-  .row:first-child { border-top: none; padding-top: 0; }
-  .row:last-child { padding-bottom: 0; }
-  .repo { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--text-primary); }
-  .lic { font-family: var(--font-mono); font-size: 13px; color: var(--accent-green); }
-  .note { font-size: 14px; color: var(--text-muted); }
-  footer { border-top: 1px solid var(--border-subtle); padding: 24px 0; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+  #license-guide * { box-sizing: border-box; }
+  #license-guide :is(h1,h2,p,details,summary) { max-width: none; margin: 0; padding: 0; color: inherit; background: none; border: 0; }
+  #license-guide p { color: var(--copy); font: inherit; text-wrap: pretty; }
+  #license-guide a { color: var(--blue); text-underline-offset: .2em; }
+  #license-guide :is(a,summary):focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+  #license-guide .license-intro { display: grid; grid-template-columns: 1.5fr 1fr; align-items: center; gap: 2.5rem; padding: 3.5rem 0; }
+  #license-guide .edition { display: flex; align-items: center; gap: 1rem; font: 600 .75rem/1.4 var(--font-sans); text-transform: uppercase; letter-spacing: .18em; color: var(--blue); }
+  #license-guide time { padding-left: 1rem; border-left: 1px solid var(--rule); font: 400 .75rem/1.4 var(--font-mono); letter-spacing: .015em; color: var(--copy); text-transform: none; }
+  #license-guide h1 { font: 700 clamp(2.25rem, 5.3vw, 4.25rem)/1.08 var(--font-sans); letter-spacing: -.045em; margin: 1.25rem 0; }
+  #license-guide .intro-copy { font-size: 1.125rem; line-height: 1.65; max-width: 34rem; }
+  #license-guide .downloads { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+  #license-guide .downloads a { display: inline-flex; align-items: center; justify-content: center; gap: .625rem; min-height: 3rem; padding: .75rem 1.25rem; border-radius: .5rem; border: 1px solid var(--rule); color: var(--title); text-decoration: none; font: 600 .9375rem/1.5 var(--font-sans); transition: background-color .15s; }
+  #license-guide .downloads a:first-child { color: var(--label); background: var(--key); border-color: var(--key); }
+  #license-guide .downloads a:hover { background: var(--tint); border-color: var(--blue); color: var(--blue); }
+  #license-guide .plate { width: 100%; max-width: 27rem; height: auto; justify-self: center; }
+  #license-guide .terms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; border-block: 1px solid var(--rule); padding: 2.5rem 0; }
+  #license-guide .terms svg { display: block; color: var(--blue); margin-bottom: 1.25rem; }
+  #license-guide h2 { font: 650 1.25rem/1.4 var(--font-sans); letter-spacing: -.02em; margin-bottom: .625rem; }
+  #license-guide .limits { display: grid; grid-template-columns: calc((100% - 5rem) / 3) 1fr; gap: 2.5rem; padding-top: 2.5rem; }
+  #license-guide .limits p { margin: 0 0 1rem; }
+  #license-guide details { border-radius: 0; border-top: 1px solid var(--rule); }
+  #license-guide summary { display: flex; align-items: center; justify-content: space-between; list-style: none; cursor: pointer; font-weight: 600; min-height: 3.5rem; }
+  #license-guide summary::-webkit-details-marker { display: none; }
+  #license-guide summary::after { content: "+"; font: 1.25rem var(--font-mono); color: var(--blue); }
+  #license-guide details[open] summary::after { content: "−"; }
+  #license-guide summary:hover { color: var(--blue); }
+  #license-guide code { color: inherit; background: none; padding: 0; border: 0; font-family: var(--font-mono); }
+  @media (max-width: 60rem) {
+    #license-guide .license-intro { grid-template-columns: 1.7fr 1fr; gap: 1rem; }
+    #license-guide .terms, #license-guide .limits { gap: 1.5rem; }
+    #license-guide .downloads a { padding-inline: .875rem; }
+  }
+  @media (max-width: 48rem) {
+    #main-content:has(#license-guide) { width: calc(100% - 2.5rem); }
+    #license-guide { padding-bottom: 2rem; }
+    #license-guide .license-intro { position: relative; display: block; padding: 2.5rem 0 2rem; }
+    #license-guide .plate { position: absolute; width: 6rem; right: 0; top: 2rem; }
+    #license-guide .edition { align-items: start; flex-direction: column; gap: .25rem; }
+    #license-guide time { padding: 0; border: 0; }
+    #license-guide h1 { margin: 2rem 0 1rem; }
+    #license-guide .intro-copy { font-size: 1rem; }
+    #license-guide .downloads { margin-top: 1.5rem; }
+    #license-guide .terms, #license-guide .limits { display: block; padding: 1.5rem 0 0; }
+    #license-guide .terms > div { padding: 0 0 1.5rem 2.75rem; position: relative; }
+    #license-guide .terms svg { position: absolute; left: 0; top: .125rem; width: 1.5rem; height: 1.5rem; }
+    #license-guide h2 { font-size: 1.125rem; margin-bottom: .375rem; }
+  }
+  @media (max-width: 32rem) { #license-guide .downloads a { width: 100%; } }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme]) #license-guide { --paper: var(--turing-white); --title: var(--turing-night); --copy: var(--turing-blue-22); --rule: var(--turing-blue-91-2); --blue: var(--turing-blue-34); --key: var(--turing-blue-34); --label: var(--turing-white); --tint: var(--turing-blue-91-2); }
+  }
+  [data-theme="light"] #license-guide { --paper: var(--turing-white); --title: var(--turing-night); --copy: var(--turing-blue-22); --rule: var(--turing-blue-91-2); --blue: var(--turing-blue-34); --key: var(--turing-blue-34); --label: var(--turing-white); --tint: var(--turing-blue-91-2); }
+  [data-theme="contrast"] #license-guide { --copy: var(--turing-white); --rule: var(--turing-white); --title: var(--turing-white); --paper: var(--turing-black); }
+  body.site:has(main.restored-main #license-guide) { background: var(--bg-base); }
+  @media (prefers-color-scheme: light) { :root:not([data-theme]) body.site:has(main.restored-main #license-guide) { background: var(--turing-white); } }
+  [data-theme="light"] body.site:has(main.restored-main #license-guide) { background: var(--turing-white); }
+  @media (forced-colors: active) { #license-guide .plate { visibility: hidden; } }
 </style>
 <link rel="stylesheet" href="/assets/turing-look.css">
 <script defer src="/js/turing-look.js"></script>
@@ -40,41 +83,95 @@
 <!-- Shared six-section site header (NARR-NAV). Keep in sync with crates/site-builder/src/components/navbar.rs; a test checks the six links. -->
 <header class="aien-header"><div class="aien-header-inner"><a class="aien-brand" href="/" aria-label="AienOS PERSISTENT MACHINE INTELLIGENCE: home"><span class="aien-brand-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg></span><span class="aien-brand-copy"><span class="aien-brand-name">AienOS</span><span class="aien-brand-tag">PERSISTENT MACHINE INTELLIGENCE</span></span></a><nav class="aien-nav aien-nav-bar" aria-label="Primary navigation"><ul class="aien-nav-primary"><li><a class="aien-nav-link" href="/machine/">The Machine</a></li><li><a class="aien-nav-link" href="/turing/">The Turing</a></li><li><a class="aien-nav-link" href="/experiments/">Experiments</a></li><li><a class="aien-nav-link" href="/discovery/">Scientific Discovery</a></li><li><a class="aien-nav-link" href="/evidence/">Evidence</a></li><li><a class="aien-nav-link" href="/philosophy/">Philosophy</a></li></ul><details class="aien-nav-more"><summary class="aien-nav-more-button"><span class="aien-nav-more-wide">More</span><span class="aien-nav-more-narrow">Menu</span></summary><div class="aien-nav-panel"><ul class="aien-nav-sections" aria-label="Sections"><li><a class="aien-nav-minor" href="/machine/">The Machine</a></li><li><a class="aien-nav-minor" href="/turing/">The Turing</a></li><li><a class="aien-nav-minor" href="/experiments/">Experiments</a></li><li><a class="aien-nav-minor" href="/discovery/">Scientific Discovery</a></li><li><a class="aien-nav-minor" href="/evidence/">Evidence</a></li><li><a class="aien-nav-minor" href="/philosophy/">Philosophy</a></li></ul><ul class="aien-nav-secondary" aria-label="More"><li><a class="aien-nav-minor" href="/alpha/">Sovereign Intelligence</a></li><li><a class="aien-nav-minor" href="/start/">Start here</a></li><li><a class="aien-nav-minor" href="/omega/">Omega</a></li><li><a class="aien-nav-minor" href="/cudaplusplus/">CUDA++</a></li><li><a class="aien-nav-minor" href="/now/">Now</a></li><li><a class="aien-nav-minor" href="/progress/">Progress</a></li><li><a class="aien-nav-minor" href="/blog">Blog</a></li><li><a class="aien-nav-minor" href="/#follow">Follow</a></li><li><a class="aien-nav-minor" href="https://interplane.io/drakestapleton">Forge</a></li></ul></div></details><ul class="aien-nav-secondary aien-nav-reach" aria-label="Reach me"><li><a class="aien-x-link aien-x-button" href="https://x.com/drakestapleton" target="_blank" rel="me noopener noreferrer" aria-label="Contact me on X (@drakestapleton)" title="Contact me on X (@drakestapleton)"><svg class="aien-x-mark" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></li></ul></nav></div></header>
 <main>
-  <div class="container">
-    <div class="badge">OPEN SOURCE</div>
-    <h1>Licensing, stated once</h1>
-    <p>Anyone is free to use, modify, redistribute, and sell products or services built with this software, including commercially, as long as M. Drake Stapleton's attribution and the original LICENSE and NOTICE files stay intact. First-party Sovereign Intelligence, AienOS, Omega, and Interplane code repositories hosted at <a href="https://interplane.io/drakestapleton">interplane.io/drakestapleton</a> are licensed uniformly under the <strong style="color: var(--text-primary);">Apache License, Version 2.0 with LLVM Exceptions (Apache-2.0 WITH LLVM-exception)</strong>, pinned byte-for-byte to canonical LICENSE SHA-256 <code>c4cdd93ac70fe25b664c71dff5380032ad3d6b0b4474c43ad4d0edf7c7881fb2</code> (unified 2026-11-28). Each repository's root LICENSE (and NOTICE) file is the controlling legal text, consistent with the <a href="https://interplane.io/terms/">Interplane Terms of Use</a>.</p>
-
-    <div class="card">
-      <div class="row">
-        <span class="repo">First-party code repositories (<a href="https://interplane.io/drakestapleton/omega-mv" style="color: inherit;">omega-mv</a>, <a href="https://interplane.io/drakestapleton/sovereign-intelligence" style="color: inherit;">sovereign-intelligence</a>, <a href="https://interplane.io/drakestapleton/aienux" style="color: inherit;">aienux</a>, <code>omega-helix</code>, <a href="https://interplane.io/drakestapleton/omega-harness" style="color: inherit;">omega-harness</a>, <code>omega-verdant</code>, <a href="https://interplane.io/drakestapleton/interplane.io" style="color: inherit;">interplane.io</a>, <code>interplane-forge</code>, <a href="https://interplane.io/drakestapleton/aienos.com" style="color: inherit;">aienos.com</a>, and companion <code>omega-*</code> / <code>aien-*</code> code repositories; <a href="https://interplane.io/drakestapleton/aienos.com/blob/main/LICENSE" style="color: inherit;">canonical LICENSE</a>)</span>
-        <span class="lic">Apache-2.0 WITH LLVM-exception</span>
+  <div id="license-guide">
+    <div class="license-intro">
+      <div>
+        <div class="edition">Open source <time datetime="2026-12-26">26 December 2026</time></div>
+        <h1>The MIT License</h1>
+        <p class="intro-copy">I, Drake Stapleton, release my software and bundled documentation under MIT. This grant covers the listed versions of Omega, AienOS, Interplane and related projects.</p>
+        <div class="downloads">
+          <a href="/licensing/LICENSE.txt" download>
+            <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+            Download license
+          </a>
+          <a href="/licensing/snapshots.tsv" download>
+            <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9 9v11"/></svg>
+            Get version list (TSV)
+          </a>
+        </div>
       </div>
-      <div class="row">
-        <span class="repo">Academic papers, forks &amp; upstream mirrors (published papers such as <code>hive-not-swarm</code> under CC BY 4.0, plus upstream mirrors and forks such as <code>zlib</code>, <code>zstd</code>, <code>lz4</code>, <code>cJSON</code>, <code>ggml</code>, <code>sqlite</code>, <code>lua</code>, <code>klib</code>, <code>git</code>, and Latin Modern fonts under the GUST Font License)</span>
-        <span class="lic">Keep their own / upstream terms</span>
+      <svg class="plate" aria-hidden="true" viewBox="0 0 424 352" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="guide-grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1" fill="var(--copy)" opacity=".3"/></pattern>
+          <pattern id="guide-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(36)"><path d="M0 0V6" stroke="var(--turing-blue-91)"/></pattern>
+          <clipPath id="sheet-clip"><path d="M118 31h160l48 48v232H118Z"/></clipPath>
+          <path id="fiber" d="M83 268C136 197 177 333 230 266S290 192 367 241"/>
+          <g id="grooves" stroke="var(--art)" stroke-width="1.3">
+            <use href="#fiber"/><use href="#fiber" y="4"/><use href="#fiber" y="8"/><use href="#fiber" y="12"/><use href="#fiber" y="16"/>
+          </g>
+        </defs>
+        <path d="M0 0H424V352H0Z" fill="url(#guide-grid)"/>
+        <path d="M16 24h16m-8-8v16m368-8h16m-8-8v16M16 328h16m-8-8v16m368-8h16m-8-8v16" stroke="var(--blue)" stroke-width="1.5"/>
+        <g transform="rotate(-12 198 178)">
+          <rect x="80" y="47" width="212" height="274" rx="3" fill="var(--art)"/>
+          <rect x="80" y="47" width="212" height="274" rx="3" fill="url(#guide-hatch)" opacity=".6"/>
+          <rect x="89" y="56" width="194" height="256" rx="1" stroke="var(--turing-blue-91)"/>
+        </g>
+        <g transform="rotate(-3 210 170)">
+          <rect x="98" y="32" width="210" height="276" rx="3" fill="var(--turing-blue-71)" stroke="var(--art)" stroke-width="1.5"/>
+          <path d="M106 91v132" stroke="var(--turing-blue-22)" stroke-width="2"/>
+        </g>
+        <g transform="rotate(8 222 171)">
+          <path d="M118 31h160l48 48v232H118Z" fill="var(--turing-ink)" stroke="var(--turing-blue-77)" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M278 31v48h48" fill="var(--turing-blue-91)" stroke="var(--turing-blue-77)" stroke-linejoin="round"/>
+          <path d="M143 68v-8h9m6 0h36" stroke="var(--art)" stroke-width="2"/>
+          <path d="M143 129V89l17 25 17-25v40m15-40h22m-11 0v40m-11 0h22m8-40h36m-18 0v40" stroke="var(--turing-blue-10)" stroke-width="8" stroke-linejoin="round"/>
+          <path d="M143 149h157" stroke="var(--art)" stroke-width="2"/>
+          <path d="M143 167h145m-145 10h112m9 0h36m-157 10h32m9 0h106m-147 10h132m-132 10h83" stroke="var(--turing-blue-44)" stroke-width="3"/>
+          <g clip-path="url(#sheet-clip)"><use href="#grooves"/><use href="#grooves" y="20"/><use href="#grooves" y="40"/><use href="#grooves" y="60"/><use href="#grooves" y="80"/></g>
+        </g>
+      </svg>
+    </div>
+    <div class="terms">
+      <div>
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 7-5 5 5 5m12-10 5 5-5 5M15 3 9 21"/></svg>
+        <h2>Use and share</h2>
+        <p>You can use, modify, share and sell the covered software, including in commercial products. You may choose MIT alone even if the listed version names SRCL or Apache.</p>
       </div>
-      <div class="row">
-        <span class="repo">Archived media &amp; scene exceptions inside <code>aienos.com</code> (<a href="https://interplane.io/drakestapleton/aienos.com/blob/main/NOTICE" style="color: inherit;">NOTICE</a>): archived <a href="https://interplane.io/drakestapleton/aienos.com/tree/main/om/allen-scene" style="color: inherit;">om/allen-scene</a> (<code>flow.c</code>/<code>flow.h</code>/<code>public/allen/scene.wasm</code> AGPL-3.0-or-later with Jos Stam's GDC 2003 caveat; ESA Gaia CC BY-NC 3.0 IGO; OpenNGC CC BY-SA 4.0) and archived <code>public/aien/voice/*.mp3</code> clips (ElevenLabs Output, not permitted for AI model training)</span>
-        <span class="lic">Per NOTICE</span>
+      <div>
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3a1 1 0 0 1-1-1V4a2 2 0 0 1 2-2h11a1 1 0 0 1 1 1v1m-4 9h5m-5 4h3"/></svg>
+        <h2>Keep the notice</h2>
+        <p>Include the copyright and permission notice from the <a href="/licensing/LICENSE.txt">full license</a> in all copies or substantial portions of the software. Keep any separate notices required by other components.</p>
+      </div>
+      <div>
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M1 12h6m10 0h6"/></svg>
+        <h2>Check your version</h2>
+        <p>Find your project in the version list and match the full Git commit to your copy. Identical copies qualify wherever you got them. Later changes keep their own terms.</p>
       </div>
     </div>
-    <p class="note">The LICENSE and NOTICE files inside each repository are always the controlling legal text. See also <a href="/privacy/">Privacy, Terms &amp; Defense</a> and the <a href="https://interplane.io/terms/">Interplane Terms of Use</a>.</p>
-
-    <h2>Commercial use, attribution &amp; project names</h2>
-    <p>Anyone is welcome to use, modify, redistribute, and sell products or services built on this codebase freely, including commercially. All that is asked is keeping M. Drake Stapleton's attribution and the original LICENSE and NOTICE files with the work. You are also free to reference the project names (<strong style="color: var(--text-primary);">AienOS</strong>, <strong style="color: var(--text-primary);">Aien</strong>, <strong style="color: var(--text-primary);">aienux</strong>, <strong style="color: var(--text-primary);">Interplane</strong>, <strong style="color: var(--text-primary);">Interplane Strand Exchange</strong>, <strong style="color: var(--text-primary);">Omega Helix</strong>, <strong style="color: var(--text-primary);">Omegese</strong>, <strong style="color: var(--text-primary);">HopBot</strong>, and <strong style="color: var(--text-primary);">Omega Studio&trade;</strong>) freely; Section 6 simply prevents anyone from claiming exclusive ownership over those names to lock others out or misrepresenting third-party work as officially endorsed by M. Drake Stapleton.</p>
-
-    <h2>Why Apache-2.0 WITH LLVM-exception</h2>
-    <p>Apache-2.0 permits unrestricted personal and commercial use, modification, and redistribution with attribution, an explicit patent grant, and NOTICE preservation. The LLVM Exceptions waive Apache-2.0 Sections 4(a), 4(b), and 4(d) for portions embedded in compiled object code so programs built with Omega ship under terms chosen by their author, and resolve Apache-2.0/GPLv2 conflicts at kernel boundaries. Read the controlling text in the <a href="https://interplane.io/drakestapleton/aienos.com/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">canonical LICENSE file</a>.</p>
-
-    <h2>History</h2>
-    <p>Earlier iterations used SRCL-1.0 (before 2026-09-23), AGPL-3.0-or-later, and plain Apache-2.0 across different repositories. On 2026-11-28 first-party code repositories were unified onto Apache-2.0 WITH LLVM-exception with a uniform Section 6 trademark NOTICE. Whenever an older badge, page, or PDF conflicts with a repository's LICENSE file, the repository's LICENSE file governs.</p>
-
-    <p style="margin-top: 32px;"><a href="/">Back to the homepage</a></p>
+    <div class="limits">
+      <h2>Scope and exceptions</h2>
+      <div>
+        <p>This grant covers my rights in the listed source code, build tools, compiled programs and accompanying documentation. Existing grants remain available.</p>
+        <p>Other contributors’ work, third-party assets and dependencies keep their own terms. Papers, standalone proofs, datasets, model weights, recordings, images and other media are excluded.</p>
+        <details>
+          <summary>How to read the version list</summary>
+          <p>Open the tab-separated file in a spreadsheet. Each row gives the hosting service, project, branch and exact commit in the <code>drakestapleton</code> account. A branch can change over time. The commit identifies the version this grant covers.</p>
+        </details>
+        <details>
+          <summary>Website code, data and voice clips</summary>
+          <p>The <a href="https://interplane.io/drakestapleton/aienos.com/blob/main/NOTICE">website notice</a> details the archived voice clips, astronomical data and <a href="https://interplane.io/drakestapleton/aienos.com/tree/main/om/allen-scene">scene source</a>. The existing terms and Jos Stam’s rights in the underlying code still apply to <code>flow.c</code>, <code>flow.h</code> and <code>scene.wasm</code>. The voice clips may not be used for model training.</p>
+        </details>
+        <details>
+          <summary>Names and trademarks</summary>
+          <p>Trademark notices remain in effect. This grant gives no trademark rights or endorsement. You can still refer to AienOS, Aien, aienux, Interplane, Interplane Strand Exchange, Omega Helix, Omegese, HopBot and Omega Studio&trade; by name.</p>
+        </details>
+      </div>
+    </div>
   </div>
 </main>
 <footer>
-  <div class="container">SOVEREIGN INTELLIGENCE &copy; 2026 &middot; APACHE-2.0 WITH LLVM-EXCEPTION &middot; RECEIPTS OVER CLAIMS</div>
+  <div class="container">SOVEREIGN INTELLIGENCE &copy; 2026 &middot; DRAKE STAPLETON</div>
 </footer>
 </body>
 </html>

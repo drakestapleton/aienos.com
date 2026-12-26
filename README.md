@@ -1,6 +1,6 @@
 # AienOS Web Platform (aienos.com)
 
-[![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/License-Apache--2.0%20WITH%20LLVM--exception-blue.svg)](LICENSE)
+[MIT License](LICENSE)
 Source: this repository, `aienos.com`, moving to [Interplane](https://interplane.io/), my own forge, where the source can be read; there is no one-command download yet. Report issues by email to drake@aienos.com, not GitHub issues.
 
 The source of the AienOS website. Seeded Omega builds the pages, the Rust oracle verifies them, SiteHub on my own hardware serves them, and the nginx edge adds Markdown negotiation and the opt-in live Hive feed. Deploys never use GitHub Pages.
@@ -223,7 +223,7 @@ Playback starts only after a visitor turns voice on with a click; nothing autopl
 
 ## License
 
-Licensed under the Apache License, Version 2.0 with LLVM Exceptions. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Project values live in the nonbinding COVENANT.md of the retired `aien-sovereign-core` repository, which grants and restricts no legal rights. The black-hole intro has its own licence terms; [NOTICE](NOTICE) states them.
+First-party software and bundled docs are licensed under the [MIT License](LICENSE) (see [NOTICE](NOTICE)). Project values live in the nonbinding COVENANT.md of the retired `aien-sovereign-core` repository, which grants and restricts no legal rights. The black-hole intro has its own licence terms; [NOTICE](NOTICE) states them.
 
 ## Project progress dashboard
 
