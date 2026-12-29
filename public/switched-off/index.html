@@ -22,30 +22,26 @@
 <a class="button" href="https://github.com/drakestapleton/omega-droids">Strand Exchange</a>
 <a class="button button-secondary" href="https://omegese.com/">Try Omega online</a>
 <a class="button button-secondary" href="https://omegese.com/">Omega Knowledge Base</a>
-<a class="button button-secondary" href="https://omegese.com/" download>Windows WSL 2 / x86-64 (.tar.gz)</a>
-<a class="button button-secondary" href="https://omegese.com/" download>Omega compiler (Arm64 Linux)</a>
-<a class="button button-secondary" href="https://github.com/drakestapleton/omega-mv" download>GB10 Native Demo</a>
+<a class="button button-secondary" href="https://omegese.com/downloads/latest/omc-linux-x86_64" download>Windows WSL 2 / x86-64</a>
+<a class="button button-secondary" href="https://omegese.com/downloads/latest/omc-linux-arm64" download>Omega compiler (Arm64 Linux)</a>
 <a class="button button-secondary" href="https://omegese.com/">Omega Studio &amp; install</a>
 </div>
-<p>No Apple or Microsoft signing tax: on macOS Apple Silicon, install via Homebrew or Terminal so macOS does not attach a browser quarantine warning. On Windows 10/11, install inside WSL 2 (<code>wsl</code>; run <code>wsl --install</code> once in PowerShell if needed) so Windows SmartScreen never blocks the binary. Every installer verifies SHA-256 digests before linking <code>omc</code>.</p>
-<pre tabindex="0"><code># macOS Apple Silicon via Homebrew (SHA-256 verified, zero Gatekeeper warning)
-brew tap drakestapleton/omega https://github.com/drakestapleton/omega-compiler.git
-brew install drakestapleton/omega/omc
-
-# macOS Apple Silicon via Terminal curl (installs ~/.local/bin/omc)
-curl -fsSLO https://omegese.com/
-curl -fsSLO https://omegese.com/
-sh install-omega-dbc6fed8c-macos-arm64.sh omega-compiler-dbc6fed8c-macos-arm64.tar.gz
+<p>No Apple or Microsoft signing tax: on macOS Apple Silicon, install from Terminal so macOS does not attach a browser quarantine warning. On Windows 10/11, install inside WSL 2 (<code>wsl</code>; run <code>wsl --install</code> once in PowerShell if needed) so Windows SmartScreen never blocks the binary. Every installer verifies SHA-256 digests before linking <code>omc</code>.</p>
+<pre tabindex="0"><code># macOS Apple Silicon via Terminal curl (installs ~/.local/bin/omc)
+curl -fsSLO https://omegese.com/downloads/latest/omc-macos-arm64
+curl -fsSLO https://omegese.com/downloads/latest/SHA256SUMS.txt
+curl -fsSLO https://omegese.com/downloads/latest/install-omega-macos.sh
+sh install-omega-macos.sh omc-macos-arm64 SHA256SUMS.txt
 
 # Windows 10/11 (inside WSL 2) or x86-64 Linux (zero SmartScreen warning)
-curl -fsSLO https://omegese.com/
-curl -fsSLO https://omegese.com/
-sh install-omega-dbc6fed8c-x86_64.sh omega-compiler-dbc6fed8c-linux-x86_64.tar.gz
+curl -fsSLO https://omegese.com/downloads/latest/omc-linux-x86_64
+curl -fsSL https://omegese.com/downloads/latest/SHA256SUMS.txt | grep omc-linux-x86_64 | sha256sum -c
+install -Dm755 omc-linux-x86_64 ~/.local/bin/omc
 
 # Arm64 Linux via Terminal curl (installs ~/.local/bin/omc)
-curl -fsSLO https://omegese.com/
-curl -fsSLO https://omegese.com/
-sh install-omega-dbc6fed8c.sh omega-compiler-dbc6fed8c-linux-aarch64.tar.gz
+curl -fsSLO https://omegese.com/downloads/latest/omc-linux-arm64
+curl -fsSL https://omegese.com/downloads/latest/SHA256SUMS.txt | grep omc-linux-arm64 | sha256sum -c
+install -Dm755 omc-linux-arm64 ~/.local/bin/omc
 
 # Clone Sovereign Intelligence, Omega, aienux kernel, and Omega Helix directly from GitHub
 git clone https://github.com/drakestapleton/sovereign-intelligence.git
