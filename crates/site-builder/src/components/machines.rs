@@ -224,8 +224,8 @@ fn url_is_allowed(url: &str) -> bool {
     };
     let host = host.split('@').next_back().unwrap_or(host);
     let host = host.split(':').next().unwrap_or(host);
-    // My own record lives on the forge; GitHub is never a source link.
-    if (host == "interplane.io" && path.starts_with("/drakestapleton/"))
+    // My own record lives in my GitHub account; no other GitHub address is a source link.
+    if (host == "github.com" && path.starts_with("/drakestapleton/"))
         || (host == "aienos.com" && path.starts_with("/forge/drakestapleton/"))
     {
         return true;
@@ -2390,16 +2390,16 @@ mod tests {
     fn every_row_has_a_public_link() {
         let d = data();
         for m in &d.machines {
-            assert!(m.link.starts_with("https://interplane.io/drakestapleton/") || crate::forge::valid_repo_link(&m.link), "{}: {}", m.id, m.link);
+            assert!(m.link.starts_with("https://github.com/drakestapleton/") || crate::forge::valid_repo_link(&m.link), "{}: {}", m.id, m.link);
             for l in &m.more {
-                assert!(l.link.is_empty() || l.link.starts_with("https://interplane.io/drakestapleton/") || crate::forge::valid_repo_link(&l.link), "{}: {}", m.id, l.link);
+                assert!(l.link.is_empty() || l.link.starts_with("https://github.com/drakestapleton/") || crate::forge::valid_repo_link(&l.link), "{}: {}", m.id, l.link);
             }
         }
         for s in &d.speeds {
-            assert!(s.link.starts_with("https://interplane.io/drakestapleton/") || crate::forge::valid_repo_link(&s.link), "{}: {}", s.id, s.link);
+            assert!(s.link.starts_with("https://github.com/drakestapleton/") || crate::forge::valid_repo_link(&s.link), "{}: {}", s.id, s.link);
         }
         for c in &d.ceilings {
-            assert!(c.link.starts_with("https://interplane.io/drakestapleton/") || crate::forge::valid_repo_link(&c.link), "{}: {}", c.id, c.link);
+            assert!(c.link.starts_with("https://github.com/drakestapleton/") || crate::forge::valid_repo_link(&c.link), "{}: {}", c.id, c.link);
         }
     }
 
@@ -2411,10 +2411,10 @@ mod tests {
 
     #[test]
     fn rejects_missing_link_dashes_and_comparisons() {
-        let no_link = RAW.replacen("\"link\": \"https://interplane.io/", "\"link\": \"", 1);
+        let no_link = RAW.replacen("\"link\": \"https://github.com/drakestapleton", "\"link\": \"", 1);
         assert!(parse(&no_link).unwrap_err().contains("public https URL"));
-        let github = RAW.replacen("\"link\": \"https://interplane.io/drakestapleton/", "\"link\": \"https://github.com/aien-dev/", 1);
-        assert!(parse(&github).unwrap_err().contains("on the forge"), "github.com is rejected");
+        let github = RAW.replacen("\"link\": \"https://github.com/drakestapleton/", "\"link\": \"https://github.com/aien-dev/", 1);
+        assert!(parse(&github).unwrap_err().contains("on the forge"), "another GitHub owner is rejected");
         let dashed = RAW.replacen("\"what\": \"Live server", "\"what\": \"Live \u{2014} server", 1);
         assert!(parse(&dashed).unwrap_err().contains("em or en dash"));
         let compared = RAW.replacen("\"note\": \"Nothing has run on the 5070 yet.\"", "\"note\": \"2x faster than llama.cpp\"", 1);
@@ -2422,7 +2422,7 @@ mod tests {
         assert!(err.contains("unsourced comparison"), "{err}");
         let honest = RAW.replacen(
             "\"note\": \"Nothing has run on the 5070 yet.\"",
-            "\"note\": \"On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (https://interplane.io/drakestapleton/sovereign-intelligence).\"",
+            "\"note\": \"On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (https://github.com/drakestapleton/sovereign-intelligence).\"",
             1,
         );
         assert!(parse(&honest).is_ok(), "an honest dated sourced comparison is allowed");
@@ -2490,10 +2490,10 @@ mod tests {
 
     #[test]
     fn honest_example_passes_the_page_check() {
-        let page = "Lead 21.95 tok/s from https://example.com/bench.v2/time.jsonl stayed put. On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (https://interplane.io/drakestapleton/sovereign-intelligence).";
+        let page = "Lead 21.95 tok/s from https://example.com/bench.v2/time.jsonl stayed put. On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (https://github.com/drakestapleton/sovereign-intelligence).";
         let problems = comparison_errors(page);
         assert!(problems.is_empty(), "{problems:?}");
-        let html = "<p>On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (<a href=\"https://interplane.io/drakestapleton/sovereign-intelligence\">bench</a>).</p>";
+        let html = "<p>On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (<a href=\"https://github.com/drakestapleton/sovereign-intelligence\">bench</a>).</p>";
         let problems = comparison_errors(html);
         assert!(problems.is_empty(), "{problems:?}");
         let unrelated = comparison_errors("On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (https://example.com/bench).");
@@ -2535,7 +2535,7 @@ mod tests {
         assert!(comparison_problem(
             "On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (https://example.com/bench)."
         ).is_some());
-        // GitHub is never a source link, not even the other project's own repository.
+        // No other GitHub address is a source link, not even the other project's own repository.
         assert!(comparison_problem(
             "On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (https://github.com/ggml-org/llama.cpp)."
         ).is_some());
@@ -2647,9 +2647,9 @@ mod tests {
                 "{term} must fail: {problems:?}"
             );
             let honest = if term.contains(['.', '!', '?']) {
-                format!("On 2026-10-21 (https://interplane.io/drakestapleton/sovereign-intelligence) this was {term}")
+                format!("On 2026-10-21 (https://github.com/drakestapleton/sovereign-intelligence) this was {term}")
             } else {
-                format!("On 2026-10-21 this was {term} (https://interplane.io/drakestapleton/sovereign-intelligence).")
+                format!("On 2026-10-21 this was {term} (https://github.com/drakestapleton/sovereign-intelligence).")
             };
             let problems = comparison_errors(&honest);
             assert!(problems.is_empty(), "{term} with a real date and a link must pass: {problems:?}");
@@ -2769,7 +2769,7 @@ mod tests {
         let variant = "Platinum deposited this way outperformed organic-solvent compounds in photocatalytic dye degradation.";
         assert_eq!(comparison_problem(variant), Some("unsourced comparison"));
         let sourced = format!(
-            "{variant} Recorded 2019-04-02 (https://interplane.io/drakestapleton/sovereign-intelligence)."
+            "{variant} Recorded 2019-04-02 (https://github.com/drakestapleton/sovereign-intelligence)."
         );
         assert!(comparison_problem(&sourced).is_none(), "a dated allowlisted link still covers a real comparison");
         let unrelated = format!("{variant} See https://doi.org/10.3762/bjnano.10.71.");

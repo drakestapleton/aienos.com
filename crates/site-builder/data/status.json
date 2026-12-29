@@ -29,14 +29,14 @@
       "status": "IMPLEMENTED",
       "note": "Freestanding C kernel on main. Boots via UEFI in emulation, with NVMe, ARGUS capability checks, and the sealed Store in the boot path.",
       "receipt_label": "aien-dev/aienux · PR #194",
-      "receipt": "https://interplane.io/drakestapleton/aienux/commit/34c60536da7a"
+      "receipt": "https://github.com/drakestapleton/aienux/commit/34c60536da7a"
     },
     {
       "name": "Native machine qualification (M5)",
       "status": "BLOCKED",
       "note": "First qualification receipt: NOT QUALIFIED, 10 blocked, 6 missing. Published, and being worked down in public.",
       "receipt_label": "aien-dev/aienux · PR #187",
-      "receipt": "https://interplane.io/drakestapleton/aienux/commit/929a720b6f89"
+      "receipt": "https://github.com/drakestapleton/aienux/commit/929a720b6f89"
     },
     {
       "name": "Turing experiments (EXP-001 / 002 / 003)",
@@ -50,7 +50,7 @@
       "status": "EXPERIMENTAL",
       "note": "Runs in the lab on the DGX Spark. The learning loop, learning from verified experience, is the active build.",
       "receipt_label": "aien-dev/aienux",
-      "receipt": "https://interplane.io/drakestapleton/aienux"
+      "receipt": "https://github.com/drakestapleton/aienux"
     },
     {
       "name": "Atlas, the awakening layer",

@@ -9,7 +9,7 @@ use maud::{html, Markup, PreEscaped};
 pub const TITLE: &str = "Ask Aien | AienOS";
 pub const DESCRIPTION: &str = "Ask Aien about Omega, Droids, installation or research. A small model in your browser selects an explanation and a link to the published work.";
 pub const URL: &str = "https://www.aienos.com/aien/";
-pub const SOURCE: &str = "https://interplane.io/drakestapleton/aienos.com/blob/main/om/allen-page/allen.om";
+pub const SOURCE: &str = "https://github.com/drakestapleton/aienos.com/blob/main/om/allen-page/allen.om";
 
 /// The generated skeleton, byte for byte as `check.sh` wrote it.
 pub const SKELETON: &str = include_str!("../../../../om/allen-page/main.html");

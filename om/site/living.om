@@ -288,7 +288,7 @@ text lvurl34 "/repos/"
 text lvh34 "Inside the forge"
 text lva34 "Find the source behind an Omega project."
 text lvb34 "Follow a change from a local branch to a patch that someone else can read."
-text lvc34 "Inspect the tests and the published history on Interplane."
+text lvc34 "Inspect the tests and the published history on GitHub."
 
 note /si-2/
 text lvurl35 "/si-2/"

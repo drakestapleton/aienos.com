@@ -1,9 +1,9 @@
 /* AIEN project telemetry. Public data only; credentials stay in CI. */
 // A repository link the collector wrote: the forge page of a public repository.
 // A repository with no public page carries none and is named in plain text.
-const REPO_URL=/^https:\/\/interplane\.io\/drakestapleton\/(?!\.\.?$)[A-Za-z0-9_.-]+$/;
+const REPO_URL=/^https:\/\/github\.com\/drakestapleton\/(?!\.\.?$)[A-Za-z0-9_.-]+$/;
 // An event or activity link: a forge page, or "" when the change has no public page (plain text).
-const SOURCE_URL=/^(?:https:\/\/interplane\.io\/drakestapleton\/[A-Za-z0-9_.\/-]+)?$/;
+const SOURCE_URL=/^(?:https:\/\/github\.com\/drakestapleton\/[A-Za-z0-9_.\/-]+)?$/;
 const RID=/^rad:z[1-9A-HJ-NP-Za-km-z]+$/;
 function renderProgress(data,previousDate){
     const root=document.getElementById('aien-growth-observatory');

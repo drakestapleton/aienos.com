@@ -15,7 +15,7 @@
   {
     "path": "/network/",
     "title": "Artificial Intelligence Engineering Network | AienOS",
-    "description": "Two futures for the people who own the machines. Explore a decentralized GPU network, the role of Omega and Interplane, and the tests still ahead.",
+    "description": "Two futures for the people who own the machines. Explore a decentralized GPU network, the role of Omega and GitHub, and the tests still ahead.",
     "area": "SI",
     "mode": "render",
     "source": "",
@@ -67,7 +67,7 @@
   {
     "path": "/start/",
     "title": "Start here",
-    "description": "The shortest route through AienOS: what it is, what exists today, how to check the evidence, how to reproduce or contribute, and where the author and Interplane fit.",
+    "description": "The shortest route through AienOS: what it is, what exists today, how to check the evidence, how to reproduce or contribute, and where the author and GitHub fit.",
     "area": "SI",
     "mode": "render",
     "source": "",
@@ -80,7 +80,7 @@
   {
     "path": "/contact/",
     "title": "Where I am and how to reach me",
-    "description": "How to reach Drake on X or by email, use the local Aien guide and find the source on Interplane.",
+    "description": "How to reach Drake on X or by email, use the local Aien guide and find the source on GitHub.",
     "area": "Learn",
     "mode": "render",
     "source": "",
@@ -587,7 +587,7 @@
   {
     "path": "/licensing/",
     "title": "Licensing",
-    "description": "One uniform open-source license for first-party Sovereign Intelligence, AienOS, Omega, and Interplane code: Apache-2.0 WITH LLVM-exception. Anyone may use the code and project names freely, including commercially, without claiming exclusive ownership over the names.",
+    "description": "One uniform open-source license for first-party Sovereign Intelligence, AienOS and Omega code: Apache-2.0 WITH LLVM-exception. Anyone may use the code and project names freely, including commercially, without claiming exclusive ownership over the names.",
     "area": "SI",
     "mode": "html",
     "source": "public/licensing/index.html",
@@ -821,7 +821,7 @@
   {
     "path": "/switched-off/",
     "title": "Get the code",
-    "description": "The public projects I build, by name, and where the code is moving: Interplane, my own forge. Downloads are not open yet.",
+    "description": "The public projects I build, by name, and where to get the code: GitHub.",
     "area": "SI",
     "mode": "html",
     "source": "public/switched-off/index.html",
@@ -1029,7 +1029,7 @@
   {
     "path": "/docs/",
     "title": "Documentation Overview | AienOS & Omega",
-    "description": "Guided documentation for Pure Seeded Omega, AienOS, and Interplane: install, quickstart, language rules, hardware targets, droids, and offline verification.",
+    "description": "Guided documentation for Pure Seeded Omega and AienOS: install, quickstart, language rules, hardware targets, droids, and offline verification.",
     "area": "Omega",
     "mode": "render",
     "source": "",
@@ -1094,7 +1094,7 @@
   {
     "path": "/docs/droids/",
     "title": "Droids, Studio & Strands | Omega Documentation",
-    "description": "Autonomous non-English Omega Droids, Omega Studio local training, Interplane Strand Exchange, Ask Aien, and machine endpoints.",
+    "description": "Autonomous non-English Omega Droids, Omega Studio local training, Omega Strand Exchange, Ask Aien, and machine endpoints.",
     "area": "Learn",
     "mode": "render",
     "source": "",

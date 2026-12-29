@@ -70,8 +70,8 @@ The development method is Human-Directed Agentic Engineering (HDAE). I define th
 ## 7. Writing
 
 - Plain, direct English. No filler openers ("Certainly!", "Great question!"), no sycophancy.
-- No em dashes and no en dashes anywhere, including code comments, commit messages and evidence. Use commas, colons, parentheses or periods. Measured on 2026-10-31: CI jobs in aien-sovereign-core-mv, aegis-runtime-mv, aien-protocols-mv, interplane.io and spark-supervisor fail on them in pull requests, and the aienos.com deploy job fails on them in voice clip text. None of these style checks is a required status check on any default branch; whether each one stays blocking is decided per repository on DRA-99.
-- No AI cliches ("delve", "tapestry", "seamlessly", "game-changer", "unleash"). Only the spark-inquisitor reviewer checks for them in CI (spark-supervisor pull requests and the aien-sovereign-core-mv Alpha); everywhere else this rule is enforced by review.
+- No em dashes and no en dashes anywhere, including code comments, commit messages and evidence. Use commas, colons, parentheses or periods. Measured on 2026-10-31: CI jobs in aien-sovereign-core, aegis-runtime-mv, aien-protocols-mv, github.com/drakestapleton and spark-supervisor fail on them in pull requests, and the aienos.com deploy job fails on them in voice clip text. None of these style checks is a required status check on any default branch; whether each one stays blocking is decided per repository on DRA-99.
+- No AI cliches ("delve", "tapestry", "seamlessly", "game-changer", "unleash"). Only the spark-inquisitor reviewer checks for them in CI (spark-supervisor pull requests and the aien-sovereign-core Alpha); everywhere else this rule is enforced by review.
 - Write status as what was measured, where and when, not as adjectives.
 - No comparisons with other companies, languages or products. State what this work does and what was measured, with receipts. Overclaims stay banned.
 
@@ -87,14 +87,14 @@ The development method is Human-Directed Agentic Engineering (HDAE). I define th
 Rules taken from those documents, with the check that enforces each one today:
 
 - Do not change repository or organization settings, branch protection, rulesets, signing keys, release tags, firewalls or anyone's access. Write the exact change in the pull request or issue and let the maintainer make it. Check: not enforced; only the permissions of the account the agent uses limit it.
-- Work on a branch and reach the default branch only through a pull request (section 5). Check: a repository ruleset requires a pull request on `main` of sovereign-intelligence, aien-sovereign-core-mv and omega-mv, with 0 required approvals. Not enforced on CUDApp, aienos.com or `.github`.
+- Work on a branch and reach the default branch only through a pull request (section 5). Check: a repository ruleset requires a pull request on `main` of sovereign-intelligence, aien-sovereign-core and omega-mv, with 0 required approvals. Not enforced on CUDApp, aienos.com or `.github`.
 - Run the repository's own build and test commands before a change merges (section 4). Check: enforced only where a required status check runs them. The only required check on a critical-path default branch is `index-check` on sovereign-intelligence.
 - Never write a secret to a repository, commit, pull request, issue or log (section 6). Check: GitHub secret scanning push protection blocks pushes that contain a supported token pattern on the critical-path repositories. Pull request text, issues and logs are not checked.
 - A pull request carries its commands and their output (section 5). Check: the organization pull request template asks for them; nothing reads them. Not enforced.
 
 ## 9. Until alpha
 
-These hold until the maintainer declares alpha. The critical-path repositories are sovereign-intelligence, aien-sovereign-core-mv, omega-mv, CUDApp, aienos.com and `.github`.
+These hold until the maintainer declares alpha. The critical-path repositories are sovereign-intelligence, aien-sovereign-core, omega-mv, CUDApp, aienos.com and `.github`.
 
 - The project's agents take only issues in the SI Alpha project. Check: not enforced.
 - Bot and agent reviews do not count as the review on a critical-path pull request. A human or an outside reviewer signs off. Check: not enforced; the rulesets require 0 approvals.

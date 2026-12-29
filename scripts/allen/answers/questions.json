@@ -166,13 +166,13 @@
    ]
   },
   {
-   "id": "repo-aien-sovereign-core-mv",
-   "q": "What is aien-sovereign-core-mv?",
+   "id": "repo-aien-sovereign-core",
+   "q": "What is aien-sovereign-core?",
    "alt": [
-    "Tell me about aien-sovereign-core-mv",
-    "What does aien-sovereign-core-mv do?",
-    "What does the aien-sovereign-core-mv repo do?",
-    "What is the aien-sovereign-core-mv repo?"
+    "Tell me about aien-sovereign-core",
+    "What does aien-sovereign-core do?",
+    "What does the aien-sovereign-core repo do?",
+    "What is the aien-sovereign-core repo?"
    ]
   },
   {
@@ -286,23 +286,23 @@
    ]
   },
   {
-   "id": "repo-interplane-mv",
-   "q": "What is interplane-mv?",
+   "id": "repo-protocol-mv",
+   "q": "What is protocol-mv?",
    "alt": [
-    "Tell me about interplane-mv",
-    "What does interplane-mv do?",
-    "What does the interplane-mv repo do?",
-    "What is the interplane-mv repo?"
+    "Tell me about protocol-mv",
+    "What does protocol-mv do?",
+    "What does the protocol-mv repo do?",
+    "What is the protocol-mv repo?"
    ]
   },
   {
-   "id": "repo-interplane.io",
-   "q": "What is interplane.io?",
+   "id": "repo-forge-site",
+   "q": "What is github.com/drakestapleton?",
    "alt": [
-    "Tell me about interplane.io",
-    "What does interplane.io do?",
-    "What does the interplane.io repo do?",
-    "What is the interplane.io repo?"
+    "Tell me about github.com/drakestapleton",
+    "What does github.com/drakestapleton do?",
+    "What does the github.com/drakestapleton repo do?",
+    "What is the github.com/drakestapleton repo?"
    ]
   },
   {

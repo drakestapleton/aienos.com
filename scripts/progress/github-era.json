@@ -418,7 +418,7 @@
    "prCount": 207,
    "mergedCount": 196,
    "ciCount": 613,
-   "url": "https://interplane.io/drakestapleton/aienux",
+   "url": "https://github.com/drakestapleton/aienux",
    "rid": "rad:z2Q6ob2gL6Qo5oUMpyehukayVF7mN"
   },
   {
@@ -580,7 +580,7 @@
    "prCount": 22,
    "mergedCount": 13,
    "ciCount": 91,
-   "url": "https://interplane.io/drakestapleton/aienos.com",
+   "url": "https://github.com/drakestapleton/aienos.com",
    "rid": "rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU"
   },
   {
@@ -1072,7 +1072,7 @@
    "prCount": 6,
    "mergedCount": 6,
    "ciCount": 0,
-   "url": "https://interplane.io/drakestapleton/.github",
+   "url": "https://github.com/drakestapleton/omega-mv",
    "rid": "rad:z36odegYfUoEoX8xwjJ4so68jb1W3"
   },
   {
@@ -1103,7 +1103,7 @@
    "repo": "aienux",
    "title": "native/kernel: C continuity codec, cut 1 of #222 [host PASS, QEMU n/a, hardware NOT_RUN]",
    "number": 227,
-   "url": "https://interplane.io/drakestapleton/aienux/commit/baa35369e54d",
+   "url": "https://github.com/drakestapleton/aienux/commit/baa35369e54d",
    "state": "Merged",
    "date": "2026-10-01",
    "timestamp": "2026-10-01T19:31:49Z",
@@ -1194,7 +1194,7 @@
    "repo": "aienux",
    "title": "ck: checked fork sum in Rust branch-table validation [host PASS]",
    "number": 232,
-   "url": "https://interplane.io/drakestapleton/aienux/commit/5849a7acc260",
+   "url": "https://github.com/drakestapleton/aienux/commit/5849a7acc260",
    "state": "Merged",
    "date": "2026-10-01",
    "timestamp": "2026-10-01T19:18:00Z",

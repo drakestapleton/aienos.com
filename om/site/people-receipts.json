@@ -1,38 +1,38 @@
 [
   {
     "title": "The licence",
-    "says": "First-party Sovereign Intelligence, AienOS, Omega, Omega Helix, aienux, and Interplane code repositories use Apache-2.0 WITH LLVM-exception, keeping software and project names open for personal and commercial use without anyone claiming exclusive ownership over the names. Third-party mirrors, papers, and archived scene or voice items in NOTICE keep their own terms. The full summary is on the licensing page, whose source this links.",
-    "href": "https://interplane.io/drakestapleton/aienos.com/blob/main/public/licensing/index.html",
+    "says": "First-party Sovereign Intelligence, AienOS, Omega, Omega Helix and aienux code repositories use Apache-2.0 WITH LLVM-exception, keeping software and project names open for personal and commercial use without anyone claiming exclusive ownership over the names. Third-party mirrors, papers, and archived scene or voice items in NOTICE keep their own terms. The full summary is on the licensing page, whose source this links.",
+    "href": "https://github.com/drakestapleton/aienos.com/blob/main/public/licensing/index.html",
     "on_branch": false
   },
   {
     "title": "A 27 billion parameter model on my own engine",
     "says": "Qwen3.8-27B in 8-bit form, served by my own server on my own GPU kernels, on one DGX Spark. Measured 7.63 tokens a second against a ceiling of 10.15 for this machine and this model, which is 75.17 percent of the ceiling (calc:ce5d974e). Slower than I want. Retired on 2026-11-06, and nothing serves it now.",
-    "href": "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/qwen38/serve-fast/evidence/qwen38-serve-fast-20261019",
+    "href": "https://github.com/drakestapleton/aien-sovereign-core/tree/qwen38/serve-fast/evidence/qwen38-serve-fast-20261019",
     "on_branch": true
   },
   {
     "title": "The ceiling that number is judged against",
     "says": "How the 10.15 tokens a second limit was worked out from the machine's memory speed and the size of the model.",
-    "href": "https://interplane.io/drakestapleton/aien-sovereign-core-mv/blob/alpha/ceiling-and-model/docs/qwen38/CEILING.md",
+    "href": "https://github.com/drakestapleton/aien-sovereign-core/blob/alpha/ceiling-and-model/docs/qwen38/CEILING.md",
     "on_branch": true
   },
   {
     "title": "An operating system on a 2017 iMac",
     "says": "The AienOS kernel, aienux, boots on an ordinary desktop computer, bare metal, with no Linux underneath.",
-    "href": "https://interplane.io/drakestapleton/aienux/tree/main/evidence/imac_kernel1_2026-10-17",
+    "href": "https://github.com/drakestapleton/aienux/tree/main/evidence/imac_kernel1_2026-10-17",
     "on_branch": false
   },
   {
     "title": "Hardware runs on a Raspberry Pi 5",
     "says": "The AienOS kernel, aienux, running on a small, inexpensive board, with a receipt for each run.",
-    "href": "https://interplane.io/drakestapleton/aienux/tree/main/evidence/pi5_hardware_runs_2026-10-13",
+    "href": "https://github.com/drakestapleton/aienux/tree/main/evidence/pi5_hardware_runs_2026-10-13",
     "on_branch": false
   },
   {
     "title": "The first outside-style install test failed",
     "says": "A fresh user account followed the written guide for running the 27B model. The guide did not pass as written. The fixes are queued and the failure stays on the record.",
-    "href": "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/alpha/fresh-account-evidence/evidence/alpha-fresh-account-20261019",
+    "href": "https://github.com/drakestapleton/aien-sovereign-core/tree/alpha/fresh-account-evidence/evidence/alpha-fresh-account-20261019",
     "on_branch": true
   }
 ]

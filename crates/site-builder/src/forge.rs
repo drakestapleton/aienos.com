@@ -6,7 +6,7 @@
 use maud::{html, Markup};
 use std::sync::LazyLock;
 
-pub const FORGE: &str = "https://interplane.io/drakestapleton";
+pub const FORGE: &str = "https://github.com/drakestapleton";
 pub const RADNET: &str = "https://radicle.network/nodes/rosa.radicle.network";
 
 const TABLE: &str = include_str!("../../../data/public-repos.md");
@@ -74,7 +74,7 @@ mod tests {
         assert_eq!(rid("aienos.com"), Some("z3iwnx2pktbGhnfBpJSsaFcTmKgHU"));
         assert_eq!(rid(".github"), Some("z36odegYfUoEoX8xwjJ4so68jb1W3"));
         assert_eq!(rid("omega"), None);
-        assert_eq!(repo_url("omega-mv").as_deref(), Some("https://interplane.io/drakestapleton/omega-mv"));
+        assert_eq!(repo_url("omega-mv").as_deref(), Some("https://github.com/drakestapleton/omega-mv"));
     }
 
     #[test]
@@ -90,7 +90,7 @@ mod tests {
     fn repo_link_rule() {
         assert!(valid_repo_link(&format!("{FORGE}/aienux")));
         assert!(valid_repo_link(&format!("{RADNET}/rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU")));
-        for bad in [FORGE, "https://interplane.io/drakestapleton/..", "https://github.com/aien-dev/omega", "javascript:alert(1)"] {
+        for bad in [FORGE, "https://github.com/drakestapleton/..", "https://github.com/aien-dev/omega", "javascript:alert(1)"] {
             assert!(!valid_repo_link(bad), "{bad}");
         }
     }

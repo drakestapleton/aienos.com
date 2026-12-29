@@ -6,14 +6,14 @@ use super::boxlink::{foot, Target};
 /// the role, from the site inventory of 2026-10-19. ATLAS and AienOS have no
 /// forge repository, so they open the data directory (the Omega empty-foot rule).
 const ROLE_LINKS: [(&str, &str); 8] = [
-    ("ATLAS", "https://interplane.io/drakestapleton/aienos.com/tree/main/crates/site-builder/data"),
-    ("AienOS", "https://interplane.io/drakestapleton/aienos.com/tree/main/crates/site-builder/data"),
-    ("OMEGA", "https://interplane.io/drakestapleton/omega-mv"),
-    ("Aien", "https://interplane.io/drakestapleton/aien-sovereign-core-mv"),
-    ("AEGIS", "https://interplane.io/drakestapleton/omega-mv/blob/main/spec/r8-aegis-resident.md"),
-    ("FORGE", "https://interplane.io/drakestapleton/physics-mv"),
-    ("ARGUS", "https://interplane.io/drakestapleton/aienux/tree/main/native/argus"),
-    ("CORTEX", "https://interplane.io/drakestapleton/omega-mv/blob/main/src/runtime/rx_cortex.h"),
+    ("ATLAS", "https://github.com/drakestapleton/aienos.com/tree/main/crates/site-builder/data"),
+    ("AienOS", "https://github.com/drakestapleton/aienos.com/tree/main/crates/site-builder/data"),
+    ("OMEGA", "https://github.com/drakestapleton/omega-mv"),
+    ("Aien", "https://github.com/drakestapleton/aien-sovereign-core"),
+    ("AEGIS", "https://github.com/drakestapleton/omega-mv/blob/main/spec/r8-aegis-resident.md"),
+    ("FORGE", "https://github.com/drakestapleton/physics-mv"),
+    ("ARGUS", "https://github.com/drakestapleton/aienux/tree/main/native/argus"),
+    ("CORTEX", "https://github.com/drakestapleton/omega-mv/blob/main/src/runtime/rx_cortex.h"),
 ];
 
 fn role_link(name: &str) -> &'static str {
@@ -136,11 +136,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_role_links_to_its_home_on_interplane() {
+    fn every_role_links_to_its_home_on_github() {
         let page = render_matrix().into_string();
         assert_eq!(crate::components::boxlink::check_boxes(&page), Ok(8), "four roles and four supporting roles");
         for (_, link) in ROLE_LINKS {
-            assert!(page.contains(&link.replace("https://github.com/aien-dev/", "https://interplane.io/drakestapleton/")), "missing canonical project link for {link}");
+            assert!(page.contains(&link.replace("https://github.com/aien-dev/", "https://github.com/drakestapleton/")), "missing canonical project link for {link}");
         }
     }
 }

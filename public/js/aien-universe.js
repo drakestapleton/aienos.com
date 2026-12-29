@@ -434,7 +434,7 @@
       return said('The math engine did not answer. Try again in a minute.');
     }
     if (!response.ok || !reply || !Array.isArray(reply.events)) {
-      const why = reply && typeof reply.message === 'string' ? reply.message.slice(0, 300) : 'The math engine on Spark is currently resting. Try pure Omega code right now at interplane.io/omega/compile/.';
+      const why = reply && typeof reply.message === 'string' ? reply.message.slice(0, 300) : 'The math engine on Spark is currently resting. Try pure Omega code right now at omegese.com';
       return said(why);
     }
     paneEvents(reply.events);

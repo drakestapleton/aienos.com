@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 
 CANONICAL = "https://www.aienos.com"
 # Routes the hub edge serves outside dist/. www.aienos.com/forge/ is no longer one of
-# them: since 2026-11-10 it only redirects to interplane.io, so a page linking /forge/ is a broken link.
+# them: since 2026-11-10 it only redirects to github.com/drakestapleton, so a page linking /forge/ is a broken link.
 EDGE = {"/live-soak.json"}
 # Keep the captured sitemap intact. Only Hive changed from required to retired.
 RETIRED = ("/hive/", "/hive", "/hive/index.html", "/hive.md", "/hive/index.md",

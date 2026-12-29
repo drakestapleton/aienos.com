@@ -3,7 +3,7 @@ Copyright 2024-2026 Drake Stapleton and AIEN Contributors
 
 Licensed under the Apache License, Version 2.0 with LLVM Exceptions.
 
-"AienOS", "Aien", "aienux", "Interplane", "Interplane Strand Exchange",
+"AienOS", "Aien", "aienux",
 "Omega Helix", "Omegese", "HopBot", and "Omega Studio" (TM) are trademarks
 or brand designations of M. Drake Stapleton.
 Section 6 of the Apache License, Version 2.0 does not grant trademark rights.
@@ -32,7 +32,7 @@ byte-identical to the Omega repository's LICENSE. Exceptions:
   the star data compiled into it keeps its own terms (below). Its complete
   corresponding source is om/allen-scene/ in this repository (scene.om,
   adapter.c, native/ and the build in check.sh), published with the site at
-  https://interplane.io/drakestapleton/aienos.com/tree/main/om/allen-scene
+  https://github.com/drakestapleton/aienos.com/tree/main/om/allen-scene
   and linked from https://www.aienos.com/licensing/.
 - The astronomical data it draws (Yale Bright Star Catalogue, ESA Gaia under
   CC BY-NC 3.0 IGO, OpenNGC under CC BY-SA 4.0, LIGO/Virgo GW150914 sky map)

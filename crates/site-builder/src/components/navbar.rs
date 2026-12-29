@@ -28,7 +28,7 @@ pub const NAV_SECONDARY: [(&str, &str); 11] = [
     ("Progress", "/progress/"),
     ("Blog", "/blog"),
     ("Follow", "/#follow"),
-    ("Forge", "https://interplane.io/drakestapleton"),
+    ("Forge", "https://github.com/drakestapleton"),
 ];
 
 /// Every page links the six [`NAV_PRIMARY`] dashboards, in order, each an

@@ -4,7 +4,7 @@ use super::boxlink::{foot, source_dir_href, Target};
 use super::research_status as rs;
 
 /// The Turing's qualification record in the Omega repository.
-pub const TURING_RECORD: &str = "https://interplane.io/drakestapleton/omega-mv/blob/main/docs/turing/TURING_SCIENTIFIC_QUALIFICATION_STATE.md";
+pub const TURING_RECORD: &str = "https://github.com/drakestapleton/omega-mv/blob/main/docs/turing/TURING_SCIENTIFIC_QUALIFICATION_STATE.md";
 
 pub fn render_research() -> Markup {
     let papers = [
@@ -161,7 +161,7 @@ pub fn render_research() -> Markup {
                         "the full research index"
                     }
                     (PreEscaped("&nbsp;·&nbsp;"))
-                    a href="https://interplane.io/drakestapleton" target="_blank" rel="noopener noreferrer" style="color: var(--accent-green); font-weight: 600;" {
+                    a href="https://github.com/drakestapleton" target="_blank" rel="noopener noreferrer" style="color: var(--accent-green); font-weight: 600;" {
                         "the public code and receipts on the forge"
                     }
                 }
@@ -175,11 +175,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_turing_card_and_every_paper_card_link_to_interplane() {
+    fn the_turing_card_and_every_paper_card_link_to_github() {
         let page = render_research().into_string();
         assert_eq!(crate::components::boxlink::check_boxes(&page), Ok(5), "the Turing card and four papers");
-        assert!(page.contains(&TURING_RECORD.replace("https://github.com/aien-dev/", "https://interplane.io/drakestapleton/")));
-        assert!(page.contains("https://interplane.io/drakestapleton/aienos.com/tree/main/public/research/the-stapleton-doctrine"));
+        assert!(page.contains(&TURING_RECORD.replace("https://github.com/aien-dev/", "https://github.com/drakestapleton/")));
+        assert!(page.contains("https://github.com/drakestapleton/aienos.com/tree/main/public/research/the-stapleton-doctrine"));
         assert_eq!(page.matches("box-link-source").count(), 4, "papers are source links, the Turing card is evidence");
     }
 }

@@ -5,7 +5,7 @@
     {
       "name": "aienos.com",
       "description": "Source of www.aienos.com, served from a Raspberry Pi at home, not GitHub Pages",
-      "url": "https://interplane.io/drakestapleton/aienos.com",
+      "url": "https://github.com/drakestapleton/aienos.com",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T12:05:05Z",
@@ -25,7 +25,7 @@
     {
       "name": "omega-mv",
       "description": "Omega: a pure seeded .om systems language and compute platform. Its compiler omc is written in .om, cold-bootstrapped from a 408-byte seed, and verified natively on AArch64 Linux, Apple Silicon macOS, and x86-64 Linux. Programs get content-addressed semantic ids, and legacy first-party C and Rust prototypes have been retired.",
-      "url": "https://interplane.io/drakestapleton/omega-mv",
+      "url": "https://github.com/drakestapleton/omega-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T12:04:12Z",
@@ -55,7 +55,7 @@
     {
       "name": "omega-harness",
       "description": "Agent skills for operating, encoding and communicating in Omega (.om) and the AIEN repositories",
-      "url": "https://interplane.io/drakestapleton/omega-harness",
+      "url": "https://github.com/drakestapleton/omega-harness",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T12:01:13Z",
@@ -85,7 +85,7 @@
     {
       "name": "omega-gpu-driver",
       "description": "GB10 GPU driver in seeded Omega (child of drakestapleton/omega-mv). W0 bind-read-release probe; QEMU-exercised, not hardware-qualified.",
-      "url": "https://interplane.io/drakestapleton/omega-gpu-driver",
+      "url": "https://github.com/drakestapleton/omega-gpu-driver",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T11:53:56Z",
@@ -95,7 +95,7 @@
     {
       "name": "CUDApp",
       "description": "Retired historical prototype (active pure-Omega SM121 GPU work lives in omega-mv and omega-gpu-driver). Preserved for GB10 receipt traceability.",
-      "url": "https://interplane.io/drakestapleton/CUDApp",
+      "url": "https://github.com/drakestapleton/CUDApp",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T11:48:06Z",
@@ -105,7 +105,7 @@
     {
       "name": "aienux",
       "description": "aienux, the AienOS kernel: boot, scheduling, IPC and capability boundaries. Pre-alpha; host, emulator and physical evidence are labelled separately.",
-      "url": "https://interplane.io/drakestapleton/aienux",
+      "url": "https://github.com/drakestapleton/aienux",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T11:37:48Z",
@@ -125,7 +125,7 @@
     {
       "name": "omega-blas",
       "description": "BLAS in Omega: sgemm/hgemm/bf16/fp8 gemm, gemv, batched, fused epilogues; CBLAS ABI + DLPack; cuBLAS replacement track (Stack7 #6)",
-      "url": "https://interplane.io/drakestapleton/omega-blas",
+      "url": "https://github.com/drakestapleton/omega-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T08:29:41Z",
@@ -135,7 +135,7 @@
     {
       "name": "aien-architecture-mv",
       "description": "Canonical architecture for the AIEN ecosystem: flows, boundaries, ADRs, and the map from design to implementation repositories.",
-      "url": "https://interplane.io/drakestapleton/aien-architecture-mv",
+      "url": "https://github.com/drakestapleton/aien-architecture-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T08:24:41Z",
@@ -143,9 +143,9 @@
       "brief": "AGENTS.md"
     },
     {
-      "name": "aien-sovereign-core-mv",
+      "name": "aien-sovereign-core",
       "description": "AienOS host runtime: inference scheduling, paged KV state, the aien CLI and Spark verification tooling. Its inference engine is in alpha testing (DGX Spark GB10); Omega is the implementation destination.",
-      "url": "https://interplane.io/drakestapleton/aien-sovereign-core-mv",
+      "url": "https://github.com/drakestapleton/aien-sovereign-core",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T08:23:32Z",
@@ -155,7 +155,7 @@
     {
       "name": "omega-bridge",
       "description": "Omega-first language interoperability: checked conversion backends and native language bindings",
-      "url": "https://interplane.io/drakestapleton/omega-bridge",
+      "url": "https://github.com/drakestapleton/omega-bridge",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T07:32:13Z",
@@ -185,7 +185,7 @@
     {
       "name": "gpu-head-to-head",
       "description": "End-to-end Omega measurements on my DGX Spark, with the model, prompts, output length, dates and receipts recorded (bar P0).",
-      "url": "https://interplane.io/drakestapleton/gpu-head-to-head",
+      "url": "https://github.com/drakestapleton/omega-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T03:29:49Z",
@@ -195,7 +195,7 @@
     {
       "name": "benchmarks-mv",
       "description": "Measurement harnesses and evidence bundles for AIEN on the NVIDIA DGX Spark GB10. Speed is reported against the machine's physical limit and my own previous run. Attachment of AienOS.",
-      "url": "https://interplane.io/drakestapleton/benchmarks-mv",
+      "url": "https://github.com/drakestapleton/omega-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T02:05:07Z",
@@ -205,7 +205,7 @@
     {
       "name": "spark-rsi-mv",
       "description": "Native Rust recursive self-improvement engine with paired bootstrap evaluation and cryptographic ledger",
-      "url": "https://interplane.io/drakestapleton/spark-rsi-mv",
+      "url": "https://github.com/drakestapleton/omega-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T02:05:04Z",
@@ -335,7 +335,7 @@
     {
       "name": "sovereign-intelligence",
       "description": "Sovereign Intelligence: one command turns a DGX Spark into your own AI. Aien, Omega, science tools. On 2026-10-21 the 35B model Aien served then ran on the GB10 with zero CUDA libraries loaded. Alpha testing.",
-      "url": "https://interplane.io/drakestapleton/sovereign-intelligence",
+      "url": "https://github.com/drakestapleton/sovereign-intelligence",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T01:24:26Z",
@@ -355,7 +355,7 @@
     {
       "name": "synapse",
       "description": "Synapse: agent-native changesets and coordination, with Git and Radicle interoperability. A component of the AienOS ecosystem.",
-      "url": "https://interplane.io/drakestapleton/synapse",
+      "url": "https://github.com/drakestapleton/synapse",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-27T01:13:11Z",
@@ -405,7 +405,7 @@
     {
       "name": "aien-receipts",
       "description": "Append-only AIEN verification receipts, indexed by repository and exact source commit. Read verdicts, signatures and retained logs before making a claim.",
-      "url": "https://interplane.io/drakestapleton/aien-receipts",
+      "url": "https://github.com/drakestapleton/aien-receipts",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T23:02:14Z",
@@ -435,7 +435,7 @@
     {
       "name": "aegis-runtime-mv",
       "description": "Native Rust agent runtime: Axum WebSocket/SSE/REST gateway, heartbeat scheduler, dependency-aware task workflow, SQLite storage. Attachment of AienOS. Pre-alpha.",
-      "url": "https://interplane.io/drakestapleton/aegis-runtime-mv",
+      "url": "https://github.com/drakestapleton/aegis-runtime-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T21:31:20Z",
@@ -445,7 +445,7 @@
     {
       "name": "aien-train",
       "description": "AIEN training programme: language-model history, GB10 constraints and the route to training on the project engine. Plans and runnable checks are distinguished.",
-      "url": "https://interplane.io/drakestapleton/aien-train",
+      "url": "https://github.com/drakestapleton/aien-train",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:32:09Z",
@@ -455,7 +455,7 @@
     {
       "name": "aien",
       "description": "Aien: AIEN's persistent subject, one identity across the iMac, Pi, Spark and MacBook. Project home for the Aien programme (P0 to P7), B0 acceptance contract, data contracts, evaluation harness. Pre-alpha.",
-      "url": "https://interplane.io/drakestapleton/aien",
+      "url": "https://github.com/drakestapleton/aien",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:31:41Z",
@@ -465,7 +465,7 @@
     {
       "name": "aienix",
       "description": "Retired. It is not the core tree or the entry point. Sovereign Intelligence (drakestapleton/sovereign-intelligence) is the whole system: releases are assembled there, install starts there, and the signed Spark test runs there. AienOS is only the operating-system layer. Other repositories keep their own parts.",
-      "url": "https://interplane.io/drakestapleton/aienix",
+      "url": "https://github.com/drakestapleton/omega-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:31:12Z",
@@ -493,9 +493,9 @@
       "brief": "AGENTS.md"
     },
     {
-      "name": "interplane.io",
-      "description": "Source of interplane.io: a Rust generator that renders the page from the protocol repository's public record, deployed hourly from the Spark.",
-      "url": "https://interplane.io/drakestapleton/interplane.io",
+      "name": "forge-site",
+      "description": "Source of the retired forge site: a Rust generator that renders the page from the protocol repository's public record, deployed hourly from the Spark.",
+      "url": "https://github.com/drakestapleton/omega-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:29:45Z",
@@ -545,7 +545,7 @@
     {
       "name": "physics-mv",
       "description": "FORGE: request-bound machine realization, providers and verification for AienOS. Host, simulated and GB10 hardware paths have separate evidence.",
-      "url": "https://interplane.io/drakestapleton/physics-mv",
+      "url": "https://github.com/drakestapleton/omega-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:25:53Z",
@@ -555,7 +555,7 @@
     {
       "name": "aien-protocols-mv",
       "description": "Canonical specifications, wire protocols, and schemas for the AIEN sovereign ecosystem",
-      "url": "https://interplane.io/drakestapleton/aien-protocols-mv",
+      "url": "https://github.com/drakestapleton/aien-protocols-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:23:58Z",
@@ -603,9 +603,9 @@
       "brief": "AGENTS.md"
     },
     {
-      "name": "interplane-mv",
-      "description": "INTERPLANE: open interoperability protocol between AI models and agent runtimes. Models express intent. Runtimes retain authority.",
-      "url": "https://interplane.io/drakestapleton/interplane-mv",
+      "name": "protocol-mv",
+      "description": "Open interoperability protocol between AI models and agent runtimes. Models express intent. Runtimes retain authority.",
+      "url": "https://github.com/drakestapleton/omega-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:17:57Z",
@@ -615,7 +615,7 @@
     {
       "name": "aien-rig",
       "description": "AIEN Rig: local AI and frame-rate tuning for RTX gaming PCs. Pre-alpha; host fixtures and target-card qualification are separate.",
-      "url": "https://interplane.io/drakestapleton/aien-rig",
+      "url": "https://github.com/drakestapleton/omega-mv",
       "default_branch": "main",
       "fork": false,
       "pushed_at": "2026-10-26T20:16:00Z",

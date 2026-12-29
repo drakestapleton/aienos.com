@@ -24,7 +24,7 @@ const THIS_FILE: &str = "crates/site-builder/src/components/hubs.rs";
 
 const PAPER: &str = "/research/computing-machinery-and-understanding/";
 const QUALIFICATION_RECORD: &str =
-    "https://interplane.io/drakestapleton/omega-mv/blob/main/docs/turing/TURING_SCIENTIFIC_QUALIFICATION_STATE.md";
+    "https://github.com/drakestapleton/omega-mv/blob/main/docs/turing/TURING_SCIENTIFIC_QUALIFICATION_STATE.md";
 const STATUS_PAGE: &str = "/research/status/";
 const STATUS_JSON: &str = "/research-status.json";
 

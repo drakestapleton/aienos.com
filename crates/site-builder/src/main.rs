@@ -814,7 +814,7 @@ fn verify_site(dist: &Path) {
             "id=\"how\"",
             "id=\"pain-points\"",
             "id=\"swap\"",
-            "https://interplane.io/drakestapleton/CUDApp",
+            "https://github.com/drakestapleton/CUDApp",
         ] {
             assert!(c.contains(phrase), "Missing on /cudaplusplus/: {phrase}");
         }
@@ -883,7 +883,7 @@ fn verify_site(dist: &Path) {
         "/evidence/",
         "/AGENTS.md",
         "/engineer/",
-        "https://interplane.io/",
+        "https://github.com/drakestapleton",
     ] {
         assert!(start.contains(needle), "/start/ is missing {needle}");
     }

@@ -162,7 +162,7 @@ pub fn render_live(facts: &Facts) -> Markup {
                         }
                     }
                     p class="small" {
-                        a href="https://interplane.io/drakestapleton/aien-architecture-mv/tree/main/docs/adr" rel="noopener" { "All decision records" }
+                        a href="https://github.com/drakestapleton/aien-architecture-mv/tree/main/docs/adr" rel="noopener" { "All decision records" }
                         " · "
                         a href="/facts.json" { "facts.json" }
                         ", the data behind this block."
@@ -184,16 +184,16 @@ mod tests {
         let rows = facts.components.len();
         assert!(rows >= 1);
         assert_eq!(crate::components::boxlink::check_boxes(&page), Ok(rows + 1), "every component row and the receipt link to the forge");
-        assert!(!page.contains("github.com"));
+        assert!(!page.contains("github.com/aien-dev"));
         let mut r = facts.receipt.clone();
         r.target_url = "https://spark.example/receipt".into();
         r.sha = "abc123".into();
         r.repo = "aien-dev/aienux".into();
-        assert_eq!(receipt_link(&r).as_deref(), Some("https://interplane.io/drakestapleton/aienux/commit/abc123"));
+        assert_eq!(receipt_link(&r).as_deref(), Some("https://github.com/drakestapleton/aienux/commit/abc123"));
         r.sha.clear();
-        assert_eq!(receipt_link(&r).as_deref(), Some("https://interplane.io/drakestapleton/aienux"));
+        assert_eq!(receipt_link(&r).as_deref(), Some("https://github.com/drakestapleton/aienux"));
         // A repository with no Radicle copy has no receipt link; the data file stands in.
-        r.repo = "aien-dev/aien-sovereign-core".into();
+        r.repo = "aien-dev/not-on-the-table".into();
         assert_eq!(receipt_link(&r), None);
         r.target_url = "https://github.com/aien-dev/aien-sovereign-core/runs/1".into();
         assert_eq!(receipt_link(&r), None, "a GitHub receipt is never linked");

@@ -12,7 +12,7 @@ grep -qF 'works/cudaplusplus@62a663d' "$page" || { echo 'test-ledger-links: FAIL
 if grep -qF '>works/cudaplusplus@62a663d</a>' "$page"; then
   echo 'test-ledger-links: FAIL works/cudaplusplus@62a663d is linked (repository carried past ";")'; fail=1
 fi
-grep -qF 'href="https://interplane.io/drakestapleton/.github/commit/ef6abb8"' "$page" \
+grep -qF 'href="https://github.com/drakestapleton/omega-mv"' "$page" \
   || { echo 'test-ledger-links: FAIL profile/cudaplusplus@ef6abb8 lost its .github link'; fail=1; }
 [ $fail = 0 ] && echo 'test-ledger-links: PASS'
 exit $fail

@@ -45,14 +45,14 @@ pub fn layer_states() -> Vec<LayerState> {
             status: "IMPLEMENTED",
             note: "Freestanding C kernel on main. Boots via UEFI in emulation, with NVMe, ARGUS capability checks, and the sealed Store in the boot path.",
             receipt_label: Some("aien-dev/aienux · PR #194"),
-            receipt_url: Some("https://interplane.io/drakestapleton/aienux/commit/34c60536da7a"),
+            receipt_url: Some("https://github.com/drakestapleton/aienux/commit/34c60536da7a"),
         },
         LayerState {
             name: "Native machine qualification (M5)",
             status: "BLOCKED",
             note: "First qualification receipt: NOT QUALIFIED, 10 blocked, 6 missing. Published, and being worked down in public.",
             receipt_label: Some("aien-dev/aienux · PR #187"),
-            receipt_url: Some("https://interplane.io/drakestapleton/aienux/commit/929a720b6f89"),
+            receipt_url: Some("https://github.com/drakestapleton/aienux/commit/929a720b6f89"),
         },
         LayerState {
             name: "Turing experiments (EXP-001 / 002 / 003)",
@@ -66,7 +66,7 @@ pub fn layer_states() -> Vec<LayerState> {
             status: "EXPERIMENTAL",
             note: "Runs in the lab on the DGX Spark. The learning loop, learning from verified experience, is the active build.",
             receipt_label: Some("aien-dev/aienux"),
-            receipt_url: Some("https://interplane.io/drakestapleton/aienux"),
+            receipt_url: Some("https://github.com/drakestapleton/aienux"),
         },
         LayerState {
             name: "Atlas, the awakening layer",
@@ -80,7 +80,7 @@ pub fn layer_states() -> Vec<LayerState> {
             status: "EXPERIMENTAL",
             note: "Alpha testing for Linux arm64 and NVIDIA GB10. The side-by-side Omega installer is experimental. Its engine is byte for byte the 35B build my Spark served until that model was retired on 2026-11-06; nothing serves it now. A real install from this installer through first token and three-pass physical qualification are NOT_RUN. Inspect versions, hashes, signatures and limits before running.",
             receipt_label: Some("Alpha release and evidence"),
-            receipt_url: Some("https://interplane.io/drakestapleton/sovereign-intelligence/tree/alpha-20261026.2"),
+            receipt_url: Some("https://github.com/drakestapleton/sovereign-intelligence/tree/alpha-20261026.2"),
         },
     ]
 }
@@ -163,7 +163,7 @@ pub fn render_status(facts: &Facts) -> Markup {
                 }
 
                 div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px;" {
-                    a href="https://interplane.io/drakestapleton" target="_blank" rel="noopener noreferrer" style="background: var(--accent-green); color: var(--bg-base); border-radius: 4px; padding: 10px 20px; font-family: var(--font-mono); font-size: 13px; font-weight: 700;" {
+                    a href="https://github.com/drakestapleton" target="_blank" rel="noopener noreferrer" style="background: var(--accent-green); color: var(--bg-base); border-radius: 4px; padding: 10px 20px; font-family: var(--font-mono); font-size: 13px; font-weight: 700;" {
                         "Follow the work on the forge"
                     }
                     a href="#research" style="background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: 4px; padding: 10px 20px; font-family: var(--font-mono); font-size: 13px; font-weight: 600;" {
@@ -257,9 +257,9 @@ mod wording_tests {
     }
 
     #[test]
-    fn every_layer_row_links_to_interplane() {
+    fn every_layer_row_links_to_github() {
         let mut facts = Facts::default();
-        facts.receipt.repo = "aien-dev/aien-sovereign-core-mv".into();
+        facts.receipt.repo = "aien-dev/aien-sovereign-core".into();
         let page = render_status(&facts).into_string();
         let rows = page.matches("class=\"status-row\"").count();
         assert_eq!(rows, layer_states().len());
@@ -267,7 +267,7 @@ mod wording_tests {
         let before_live = page.split("id=\"live\"").next().unwrap();
         assert_eq!(crate::components::boxlink::check_boxes(before_live), Ok(rows), "every layer row links to the forge");
         assert_eq!(before_live.matches("box-link-source").count(), 4, "the four receipts with no Radicle copy link this file");
-        assert!(before_live.contains("RECEIPT <code>omega PR #111</code>") && !before_live.contains("github.com"));
+        assert!(before_live.contains("RECEIPT <code>omega PR #111</code>") && !before_live.contains("github.com/aien-dev"));
     }
 
     #[test]

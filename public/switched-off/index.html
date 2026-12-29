@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Get the code · AienOS</title>
-<meta name="description" content="Download AienOS and the seeded Omega compiler, or clone every public repository directly from Interplane.">
+<meta name="description" content="Download AienOS and the seeded Omega compiler, or clone every public repository directly from GitHub.">
 <link rel="canonical" href="https://www.aienos.com/switched-off/">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
@@ -13,52 +13,52 @@
 <section class="page-intro">
 <p class="eyebrow">Get the code</p>
 <h1>Get the code</h1>
-<p class="lede">Everything I build is open on <a href="https://interplane.io/">Interplane</a>, my own forge on my own hardware. Download the prebuilt seeded Omega compiler, clone any public repository with plain Git and no account, or inspect the public project list below.</p>
+<p class="lede">Everything I build is open on <a href="https://github.com/drakestapleton">GitHub</a>. Download the prebuilt seeded Omega compiler, clone any public repository with plain Git and no account, or inspect the public project list below.</p>
 </section>
 <div class="prose">
 
 <h2 id="one-command">Download and install</h2>
 <div class="cluster">
-<a class="button" href="https://interplane.io/strands/">Strand Exchange</a>
-<a class="button button-secondary" href="https://interplane.io/omega/compile/">Try Omega online</a>
-<a class="button button-secondary" href="https://interplane.io/omega/kb/">Omega Knowledge Base</a>
-<a class="button button-secondary" href="https://interplane.io/omega/downloads/omega-compiler-dbc6fed8c-linux-x86_64.tar.gz" download>Windows WSL 2 / x86-64 (.tar.gz)</a>
-<a class="button button-secondary" href="https://interplane.io/omega/downloads/omega-compiler-dbc6fed8c-linux-aarch64.tar.gz" download>Omega compiler (Arm64 Linux)</a>
-<a class="button button-secondary" href="https://interplane.io/drakestapleton/omega-tool-model/releases/download/native-tool-gb10-20261118.1/native-omega-tool-gb10.tar.gz" download>GB10 Native Demo</a>
-<a class="button button-secondary" href="https://interplane.io/omega/helix/#desktop">Omega Studio &amp; install</a>
+<a class="button" href="https://github.com/drakestapleton/omega-droids">Strand Exchange</a>
+<a class="button button-secondary" href="https://omegese.com/">Try Omega online</a>
+<a class="button button-secondary" href="https://omegese.com/">Omega Knowledge Base</a>
+<a class="button button-secondary" href="https://omegese.com/" download>Windows WSL 2 / x86-64 (.tar.gz)</a>
+<a class="button button-secondary" href="https://omegese.com/" download>Omega compiler (Arm64 Linux)</a>
+<a class="button button-secondary" href="https://github.com/drakestapleton/omega-mv" download>GB10 Native Demo</a>
+<a class="button button-secondary" href="https://omegese.com/">Omega Studio &amp; install</a>
 </div>
 <p>No Apple or Microsoft signing tax: on macOS Apple Silicon, install via Homebrew or Terminal so macOS does not attach a browser quarantine warning. On Windows 10/11, install inside WSL 2 (<code>wsl</code>; run <code>wsl --install</code> once in PowerShell if needed) so Windows SmartScreen never blocks the binary. Every installer verifies SHA-256 digests before linking <code>omc</code>.</p>
 <pre tabindex="0"><code># macOS Apple Silicon via Homebrew (SHA-256 verified, zero Gatekeeper warning)
-brew tap drakestapleton/omega https://interplane.io/drakestapleton/homebrew-omega.git
+brew tap drakestapleton/omega https://github.com/drakestapleton/omega-compiler.git
 brew install drakestapleton/omega/omc
 
 # macOS Apple Silicon via Terminal curl (installs ~/.local/bin/omc)
-curl -fsSLO https://interplane.io/omega/downloads/omega-compiler-dbc6fed8c-macos-arm64.tar.gz
-curl -fsSLO https://interplane.io/omega/downloads/install-omega-dbc6fed8c-macos-arm64.sh
+curl -fsSLO https://omegese.com/
+curl -fsSLO https://omegese.com/
 sh install-omega-dbc6fed8c-macos-arm64.sh omega-compiler-dbc6fed8c-macos-arm64.tar.gz
 
 # Windows 10/11 (inside WSL 2) or x86-64 Linux (zero SmartScreen warning)
-curl -fsSLO https://interplane.io/omega/downloads/omega-compiler-dbc6fed8c-linux-x86_64.tar.gz
-curl -fsSLO https://interplane.io/omega/downloads/install-omega-dbc6fed8c-x86_64.sh
+curl -fsSLO https://omegese.com/
+curl -fsSLO https://omegese.com/
 sh install-omega-dbc6fed8c-x86_64.sh omega-compiler-dbc6fed8c-linux-x86_64.tar.gz
 
 # Arm64 Linux via Terminal curl (installs ~/.local/bin/omc)
-curl -fsSLO https://interplane.io/omega/downloads/omega-compiler-dbc6fed8c-linux-aarch64.tar.gz
-curl -fsSLO https://interplane.io/omega/downloads/install-omega-dbc6fed8c.sh
+curl -fsSLO https://omegese.com/
+curl -fsSLO https://omegese.com/
 sh install-omega-dbc6fed8c.sh omega-compiler-dbc6fed8c-linux-aarch64.tar.gz
 
-# Clone Sovereign Intelligence, Omega, aienux kernel, and Omega Helix directly from Interplane
-git clone https://interplane.io/drakestapleton/sovereign-intelligence.git
-git clone https://interplane.io/drakestapleton/omega-mv.git
-git clone https://interplane.io/drakestapleton/aienux.git
-git clone https://interplane.io/drakestapleton/omega-helix.git
+# Clone Sovereign Intelligence, Omega, aienux kernel, and Omega Helix directly from GitHub
+git clone https://github.com/drakestapleton/sovereign-intelligence.git
+git clone https://github.com/drakestapleton/omega-mv.git
+git clone https://github.com/drakestapleton/aienux.git
+git clone https://github.com/drakestapleton/omega-helix.git
 
 # Install and launch Omega Studio (73+ OpenWALDO corpora, OLLMCK04, HF/GGUF export)
 cd omega-helix
 sh install.sh
 omega-helix</code></pre>
-<p>I also publish <a href="https://interplane.io/omega/helix/">Omega Helix</a> (Interplane main <code>a909888</code>: 85,285 tok/s BF16 training on one NVIDIA DGX Spark GB10, Apple Silicon Metal <code>TARGET=macos-metal</code>, Full-APU <code>apuweave</code>, <code>OLLMSP01</code> DNA specialist chains, zero-cap <code>OLLMCK04</code> engine, and pure-Omega HuggingFace Safetensors and GGUF v3 export). One-command <code>sh install.sh</code> and <a href="https://interplane.io/omega/helix/#desktop">Omega Studio</a> are live today across macOS Apple Silicon, DGX Spark / Linux AArch64, and Linux x86-64 (WSL 2) for training over 73+ OpenWALDO corpora, with <a href="https://interplane.io/strands/">Interplane Strand Exchange</a> becoming the open hub for exchanging custom Helix strands.</p>
-<p>Browse every public repository on <a href="https://interplane.io/explore">Interplane</a>, or view all archives and SHA-256 checksums on <a href="https://interplane.io/download/">Interplane downloads</a>.</p>
+<p>I also publish <a href="https://omegese.com/">Omega Helix</a> (GitHub main <code>a909888</code>: 85,285 tok/s BF16 training on one NVIDIA DGX Spark GB10, Apple Silicon Metal <code>TARGET=macos-metal</code>, Full-APU <code>apuweave</code>, <code>OLLMSP01</code> DNA specialist chains, zero-cap <code>OLLMCK04</code> engine, and pure-Omega HuggingFace Safetensors and GGUF v3 export). One-command <code>sh install.sh</code> and <a href="https://omegese.com/">Omega Studio</a> are live today across macOS Apple Silicon, DGX Spark / Linux AArch64, and Linux x86-64 (WSL 2) for training over 73+ OpenWALDO corpora, with <a href="https://github.com/drakestapleton/omega-droids">Omega Strand Exchange</a> becoming the open hub for exchanging custom Helix strands.</p>
+<p>Browse every public repository on <a href="https://github.com/drakestapleton">GitHub</a>, or view all archives and SHA-256 checksums on <a href="https://github.com/drakestapleton">GitHub downloads</a>.</p>
 
 <h2 id="clone">The public projects</h2>
 <!--public-repos-->

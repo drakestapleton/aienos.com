@@ -10,7 +10,7 @@ class Links(HTMLParser):
    if key=='href' and value:
     host=(urlsplit(value).hostname or '').lower()
     assert host not in ('github.com','www.github.com'),f'GitHub navigation remains: {value}'
-    assert not (host=='interplane.io' and re.search(r'/issues/[0-9]+(?:[?#].*)?$',value)),f'Unmapped GitHub issue number: {value}'
+    assert not (host=='github.com/drakestapleton' and re.search(r'/issues/[0-9]+(?:[?#].*)?$',value)),f'Unmapped GitHub issue number: {value}'
     assert not re.search(r'&(#[0-9]+|#x[0-9a-fA-F]+|[A-Za-z]+);',value),f'href escaped twice (an entity survives decoding): {value}'
 def check(source):Links().feed(source)
 root=Path(sys.argv[1]);pages=list(root.rglob('*.html'))
@@ -20,7 +20,7 @@ for page in pages:check(page.read_text())
 try:check('<a href="https://github.com/aien-dev/omega">source</a>')
 except AssertionError:pass
 else:raise AssertionError('negative control accepted forbidden navigation')
-try:check('<a href="https://interplane.io/drakestapleton/omega-mv/blob/main/docs/OMEGA.md&amp;&#35;35;1-the-parts">source</a>')
+try:check('<a href="https://github.com/drakestapleton/omega-mv/blob/main/docs/OMEGA.md&amp;&#35;35;1-the-parts">source</a>')
 except AssertionError:pass
 else:raise AssertionError('negative control accepted a twice-escaped href')
 print(f'PROJECT-LINKS PASS: {len(pages)} HTML pages, zero GitHub hrefs, no twice-escaped href, planted-link negative controls refused')
@@ -31,6 +31,6 @@ kept = ["NVIDIA/open-gpu-kernel-modules", "src/common/sdk/nvidia/inc/nvos.h", "l
 for needle in kept:
  assert needle in spark, "external citation provenance retained as text: " + needle
 assert "https://github.com/NVIDIA" not in spark, "link policy: NVIDIA citation stays text, not a GitHub URL"
-try:check('<a href="https://interplane.io/drakestapleton/omega-mv/issues/515">source</a>')
+try:check('<a href="https://github.com/drakestapleton/omega-mv/issues/515">source</a>')
 except AssertionError:pass
 else:raise AssertionError("negative control accepted unmapped issue number")

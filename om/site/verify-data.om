@@ -101,7 +101,7 @@ text vtstn "layer without a name"
 text vtsts "layer has an unknown status"
 text vtstno "layer has no note"
 text vtstr "receipt must be null, a forge URL or a plain label"
-text vkfrg "https://interplane.io/"
+text vkfrg "https://github.com/drakestapleton"
 text vkcss "://"
 text vtixp "entry without a path"
 text vtixu "entry url must be https://www.aienos.com + path"
@@ -283,7 +283,7 @@ text vkoutc "outcome"
 text vkledto "led_to"
 text vkabbr "abbreviations"
 text vkscom "source_commits"
-text vkgh "https://interplane.io/drakestapleton/"
+text vkgh "https://github.com/drakestapleton/"
 text vkgh2 "github.com"
 text vkcomp "components"
 text vkdec "decisions"
@@ -308,7 +308,7 @@ text vkprs "prs"
 text vktfiles "testfiles"
 text vkfiles "files"
 text vkci "ci"
-text vkghp "https://interplane.io/drakestapleton/"
+text vkghp "https://github.com/drakestapleton/"
 text vkrad "https://radicle.network/nodes/rosa.radicle.network/rad:z"
 text vst5 "IMPLEMENTED\nQUALIFIED\nEXPERIMENTAL\nBLOCKED\nPLANNED\n"
 text vkstats "statuses"
@@ -981,7 +981,7 @@ end
 note ---------------------------------------------------------------- short links
 note sv_xlink: omega.rs / cudaplusplus.rs expand(). map is a prefix table, pin marks the prefixes
 note that must name a full 40-hex commit. Box links must expand onto the forge (every base is
-note https://interplane.io/drakestapleton/...; a site-relative / or # link is not a box link).
+note https://github.com/drakestapleton/omega-mv...; a site-relative / or # link is not a box link).
 fn sv_xlink node ulong map view uchar * pin view uchar * box bool to void
 ws = sv_jsl node
 if eq ws 0

@@ -30,7 +30,7 @@ pub const LEDGER_PATH: &str = "public/data/now.tsv";
 /// Where the pages workflow lays the machine pulse (optional).
 pub const PULSE_PATH: &str = "public/data/now-pulse.tsv";
 /// The published ledger on the forge; `#L<n>` names one line of it.
-pub const LEDGER_URL: &str = "https://interplane.io/drakestapleton/aienos.com/blob/main/public/data/now.tsv";
+pub const LEDGER_URL: &str = "https://github.com/drakestapleton/aienos.com/blob/main/public/data/now.tsv";
 
 /// Where the pages workflow lays the Spark's reading of Drake's Claude plan.
 pub const USAGE_PATH: &str = "public/data/claude-usage.tsv";
@@ -623,7 +623,7 @@ fn line_foot(it: &Item) -> Markup {
 fn default_repo(stream: &str) -> Option<&'static str> {
     match stream {
         "Engine speed" | "Research" => Some("omega-mv"),
-        "Alpha release" => Some("aien-sovereign-core-mv"),
+        "Alpha release" => Some("aien-sovereign-core"),
         "AIEN Rig" => Some("aien-rig"),
         "AienOS on the iMac" => Some("aienux"),
         "Public record" => Some("aienos.com"),
@@ -661,9 +661,9 @@ pub struct Seg {
 const REPOS: [(&str, &str); 20] = [
     ("omega", "omega-mv"),
     ("omega-mv", "omega-mv"),
-    ("sc", "aien-sovereign-core-mv"),
-    ("aien-sovereign-core", "aien-sovereign-core-mv"),
-    ("aien-sovereign-core-mv", "aien-sovereign-core-mv"),
+    ("sc", "aien-sovereign-core"),
+    ("aien-sovereign-core", "aien-sovereign-core"),
+    ("aien-sovereign-core", "aien-sovereign-core"),
     ("aienux", "aienux"),
     ("aienos", "aienux"),
     ("aienos-mv", "aienux"),
@@ -821,7 +821,7 @@ pub fn linkify(note: &str, default_repo: Option<&str>) -> Vec<Seg> {
                 }
                 None => refs.push(None),
             },
-            Some(Ref::Url) if tok.contains("github.com") => refs.push(None),
+            Some(Ref::Url) if tok.contains("github.com/aien-dev") => refs.push(None),
             Some(Ref::Url) => refs.push(Some((tok.to_string(), s, e))),
             Some(Ref::Evidence(_)) | None => refs.push(None),
         }
@@ -1405,7 +1405,7 @@ mod tests {
     const SAMPLE: &str = "id\topened_utc\towner\tstatus\titem\tdone_when\tevidence\tupdated_utc\n\
 L001\t2026-10-19T16:43Z\tsa-0-abc123def\topen\tAgent: w4-gemv\thandoff written\tstarted | chip PASS 15.63 tok/s\t2026-10-19T18:00Z\n\
 L002\t2026-10-19T16:43Z\tdrake\topen\tDecide: register the speed gate\tDrake answer recorded\t\t2026-10-19T16:43Z\n\
-L003\t2026-10-19T16:43Z\tdesk\tdone\tCreate label alpha-tester\tlabel exists\tgh label list shows it \u{2014} done, aien-dev/aien-sovereign-core-mv#8\t2026-10-19T17:00Z\n\
+L003\t2026-10-19T16:43Z\tdesk\tdone\tCreate label alpha-tester\tlabel exists\tgh label list shows it \u{2014} done, aien-dev/aien-sovereign-core#8\t2026-10-19T17:00Z\n\
 L004\t2026-10-19T16:43Z\tunassigned\topen\tResearch: omega#583 simulator\tPR merged\t\t2026-10-19T16:43Z\n";
 
     #[test]
@@ -1455,7 +1455,7 @@ L004\t2026-10-19T16:43Z\tunassigned\topen\tResearch: omega#583 simulator\tPR mer
         // Every card, queue row and timeline entry links to its own ledger line.
         assert_eq!(crate::components::boxlink::check_boxes(&page), Ok(4 + 3 + 1), "four ledger boxes, three model cards and the Claude plan card");
         for line in 2..=5 {
-            assert!(page.contains(&format!("href=\"{}#L{line}\"", LEDGER_URL.replace("https://github.com/aien-dev/", "https://interplane.io/drakestapleton/"))), "line {line} link missing");
+            assert!(page.contains(&format!("href=\"{}#L{line}\"", LEDGER_URL.replace("https://github.com/aien-dev/", "https://github.com/drakestapleton/"))), "line {line} link missing");
         }
         assert!(page.contains("Ledger line 2 on the forge"));
         // The issue named in L003's note has no forge page: it stays plain text.
@@ -1688,8 +1688,8 @@ limit\tsomething_new\t5\t2026-10-31T15:59:59Z\t\n";
         assert_eq!(
             hrefs(&segs),
             vec![
-                ("alpha/ceiling-and-model@56d42869".into(), "https://interplane.io/drakestapleton/aien-sovereign-core-mv/commit/56d42869".into()),
-                ("rig/speech@3aebf9ee".into(), "https://interplane.io/drakestapleton/omega-mv/commit/3aebf9ee".into()),
+                ("alpha/ceiling-and-model@56d42869".into(), "https://github.com/drakestapleton/aien-sovereign-core/commit/56d42869".into()),
+                ("rig/speech@3aebf9ee".into(), "https://github.com/drakestapleton/omega-mv/commit/3aebf9ee".into()),
             ]
         );
         assert_eq!(segs.last().unwrap().text, "),", "trailing punctuation stays outside the link");
@@ -1698,7 +1698,7 @@ limit\tsomething_new\t5\t2026-10-31T15:59:59Z\t\n";
     #[test]
     fn linkify_commit_falls_back_to_the_stream_repo_or_stays_text() {
         let segs = linkify("feat/goodbye-panel-off@2954f5e pushed", Some("aienux"));
-        assert_eq!(hrefs(&segs), vec![("feat/goodbye-panel-off@2954f5e".into(), "https://interplane.io/drakestapleton/aienux/commit/2954f5e".into())]);
+        assert_eq!(hrefs(&segs), vec![("feat/goodbye-panel-off@2954f5e".into(), "https://github.com/drakestapleton/aienux/commit/2954f5e".into())]);
         let segs = linkify("feat/goodbye-panel-off@2954f5e pushed", None);
         assert!(hrefs(&segs).is_empty(), "no repository to resolve against: stays text");
         assert_eq!(joined(&segs), "feat/goodbye-panel-off@2954f5e pushed");
@@ -1710,32 +1710,32 @@ limit\tsomething_new\t5\t2026-10-31T15:59:59Z\t\n";
         let note = "(read-only): .github profile/cudaplusplus@ef6abb8; drakestapleton.com lists works, so works/cudaplusplus@62a663d (/cudaplusplus work page)";
         let segs = linkify(note, Some("aienos.com"));
         let h = hrefs(&segs);
-        assert_eq!(h[0].1, "https://interplane.io/drakestapleton/.github/commit/ef6abb8");
+        assert_eq!(h[0].1, "https://github.com/drakestapleton/.github/commit/ef6abb8");
         assert!(h.iter().all(|(t, _)| t != "works/cudaplusplus@62a663d"), "no repo in its own clause: stays text: {h:?}");
         assert_eq!(joined(&segs), note);
         let segs = linkify("omega-mv a/x@56d42869; b/y@2954f5e", Some("aienux"));
         assert_eq!(hrefs(&segs).len(), 1, "b/y follows a clause that named omega-mv");
         // A clause that names no repository keeps the stream's home.
         let segs = linkify("alpha/x@56d42869; feat/y@2954f5e", Some("aienux"));
-        assert_eq!(hrefs(&segs)[1].1, "https://interplane.io/drakestapleton/aienux/commit/2954f5e");
+        assert_eq!(hrefs(&segs)[1].1, "https://github.com/drakestapleton/aienux/commit/2954f5e");
     }
 
     #[test]
     fn linkify_evidence_folder_on_the_branch_in_the_same_note() {
         let segs = linkify(
             "receipts alpha/fresh-account-evidence@997d22bd evidence/alpha-fresh-account-20261019/; see evidence/other/x.json.",
-            Some("aien-sovereign-core-mv"),
+            Some("aien-sovereign-core"),
         );
         let h = hrefs(&segs);
-        assert_eq!(h[1], ("evidence/alpha-fresh-account-20261019/".into(), "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/alpha/fresh-account-evidence/evidence/alpha-fresh-account-20261019".into()));
-        assert_eq!(h[2], ("evidence/other/x.json".into(), "https://interplane.io/drakestapleton/aien-sovereign-core-mv/blob/alpha/fresh-account-evidence/evidence/other/x.json".into()));
+        assert_eq!(h[1], ("evidence/alpha-fresh-account-20261019/".into(), "https://github.com/drakestapleton/aien-sovereign-core/tree/alpha/fresh-account-evidence/evidence/alpha-fresh-account-20261019".into()));
+        assert_eq!(h[2], ("evidence/other/x.json".into(), "https://github.com/drakestapleton/aien-sovereign-core/blob/alpha/fresh-account-evidence/evidence/other/x.json".into()));
         assert_eq!(joined(&segs), "receipts alpha/fresh-account-evidence@997d22bd evidence/alpha-fresh-account-20261019/; see evidence/other/x.json.");
         // Without a branch in the note the path stays text.
         let segs = linkify("evidence/symbolic-rewrite/VERDICT.md written", Some("omega-mv"));
         assert!(hrefs(&segs).is_empty());
         // The first branch wins over one in parentheses: the Rig's own branch, not Omega's.
         let segs = linkify("aien-rig speech/v0@af71f46 (omega rig/speech@3aebf9ee); evidence/speech/2026-10-19-gb10/README.md", Some("aien-rig"));
-        assert_eq!(hrefs(&segs)[2].1, "https://interplane.io/drakestapleton/aien-rig/blob/speech/v0/evidence/speech/2026-10-19-gb10/README.md");
+        assert_eq!(hrefs(&segs)[2].1, "https://github.com/drakestapleton/aien-rig/blob/speech/v0/evidence/speech/2026-10-19-gb10/README.md");
     }
 
     #[test]
@@ -1768,7 +1768,7 @@ limit\tsomething_new\t5\t2026-10-31T15:59:59Z\t\n";
         assert!(!m.contains("<a "), "an issue has no forge page: {m}");
         assert!(m.starts_with("omega#583"), "{m}");
         let m = note_markup("alpha/x@56d42869 <b>x</b> & done", "Alpha release").into_string();
-        assert!(m.contains("<a class=\"now-ref\" href=\"https://interplane.io/drakestapleton/aien-sovereign-core-mv/commit/56d42869\""));
+        assert!(m.contains("<a class=\"now-ref\" href=\"https://github.com/drakestapleton/aien-sovereign-core/commit/56d42869\""));
         assert!(m.contains("</a> <code>rad:z44GqrPVAPjZkhoD2MWVjqy18ighN 56d42869</code>"), "{m}");
         assert!(m.contains("&lt;b&gt;x&lt;/b&gt; &amp; done"), "{m}");
     }

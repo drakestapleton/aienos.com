@@ -3,14 +3,14 @@
 //! The page does not restate status figures. It links to the canonical
 //! implementation list, the evidence record and the release record, and it
 //! names the boundary between AienOS, the author's personal record and
-//! Interplane.
+//! GitHub.
 
 use maud::{html, Markup};
 
 use super::narrative::SLOGAN;
 
 pub const TITLE: &str = "Start here | AienOS";
-pub const DESCRIPTION: &str = "The shortest route through AienOS: what it is, what exists today, how to check the evidence, how to reproduce or contribute, and where the author and Interplane fit.";
+pub const DESCRIPTION: &str = "The shortest route through AienOS: what it is, what exists today, how to check the evidence, how to reproduce or contribute, and where the author and GitHub fit.";
 pub const URL: &str = "https://www.aienos.com/start/";
 
 pub fn render_start_page() -> Markup {
@@ -99,7 +99,7 @@ pub fn render_start_page() -> Markup {
                         "The site is built by the Rust builder in this repository. "
                         a href="/AGENTS.md" { "AGENTS.md" }
                         " carries the installation, configuration and usage commands. The source, issues and public record are at "
-                        a href="https://interplane.io/drakestapleton/aienos.com" { "drakestapleton/aienos.com" }
+                        a href="https://github.com/drakestapleton/aienos.com" { "drakestapleton/aienos.com" }
                         "."
                     }
                     p {
@@ -125,7 +125,7 @@ pub fn render_start_page() -> Markup {
                         " section is the record of the person, not the project."
                     }
                     p {
-                        a href="https://interplane.io/" { "Interplane" }
+                        a href="https://github.com/drakestapleton" { "GitHub" }
                         " is an open interoperability protocol between a model and the program that runs it. A model expresses intent; the runtime keeps authority. It is not AienOS, not the operating system, and not the model."
                     }
                 }
@@ -157,7 +157,7 @@ mod tests {
             "href=\"/turing/\"",
             "href=\"/AGENTS.md\"",
             "href=\"/status.json\"",
-            "href=\"https://interplane.io/drakestapleton/aienos.com\"",
+            "href=\"https://github.com/drakestapleton/aienos.com\"",
         ] {
             assert!(s.contains(needle), "start page is missing {needle}");
         }
@@ -168,8 +168,8 @@ mod tests {
         let s = page();
         assert!(s.contains("href=\"/engineer/\""), "author link missing");
         assert!(s.contains("not the project"), "author boundary missing");
-        assert!(s.contains("https://interplane.io/"), "Interplane link missing");
-        assert!(s.contains("not AienOS"), "Interplane boundary missing");
+        assert!(s.contains("https://github.com/drakestapleton"), "GitHub link missing");
+        assert!(s.contains("not AienOS"), "GitHub boundary missing");
     }
 
     #[test]
