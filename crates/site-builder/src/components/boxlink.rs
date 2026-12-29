@@ -62,7 +62,7 @@ pub enum Target {
     Source,
 }
 
-pub const SITE_REPO_BLOB: &str = "https://interplane.io/drakestapleton/aienos.com/blob/main/";
+pub const SITE_REPO_BLOB: &str = "https://github.com/drakestapleton/aienos.com/blob/main/";
 
 /// The blob URL of a file in this repository, for boxes that have no
 /// evidence of their own.
@@ -86,7 +86,7 @@ pub fn foot(href: &str, target: Target) -> Markup {
 
 /// The same with a custom label, for boxes whose evidence has a better
 /// name ("Ledger line on GitHub").
-pub const FORGE: &str = "https://interplane.io/drakestapleton/";
+pub const FORGE: &str = "https://github.com/drakestapleton/";
 
 pub fn project_href(href: &str) -> String {
     let Some(tail) = href.strip_prefix("https://github.com/aien-dev/") else { return href.to_owned() };
@@ -125,8 +125,8 @@ pub fn project_markup(source: &str) -> String {
 
 pub fn foot_labelled(href: &str, label: &str, target: Target) -> Markup {
     let href = project_href(href);
-    debug_assert!(href.starts_with(FORGE), "box link must point at Interplane: {href}");
-    let label = label.replace("GitHub", "Interplane");
+    debug_assert!(href.starts_with(FORGE), "box link must point at GitHub: {href}");
+    
     let class = match target {
         Target::Evidence => "box-link",
         Target::Source => "box-link box-link-source",
@@ -192,7 +192,7 @@ pub fn check_boxes(page: &str) -> Result<usize, String> {
         match link.map(|(_, tag)| href_value(tag)) {
             Some(Some(h)) if h.starts_with(FORGE) || radicle_tree(h) => {}
             Some(other) => problems.push(format!("box {} has a box-link off the forge: {other:?}", short(tags[k].1))),
-            None => problems.push(format!("box without an Interplane link: {}", short(tags[k].1))),
+            None => problems.push(format!("box without a GitHub link: {}", short(tags[k].1))),
         }
     }
     if problems.is_empty() {
@@ -222,32 +222,32 @@ mod tests {
     use super::*;
 
     #[test]
-    fn foot_projects_source_reference_to_interplane() {
+    fn foot_projects_source_reference_to_github() {
         let s = foot("https://github.com/aien-dev/omega-mv/pull/88", Target::Evidence).into_string();
-        assert!(s.starts_with("<a class=\"box-link\" href=\"https://interplane.io/drakestapleton/omega-mv/patches\""));
+        assert!(s.starts_with("<a class=\"box-link\" href=\"https://github.com/drakestapleton/omega-mv/pulls\""));
         assert!(s.contains("Evidence on the forge"));
         assert!(s.contains('\u{2197}'));
         assert_eq!(s.matches("<a ").count(), 1);
         assert!(s.ends_with("</a>"), "a patch page names no commit, so no receipt code: {s}");
-        let c = foot("https://interplane.io/drakestapleton/omega-mv/commit/1b75aa81bd6f", Target::Evidence).into_string();
+        let c = foot("https://github.com/drakestapleton/omega-mv/commit/1b75aa81bd6f", Target::Evidence).into_string();
         assert!(c.ends_with("</a> <code>rad:z6do9WDBhuSnvopDkgFdFr1yWA62 1b75aa81bd6f</code>"), "{c}");
         let src = foot(&source_href("crates/site-builder/src/components/status.rs"), Target::Source).into_string();
         assert!(src.contains("box-link-source") && src.contains("Source on the forge"));
-        assert!(src.contains("https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/status.rs"));
+        assert!(src.contains("https://github.com/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/status.rs"));
     }
 
     #[test]
     fn check_counts_linked_boxes() {
-        let page = r#"<div class="x"><article class="mx-card" id="a"><h3>A</h3><a href="/x">in</a><a class="box-link" href="https://interplane.io/drakestapleton/x">Evidence</a></article><li class="hub-card"><a class="box-link box-link-source" href="https://interplane.io/drakestapleton/aienos.com/blob/main/f.rs">Source</a></li></div>"#;
+        let page = r#"<div class="x"><article class="mx-card" id="a"><h3>A</h3><a href="/x">in</a><a class="box-link" href="https://github.com/drakestapleton/x">Evidence</a></article><li class="hub-card"><a class="box-link box-link-source" href="https://github.com/drakestapleton/aienos.com/blob/main/f.rs">Source</a></li></div>"#;
         assert_eq!(check_boxes(page), Ok(2));
         assert_eq!(check_boxes("<p>no boxes</p>"), Ok(0));
     }
 
     #[test]
     fn check_rejects_a_box_without_a_link() {
-        let page = r#"<article class="mx-card"><a href="https://interplane.io/drakestapleton/x">plain</a></article><article class="rs-card"><a class="box-link" href="https://interplane.io/drakestapleton/y">ok</a></article>"#;
+        let page = r#"<article class="mx-card"><a href="https://github.com/drakestapleton/x">plain</a></article><article class="rs-card"><a class="box-link" href="https://github.com/drakestapleton/y">ok</a></article>"#;
         let err = check_boxes(page).unwrap_err();
-        assert!(err.contains("box without an Interplane link"), "{err}");
+        assert!(err.contains("box without a GitHub link"), "{err}");
         assert!(err.contains("mx-card"), "{err}");
         assert!(!err.contains("rs-card"), "{err}");
     }
@@ -275,7 +275,7 @@ mod tests {
 
     #[test]
     fn a_link_in_the_next_box_does_not_count_for_this_one() {
-        let page = r#"<div class="glow-box"></div><div class="glow-box"><a class="box-link" href="https://interplane.io/drakestapleton/z">z</a></div>"#;
+        let page = r#"<div class="glow-box"></div><div class="glow-box"><a class="box-link" href="https://github.com/drakestapleton/z">z</a></div>"#;
         assert!(check_boxes(page).is_err());
     }
 }
@@ -287,7 +287,7 @@ mod navigation_projection_tests {
     fn retained_body_changes_only_owned_href_bytes() {
         let source = "<a href=\"https://github.com/aien-dev/omega/blob/abc/source.om\">Source</a><pre>https://github.com/aien-dev/omega\nret add a b</pre>";
         let projected = project_markup(source);
-        assert_eq!(projected, source.replacen("href=\"https://github.com/aien-dev/omega/", "href=\"https://interplane.io/drakestapleton/omega-mv/", 1));
+        assert_eq!(projected, source.replacen("href=\"https://github.com/aien-dev/omega/", "href=\"https://github.com/drakestapleton/omega-mv/", 1));
         assert_eq!(project_markup("<a href='/omega/'>Omega</a>"), "<a href='/omega/'>Omega</a>");
         assert!(projected.contains("ret add a b"));
     }

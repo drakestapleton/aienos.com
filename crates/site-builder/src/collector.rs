@@ -37,9 +37,9 @@ pub const REPOS: &[(&str, &str)] = &[
     ("spark-rsi", "spark-rsi-mv"),
     ("aienos.com", "aienos.com"),
     (".github", ".github"),
-    ("interplane", "interplane-mv"),
+    ("protocol", "protocol-mv"),
     ("synapse", "synapse"),
-    ("interplane.io", "interplane.io"),
+    ("forge-site", "forge-site"),
 ];
 /// The public Radicle table: `| repo | rad:RID | default branch |`.
 const TABLE: &str = include_str!("../../../data/public-repos.md");
@@ -68,7 +68,7 @@ const EXCLUDED_DIRS: &[&str] = &[
 /// Sovereign Intelligence (aien-dev/sovereign-intelligence) is the whole system,
 /// and AienOS is only the operating-system layer.
 const CORE_NAMES: &[&str] = &["aien-sovereign-core", "aienux", "aienos", "omega", "physics", "forge", "atlas", "aien-protocols", "aien-architecture", "benchmarks"];
-const SITE_NAMES: &[&str] = &["aienos.com", "drakestapleton.com", "interplane.io", ".github", "aien-dev"];
+const SITE_NAMES: &[&str] = &["aienos.com", "drakestapleton.com", "forge-site", ".github", "aien-dev"];
 
 /// A repository the collector reads.
 #[derive(Debug)]
@@ -1507,7 +1507,7 @@ mod tests {
         expected.extend(["aien-receipts", "aien-rig", "aien-train", "omega-blas", "omega-bridge", "omega-gpu-driver", "omega-harness", "omega-mcp", "omega-mission"]);
         expected.sort_unstable();
         assert_eq!(names, expected);
-        for skipped in ["aien", "aienix", "CUDApp", "cuda-crack", "gpu-head-to-head", "interplane-forge", "sovereign-intelligence"] {
+        for skipped in ["aien", "aienix", "CUDApp", "cuda-crack", "gpu-head-to-head", "web-forge", "sovereign-intelligence"] {
             assert!(rows.iter().any(|(r, _, _)| r == skipped), "{skipped} is in the table");
             assert!(targets.iter().all(|t| t.repo != skipped), "{skipped} is read");
         }
@@ -1652,7 +1652,7 @@ mod tests {
         };
         assert!(with("recorded", Value::from("2026-10-01")).is_ok());
         assert!(with("recorded", Value::from("Oct 1")).is_err());
-        assert!(with("url", Value::from("https://interplane.io/drakestapleton/atlas")).is_err());
+        assert!(with("url", Value::from("https://github.com/drakestapleton/atlas")).is_err());
         assert!(with("rid", Value::from("rad:z6do9WDBhuSnvopDkgFdFr1yWA62")).is_err());
     }
 
@@ -1685,12 +1685,12 @@ mod tests {
         };
         for list in ["activity", "events"] {
             assert!(with(list, Value::from(""), None).is_ok());
-            assert!(with(list, Value::from("https://interplane.io/drakestapleton/omega-mv/commit/12bdb787b5d4"), Some("rad:z6do9WDBhuSnvopDkgFdFr1yWA62")).is_ok());
+            assert!(with(list, Value::from("https://github.com/drakestapleton/omega-mv/commit/12bdb787b5d4"), Some("rad:z6do9WDBhuSnvopDkgFdFr1yWA62")).is_ok());
             for bad in [
                 "https://github.com/aien-dev/omega/pull/1",
-                "https://interplane.io/drakestapleton/",
-                "https://interplane.io/drakestapleton/../x",
-                "https://interplane.io/drakestapleton/omega-mv/commit/1?x=<b>",
+                "https://github.com/drakestapleton/",
+                "https://github.com/drakestapleton/../x",
+                "https://github.com/drakestapleton/omega-mv/commit/1?x=<b>",
                 "javascript:alert(1)",
             ] {
                 assert!(with(list, Value::from(bad), None).is_err(), "{list} {bad}");
@@ -1712,14 +1712,14 @@ mod tests {
             d["repos"][0]["url"] = url;
             validate_snapshot(&d)
         };
-        assert!(with(Value::from("https://interplane.io/drakestapleton/omega-mv")).is_ok());
-        assert!(with(Value::from("https://interplane.io/drakestapleton/.github")).is_ok());
+        assert!(with(Value::from("https://github.com/drakestapleton/omega-mv")).is_ok());
+        assert!(with(Value::from("https://github.com/drakestapleton/.github")).is_ok());
         assert!(with(Value::from("https://radicle.network/nodes/rosa.radicle.network/rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU")).is_ok());
         for bad in [
             "https://example.com/aien-dev/omega",
-            "https://interplane.io/drakestapleton",
-            "https://interplane.io/drakestapleton/..",
-            "https://interplane.io/drakestapleton/omega-mv/tree/x",
+            "https://github.com/drakestapleton",
+            "https://github.com/drakestapleton/..",
+            "https://github.com/drakestapleton/omega-mv/tree/x",
             "https://github.com/aien-dev/omega",
             "https://github.com/aien-dev/omega/tree/x",
             "https://github.com/../..",

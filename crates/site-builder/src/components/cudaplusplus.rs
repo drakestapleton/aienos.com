@@ -120,13 +120,13 @@ pub struct Row {
 /// on this site. Files on branches are always pinned to a full commit.
 pub fn expand(link: &str) -> Result<String, String> {
     const MAP: [(&str, &str, bool); 7] = [
-        ("cp/:", "https://interplane.io/drakestapleton/CUDApp/tree/main/", false),
-        ("cp@:", "https://interplane.io/drakestapleton/CUDApp/blob/", true),
-        ("cp:", "https://interplane.io/drakestapleton/CUDApp/blob/main/", false),
-        ("om@:", "https://interplane.io/drakestapleton/omega-mv/blob/", true),
-        ("ax@:", "https://interplane.io/drakestapleton/aienux/blob/", true),
-        ("sc@/:", "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/", true),
-        ("s:", "https://interplane.io/drakestapleton/aienos.com/blob/main/", false),
+        ("cp/:", "https://github.com/drakestapleton/CUDApp/tree/main/", false),
+        ("cp@:", "https://github.com/drakestapleton/CUDApp/blob/", true),
+        ("cp:", "https://github.com/drakestapleton/CUDApp/blob/main/", false),
+        ("om@:", "https://github.com/drakestapleton/omega-mv/blob/", true),
+        ("ax@:", "https://github.com/drakestapleton/aienux/blob/", true),
+        ("sc@/:", "https://github.com/drakestapleton/aien-sovereign-core/tree/", true),
+        ("s:", "https://github.com/drakestapleton/aienos.com/blob/main/", false),
     ];
     if link.starts_with('/') || link.starts_with('#') {
         return Ok(link.to_string());
@@ -490,16 +490,16 @@ mod tests {
     fn repository_is_public() {
         let d = data();
         assert_eq!(d.source.visibility, "public");
-        assert_eq!(d.source.repo, "https://interplane.io/drakestapleton/CUDApp");
+        assert_eq!(d.source.repo, "https://github.com/drakestapleton/CUDApp");
         let note = d.source_note.to_ascii_lowercase();
         assert!(!note.contains("private"), "{}", d.source_note);
         assert!(!note.contains("safety audit"), "{}", d.source_note);
-        assert!(d.source_note.contains("https://interplane.io/drakestapleton/CUDApp"));
-        assert!(d.source_note.contains("https://interplane.io/drakestapleton/CUDApp/blob/main/docs/AUDIT.md"));
+        assert!(d.source_note.contains("https://github.com/drakestapleton/CUDApp"));
+        assert!(d.source_note.contains("https://github.com/drakestapleton/CUDApp/blob/main/docs/AUDIT.md"));
         assert!(!RAW.contains("private_note"));
         let s = render_cudaplusplus_page().into_string();
-        assert!(s.contains("<a href=\"https://interplane.io/drakestapleton/CUDApp\" target=\"_blank\" rel=\"noopener noreferrer\">https://interplane.io/drakestapleton/CUDApp</a>."));
-        assert!(s.contains("<a href=\"https://interplane.io/drakestapleton/CUDApp/blob/main/docs/AUDIT.md\" target=\"_blank\" rel=\"noopener noreferrer\">https://interplane.io/drakestapleton/CUDApp/blob/main/docs/AUDIT.md</a>"));
+        assert!(s.contains("<a href=\"https://github.com/drakestapleton/CUDApp\" target=\"_blank\" rel=\"noopener noreferrer\">https://github.com/drakestapleton/CUDApp</a>."));
+        assert!(s.contains("<a href=\"https://github.com/drakestapleton/CUDApp/blob/main/docs/AUDIT.md\" target=\"_blank\" rel=\"noopener noreferrer\">https://github.com/drakestapleton/CUDApp/blob/main/docs/AUDIT.md</a>"));
         assert!(s.contains("open source, MIT"));
         assert!(!s.contains("with LLVM exception"));
         assert!(!s.contains("private until"));
@@ -524,7 +524,7 @@ mod tests {
         let n = check_boxes(&s).unwrap();
         let d = data();
         assert_eq!(n, d.hops.len() + d.steps.len() + 1 + d.pains.len() + d.swaps.len());
-        assert!(s.contains("https://interplane.io/drakestapleton/CUDApp/blob/62ea5a214d46f36e88cb7b892cecebf1f3e8a172/docs/HOW_WE_DID_IT.md"));
+        assert!(s.contains("https://github.com/drakestapleton/CUDApp/blob/62ea5a214d46f36e88cb7b892cecebf1f3e8a172/docs/HOW_WE_DID_IT.md"));
         assert!(!s.contains("github.com"));
     }
 

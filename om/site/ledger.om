@@ -2964,8 +2964,8 @@ text lkfa0 "<a class=\"box-link\" href=\""
 text lkfa1 "<a class=\"box-link box-link-source\" href=\""
 text lkfa2 "\" target=\"_blank\" rel=\"noopener noreferrer\">"
 text lkfa3 " <span class=\"box-arrow\" aria-hidden=\"true\">↗</span></a>"
-text lkledu "https://interplane.io/drakestapleton/aienos.com/blob/data/now/now.tsv"
-text lkusgu "https://interplane.io/drakestapleton/aienos.com/blob/data/now/claude-usage.tsv"
+text lkledu "https://github.com/drakestapleton/aienos.com/blob/data/now/now.tsv"
+text lkusgu "https://github.com/drakestapleton/aienos.com/blob/data/now/claude-usage.tsv"
 text lkhl "#L"
 text lkfl0 "Ledger line "
 text lkfl1 " on the forge"
@@ -4506,7 +4506,7 @@ end
 ret true
 end
 
-text lkfg0 "https://interplane.io/drakestapleton/"
+text lkfg0 "https://github.com/drakestapleton/"
 
 note Roster links are forge pages; a receipt anchor is followed by its rad:<RID> <sha> text.
 fn lk_url n ulong to void
@@ -5192,7 +5192,7 @@ end
 sr_raw lh47
 end
 
-text lhhow "<section class=\"now-section now-how\" id=\"how\" aria-labelledby=\"now-how-h\"><div class=\"container\"><p class=\"kicker\">How this page is made</p><h2 id=\"now-how-h\" class=\"now-h2\">One file, no hands</h2><p class=\"now-sub\">The coordinator and every agent append to one tab separated file on the Spark. A publisher pushed that file to the <a class=\"prose-link\" href=\"https://interplane.io/drakestapleton/aienos.com/tree/data/now\">data/now branch</a> whenever it changed; that push has been paused since 7 November 2026, so this page shows the last copy pushed, dated in the stamp at the top of this page. The site builder reads it at build time and writes this page and <a class=\"prose-link\" href=\"/now.json\">/now.json</a>. A line that is not in the file is not here. Every card, queue row and settled entry links to its own line of that file, and the commits, pull requests and evidence folders named in a note link to GitHub. Owners shown as &quot;agent&quot; are autonomous coding agents; the operator is one person. Keeper, the merge desk that lands finished changes, was called Renda until 24 October 2026: this page shows the new name, and the ledger on GitHub keeps each line as it was written. Keeper is the dachshund at the top of this page; a small one marks every line Keeper owns.</p></div></section>"
+text lhhow "<section class=\"now-section now-how\" id=\"how\" aria-labelledby=\"now-how-h\"><div class=\"container\"><p class=\"kicker\">How this page is made</p><h2 id=\"now-how-h\" class=\"now-h2\">One file, no hands</h2><p class=\"now-sub\">The coordinator and every agent append to one tab separated file on the Spark. A publisher pushed that file to the <a class=\"prose-link\" href=\"https://github.com/drakestapleton/aienos.com/tree/data/now\">data/now branch</a> whenever it changed; that push has been paused since 7 November 2026, so this page shows the last copy pushed, dated in the stamp at the top of this page. The site builder reads it at build time and writes this page and <a class=\"prose-link\" href=\"/now.json\">/now.json</a>. A line that is not in the file is not here. Every card, queue row and settled entry links to its own line of that file, and the commits, pull requests and evidence folders named in a note link to GitHub. Owners shown as &quot;agent&quot; are autonomous coding agents; the operator is one person. Keeper, the merge desk that lands finished changes, was called Renda until 24 October 2026: this page shows the new name, and the ledger on GitHub keeps each line as it was written. Keeper is the dachshund at the top of this page; a small one marks every line Keeper owns.</p></div></section>"
 
 fn sp_now to void
 lk_load_all
@@ -5334,9 +5334,9 @@ lk_short xo get lklast 0
 put lkcn 0 xc
 end
 
-text ldacu "https://interplane.io/drakestapleton/aienos.com/blob/data/now/accounts.tsv"
-text ldrou "https://interplane.io/drakestapleton/aienos.com/blob/data/now/routing.tsv"
-text ldpuu "https://interplane.io/drakestapleton/aienos.com/blob/data/now/now-pulse.tsv"
+text ldacu "https://github.com/drakestapleton/aienos.com/blob/data/now/accounts.tsv"
+text ldrou "https://github.com/drakestapleton/aienos.com/blob/data/now/routing.tsv"
+text ldpuu "https://github.com/drakestapleton/aienos.com/blob/data/now/now-pulse.tsv"
 text ldf0 "Reading on GitHub"
 text ldf1 "Pulse on GitHub"
 text ldf2 "Ledger on GitHub"

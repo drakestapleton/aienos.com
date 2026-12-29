@@ -17,7 +17,7 @@ text sreop "OPEN"
 text sremk "MKDIR"
 text srepa "PATH"
 text srebo "BOUNDS"
-text ghforge "https://interplane.io/drakestapleton/"
+text ghforge "https://github.com/drakestapleton/"
 text sreli "IO_LIMIT"
 text sresa "COPY_SAME_FILE"
 text srest "STAT"
@@ -328,10 +328,10 @@ sr_fclose int fd
 sr_fclose int od
 end
 
-note Public project navigation uses INTERPLANE; GitHub source provenance in code examples is retained as text.
+note Public project navigation uses the drakestapleton account; older owner names in code examples are retained as text.
 text ghhost "https://github.com/"
 text ghhttp "http://github.com/"
-text ghexpl "https://interplane.io/explore"
+text ghexpl "https://github.com/drakestapleton"
 text ghslash "/"
 text ghpull "/pull"
 text ghissue "/issues"
@@ -344,7 +344,7 @@ text ghcs "/commits/"
 text ghdev "aien-dev"
 text ghspark "aien-spark"
 text ghdrake "drakestapleton"
-text ghmap "omega|omega-mv\naien-architecture|aien-architecture-mv\naien-sovereign-core|aien-sovereign-core-mv\naien-protocols|aien-protocols-mv\nbenchmarks|benchmarks-mv\ninterplane|interplane-mv\nphysics|physics-mv\naegis-runtime|aegis-runtime-mv\nspark-rsi|spark-rsi-mv\n"
+text ghmap "omega|omega-mv\naien-architecture|aien-architecture-mv\naien-protocols|aien-protocols-mv\nbenchmarks|benchmarks-mv\nprotocol|protocol-mv\nphysics|physics-mv\naegis-runtime|aegis-runtime-mv\nspark-rsi|spark-rsi-mv\n"
 fn gh_prefix value view uchar * to ulong
 if ge len value len ghhost
 if sr_equal part value 0 len ghhost ghhost

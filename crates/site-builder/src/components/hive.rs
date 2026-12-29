@@ -11,7 +11,7 @@ use maud::{html, Markup, PreEscaped};
 pub const TITLE: &str = "The Hive | AienOS";
 pub const DESCRIPTION: &str = "Watch the Aien coding agents work in public: real missions, nested agents, exact models and what the agents are saying, live. Learn how to build with AI.";
 pub const URL: &str = "https://www.aienos.com/hive/";
-pub const SOURCE: &str = "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/hive.rs";
+pub const SOURCE: &str = "https://github.com/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/hive.rs";
 
 /// The generated skeleton, byte for byte as `check.sh` wrote it.
 pub const SKELETON: &str = include_str!("../../../../om/hive-page/main.html");

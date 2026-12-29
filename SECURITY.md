@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Report vulnerabilities privately by email to drake@aienos.com. Do not open a public Radicle issue (`rad issue`), patch or discussion about it. The source is on the forge at https://interplane.io/drakestapleton/aienos.com (`rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU`); GitHub issues and advisories are not used.
+Report vulnerabilities privately by email to drake@aienos.com. Do not open a public Radicle issue (`rad issue`), patch or discussion about it. The source is on the forge at https://github.com/drakestapleton/aienos.com (`rad:z3iwnx2pktbGhnfBpJSsaFcTmKgHU`); GitHub issues and advisories are not used.
 
 Include the commit or release you tested, the component (path), steps to reproduce, and what an
 attacker gains. If the report involves a secret, say where it was exposed and do not send the

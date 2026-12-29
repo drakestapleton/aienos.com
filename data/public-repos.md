@@ -19,8 +19,8 @@ The repo, ID and default branch columns of the public repository table, kept as 
 | aien-rig | rad:z2MPnsBZpJYeJJq39EXz1SYzLL7mc | main |
 | aienux | rad:z2Q6ob2gL6Qo5oUMpyehukayVF7mN | main |
 | benchmarks-mv | rad:z2nYCN9XZAPjNohqT8bz46rcs9zvZ | main |
-| interplane.io | rad:z399yKvnXcBQNkKoq86iBDgTvQ5QV | main |
-| interplane-mv | rad:zNhNbqYvgSBEHBq9vvE8xpbcBzGa | main |
+| forge-site | rad:z399yKvnXcBQNkKoq86iBDgTvQ5QV | main |
+| protocol-mv | rad:zNhNbqYvgSBEHBq9vvE8xpbcBzGa | main |
 | physics-mv | rad:z49She8eifZpLd2aiSvk2pph3DMUo | main |
 | sovereign-intelligence | rad:z2JJz4RDfZZxKGBLn6UhmW5p9VJQj | main |
 | spark-rsi-mv | rad:z4AauBRPXzPNMiAoHZpRpyCee61A2 | main |
@@ -33,4 +33,4 @@ The repo, ID and default branch columns of the public repository table, kept as 
 | cuda-crack | rad:z631r2JJiVT8it4tST7RK24hpowi | main |
 | omega-mcp | rad:z3e8UBQVfwEcESJrcTWEbyMAHWFBZ | main |
 | omega-mission | rad:z6HYc7ot5JZD8FSfvU77pWdMUdru | main |
-| interplane-forge | rad:z3KFmLGeYdvDAgwpCgdBd1ENW7nU5 | main |
+| web-forge | rad:z3KFmLGeYdvDAgwpCgdBd1ENW7nU5 | main |

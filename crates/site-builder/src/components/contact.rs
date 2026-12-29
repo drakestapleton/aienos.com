@@ -24,7 +24,7 @@ pub const EMAIL: &str = "drake@aienos.com";
 pub const ALLEN: &str = "/aien/";
 pub const FORGE: &str = crate::forge::FORGE;
 /// The front door: install command, releases and a hub of every part.
-pub const SI: &str = "https://interplane.io/drakestapleton/sovereign-intelligence";
+pub const SI: &str = "https://github.com/drakestapleton/sovereign-intelligence";
 
 /// The X mark (Simple Icons, CC0), drawn in the link's text colour.
 const X_MARK: &str = r#"<svg class="aien-x-mark" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>"#;
@@ -204,12 +204,12 @@ pub fn render_contact() -> Markup {
                         "Aien is my AI. Aien can pass a message to me, or put you through to me when I'm online."
                     }))
                     (route("Forge", html! {
-                        a href=(FORGE) target="_blank" rel="noopener noreferrer" { "interplane.io/drakestapleton" }
+                        a href=(FORGE) target="_blank" rel="noopener noreferrer" { "github.com/drakestapleton" }
                     }, html! {
-                        "My code is on my forge, Interplane, served from my own hardware. Its project pages are being rebuilt and are not open yet."
+                        "My code is on GitHub."
                     }))
                     (route("Sovereign Intelligence", html! {
-                        a href=(SI) target="_blank" rel="noopener noreferrer" { "interplane.io/drakestapleton/sovereign-intelligence" }
+                        a href=(SI) target="_blank" rel="noopener noreferrer" { "github.com/drakestapleton/sovereign-intelligence" }
                     }, html! {
                         "The front door to everything I build: the install command, the releases and a link to every part. Sovereign Intelligence, built on AienOS."
                     }))
@@ -301,8 +301,8 @@ mod tests {
             "@drakestapleton",
             "href=\"mailto:drake@aienos.com\"",
             "href=\"/aien/\"",
-            "href=\"https://interplane.io/drakestapleton\"",
-            "href=\"https://interplane.io/drakestapleton/sovereign-intelligence\"",
+            "href=\"https://github.com/drakestapleton\"",
+            "href=\"https://github.com/drakestapleton/sovereign-intelligence\"",
         ] {
             assert!(html.contains(needle), "contact page lacks {needle}");
         }

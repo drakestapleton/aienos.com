@@ -21,7 +21,7 @@ pub fn render_follow() -> Markup {
                         "."
                     }
                     div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;" {
-                        a href="https://interplane.io/drakestapleton" target="_blank" rel="noopener noreferrer" style="background: var(--accent-green); color: var(--bg-base); border-radius: 4px; padding: 12px 22px; font-family: var(--font-mono); font-size: 13px; font-weight: 700;" {
+                        a href="https://github.com/drakestapleton" target="_blank" rel="noopener noreferrer" style="background: var(--accent-green); color: var(--bg-base); border-radius: 4px; padding: 12px 22px; font-family: var(--font-mono); font-size: 13px; font-weight: 700;" {
                             "Forge: drakestapleton"
                         }
                         span style="background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: 4px; padding: 12px 22px; font-family: var(--font-mono); font-size: 13px; font-weight: 600;" {
@@ -52,7 +52,7 @@ pub fn render_follow() -> Markup {
                         a href="/llms.txt" style="color: var(--text-secondary);" { "llms.txt" }
                     }
                     div style="margin-top: 22px; display: flex; justify-content: center;" {
-                        (foot("https://interplane.io/drakestapleton", Target::Evidence))
+                        (foot("https://github.com/drakestapleton", Target::Evidence))
                     }
                 }
             }

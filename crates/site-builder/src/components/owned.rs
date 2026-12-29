@@ -35,42 +35,42 @@ const RECEIPTS: &[Receipt] = &[
     Receipt {
         title: "The licence",
         says: "I offer my code and bundled documentation under MIT for the public versions listed on the licensing page. Other contributors, third-party components, papers and media keep their own terms. Trademark notices still apply.",
-        href: "https://interplane.io/drakestapleton/aienos.com/blob/main/public/licensing/index.html",
+        href: "https://github.com/drakestapleton/aienos.com/blob/main/public/licensing/index.html",
         plain: "",
         on_branch: false,
     },
     Receipt {
         title: "A 27 billion parameter model on my own engine",
         says: "Qwen3.8-27B in 8-bit form, served by my own server on my own GPU kernels, on one DGX Spark. Measured on the chip alone, not end to end: 7.63 tokens a second of GPU time per token against an arithmetic memory ceiling of 10.15 for this machine and this model, which is 75.17 percent of the ceiling (calc:ce5d974e). Slower than I want. Retired on 2026-11-06, and nothing serves it now.",
-        href: "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/qwen38/serve-fast/evidence/qwen38-serve-fast-20261019",
+        href: "https://github.com/drakestapleton/aien-sovereign-core/tree/qwen38/serve-fast/evidence/qwen38-serve-fast-20261019",
         plain: "",
         on_branch: true,
     },
     Receipt {
         title: "The ceiling that number is judged against",
         says: "How the 10.15 tokens a second limit was worked out from the machine's memory speed and the size of the model. Arithmetic, not a measurement.",
-        href: "https://interplane.io/drakestapleton/aien-sovereign-core-mv/blob/alpha/ceiling-and-model/docs/qwen38/CEILING.md",
+        href: "https://github.com/drakestapleton/aien-sovereign-core/blob/alpha/ceiling-and-model/docs/qwen38/CEILING.md",
         plain: "",
         on_branch: true,
     },
     Receipt {
         title: "An operating system on a 2017 iMac",
         says: "The AienOS kernel, aienux, boots on an ordinary desktop computer, bare metal, with no Linux underneath.",
-        href: "https://interplane.io/drakestapleton/aienux/tree/main/evidence/imac_kernel1_2026-10-17",
+        href: "https://github.com/drakestapleton/aienux/tree/main/evidence/imac_kernel1_2026-10-17",
         plain: "",
         on_branch: false,
     },
     Receipt {
         title: "Hardware runs on a Raspberry Pi 5",
         says: "The AienOS kernel, aienux, running on a small, inexpensive board, with a receipt for each run.",
-        href: "https://interplane.io/drakestapleton/aienux/tree/main/evidence/pi5_hardware_runs_2026-10-13",
+        href: "https://github.com/drakestapleton/aienux/tree/main/evidence/pi5_hardware_runs_2026-10-13",
         plain: "",
         on_branch: false,
     },
     Receipt {
         title: "The first outside-style install test failed",
         says: "A fresh user account followed the written guide for running the 27B model. The guide did not pass as written. The fixes are queued and the failure stays on the record.",
-        href: "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/alpha/fresh-account-evidence/evidence/alpha-fresh-account-20261019",
+        href: "https://github.com/drakestapleton/aien-sovereign-core/tree/alpha/fresh-account-evidence/evidence/alpha-fresh-account-20261019",
         plain: "",
         on_branch: true,
     },
@@ -190,7 +190,7 @@ pub fn render_owned() -> Markup {
                     }
                     p {
                         "If you want to help here, read the code at "
-                        a href="https://interplane.io/drakestapleton" target="_blank" rel="noopener noreferrer" { "the forge" }
+                        a href="https://github.com/drakestapleton" target="_blank" rel="noopener noreferrer" { "the forge" }
                         ". Break the install guide and tell me where. Send a change. Publish what you measure, good or bad, with the receipt beside it."
                     }
                     p {
@@ -244,7 +244,7 @@ mod tests {
     fn receipts_point_at_the_forge_or_stay_plain() {
         for r in RECEIPTS {
             assert!(
-                (r.href.is_empty() && !r.plain.is_empty()) || r.href.starts_with("https://interplane.io/drakestapleton/"),
+                (r.href.is_empty() && !r.plain.is_empty()) || r.href.starts_with("https://github.com/drakestapleton/"),
                 "{} -> {}",
                 r.title,
                 r.href
@@ -270,7 +270,7 @@ mod tests {
             "On 2026-10-21 this was faster than the published ChatGPT figure (https://example.com/n)."
         ).is_some());
         assert!(crate::components::machines::comparison_problem(
-            "On 2026-10-21 this was faster than the published ChatGPT figure (https://interplane.io/drakestapleton/sovereign-intelligence)."
+            "On 2026-10-21 this was faster than the published ChatGPT figure (https://github.com/drakestapleton/sovereign-intelligence)."
         ).is_none());
     }
 }

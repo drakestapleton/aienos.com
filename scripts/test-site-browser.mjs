@@ -285,7 +285,7 @@ async function pagePass(cdp) {
       if (home.ctas.length !== 3 || !home.ctas[0].includes('Meet Omega Droids') || home.ctas[1] !== 'Ask Aien' || home.ctas[2] !== 'Try in browser')
         fail(where, 'homepage CTA buttons mismatch ' + JSON.stringify(home.ctas));
       if (home.tabs.length !== 4) fail(where, 'homepage install tabs mismatch ' + JSON.stringify(home.tabs));
-      if (!/^https:\/\/interplane\.io\/omega\/downloads\/omega-compiler-[0-9a-f]+-macos-arm64\.tar\.gz$/.test(home.archive)
+      if (!/^https:\/\/github\.com\/drakestapleton\/omega-compiler\/releases\/download\/v[0-9.]+\/omega-compiler-[0-9.]+-macos-arm64\.tar\.gz$/.test(home.archive)
           || home.command !== 'curl -fLO ' + home.archive)
         fail(where, 'The Mac command and direct archive link must match');
       if (home.hero.some(x => x === null || Math.abs(x) > 2))

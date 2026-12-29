@@ -82,7 +82,7 @@ def check(source):
     return doc
 
 
-FOLLOW = ['/droids/', '/docs/', '/repos/', '/si-2/', '/record/', '/engineer/', '/aien/', '/now/', '/privacy/', 'https://interplane.io/']
+FOLLOW = ['/droids/', '/docs/', '/repos/', '/si-2/', '/record/', '/engineer/', '/aien/', '/now/', '/privacy/', 'https://github.com/drakestapleton']
 # Drake 2026-11-09, pass two: the old Follow prose and link labels retired from
 # the homepage; the cards above link the same places and /classic/ keeps them.
 PASS2_RETIRED = ['Follow me on X', 'Follow the work.',

@@ -31,8 +31,8 @@ pub const ACCOUNTS_PATH: &str = "public/data/accounts.tsv";
 pub const ROUTING_PATH: &str = "public/data/routing.tsv";
 /// The quota and routing readings are not committed anywhere a visitor can
 /// open, so their cards link the source that reads and renders them.
-const DASH_SOURCE: &str = "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/dash.rs";
-const PULSE_URL: &str = "https://interplane.io/drakestapleton/aienos.com/blob/main/public/data/now-pulse.tsv";
+const DASH_SOURCE: &str = "https://github.com/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/dash.rs";
+const PULSE_URL: &str = "https://github.com/drakestapleton/aienos.com/blob/main/public/data/now-pulse.tsv";
 const LEDGER_URL: &str = crate::components::now::LEDGER_URL;
 
 /// Providers the page shows, in display order.

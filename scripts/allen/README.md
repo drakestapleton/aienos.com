@@ -424,7 +424,7 @@ Files: `nginx-allen-zones.conf` -> `/etc/nginx/conf.d/aienos-allen.conf`,
 `/etc/nginx/stream.d/sni-router.conf`: `proxy_protocol on;` on the :443 server,
 `aienos_web` -> 4446, and two strip shims (`listen 127.0.0.1:4453
 proxy_protocol; proxy_protocol off; proxy_pass 127.0.0.1:4443;` and the same
-4454 -> 4444) so headscale and interplane still receive plain TLS from
+4454 -> 4444) so headscale and the forge site still receive plain TLS from
 127.0.0.1. Applied in two reloads (listeners first, then the switch). Backup
 and rollback: `/root/allenchat-backup-<UTC>` holds `stream.d`, `sites-*`,
 `snippets` and `conf.d` as they were; copy them back, `nginx -t`, reload.

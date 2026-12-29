@@ -127,12 +127,12 @@ mod tests {
         assert!(!PAGE.contains('\u{2014}') && !PAGE.contains('\u{2013}'), "no em or en dash");
         assert!(!PAGE.contains("aien-dev"), "no retired aien-dev references in /omega/reference/");
         assert!(
-            PAGE.contains("<a href=\"https://interplane.io/drakestapleton/omega-mv\">drakestapleton/omega-mv</a>"),
-            "main.html must link drakestapleton/omega-mv on Interplane"
+            PAGE.contains("<a href=\"https://github.com/drakestapleton/omega-mv\">drakestapleton/omega-mv</a>"),
+            "main.html must link drakestapleton/omega-mv on GitHub"
         );
         assert!(
-            PAGE.contains("git clone https://interplane.io/drakestapleton/omega-mv.git &amp;&amp; cd omega-mv"),
-            "main.html must provide the Interplane git clone command"
+            PAGE.contains("git clone https://github.com/drakestapleton/omega-mv.git &amp;&amp; cd omega-mv"),
+            "main.html must provide the GitHub git clone command"
         );
         let info = crate::seo::PAGES.iter().find(|p| p.path == "/omega/reference/").expect("/omega/reference/ in seo::PAGES");
         let count = format!(" {} worked examples", programs.len());

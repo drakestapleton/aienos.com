@@ -30,7 +30,7 @@ mod tests {
     }
     #[test]
     fn alpha_preserves_install_and_evidence_boundaries() {
-        for text in ["git clone https://interplane.io/drakestapleton/sovereign-intelligence &amp;&amp; cd sovereign-intelligence &amp;&amp; sh install-si-1.0.sh", "SOVEREIGN INTELLIGENCE 1.0", "PHYSICAL_SILICON=NOT_RUN", "GB10", "Omega NG", "Lean 4", "id=\"alpha-motion\""] {
+        for text in ["git clone https://github.com/drakestapleton/sovereign-intelligence &amp;&amp; cd sovereign-intelligence &amp;&amp; sh install-si-1.0.sh", "SOVEREIGN INTELLIGENCE 1.0", "PHYSICAL_SILICON=NOT_RUN", "GB10", "Omega NG", "Lean 4", "id=\"alpha-motion\""] {
             assert!(PAGE.contains(text), "missing {text}");
         }
         for banned in ["curl -fsSL", "| sh", "href=\"/install.sh\"", "alpha-20261026.2"] {

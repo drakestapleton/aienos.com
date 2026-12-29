@@ -85,7 +85,7 @@ pub fn render_agents_knowledge_page() -> Markup {
                         }
                     }
                     (foot_labelled(
-                        "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/machine.rs",
+                        "https://github.com/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/machine.rs",
                         "System architecture",
                         Target::Source,
                     ))
@@ -98,7 +98,7 @@ pub fn render_agents_knowledge_page() -> Markup {
                     "I build the programming language, zero-CUDA GPU tooling and skill strand engine, with source and receipts for every implemented path."
                 }
                 div class="hub-card" {
-                    h3 class="hub-h3" { "Omega & Interplane Knowledge Base" }
+                    h3 class="hub-h3" { "Omega Knowledge Base" }
                     p {
                         "Omega is a native compiled language built from a 408-byte seed with fixed startup memory and executable contracts. "
                         "It drives CPUs and NVIDIA GB10 GPUs directly without CUDA user-space libraries, Python or libc."
@@ -106,11 +106,11 @@ pub fn render_agents_knowledge_page() -> Markup {
                     p {
                         "Read the " a href="/omega/" { "Omega overview" } ", the "
                         a href="/omega/reference/" { "Omega language reference" } ", or fetch the machine-readable "
-                        a href="https://interplane.io/omega/kb/index-data.json" { "Interplane KB JSON" }
-                        " (" a href="https://interplane.io/omega/kb/" { "browsable guide" } ", compiler errors 1..30, TargetDesc schema and Rosetta examples)."
+                        a href="https://omegese.com/" { "Omega KB JSON" }
+                        " (" a href="https://omegese.com/" { "browsable guide" } ", compiler errors 1..30, TargetDesc schema and Rosetta examples)."
                     }
                     (foot_labelled(
-                        "https://interplane.io/drakestapleton/aienos.com/blob/main/om/omega-reference/page.om",
+                        "https://github.com/drakestapleton/aienos.com/blob/main/om/omega-reference/page.om",
                         "Omega language reference",
                         Target::Source,
                     ))
@@ -121,20 +121,20 @@ pub fn render_agents_knowledge_page() -> Markup {
                         "Omega Helix trains pure-Omega models straight on GB10 silicon and packages portable "
                         code { "OLLMSP01" } " Merkle skill strands fused with " code { "spclip" } ". "
                         "Discover and share open-source strands on "
-                        a href="https://interplane.io/strands/" { "Interplane Strand Exchange" }
+                        a href="https://github.com/drakestapleton/omega-droids" { "Omega Strand Exchange" }
                         " (pure-Omega backend landed in " code { "omega-mv" } " at " code { "06824ff19" }
                         ", " code { "STRAND_HUB_GATE pass=52 fail=0" } "; public cutover staged for 1.0): "
-                        a href="https://interplane.io/strands/clip" { "Clip Editor" } ", "
+                        a href="https://github.com/drakestapleton/omega-droids" { "Clip Editor" } ", "
                         code { "/strands/strand/<sha256>" } " receipts, and machine-readable agent feeds at "
-                        a href="https://interplane.io/strands/index.json" { "/strands/index.json" } ", "
-                        a href="https://interplane.io/strands/index.tsv" { "/strands/index.tsv" } ", "
-                        a href="https://interplane.io/strands/clips/index.json" { "/strands/clips/index.json" } ", and "
-                        a href="https://interplane.io/strands/clips/index.tsv" { "/strands/clips/index.tsv" } ". "
+                        a href="https://github.com/drakestapleton/omega-droids" { "/strands/index.json" } ", "
+                        a href="https://github.com/drakestapleton/omega-droids" { "/strands/index.tsv" } ", "
+                        a href="https://github.com/drakestapleton/omega-droids" { "/strands/clips/index.json" } ", and "
+                        a href="https://github.com/drakestapleton/omega-droids" { "/strands/clips/index.tsv" } ". "
                         "Historical early GPU research receipts remain archived at "
                         a href="/cudaplusplus/" { "/cudaplusplus/" } " (superseded by pure Omega in " code { "omega-mv" } ")."
                     }
                     (foot_labelled(
-                        "https://interplane.io/drakestapleton/omega-mv/tree/main/om/gpu/engine",
+                        "https://github.com/drakestapleton/omega-mv/tree/main/om/gpu/engine",
                         "Pure-Omega GPU engine",
                         Target::Source,
                     ))
@@ -174,7 +174,7 @@ pub fn render_agents_knowledge_page() -> Markup {
                         "Anyone can audit the entire build from source using public verification scripts."
                     }
                     (foot_labelled(
-                        "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/evidence.rs",
+                        "https://github.com/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/evidence.rs",
                         "Inspect evidence",
                         Target::Source,
                     ))
@@ -194,7 +194,7 @@ pub fn render_agents_knowledge_page() -> Markup {
                         "uncheatable metric for intelligence and scientific understanding (DOI 10.5281/zenodo.23437498)."
                     }
                     (foot_labelled(
-                        "https://interplane.io/drakestapleton/aienos.com/tree/main/public/research",
+                        "https://github.com/drakestapleton/aienos.com/tree/main/public/research",
                         "Read preprints at /research/",
                         Target::Source,
                     ))
@@ -240,7 +240,7 @@ pub fn render_agents_knowledge_page() -> Markup {
                         a href="/llms-full.txt" { "llms-full.txt" } "."
                     }
                     (foot_labelled(
-                        "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/seo.rs",
+                        "https://github.com/drakestapleton/aienos.com/blob/main/crates/site-builder/src/seo.rs",
                         "llms.txt source",
                         Target::Source,
                     ))

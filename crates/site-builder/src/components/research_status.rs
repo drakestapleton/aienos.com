@@ -17,7 +17,7 @@ use super::boxlink::{foot, source_href, Target};
 
 /// The qualification state record in the Omega repository, which the
 /// data file cites as "QS:<line>".
-pub const QS_RECORD: &str = "https://interplane.io/drakestapleton/omega-mv/blob/main/docs/turing/TURING_SCIENTIFIC_QUALIFICATION_STATE.md";
+pub const QS_RECORD: &str = "https://github.com/drakestapleton/omega-mv/blob/main/docs/turing/TURING_SCIENTIFIC_QUALIFICATION_STATE.md";
 /// The data file itself, for a row whose evidence has no home on the forge.
 pub const DATA_FILE: &str = "crates/site-builder/data/research_status.json";
 
@@ -1209,23 +1209,23 @@ mod box_tests {
         assert_eq!(forge_for_evidence("QS section 6; explainer:7"), Some(QS_RECORD.to_string()));
         assert_eq!(
             forge_for_evidence("src/runtime/rx_world.h:2-8,73"),
-            Some("https://interplane.io/drakestapleton/omega-mv/blob/main/src/runtime/rx_world.h#L2".into())
+            Some("https://github.com/drakestapleton/omega-mv/blob/main/src/runtime/rx_world.h#L2".into())
         );
         assert_eq!(
             forge_for_evidence("aienos native/argus/docs/ARGUS0_GATES.md:3; ARGUS1_GATES.md:6"),
-            Some("https://interplane.io/drakestapleton/aienux/blob/main/native/argus/docs/ARGUS0_GATES.md#L3".into())
+            Some("https://github.com/drakestapleton/aienux/blob/main/native/argus/docs/ARGUS0_GATES.md#L3".into())
         );
         assert_eq!(
             forge_for_evidence("aien-architecture doctrine/ROADMAP.md rows M0-M40"),
-            Some("https://interplane.io/drakestapleton/aien-architecture-mv/blob/main/doctrine/ROADMAP.md".into())
+            Some("https://github.com/drakestapleton/aien-architecture-mv/blob/main/doctrine/ROADMAP.md".into())
         );
         assert_eq!(
             forge_for_evidence("omega src/runtime/rx_contract.c, rx_contract.h"),
-            Some("https://interplane.io/drakestapleton/omega-mv/blob/main/src/runtime/rx_contract.c".into())
+            Some("https://github.com/drakestapleton/omega-mv/blob/main/src/runtime/rx_contract.c".into())
         );
         assert_eq!(
             forge_for_evidence("TURING_CURRENT_STATE.md:56; spec/x.md"),
-            Some("https://interplane.io/drakestapleton/omega-mv/blob/main/docs/turing/TURING_CURRENT_STATE.md#L56".into())
+            Some("https://github.com/drakestapleton/omega-mv/blob/main/docs/turing/TURING_CURRENT_STATE.md#L56".into())
         );
         for none in ["omega grep", "grep hits in those two files", "none", "rx_cortex.h:1-14", "../etc/passwd.md", "", "atlas docs/x.md"] {
             assert_eq!(forge_for_evidence(none), None, "{none:?}");
@@ -1235,8 +1235,8 @@ mod box_tests {
         let (href, target) = evidence_box(&None, "omega grep");
         assert_eq!(target, Target::Source);
         assert!(href.ends_with(DATA_FILE));
-        let (href, target) = evidence_box(&Some("https://interplane.io/drakestapleton/omega-mv/commit/071a1e173d76".into()), "none");
-        assert_eq!((href.as_str(), target), ("https://interplane.io/drakestapleton/omega-mv/commit/071a1e173d76", Target::Evidence));
+        let (href, target) = evidence_box(&Some("https://github.com/drakestapleton/omega-mv/commit/071a1e173d76".into()), "none");
+        assert_eq!((href.as_str(), target), ("https://github.com/drakestapleton/omega-mv/commit/071a1e173d76", Target::Evidence));
     }
 
     #[test]
@@ -1258,7 +1258,7 @@ mod box_tests {
     #[test]
     fn a_link_off_the_forge_is_refused() {
         for off in ["https://example.com/x", "https://github.com/aien-dev/omega-mv/commit/071a1e173d76"] {
-            let bad = RAW.replacen("\"link\": \"https://interplane.io/drakestapleton/omega-mv/commit/071a1e173d76\"", &format!("\"link\": \"{off}\""), 1);
+            let bad = RAW.replacen("\"link\": \"https://github.com/drakestapleton/omega-mv/commit/071a1e173d76\"", &format!("\"link\": \"{off}\""), 1);
             assert!(bad != RAW);
             assert!(parse(&bad).unwrap_err().contains("must be on the forge"), "{off}");
         }

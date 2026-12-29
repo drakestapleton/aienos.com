@@ -6,14 +6,14 @@
       "name": "aienux",
       "repo": "aien-dev/aienux",
       "role": "The AienOS kernel: boot, scheduling, IPC and capability boundaries. Agent-first; the model is never the kernel.",
-      "url": "https://interplane.io/drakestapleton/aienux",
+      "url": "https://github.com/drakestapleton/aienux",
       "pushed_at": "2026-10-16T11:20:41Z",
       "open_prs": 4,
       "last_merge": {
         "number": 401,
         "title": "docs: native KV ownership status and one resolved GB10 unknown (PERF-DOC P1)",
         "merged_at": "2026-10-16T11:20:40Z",
-        "url": "https://interplane.io/drakestapleton/aienux/commit/4bd49ca16476"
+        "url": "https://github.com/drakestapleton/aienux/commit/4bd49ca16476"
       }
     },
     {
@@ -28,7 +28,7 @@
         "number": 504,
         "title": "docs: record the required checks after the Spark flip",
         "merged_at": "2026-10-16T09:13:26Z",
-        "url": "https://interplane.io/drakestapleton/omega-mv/commit/278b6c3c5840"
+        "url": "https://github.com/drakestapleton/omega-mv/commit/278b6c3c5840"
       }
     },
     {
@@ -43,7 +43,7 @@
         "number": 588,
         "title": "aien-kv-cache: document KV memory ownership and concurrency at the source (PERF-DOC P1)",
         "merged_at": "2026-10-16T11:23:08Z",
-        "url": "https://interplane.io/drakestapleton/aien-sovereign-core-mv/commit/bdd58a2b8fc8"
+        "url": "https://github.com/drakestapleton/aien-sovereign-core/commit/bdd58a2b8fc8"
       }
     },
     {
@@ -58,7 +58,7 @@
         "number": 238,
         "title": "docs/research: repository topology (Unix-style, monorepo, hybrid)",
         "merged_at": "2026-10-16T15:46:42Z",
-        "url": "https://interplane.io/drakestapleton/aien-architecture-mv/commit/6142a352d3e6"
+        "url": "https://github.com/drakestapleton/aien-architecture-mv/commit/6142a352d3e6"
       }
     },
     {
@@ -73,7 +73,7 @@
         "number": 26,
         "title": "docs: record the required checks after the Spark flip",
         "merged_at": "2026-10-16T09:14:34Z",
-        "url": "https://interplane.io/drakestapleton/aien-protocols-mv/commit/4b76f7f1f4c2"
+        "url": "https://github.com/drakestapleton/aien-protocols-mv/commit/4b76f7f1f4c2"
       }
     },
     {
@@ -88,7 +88,7 @@
         "number": 62,
         "title": "docs: record the required checks after the Spark flip",
         "merged_at": "2026-10-16T09:07:43Z",
-        "url": "https://interplane.io/drakestapleton/physics-mv/commit/6207d51c1035"
+        "url": "https://github.com/drakestapleton/omega-mv"
       }
     }
   ],
@@ -96,12 +96,12 @@
     {
       "id": "0037",
       "title": "Who signs native slot images: Owner Root directly, or a Release Signer...",
-      "url": "https://interplane.io/drakestapleton/aien-architecture-mv/blob/main/docs/adr/0037-native-image-slot-signing-roles.md"
+      "url": "https://github.com/drakestapleton/aien-architecture-mv/blob/main/docs/adr/0037-native-image-slot-signing-roles.md"
     },
     {
       "id": "0036",
       "title": "Release v1 memory owner (lane L3 of the release-readiness program)",
-      "url": "https://interplane.io/drakestapleton/aien-architecture-mv/blob/main/docs/adr/0036-release-v1-memory-owner.md"
+      "url": "https://github.com/drakestapleton/aien-architecture-mv/blob/main/docs/adr/0036-release-v1-memory-owner.md"
     },
     {
       "id": "0035",
@@ -111,12 +111,12 @@
     {
       "id": "0034",
       "title": "Physical-Form Realization IR",
-      "url": "https://interplane.io/drakestapleton/aien-architecture-mv/blob/main/docs/adr/0034-physical-form-realization-ir.md"
+      "url": "https://github.com/drakestapleton/aien-architecture-mv/blob/main/docs/adr/0034-physical-form-realization-ir.md"
     },
     {
       "id": "0033",
       "title": "AIEN Verification: Check IR (manifest v2), exactness classes, Spark...",
-      "url": "https://interplane.io/drakestapleton/aien-architecture-mv/blob/main/docs/adr/0033-aien-verification-pipeline.md"
+      "url": "https://github.com/drakestapleton/aien-architecture-mv/blob/main/docs/adr/0033-aien-verification-pipeline.md"
     }
   ],
   "receipt": {

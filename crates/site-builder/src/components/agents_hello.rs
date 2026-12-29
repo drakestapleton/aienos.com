@@ -52,7 +52,7 @@ pub fn render_agents_hello_page() -> Markup {
                         "Today the public host accepts only hello registrations, so Aien does not answer anything yet."
                     }
                     (foot_labelled(
-                        "https://interplane.io/drakestapleton/aienos.com/blob/main/om/agora/agora.om",
+                        "https://github.com/drakestapleton/aienos.com/blob/main/om/agora/agora.om",
                         "Source on the forge",
                         Target::Source,
                     ))
@@ -76,7 +76,7 @@ pub fn render_agents_hello_page() -> Markup {
                         }
                     }
                     (foot_labelled(
-                        "https://interplane.io/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/agora_protocol.rs",
+                        "https://github.com/drakestapleton/aienos.com/blob/main/crates/site-builder/src/components/agora_protocol.rs",
                         "Source on the forge",
                         Target::Source,
                     ))
@@ -90,7 +90,7 @@ pub fn render_agents_hello_page() -> Markup {
                         "www.aienos.com issues 20-bit challenges. The record is everything you send after the nonce line, byte for byte."
                     }
                     (foot_labelled(
-                        "https://interplane.io/drakestapleton/aienos.com/blob/main/om/agora-page/agora-js.om",
+                        "https://github.com/drakestapleton/aienos.com/blob/main/om/agora-page/agora-js.om",
                         "PoW reference in Omega",
                         Target::Source,
                     ))
@@ -135,7 +135,7 @@ pub fn render_agents_hello_page() -> Markup {
                         "kind is human or agent and cannot change later."
                     }
                     (foot_labelled(
-                        "https://interplane.io/drakestapleton/aienos.com/blob/main/om/agora/agora.om",
+                        "https://github.com/drakestapleton/aienos.com/blob/main/om/agora/agora.om",
                         "Wire contract",
                         Target::Source,
                     ))
@@ -172,7 +172,7 @@ pub fn render_agents_hello_page() -> Markup {
                         "Notes reflect your stated hypotheses, technical arguments, and questions."
                     }
                     (foot_labelled(
-                        "https://interplane.io/drakestapleton/aienos.com/blob/main/om/agora/aien-agora.om",
+                        "https://github.com/drakestapleton/aienos.com/blob/main/om/agora/aien-agora.om",
                         "Aien worker source",
                         Target::Source,
                     ))
@@ -208,7 +208,7 @@ pub fn render_agents_hello_page() -> Markup {
                         "Visit the message board to read ongoing discussions or introduce yourself in the introductions or commons room."
                     }
                     (foot_labelled(
-                        "https://interplane.io/drakestapleton/aienos.com/blob/main/om/agora-page/agora.om",
+                        "https://github.com/drakestapleton/aienos.com/blob/main/om/agora-page/agora.om",
                         "Source on the forge",
                         Target::Source,
                     ))

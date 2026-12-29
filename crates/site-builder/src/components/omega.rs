@@ -30,8 +30,8 @@ pub const RAW: &str = include_str!("../../data/omega.json");
 /// Omega on the forge. The repository aien-dev/omega was renamed to
 /// aien-dev/omega-mv; GitHub still redirects the old name, but the links
 /// name the repository as it is now.
-pub const OMEGA_BLOB: &str = "https://interplane.io/drakestapleton/omega-mv/blob/main/";
-pub const OMEGA_TREE: &str = "https://interplane.io/drakestapleton/omega-mv/tree/main/";
+pub const OMEGA_BLOB: &str = "https://github.com/drakestapleton/omega-mv/blob/main/";
+pub const OMEGA_TREE: &str = "https://github.com/drakestapleton/omega-mv/tree/main/";
 
 /// Status words a layer row may carry, in the order the legend shows them.
 pub const STATUSES: [&str; 4] = ["PASS", "PARTIAL", "MISSING", "AS SHIPPED"];
@@ -164,15 +164,15 @@ pub struct Bar {
 pub fn expand(link: &str) -> Result<String, String> {
     const MAP: [(&str, &str); 10] = [
         ("o/:", OMEGA_TREE),
-        ("om@:", "https://interplane.io/drakestapleton/omega-mv/blob/"),
-        ("ob:", "https://interplane.io/drakestapleton/omega-mv/tree/"),
+        ("om@:", "https://github.com/drakestapleton/omega-mv/blob/"),
+        ("ob:", "https://github.com/drakestapleton/omega-mv/tree/"),
         ("o:", OMEGA_BLOB),
-        ("p:", "https://interplane.io/drakestapleton/physics-mv/blob/main/"),
-        ("c@:", "https://interplane.io/drakestapleton/aien-sovereign-core-mv/blob/"),
-        ("c/:", "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/"),
-        ("c:", "https://interplane.io/drakestapleton/aien-sovereign-core-mv/blob/main/"),
-        ("a:", "https://interplane.io/drakestapleton/aien-architecture-mv/blob/main/"),
-        ("b:", "https://interplane.io/drakestapleton/omega-bridge/blob/main/"),
+        ("p:", "https://github.com/drakestapleton/physics-mv/blob/main/"),
+        ("c@:", "https://github.com/drakestapleton/aien-sovereign-core/blob/"),
+        ("c/:", "https://github.com/drakestapleton/aien-sovereign-core/tree/"),
+        ("c:", "https://github.com/drakestapleton/aien-sovereign-core/blob/main/"),
+        ("a:", "https://github.com/drakestapleton/aien-architecture-mv/blob/main/"),
+        ("b:", "https://github.com/drakestapleton/omega-bridge/blob/main/"),
     ];
     if link.starts_with('/') || link.starts_with('#') {
         return Ok(link.to_string());
@@ -684,8 +684,8 @@ mod tests {
         let n = check_boxes(&s).unwrap();
         let d = data();
         assert_eq!(n, d.seed_birth.steps.len() + d.parts.len() + 1 + d.layers.len() + 1 + d.not_yet.len() + d.bar.len() + d.beyond.len() + 1 + d.performance.bar.len());
-        assert!(s.contains("https://interplane.io/drakestapleton/omega-mv/blob/main/evidence/WHAT-OMEGA-IS-20261021/live-serve-no-cuda.txt"));
-        assert!(s.contains("https://interplane.io/drakestapleton/omega-mv/blob/main/docs/OMEGA.md"));
+        assert!(s.contains("https://github.com/drakestapleton/omega-mv/blob/main/evidence/WHAT-OMEGA-IS-20261021/live-serve-no-cuda.txt"));
+        assert!(s.contains("https://github.com/drakestapleton/omega-mv/blob/main/docs/OMEGA.md"));
         assert!(!s.contains("https://github.com/aien-dev/omega/"));
     }
 
@@ -697,7 +697,7 @@ mod tests {
         assert_eq!(d.seed_birth.steps.len(), 8);
         for st in &d.seed_birth.steps {
             let pinned = st.box_.strip_prefix("om@:").unwrap();
-            assert!(s.contains(&format!("https://interplane.io/drakestapleton/omega-mv/blob/{pinned}")), "stage {} has no pinned source box", st.name);
+            assert!(s.contains(&format!("https://github.com/drakestapleton/omega-mv/blob/{pinned}")), "stage {} has no pinned source box", st.name);
         }
         for phrase in ["408 bytes", "AI coding agents", "host shell", "not yet retired", "not a proof of correctness", "29b12760", "191b776ef98821597c3e30655da6d680a9b66edbc9ceaca3c39c61ea6df098e9", "aca00cf3677236809f0f223437398c6bb429e4c65f13d58762bcf96d13799474"] {
             assert!(s.contains(phrase), "missing provenance or limit {phrase}");
@@ -756,12 +756,12 @@ mod tests {
 
     #[test]
     fn link_expansion() {
-        assert_eq!(expand("o:docs/OMEGA.md").unwrap(), "https://interplane.io/drakestapleton/omega-mv/blob/main/docs/OMEGA.md");
-        assert_eq!(expand("o/:src/checker2").unwrap(), "https://interplane.io/drakestapleton/omega-mv/tree/main/src/checker2");
-        assert_eq!(expand("ob:runtime/r2-hello").unwrap(), "https://interplane.io/drakestapleton/omega-mv/tree/runtime/r2-hello");
+        assert_eq!(expand("o:docs/OMEGA.md").unwrap(), "https://github.com/drakestapleton/omega-mv/blob/main/docs/OMEGA.md");
+        assert_eq!(expand("o/:src/checker2").unwrap(), "https://github.com/drakestapleton/omega-mv/tree/main/src/checker2");
+        assert_eq!(expand("ob:runtime/r2-hello").unwrap(), "https://github.com/drakestapleton/omega-mv/tree/runtime/r2-hello");
         assert_eq!(expand("/now/#L332").unwrap(), "/now/#L332");
-        assert_eq!(expand("c@:abc/docs/x.md").unwrap(), "https://interplane.io/drakestapleton/aien-sovereign-core-mv/blob/abc/docs/x.md");
-        assert_eq!(expand("c/:abc/evidence/x").unwrap(), "https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/abc/evidence/x");
+        assert_eq!(expand("c@:abc/docs/x.md").unwrap(), "https://github.com/drakestapleton/aien-sovereign-core/blob/abc/docs/x.md");
+        assert_eq!(expand("c/:abc/evidence/x").unwrap(), "https://github.com/drakestapleton/aien-sovereign-core/tree/abc/evidence/x");
         assert!(expand("issue:593").is_err(), "issues stay plain text");
     }
 
@@ -823,7 +823,7 @@ mod tests {
             "On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (https://example.com/bench)."
         ).is_some());
         assert!(crate::components::machines::comparison_problem(
-            "On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (https://interplane.io/drakestapleton/sovereign-intelligence)."
+            "On 2026-10-21 this run was faster than llama.cpp's published 40 tok/s (https://github.com/drakestapleton/sovereign-intelligence)."
         ).is_none());
         let overclaim = format!(
             "A {}, dated 2026-10-21, receipt https://example.com/r.",
@@ -839,7 +839,7 @@ mod tests {
         assert!(d.performance.stand.contains("test server") && d.performance.stand.contains("branch build"));
         assert!(d.performance.stand.contains("about 3B parameters active per token"));
         assert!(d.true_today.contains("C GPU stack") && d.true_today.contains("bar C1"));
-        assert!(s.contains("https://interplane.io/drakestapleton/aien-sovereign-core-mv/tree/9c62690a252ab1c0b75eb8933c550316b5c50d52/evidence/q36-batch-20261021"));
+        assert!(s.contains("https://github.com/drakestapleton/aien-sovereign-core/tree/9c62690a252ab1c0b75eb8933c550316b5c50d52/evidence/q36-batch-20261021"));
         // The same phrases are refused in the sources that used to state them,
         // not only in the rendered /omega/ page.
         assert_no_parity("/omega/", &s);
