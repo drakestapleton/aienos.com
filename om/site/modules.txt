@@ -8,8 +8,10 @@ om/site/guide.om
 om/site/orbit.om
 om/site/horizon.om
 om/site/front-shell.om
+om/site/future.om
 om/site/chrome.om
 om/site/css.om
+om/site/stereo.om
 om/site/client.om
 om/site/door.om
 om/site/pulse.om
@@ -62,6 +64,5 @@ om/site/seo.om
 om/site/csp.om
 om/site/repos.om
 om/site/living-scene.om
-om/site/living-theme.om
 om/site/living.om
 om/site/site.om

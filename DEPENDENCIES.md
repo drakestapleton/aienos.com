@@ -38,6 +38,7 @@ Since PR #122 the Omega generator in `om/site/` is the production builder (`page
 - Native browser HTML/CSS/JavaScript APIs execute the output. Browser JavaScript is emitted from `.om` source units, as for the established Hive #105 path; it is not claimed to execute as native Omega in the browser.
 - D3 `7.9.0`, vendored at `public/vendor/d3-7.9.0.min.js` with its license, remains the existing project-progress visualization dependency. Its successor is a first-party Omega-authored browser visualization; it is not part of the native generator or needed to read the progress source data.
 - Allen's scene, audio and panes are integrated from their separately pinned modules. Any authorized native-scene-to-WASM dependency must retain its own source/compiler provenance and disclosure; do not relabel that boundary as an Omega renderer.
+- The headline typeface is a first-party copy of Archivo at `public/assets/stereo-italic.woff2` (SIL Open Font License 1.1, text beside it). It is served from the site itself; if it does not load, the system typeface is used.
 - The sole optional third-party tracker is the X loader configured for pixel `rfrlz`. It is never a page build dependency and never loads before explicit separate consent. No new trackers, remote fonts or unconditional external scripts are introduced.
 
 ### Independent verification only
