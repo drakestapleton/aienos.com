@@ -7,11 +7,8 @@ text lvgs "</strong><div class=\"lv-index\" aria-label=\"Guide steps\" role=\"gr
 text lvsep "</li><li>"
 text lvclose "</li></ol></figcaption></figure><dialog class=\"lv-dialog\" aria-labelledby=\"lv-title\"><div class=\"lv-head\"><strong id=\"lv-title\">"
 text lvtail "</strong><button type=\"button\" class=\"lv-dismiss\" autofocus>Close <span aria-hidden=\"true\">×</span></button></div><div class=\"lv-fit\"></div><div class=\"lv-slider\"><label>Fourth dimension<input type=\"range\" min=\"-180\" max=\"180\" value=\"0\" step=\"1\" class=\"lv-four\"></label><label>Zoom<input type=\"range\" min=\"60\" max=\"180\" value=\"100\" class=\"lv-zoom\"></label><button type=\"button\" class=\"lv-reset\">Reset view</button></div><p class=\"lv-help\">Drag to rotate or use the arrow keys. Use Fourth dimension to change the projection, or Zoom to look closer.</p></dialog>"
-text lvrel "<link rel=\"stylesheet\" href=\"/assets/omega-living-tokens.css\">"
 text lvext "<script defer src=\"/js/omega-living.js\"></script>"
 text lvlate "<script defer src=\"/js/omega-guide-start.js\"></script>"
-text lvso "<style data-omega-living>"
-text lvse "</style>"
 text lvxid " data-living=\""
 text lvxad "\" data-motif=\""
 text lvxmo "\" data-view=\""
@@ -25,7 +22,6 @@ text lvdoc "<div class=\"doc-meta\""
 text lvleft "<div class=\"lv-bound\"><div class=\"lv-copy\">"
 text lvright "</div>"
 text lvdown "</div>"
-text lvstyle "assets/omega-living-tokens.css"
 text lvfile "js/omega-living.js"
 text lvloader "js/omega-guide-start.js"
 text lvfront "js/omega-front-nav.js"
@@ -56,7 +52,7 @@ note /
 text lvurl1 "/"
 text lvh1 "The life of a program"
 text lva1 "A person or a droid writes a program in Omega. The pulses represent instructions in that program."
-text lvb1 "Omega turns the program into instructions for a chosen processor. Each branch represents a different target."
+text lvb1 "Omega turns the program into instructions for a chosen processor. Each ring stands for a different target."
 text lvc1 "Run the program and compare its output with what you expected. A record of the run lets someone else check it."
 
 note /network/
@@ -98,7 +94,7 @@ note /verdant/
 text lvurl7 "/verdant/"
 text lvh7 "Inside the renderer"
 text lva7 "A texture edit changes the work the studio sends to its backend."
-text lvb7 "Verdant splits that work across threads. The branches stand for tasks that can run together."
+text lvb7 "Verdant splits that work across threads. The stripes stand for tasks that can run together."
 text lvc7 "The outputs meet in one view. Check the recorded runs below to see what the backend did on the test machine."
 
 note /lab/
@@ -139,7 +135,7 @@ text lvc12 "Turn the light in the studio. Highlights reveal changes in surface d
 note /library/
 text lvurl13 "/library/"
 text lvh13 "Follow a claim"
-text lva13 "Start with a question. Each lit branch represents a line of work in the library."
+text lva13 "Start with a question. Each path represents a line of work in the library."
 text lvb13 "Open a paper and separate the claim from the assumptions it needs."
 text lvc13 "Follow the source and receipt. Check what someone else can reproduce."
 
@@ -147,7 +143,7 @@ note /principia/
 text lvurl14 "/principia/"
 text lvh14 "A specialty travels"
 text lva14 "A strand holds a specialist skill. The model at the center can stay fixed."
-text lvb14 "Different paths show how a task can draw on a particular specialty."
+text lvb14 "Different stripes show how a task can draw on a particular specialty."
 text lvc14 "Compare the model with and without the strand using a fixed input. Check the scope of the receipt below."
 
 note /research/omega-language/
@@ -1177,12 +1173,8 @@ sh_range cutpos get shlen 0
 end
 
 fn lv_meta idx ulong to void
-if or or le idx 4 eq idx 38 eq idx 53
-sr_raw lvso
-lv_theme
-sr_raw lvse
-else
-sr_raw lvrel
+if eq idx 2
+sr_raw futhl
 end
 if le idx 2
 sr_raw lvlate
@@ -1218,9 +1210,6 @@ sr_close
 end
 
 fn lv_emit to void
-st_open lvstyle
-lv_theme
-sr_close
 st_open lvfile
 lv_script
 sr_close

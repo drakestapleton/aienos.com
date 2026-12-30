@@ -2270,7 +2270,7 @@ function selectScene(idx) {
   for (const btn of tabButtons) {
     const isSel = Number(btn.dataset.scene) === activeScene;
     btn.setAttribute("aria-selected", isSel ? "true" : "false");
-    if (isSel) btn.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (isSel) btn.parentElement.scrollLeft = btn.offsetLeft - 16;
   }
   cam = { ...EXHIBITS[activeScene].cam };
   // Default Split Compare ON for Scene 05 (Orbital Q32.32 vs f32 collapse) so the contrast hits immediately!

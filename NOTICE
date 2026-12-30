@@ -43,3 +43,7 @@ public/js/allen-audio.js, ported from the same chirp.c) is part of the intro
 and under the same plain Apache-2.0. The pages that mount the scene stay
 under this repository's Apache-2.0 WITH LLVM-exception above.
 Per-file notes for native/ are in om/allen-scene/native/LICENSE-NOTES.txt.
+The headline typeface (public/assets/stereo-italic.woff2) is Archivo, cut down
+to the letters this site uses and served under the name "Stereo". It is
+Copyright the Archivo Project Authors and stays under the SIL Open Font
+License 1.1; the full text is in public/assets/stereo-italic-OFL.txt.

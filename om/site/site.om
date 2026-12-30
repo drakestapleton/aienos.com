@@ -401,6 +401,7 @@ hz_write
 hz_emit
 nt_emit
 lv_emit
+sg_emit
 gd_train
 gd_write
 st_open stdoor

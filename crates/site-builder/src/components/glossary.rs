@@ -40,7 +40,7 @@ pub fn render_glossary() -> Markup {
                         "The awakening layer, planned. The seed that wakes AienOS on new hardware. Doctrine is published; implementation is ahead."
                     }))
                     (term("Omega", html! {
-                        "The language of Open Intelligence. It turns intent into explicit programs verified before execution. See "
+                        "The language of intelligence. It turns intent into explicit programs verified before execution. See "
                         a href="/omega/" { "What Omega is" } "."
                     }))
                     (term("CUDA++", html! {
