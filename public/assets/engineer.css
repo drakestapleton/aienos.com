@@ -450,9 +450,9 @@
 .engineer .usage-svg .u-grid{stroke:var(--border-subtle);stroke-width:1;stroke-dasharray:3 4;}
 .engineer .usage-svg .u-tick{stroke:var(--border-strong);stroke-width:1;}
 .engineer .usage-svg .u-track{fill:var(--bg-base);stroke:var(--border-subtle);stroke-width:1;}
-.engineer .usage-svg .u-claude{fill:var(--strand-b);}
-.engineer .usage-svg .u-gpt{fill:var(--strand-c);}
-.engineer .usage-svg .u-gemini{fill:var(--strand-a);}
+.engineer .usage-svg .u-m1{fill:var(--strand-b);}
+.engineer .usage-svg .u-m2{fill:var(--strand-c);}
+.engineer .usage-svg .u-m3{fill:var(--strand-a);}
 .engineer .usage-svg .u-local{fill:var(--strand-d);}
 .engineer .usage-svg .u-other{fill:var(--accent-violet);}
 .engineer .usage-svg .u-axis,.engineer .usage-svg .u-foot{fill:var(--text-secondary);font-size:11px;}
