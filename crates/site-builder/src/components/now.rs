@@ -235,6 +235,7 @@ pub struct Now {
     pub plan: Link,
     pub models: Vec<Model>,
     /// The last reading of Drake's Claude plan, if the Spark has published one.
+    #[serde(rename = "usage")]
     pub claude: Option<Usage>,
 }
 
@@ -1097,22 +1098,22 @@ const USAGE_STALE_S: i64 = 2 * 3600;
 fn usage_section(now: &Now) -> Markup {
     let built = parse_utc(&now.built_utc);
     html! {
-        section class="now-section" id="claude" aria-labelledby="now-claude-h" {
+        section class="now-section" id="plan" aria-labelledby="now-plan-h" {
             div class="container" {
                 p class="kicker" { "Paying for the work" }
-                h2 id="now-claude-h" class="now-h2" { "How much Claude is left" }
+                h2 id="now-plan-h" class="now-h2" { "How much of the plan is left" }
                 p class="now-sub" {
-                    "Many of the agents on this page are Claude models made by Anthropic (Opus, Fable, Sonnet and Haiku), running on Drake's own three Claude subscriptions. The plans allow a set amount of use in each five-hour session and in each week. The Spark reads the plan's own usage meter every five minutes and publishes the percentages, never the login."
+                    "The agents on this page are AI models running on Drake's own subscriptions. The plans allow a set amount of use in each five-hour session and in each week. The Spark reads the plan's own usage meter every five minutes and publishes the percentages, never the login."
                 }
                 p class="now-sub" {
-                    "The same work also runs on subscriptions Drake pays for himself: OpenAI Codex, Google Gemini and xAI Grok. Those plans publish no usage meter here, so this page shows no percentage for them. The Claude meter is the only one the Spark can read."
+                    "Every plan is Drake's own. Some of them publish no usage meter, so this page shows no percentage for those."
                 }
                 div class="now-usage-wrap" {
                     article class="now-usage" {
                         @match &now.claude {
                             Some(u) => {
                                 header class="now-card-top" {
-                                    span class="now-usage-plan" { "Claude " (u.plan) " plan" }
+                                    span class="now-usage-plan" { "AI " (u.plan) " plan" }
                                     span class="now-age mono" { "read " (u.checked_utc) }
                                 }
                                 @if built.zip(parse_utc(&u.checked_utc)).is_some_and(|(b, c)| b - c > USAGE_STALE_S) {
@@ -1157,7 +1158,7 @@ fn usage_section(now: &Now) -> Markup {
                         ul class="now-give-steps" {
                             li {
                                 strong { "Your agent, your plan. " }
-                                "Pick any repository on " a class="prose-link" href="/agents/" { "Agents" } " and give your agent its instructions: the rules mine follow and that repository's own AGENTS.md. It claims an open issue and opens a pull request that leads with its evidence, like mine do. Its own subscription pays for it (Claude, Codex, Gemini or Grok); nothing of yours is sent to the Spark."
+                                "Pick any repository on " a class="prose-link" href="/agents/" { "Agents" } " and give your agent its instructions: the rules mine follow and that repository's own AGENTS.md. It claims an open issue and opens a pull request that leads with its evidence, like mine do. Its own subscription pays for it; nothing of yours is sent to the Spark."
                             }
                             li {
                                 strong { "Your Spark. " }
@@ -1239,7 +1240,7 @@ pub fn render_now_page(now: &Now) -> Markup {
                         (stat(for_drake.len(), "waiting on the operator", "now-stat-op"))
                     }
                     nav class="now-jump" aria-label="On this page" {
-                        a href="#claude" { "Paying for the work" }
+                        a href="#plan" { "Paying for the work" }
                         @if !for_drake.is_empty() { a href="#operator" { "Operator " span { (for_drake.len()) } } }
                         a href="#streams" { "In motion " span { (moving_now.len()) } }
                         a href="#models" { "Models " span { (now.models.len()) } }
@@ -1661,7 +1662,7 @@ limit\tsomething_new\t5\t2026-10-31T15:59:59Z\t\n";
         assert_eq!(page.matches("class=\"now-owner-dog\"").count(), 1, "only Keeper's tag carries the dog");
         assert_eq!(page.matches("src=\"/assets/keeper.svg\"").count(), 2, "the big dog in the hero and the one tag");
         assert!(page.contains("a big cartoon dachshund") && !page.contains("two cartoon dachshunds"), "one big dog, no old card");
-        assert!(page.contains("href=\"#claude\""), "the jump bar reaches the Claude plan");
+        assert!(page.contains("href=\"#plan\""), "the jump bar reaches the plan");
         assert!(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../public/assets/keeper.svg").exists());
     }
 
