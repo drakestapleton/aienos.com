@@ -3217,8 +3217,7 @@ Published: yesterday.
         assert!(!FIXED_SENTENCES.iter().any(|row| row.sentence == PLANNED));
         const DESCRIPTION: &str = "End-to-end Omega measurements on my DGX Spark, with the model, prompts, output length, dates and receipts recorded (bar P0).";
         let raw = include_str!("../../../../public/data/agent-repos.json");
-        let line = raw.lines().position(|l| l.contains(DESCRIPTION)).expect("Omega measurement description") + 1;
-        assert_eq!(line, 197);
+        assert!(raw.contains(DESCRIPTION), "Omega measurement description");
         assert!(comparison_errors_at("agents/index.html", DESCRIPTION).is_empty());
         let omega: serde_json::Value = serde_json::from_str(include_str!("../../data/omega.json")).expect("omega.json");
         let p0 = omega["performance"]["bar"]

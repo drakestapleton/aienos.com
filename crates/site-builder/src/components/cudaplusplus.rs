@@ -525,7 +525,7 @@ mod tests {
         let d = data();
         assert_eq!(n, d.hops.len() + d.steps.len() + 1 + d.pains.len() + d.swaps.len());
         assert!(s.contains("https://github.com/drakestapleton/CUDApp/blob/62ea5a214d46f36e88cb7b892cecebf1f3e8a172/docs/HOW_WE_DID_IT.md"));
-        assert!(!s.contains("github.com"));
+        assert!(!s.contains("github.com/aien-dev"));
     }
 
     #[test]
