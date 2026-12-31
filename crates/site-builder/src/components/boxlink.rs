@@ -93,10 +93,10 @@ pub fn project_href(href: &str) -> String {
     let (repo, rest) = tail.split_once('/').map_or((tail, ""), |(repo, rest)| (repo, rest));
     let repo = match repo {
         "omega" => "omega-mv", "aien-architecture" => "aien-architecture-mv",
-        "aien-sovereign-core" => "aien-sovereign-core-mv", "aien-protocols" => "aien-protocols-mv",
+        "aien-protocols" => "aien-protocols-mv",
         "benchmarks" => "benchmarks-mv", "physics" => "physics-mv", other => other,
     };
-    let suffix = if rest.starts_with("pull/") || rest == "pulls" { "patches" }
+    let suffix = if rest.starts_with("pull/") || rest == "pulls" { "pulls" }
         else if rest.starts_with("issues/") { "issues" }
         else if rest.starts_with("releases/") { "releases" } else { rest };
     format!("{FORGE}{repo}{}{}", if suffix.is_empty() { "" } else { "/" }, suffix)

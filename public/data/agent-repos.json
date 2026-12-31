@@ -143,7 +143,7 @@
       "brief": "AGENTS.md"
     },
     {
-      "name": "aien-sovereign-core-mv",
+      "name": "aien-sovereign-core",
       "description": "AienOS host runtime: inference scheduling, paged KV state, the aien CLI and Spark verification tooling. Its inference engine is in alpha testing (DGX Spark GB10); Omega is the implementation destination.",
       "url": "https://github.com/drakestapleton/aien-sovereign-core",
       "default_branch": "main",

@@ -336,7 +336,7 @@ text ghslash "/"
 text ghpull "/pull"
 text ghissue "/issues"
 text ghrel "/releases"
-text ghpatch "/patches"
+text ghpatch "/pulls"
 text ghblob "/blob/"
 text ghtree "/tree/"
 text ghcommit "/commit/"
@@ -447,6 +447,10 @@ end
 sr_esc value
 end
 fn gh_url value view uchar * to void
+if gh_tail value ghforge
+gh_forge_url value
+ret
+end
 p = gh_prefix value
 if eq p 0
 if gh_tail value ghforge

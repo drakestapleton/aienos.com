@@ -26,7 +26,7 @@ use std::sync::Mutex;
 /// one-line edit here. Other repositories in the table that match the name rule are read as
 /// well, under their Radicle name.
 pub const REPOS: &[(&str, &str)] = &[
-    ("aien-sovereign-core", "aien-sovereign-core-mv"),
+    ("aien-sovereign-core", "aien-sovereign-core"),
     ("aienux", "aienux"),
     ("omega", "omega-mv"),
     ("physics", "physics-mv"),

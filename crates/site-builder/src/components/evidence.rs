@@ -37,7 +37,7 @@ fn cards() -> Vec<Card> {
             proves: "The 27B answered through my own server and kernels on 2026-10-19, with the chip time per token published beside the ceiling it sits under.",
             not_proves: "The speed a client sees end to end (this is chip time only), that the number is on main yet (it is on a branch), or anything about any other machine.",
             url: "https://github.com/drakestapleton/aien-sovereign-core/tree/qwen38/serve-fast/evidence/qwen38-serve-fast-20261019",
-            source: "aien-sovereign-core-mv · qwen38/serve-fast",
+            source: "aien-sovereign-core · qwen38/serve-fast",
         },
         Card {
             verdict: "FAIL AS WRITTEN",
@@ -51,7 +51,7 @@ fn cards() -> Vec<Card> {
             proves: "The guide is almost there, and exactly where it breaks is on the record with the fix named.",
             not_proves: "That anyone can install from the guide today. The verdict is FAIL until the script is fixed and the test is run again.",
             url: "https://github.com/drakestapleton/aien-sovereign-core/tree/alpha/fresh-account-evidence/evidence/alpha-fresh-account-20261019",
-            source: "aien-sovereign-core-mv · alpha/fresh-account-evidence",
+            source: "aien-sovereign-core · alpha/fresh-account-evidence",
         },
         Card {
             verdict: "PASS",
@@ -192,7 +192,7 @@ mod tests {
         assert_eq!(cs.len(), 6);
         for c in &cs {
             assert!(c.url.is_empty() || c.url.starts_with("https://github.com/drakestapleton/"), "{}: {}", c.title, c.url);
-            assert!(!c.url.contains("github.com"), "{}: {}", c.title, c.url);
+            assert!(!c.url.contains("github.com/aien-dev"), "{}: {}", c.title, c.url);
             for s in [c.figure, c.title, c.desc, c.proves, c.not_proves, c.environment, c.gate] {
                 assert!(!s.contains('\u{2014}') && !s.contains('\u{2013}'), "dash in {s:?}");
             }

@@ -4,7 +4,7 @@ The repo, ID and default branch columns of the public repository table, kept as 
 
 | repo | RID | default branch |
 |---|---|---|
-| aien-sovereign-core-mv | rad:z44GqrPVAPjZkhoD2MWVjqy18ighN | main |
+| aien-sovereign-core | rad:z44GqrPVAPjZkhoD2MWVjqy18ighN | main |
 | omega-mv | rad:z6do9WDBhuSnvopDkgFdFr1yWA62 | main |
 | omega-harness | rad:z39gvwWsnkRZsAConQLjaKiNVLHfW | main |
 | aien-architecture-mv | rad:z37zcFYooiuCCZsf5L74eeFJYiwWM | main |

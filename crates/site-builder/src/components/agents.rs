@@ -588,7 +588,7 @@ mod tests {
         assert_eq!(archived.brief.as_deref(), Some("CLAUDE.md"));
         let page = render_agents_page(&repos).into_string();
         assert!(page.contains("Archived: read-only reference"));
-        assert!(!page.contains("github.com"), "GitHub html_url is never published");
+        assert!(!page.contains("github.com/aien-dev"), "the old organisation is never published");
         assert!(!page.contains("href=\"\""), "a repository with no forge copy gets no empty link");
         assert!(gather_from_pages(&pages, |_, _, _| Err("network failure".into())).is_err());
     }

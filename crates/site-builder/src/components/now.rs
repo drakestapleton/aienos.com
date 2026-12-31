@@ -624,7 +624,7 @@ fn line_foot(it: &Item) -> Markup {
 fn default_repo(stream: &str) -> Option<&'static str> {
     match stream {
         "Engine speed" | "Research" => Some("omega-mv"),
-        "Alpha release" => Some("aien-sovereign-core-mv"),
+        "Alpha release" => Some("aien-sovereign-core"),
         "AIEN Rig" => Some("aien-rig"),
         "AienOS on the iMac" => Some("aienux"),
         "Public record" => Some("aienos.com"),
@@ -662,9 +662,9 @@ pub struct Seg {
 const REPOS: [(&str, &str); 20] = [
     ("omega", "omega-mv"),
     ("omega-mv", "omega-mv"),
-    ("sc", "aien-sovereign-core-mv"),
-    ("aien-sovereign-core", "aien-sovereign-core-mv"),
-    ("aien-sovereign-core-mv", "aien-sovereign-core-mv"),
+    ("sc", "aien-sovereign-core"),
+    ("aien-sovereign-core", "aien-sovereign-core"),
+    ("aien-sovereign-core", "aien-sovereign-core"),
     ("aienux", "aienux"),
     ("aienos", "aienux"),
     ("aienos-mv", "aienux"),
@@ -822,7 +822,7 @@ pub fn linkify(note: &str, default_repo: Option<&str>) -> Vec<Seg> {
                 }
                 None => refs.push(None),
             },
-            Some(Ref::Url) if tok.contains("github.com") => refs.push(None),
+            Some(Ref::Url) if tok.contains("github.com/aien-dev") => refs.push(None),
             Some(Ref::Url) => refs.push(Some((tok.to_string(), s, e))),
             Some(Ref::Evidence(_)) | None => refs.push(None),
         }
@@ -1406,7 +1406,7 @@ mod tests {
     const SAMPLE: &str = "id\topened_utc\towner\tstatus\titem\tdone_when\tevidence\tupdated_utc\n\
 L001\t2026-10-19T16:43Z\tsa-0-abc123def\topen\tAgent: w4-gemv\thandoff written\tstarted | chip PASS 15.63 tok/s\t2026-10-19T18:00Z\n\
 L002\t2026-10-19T16:43Z\tdrake\topen\tDecide: register the speed gate\tDrake answer recorded\t\t2026-10-19T16:43Z\n\
-L003\t2026-10-19T16:43Z\tdesk\tdone\tCreate label alpha-tester\tlabel exists\tgh label list shows it \u{2014} done, aien-dev/aien-sovereign-core-mv#8\t2026-10-19T17:00Z\n\
+L003\t2026-10-19T16:43Z\tdesk\tdone\tCreate label alpha-tester\tlabel exists\tgh label list shows it \u{2014} done, aien-dev/aien-sovereign-core#8\t2026-10-19T17:00Z\n\
 L004\t2026-10-19T16:43Z\tunassigned\topen\tResearch: omega#583 simulator\tPR merged\t\t2026-10-19T16:43Z\n";
 
     #[test]
@@ -1725,7 +1725,7 @@ limit\tsomething_new\t5\t2026-10-31T15:59:59Z\t\n";
     fn linkify_evidence_folder_on_the_branch_in_the_same_note() {
         let segs = linkify(
             "receipts alpha/fresh-account-evidence@997d22bd evidence/alpha-fresh-account-20261019/; see evidence/other/x.json.",
-            Some("aien-sovereign-core-mv"),
+            Some("aien-sovereign-core"),
         );
         let h = hrefs(&segs);
         assert_eq!(h[1], ("evidence/alpha-fresh-account-20261019/".into(), "https://github.com/drakestapleton/aien-sovereign-core/tree/alpha/fresh-account-evidence/evidence/alpha-fresh-account-20261019".into()));

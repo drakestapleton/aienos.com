@@ -259,7 +259,7 @@ mod wording_tests {
     #[test]
     fn every_layer_row_links_to_github() {
         let mut facts = Facts::default();
-        facts.receipt.repo = "aien-dev/aien-sovereign-core-mv".into();
+        facts.receipt.repo = "aien-dev/aien-sovereign-core".into();
         let page = render_status(&facts).into_string();
         let rows = page.matches("class=\"status-row\"").count();
         assert_eq!(rows, layer_states().len());
@@ -267,7 +267,7 @@ mod wording_tests {
         let before_live = page.split("id=\"live\"").next().unwrap();
         assert_eq!(crate::components::boxlink::check_boxes(before_live), Ok(rows), "every layer row links to the forge");
         assert_eq!(before_live.matches("box-link-source").count(), 4, "the four receipts with no Radicle copy link this file");
-        assert!(before_live.contains("RECEIPT <code>omega PR #111</code>") && !before_live.contains("github.com"));
+        assert!(before_live.contains("RECEIPT <code>omega PR #111</code>") && !before_live.contains("github.com/aien-dev"));
     }
 
     #[test]

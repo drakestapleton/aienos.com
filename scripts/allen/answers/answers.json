@@ -257,17 +257,17 @@
   {
    "a": "",
    "alt": [
-    "Tell me about aien-sovereign-core-mv",
-    "What does aien-sovereign-core-mv do?",
-    "What does the aien-sovereign-core-mv repo do?",
-    "What is the aien-sovereign-core-mv repo?"
+    "Tell me about aien-sovereign-core",
+    "What does aien-sovereign-core do?",
+    "What does the aien-sovereign-core repo do?",
+    "What is the aien-sovereign-core repo?"
    ],
    "generated_at": "",
    "grounding_sha": "",
-   "id": "repo-aien-sovereign-core-mv",
+   "id": "repo-aien-sovereign-core",
    "model": "",
    "prefix_sha": "",
-   "q": "What is aien-sovereign-core-mv?"
+   "q": "What is aien-sovereign-core?"
   },
   {
    "a": "",

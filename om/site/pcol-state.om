@@ -61,7 +61,7 @@ note Excluded repos, canonical display map, groups, retired repos, excluded dirs
 text pcexc "|cJSON|ggml|git|klib|lua|lz4|sqlite|zlib|zstd|MojoLlama|openclaw-rs|agent-archive|aien|aienix|omega-pearl|aien-crypto|"
 text pcwpr "wolfram-"
 text pcdmp "aien-sovereign-core|aien-sovereign-core\nomega-mv|omega\nphysics-mv|physics\naien-protocols-mv|aien-protocols\naien-architecture-mv|aien-architecture\nbenchmarks-mv|benchmarks\naegis-runtime-mv|aegis-runtime\nspark-rsi-mv|spark-rsi\nprotocol-mv|protocol\ndotgithub|.github\n"
-text pccor "|omega-mv|aien-sovereign-core-mv|aien-sovereign-core|aienux|physics-mv|physics0|aien-protocols-mv|aien-architecture-mv|benchmarks-mv|atlas|sovereign-intelligence|omega-helix|omega-gpu-driver|omega-gpu-vfio|omega-arm9-silicon|aien-gpu|omega-rosetta|yang|"
+text pccor "|omega-mv|aien-sovereign-core|aien-sovereign-core|aienux|physics-mv|physics0|aien-protocols-mv|aien-architecture-mv|benchmarks-mv|atlas|sovereign-intelligence|omega-helix|omega-gpu-driver|omega-gpu-vfio|omega-arm9-silicon|aien-gpu|omega-rosetta|yang|"
 text pcsit "|aienos.com|github.com/drakestapleton|drakestapleton.com|drakestapleton.com-old|dotgithub|.github|drakestapleton-aien-dev|omega-forge|omega-forge-install|homebrew-omega|hop|readings-window|"
 text pcret "|CUDApp|cuda-crack|AienOS-nv|"
 text pcxdr "|vendor|vendored|third_party|third-party|node_modules|target|dist|build|generated|evidence|receipts|artifacts|data|results|fixtures|"
