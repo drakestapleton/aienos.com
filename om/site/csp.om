@@ -10,6 +10,10 @@ text skopen "<meta http-equiv=\"Content-Security-Policy\" content=\""
 text skq "\">"
 text skgt ">"
 text skhead "<head"
+text skheade "</head>"
+text sgbenc "canonical\" href=\"https://www.aienos.com/benchmark/\">"
+text sghome "<style data-home-floor>"
+text sktoks "-tokens.css"
 text skchar "<meta charset"
 text skrs "src=\"/js/aien-run.js\""
 text skallen "src=\"/js/allen.js\""
@@ -147,7 +151,20 @@ sr_bytes buf 0 ins
 sr_raw skopen
 sk_policy buf n
 sr_raw skq
+if sk_loads buf n skrs
 sr_bytes buf ins sub n ins
+else
+cutpos = sk_find buf n skheade ins
+sr_bytes buf ins sub cutpos ins
+if not sk_loads buf n sktoks
+sr_raw sctoklnk
+end
+note the 2050 page keeps its own look
+if not sk_loads buf n futhl
+sg_head sk_loads buf n sghome sk_loads buf n sgbenc
+end
+sr_bytes buf cutpos sub n cutpos
+end
 sr_close
 end
 

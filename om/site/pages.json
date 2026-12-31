@@ -131,7 +131,7 @@
   },
   {
     "path": "/omega/",
-    "title": "Omega compiler for Open Intelligence | AienOS",
+    "title": "Omega, the language of intelligence | AienOS",
     "description": "Follow an Omega program from its 408-byte seed to CPU and GPU instructions. Inspect the tile compiler, verification results and hardware limits.",
     "area": "Omega",
     "mode": "render",

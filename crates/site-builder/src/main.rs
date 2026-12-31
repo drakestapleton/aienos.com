@@ -776,7 +776,7 @@ fn verify_site(dist: &Path) {
     {
         let o = fs::read_to_string(&omega_page).expect("read omega page");
         for phrase in [
-            "Omega, the language of <em>Open Intelligence.</em>",
+            "Omega, the language of <em>Intelligence.</em>",
             "Omega does not yet cover every GPU layer above the kernel driver",
             "id=\"seed-birth\"",
             "id=\"cuda-map\"",

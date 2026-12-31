@@ -49,3 +49,8 @@ Per-file notes for native/ are in om/allen-scene/native/LICENSE-NOTES.txt.
 
 Applicable Apache license texts for separately marked material are in
 LICENSES/. They do not change the MIT grant for first-party software.
+
+The headline typeface (public/assets/stereo-italic.woff2) is Archivo, cut down
+to the letters this site uses and served under the name "Stereo". It is
+Copyright the Archivo Project Authors and stays under the SIL Open Font
+License 1.1; the full text is in public/assets/stereo-italic-OFL.txt.

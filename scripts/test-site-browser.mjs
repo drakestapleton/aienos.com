@@ -245,30 +245,30 @@ async function pagePass(cdp) {
         const mark = link?.querySelector('.aien-brand-mark svg');
         const label = link?.querySelector('.aien-brand-name');
         const box = mark?.getBoundingClientRect();
-        return !!box && box.width >= 16 && box.width <= 24 && box.top >= 0 &&
-          box.bottom <= innerHeight && !!mark.querySelector('path') && !!mark.querySelector('circle') &&
+        return !!box && box.width >= 40 && box.width <= 56 && box.top >= 0 &&
+          box.bottom <= innerHeight && !!mark.querySelector('path') &&
           label?.innerText === 'AienOS' && label.getBoundingClientRect().width > 0 &&
           link.getBoundingClientRect().height >= 44;
       })()`);
-      if (!restored) fail(where, 'header needs the small AienOS symbol and home link');
+      if (!restored) fail(where, 'header needs the Omega mark and home link');
     }
     if (path === '/') {
       const networkName = await p.evaluate(`(() => {
-        const name = document.querySelector('#network .nt-brand abbr');
+        const name = document.querySelector('#network .nt-brand');
         const full = document.querySelector('#network .nt-over');
         const r = name?.getBoundingClientRect();
-        return name?.textContent === 'AIEN' && name.title === 'Artificial Intelligence Engineering Network' &&
-          full?.textContent === name.title && scrollY === 0 && r.top >= 0 && r.bottom <= innerHeight &&
+        return name?.textContent === 'AienOS' &&
+          full?.textContent === 'Artificial Intelligence Engineering Network' && scrollY === 0 && r.top >= 0 && r.bottom <= innerHeight &&
           r.width > 0 && r.left >= 0 && r.right <= innerWidth;
       })()`);
-      if (!networkName) fail(where, 'AIEN must appear with its full name in the opening viewport');
+      if (!networkName) fail(where, 'AienOS must appear with the network name in the opening viewport');
       const home = await p.evaluate(`(() => { ${VISIBLE}
         const cw = document.documentElement.clientWidth;
         const rect = sel => { const e = document.querySelector(sel); if (!e || !shown(e)) return null; const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width }; };
         const more = rect('.aien-nav-more-button');
         const droids = rect('.aien-nav-primary a.aien-nav-strand');
         const ask = rect('.aien-nav-reach a.aien-nav-ask');
-        const hero = ['.om-hero-in', '.om-pill-top', '.om-hero h1', '.om-cta-row', '.om-inst'].map(sel => {
+        const hero = ['.om-hero-in', '.om-hero h1', '.om-cta-row', '.om-inst'].map(sel => {
           const r = rect(sel);
           return r ? (r.left + r.right - cw) / 2 : null;
         });
@@ -280,7 +280,7 @@ async function pagePass(cdp) {
         const command = document.getElementById('ai-c1')?.textContent;
         return { more, droids, ask, hero, pill, h1, ctas, tabs, archive, command };
       })()`);
-      if (!home.pill.includes('Pure Seeded Omega') || home.h1.trim() !== 'Omega, the language of Open Intelligence.')
+      if (home.pill || home.h1.trim() !== 'Omega, the language of intelligence.')
         fail(where, 'homepage hero copy mismatch ' + JSON.stringify({ pill: home.pill, h1: home.h1 }));
       if (home.ctas.length !== 3 || !home.ctas[0].includes('Meet Omega Droids') || home.ctas[1] !== 'Ask Aien' || home.ctas[2] !== 'Try in browser')
         fail(where, 'homepage CTA buttons mismatch ' + JSON.stringify(home.ctas));
